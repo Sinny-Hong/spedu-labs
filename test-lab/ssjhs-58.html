@@ -674,6 +674,34 @@
     }
   }
 
+  /* 手機版班級表格分兩格：左邊賽程資訊、右邊選手（僅螢幕，不影響列印） */
+  @media screen and (max-width: 640px) {
+    tr {
+      display: grid;
+      grid-template-columns: 42% minmax(0, 1fr);
+      grid-template-rows: auto auto 1fr;
+      column-gap: 8px;
+    }
+    td.col-time, td.col-cat, td.col-event { grid-column: 1; }
+    td.col-athletes {
+      grid-column: 2;
+      grid-row: 1 / span 3;
+      border-left: 1px solid #cbd5e1;
+      padding-left: 8px;
+    }
+    .time-main { display: block; white-space: normal; }
+    .time-sub { margin-left: 0; }
+    .athlete-item { flex-wrap: wrap; white-space: normal; }
+  }
+
+  /* 晉級資訊（名單框外） */
+  .advance-note {
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: #92400e;
+    margin: 0 0 5px;
+  }
+
   /* 批次列印容器 */
   #batchPrintArea { display: none; }
   .batch-page { page-break-after: always; break-after: page; }
@@ -1236,8 +1264,12 @@ function buildEventCheckinHtml(grade, baseEvent, genderMode, keyword = '') {
       );
     }
 
+    // 晉級資訊整組只顯示一次，放在名單框外
+    const advanceNotes = [...new Set(items.map(r => r.note).filter(n => n && n.includes('晉級')))];
+
     renderedSections++;
     html += `
+      ${advanceNotes.map(n => `<div class="advance-note">※ ${gen}：${n}</div>`).join('')}
       <div class="event-group-block">
         <div class="event-group-header">
           <span>🏅 ${grade} ${baseEvent}（${gen}）</span>
@@ -1359,7 +1391,7 @@ function buildEventCheckinHtml(grade, baseEvent, genderMode, keyword = '') {
                 <span class="class-tag">${r.classId}班</span>
                 <span class="bib-text">${r.bib}</span>
                 <span class="name-text">${r.name}</span>
-                ${r.note ? `<span class="note-text">（${r.note}）</span>` : ''}
+                ${r.note && !r.note.includes('晉級') ? `<span class="note-text">（${r.note}）</span>` : ''}
               </div>
             </div>
             <button class="check-btn" onclick="toggleCheckin('${encodeURIComponent(uid)}')">
