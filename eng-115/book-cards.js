@@ -3,7 +3,7 @@ window.BOOK_CATEGORIES = ["單字", "課文", "電子書"];
 window.BOOK_DATA = [
   { id: "text_hub", category: "課文", tag: "Library（Text）", title: "課文教材 Library", desc: "集中切換七、八、九年級的課文翻譯、關鍵字與句型教材；保留各頁課次導覽、互動與列印功能", filename: "library-text.html", themeColor: "#0f766e", newTab: true },
   { id: "text_match", category: "課文", tag: "中英配對", title: "課文翻譯配對｜七至九年級", desc: "七上、八上、九上 L1～L6 中英文配對講義，支援提示、批改、解答與 A4 列印", filename: "text-translation-match.html", themeColor: "#0f766e" },
-  { id: "midterm_115_1_library", category: "課文", tag: "115-1 第一次段考", title: "115-1 第一次段考｜教材總入口", desc: "集中切換全卷電子講義與國一、國二、國三聽力測驗，並可另開原始頁面。", filename: "library-midterm.html", themeColor: "#0f766e", newTab: true },
+  { id: "midterm_115_1_library", category: "課文", tag: "段考相關文件", title: "英文科段考", desc: "集中切換各次段考的電子講義與聽力教材，並可另開原始頁面。", filename: "library-midterm.html", themeColor: "#0f766e", newTab: true },
 
   { id: "vocab_all_new", category: "單字", tag: "單字講義", title: "單字學習講義", desc: "單頁切換七、八、九年級的單字聽力、配對與拼寫，支援注音、手寫，以及本頁與本冊（學生／注音／教師版）列印", filename: "vocab-new.html", themeColor: "#f59e0b" },
 
