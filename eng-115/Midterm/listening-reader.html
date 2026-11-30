@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>聽力報讀｜115-1 第二次段考</title>
+  <title>聽力測驗系統</title>
   <link rel="stylesheet" href="../../shared/css/fonts.css">
   <style>
     :root { --primary:#1e40af; --accent:#dc2626; --ans-bg:#fee2e2; --ans-bd:#fca5a5; --border:#cbd5e1; --text:#1e293b; }
@@ -39,11 +39,8 @@
     .progress .big { font-size:4.2rem; font-weight:700; color:var(--primary); line-height:1.1; }
     .progress .small { font-size:1rem; color:#64748b; font-weight:700; }
 
-    /* 選擇年級 */
-    .picker { max-width:640px; margin:60px auto; background:#fff; border:1px solid var(--border); border-radius:10px; padding:24px 28px; }
-    .picker h2 { margin:0 0 14px; font-size:1.2rem; color:var(--primary); }
-    .picker a { display:block; margin:10px 0; padding:12px 16px; border:1px solid var(--primary); border-radius:8px; color:var(--primary); font-weight:700; text-decoration:none; }
-    .picker a:hover { background:#eff6ff; }
+    /* 段考／年級下拉選單 */
+    #exam-select { max-width:100%; height:36px; border:2px solid var(--primary); border-radius:6px; background:#fff; color:var(--primary); font-family:inherit; font-weight:700; font-size:.9rem; padding:0 6px; }
     .err { max-width:640px; margin:60px auto; background:#fef2f2; border:1px solid #fca5a5; border-radius:10px; padding:18px 24px; color:#991b1b; font-weight:700; }
 
     /* 教師版（文本與解答） */
@@ -85,20 +82,13 @@
 </head>
 <body>
 <div class="wrap">
-  <div id="picker" class="picker" hidden>
-    <h2>115-1 第二次段考 英文聽力報讀</h2>
-    <p>請選擇年級：</p>
-    <a href="?data=115-1-grade1-english-exam2-listening.txt">一年級（15 題）</a>
-    <a href="?data=115-1-grade2-english-exam2-listening.txt">二年級（20 題）</a>
-    <a href="?data=115-1-grade3-english-exam2-listening.txt">三年級（20 題）</a>
-  </div>
   <div id="error" class="err" hidden></div>
 
   <div id="app" hidden>
     <div class="bar">
-      <h1 id="title">聽力報讀</h1>
+      <h1 id="title">聽力測驗系統</h1>
       <div class="row">
-        <button id="btn-back">← 上一頁</button>
+        <select id="exam-select" aria-label="選擇段考和年級"><option value="" disabled selected>請選擇段考和年級</option></select>
         <label class="field">語速 <input type="range" id="rate" min="0.4" max="0.8" step="0.05" value="0.5"><span id="rate-val">0.50x</span></label>
         <button class="primary" id="btn-play">▶ 全文播放</button>
         <button id="btn-pause" disabled>⏸ 暫停</button>
@@ -137,10 +127,35 @@
   const $ = (id) => document.getElementById(id);
   const GRADE_NAME = { "一年級": "國一", "二年級": "國二", "三年級": "國三" };
 
+  // 下拉選單清單：以後新增段考，放好文本檔後在這裡加一行（spoken 是全文播放開場念的名稱）
+  const EXAMS = [
+    { file: "115-1-grade1-english-exam2-listening.txt", name: "115-1 第二次段考", grade: "一年級", count: 15, spoken: "115學年度上學期第二次段考" },
+    { file: "115-1-grade2-english-exam2-listening.txt", name: "115-1 第二次段考", grade: "二年級", count: 20, spoken: "115學年度上學期第二次段考" },
+    { file: "115-1-grade3-english-exam2-listening.txt", name: "115-1 第二次段考", grade: "三年級", count: 20, spoken: "115學年度上學期第二次段考" }
+  ];
+
   /* ---------- 載入 TXT ---------- */
   const dataFile = new URLSearchParams(location.search).get("data");
-  if (!dataFile) { $("picker").hidden = false; return; }
-  if (!/^[A-Za-z0-9._-]+\.txt$/.test(dataFile)) { showError("檔名不正確。"); return; }
+  const info = EXAMS.find((x) => x.file === dataFile);
+  const select = $("exam-select");
+  for (const x of EXAMS) {
+    const o = document.createElement("option");
+    o.value = x.file; o.textContent = `${x.name}｜${x.grade}（${x.count} 題）`;
+    select.appendChild(o);
+  }
+  if (info) select.value = info.file;
+  // 切換時重新載入本頁：正在播放的聲音會停止，文本與解答回到預設隱藏
+  select.addEventListener("change", () => { if ("speechSynthesis" in window) speechSynthesis.cancel(); location.search = "?data=" + select.value; });
+  // 返回上一頁時，讓選單與目前內容一致
+  window.addEventListener("pageshow", () => { select.value = info ? info.file : ""; });
+  if (!dataFile) {
+    for (const id of ["rate", "btn-play", "btn-pause", "btn-stop", "btn-settings"]) $(id).disabled = true;
+    $("prog-big").textContent = "聽力測驗系統";
+    $("prog-small").textContent = "請從下拉選單選擇段考和年級";
+    $("app").hidden = false;
+    return;
+  }
+  if (!info) { $("app").hidden = false; for (const id of ["rate", "btn-play", "btn-stop", "btn-settings"]) $(id).disabled = true; showError("找不到這份文本，請從下拉選單重新選擇。"); return; }
   if (!("speechSynthesis" in window)) { showError("這個瀏覽器不支援語音朗讀，請改用 Chrome 或 Edge。"); return; }
 
   function showError(msg) { const e = $("error"); e.textContent = msg; e.hidden = false; }
@@ -179,8 +194,8 @@
   function init() {
     const grade = exam.meta["年級"] || "";
     const gname = GRADE_NAME[grade] || grade;
-    $("title").textContent = `115-1 第二次段考 英文聽力報讀｜${grade}`;
-    document.title = `聽力報讀｜115-1 第二次段考 ${grade}`;
+    $("title").textContent = `${info.name} 英文聽力測驗｜${grade}`;
+    document.title = `聽力測驗系統｜${info.name} ${grade}`;
     $("prog-small").textContent = `共 ${exam.qs.length} 題`;
     $("app").hidden = false;
     renderTeacher();
@@ -423,7 +438,7 @@
     mode = "all"; updatePauseBtn();
     if (opening) {
       progress("開始", `共 ${exam.qs.length} 題`);
-      if (!(await speak(`115學年度上學期第二次段考，${gname}英文科聽力測驗，開始。`, "zh", id))) return;
+      if (!(await speak(`${info.spoken}，${gname}英文科聽力測驗，開始。`, "zh", id))) return;
       if (!(await sleep(800, id))) return;
     }
     for (let i = startIdx; i < exam.qs.length; i++) {
@@ -468,7 +483,6 @@
     $("btn-play").addEventListener("click", playAll);
     $("btn-pause").addEventListener("click", pauseResume);
     $("btn-stop").addEventListener("click", () => stopAll("已停止"));
-    $("btn-back").addEventListener("click", () => { stopAll("待命"); location.href = location.pathname; });
     $("btn-settings").addEventListener("click", () => {
       const s = $("settings"), show = s.hidden;
       s.hidden = !show;
