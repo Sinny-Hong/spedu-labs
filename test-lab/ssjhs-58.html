@@ -33,7 +33,7 @@
     -webkit-tap-highlight-color: transparent;
   }
 
-  /* 頂部標題列（含雙模式切換與齒輪設定） */
+  /* 頂部標題列（含模式切換與列印按鈕） */
   header {
     background: linear-gradient(135deg, #1e3a8a, #1d4ed8);
     color: #fff;
@@ -95,13 +95,16 @@
     box-shadow: 0 1px 4px rgba(0,0,0,0.2);
   }
   .settings-btn {
-    width: 38px;
     height: 38px;
+    padding: 0 10px;
+    white-space: nowrap;
+    font-family: inherit;
+    font-weight: 700;
     border-radius: 10px;
     border: 1px solid rgba(255,255,255,0.28);
     background: rgba(255,255,255,0.12);
     color: #fff;
-    font-size: 1.15rem;
+    font-size: 0.9rem;
     cursor: pointer;
     display: inline-flex;
     align-items: center;
@@ -112,7 +115,7 @@
     background: rgba(255,255,255,0.28);
   }
 
-  /* 右上設定收折選單 */
+  /* 右上列印收折選單 */
   .settings-dropdown-wrap {
     position: relative;
   }
@@ -163,39 +166,6 @@
     background: var(--primary-light);
     border-color: var(--primary);
     color: var(--primary);
-  }
-  .sync-box {
-    margin-top: 8px;
-    padding-top: 8px;
-    border-top: 1px dashed var(--border);
-    font-size: 0.82rem;
-  }
-  .sync-box input {
-    width: 100%;
-    padding: 7px 9px;
-    border: 1px solid var(--border);
-    border-radius: 7px;
-    font-size: 0.84rem;
-    margin: 6px 0;
-  }
-  .sync-btn-row {
-    display: flex;
-    gap: 6px;
-  }
-  .sync-btn-row button {
-    flex: 1;
-    padding: 6px 8px;
-    border-radius: 7px;
-    border: 1px solid var(--border);
-    font-size: 0.82rem;
-    font-weight: 600;
-    cursor: pointer;
-    font-family: inherit;
-  }
-  .btn-sync-go {
-    background: var(--primary);
-    color: #fff;
-    border-color: var(--primary) !important;
   }
 
   /* 主容器與控制列 */
@@ -702,7 +672,7 @@
     margin: 0 0 5px;
   }
 
-  /* 齒輪選單內的連結 */
+  /* 列印選單內的連結 */
   a.menu-link { text-decoration: none; }
 
   /* 賽程時間頁 */
@@ -871,9 +841,8 @@
         <button class="mode-btn" id="btnModeEvent" onclick="switchMode('event')">📋 檢錄查詢</button>
       </div>
       <div class="settings-dropdown-wrap">
-        <button class="settings-btn" id="settingsBtn" title="列印與試算表同步設定" onclick="toggleSettingsMenu(event)">⚙️</button>
+        <button class="settings-btn" id="settingsBtn" title="列印與秩序冊" onclick="toggleSettingsMenu(event)">🖨️ 列印</button>
         <div class="settings-menu" id="settingsMenu" onclick="event.stopPropagation()">
-          <a class="menu-item-btn menu-link" href="https://drive.google.com/file/d/1yFLfMLgycM-Tarxo3VlfXYHGbNox6LDa/view" target="_blank" rel="noopener">📖 開啟完整大會秩序冊 (PDF)</a>
           <div class="menu-section-title">紙本列印輸出</div>
           <button class="menu-item-btn" onclick="printSingle()">
             <span id="lblPrintSingle">🖨️ 列印單班公告 (A4)</span>
@@ -883,16 +852,7 @@
             <span id="lblPrintAll">📚 列印全校29班總表</span>
             <span style="font-size:0.78rem;color:#64748b;">29頁PDF</span>
           </button>
-          <div class="sync-box">
-            <div class="menu-section-title">試算表 CSV 動態同步</div>
-            <div style="color:#475569;line-height:1.4;">貼上 Google 試算表「發布到網路 (.csv)」網址，即可自動同步最新 100M 決賽名單：</div>
-            <input type="text" id="csvUrlInput" placeholder="https://docs.google.com/spreadsheets/d/.../pub?output=csv" />
-            <div class="sync-btn-row">
-              <button class="btn-sync-go" onclick="fetchFromCsvUrl()">立即同步</button>
-              <button onclick="resetDefaultData()">恢復內建</button>
-            </div>
-            <div id="syncMsg" style="margin-top:5px;color:#0f766e;font-weight:600;"></div>
-          </div>
+          <a class="menu-item-btn menu-link" href="https://drive.google.com/file/d/1yFLfMLgycM-Tarxo3VlfXYHGbNox6LDa/view" target="_blank" rel="noopener">📖 開啟完整大會秩序冊 (PDF)</a>
         </div>
       </div>
     </div>
@@ -1029,7 +989,7 @@ function switchMode(mode) {
   document.getElementById('eventControls').style.display = mode === 'event' ? 'flex' : 'none';
   document.getElementById('checkinBar').style.display = mode === 'event' ? 'flex' : 'none';
 
-  // 更新齒輪選單中的列印文字
+  // 更新列印選單中的文字
   if (mode === 'schedule') {
     document.getElementById('lblPrintSingle').textContent = '🖨️ 列印時間表';
   } else if (mode === 'class') {
@@ -1042,7 +1002,7 @@ function switchMode(mode) {
   renderMain();
 }
 
-// 設定選單收折
+// 列印選單收折
 function toggleSettingsMenu(e) {
   e.stopPropagation();
   const menu = document.getElementById('settingsMenu');
@@ -1353,7 +1313,7 @@ function buildEventCheckinHtml(grade, baseEvent, genderMode, keyword = '') {
     `;
 
     if (isPlaceholder) {
-      html += `<div style="padding:18px;text-align:center;color:#475569;">${items[0].name}（請於 12/09 預賽結束後透過試算表同步更新）</div></div>`;
+      html += `<div style="padding:18px;text-align:center;color:#475569;">${items[0].name}（12/09 預賽結束後更新決賽名單）</div></div>`;
       return;
     }
 
@@ -1692,83 +1652,9 @@ window.addEventListener('afterprint', () => {
   document.body.classList.remove('printing-all');
 });
 
-// CSV 同步邏輯
-function parseCsvText(text) {
-  const rows = [];
-  let row = [], cell = '', inQuotes = false;
-  for (let i = 0; i < text.length; i++) {
-    const ch = text[i], next = text[i+1];
-    if (ch === '"' && inQuotes && next === '"') { cell += '"'; i++; }
-    else if (ch === '"') { inQuotes = !inQuotes; }
-    else if (ch === ',' && !inQuotes) { row.push(cell); cell = ''; }
-    else if ((ch === '\n' || ch === '\r') && !inQuotes) {
-      if (ch === '\r' && next === '\n') i++;
-      row.push(cell); rows.push(row); row = []; cell = '';
-    } else { cell += ch; }
-  }
-  if (cell.length > 0 || row.length > 0) { row.push(cell); rows.push(row); }
-  return rows;
-}
-
-async function fetchFromCsvUrl(silent = false) {
-  const url = document.getElementById('csvUrlInput').value.trim();
-  const msg = document.getElementById('syncMsg');
-  if (!url) {
-    if (!silent) msg.textContent = '請先貼上 Google 試算表發布的 CSV 網址。';
-    return;
-  }
-  try {
-    msg.textContent = '正在連線讀取最新試算表資料...';
-    const res = await fetch(url);
-    if (!res.ok) throw new Error('HTTP ' + res.status);
-    const csvText = await res.text();
-    const rows = parseCsvText(csvText);
-    const headerIdx = rows.findIndex(r => r.includes('年級') && r.includes('班級'));
-    if (headerIdx === -1) throw new Error('找不到「年級、班級」標題列');
-    const parsed = [];
-    for (let i = headerIdx + 1; i < rows.length; i++) {
-      const r = rows[i];
-      if (!r[0] || !r[1]) continue;
-      parsed.push({
-        id: 'sync_' + i,
-        grade: r[0].trim(),
-        classId: r[1].trim(),
-        category: (r[2] || '').trim(),
-        event: (r[3] || '').trim(),
-        time: (r[4] || '').trim(),
-        group: (r[5] || '').trim(),
-        lane: (r[6] || '').trim(),
-        bib: (r[7] || '').trim(),
-        name: (r[8] || '').trim(),
-        note: (r[9] || '').trim()
-      });
-    }
-    if (parsed.length === 0) throw new Error('讀取到的資料筆數為 0');
-    allRecords = parsed;
-    localStorage.setItem('ssjhs58_csv_url', url);
-    msg.textContent = `✅ 已同步最新資料（${parsed.length} 筆）`;
-    renderMain();
-  } catch (err) {
-    msg.textContent = '❌ 同步失敗：' + err.message;
-  }
-}
-
-function resetDefaultData() {
-  localStorage.removeItem('ssjhs58_csv_url');
-  document.getElementById('csvUrlInput').value = '';
-  allRecords = hydrate(EMBEDDED_DATA);
-  document.getElementById('syncMsg').textContent = '已恢復使用內建檢錄資料（1,020筆）。';
-  renderMain();
-}
-
 // 初始化
 populateClassSelect();
 renderMain();
-const savedUrl = localStorage.getItem('ssjhs58_csv_url');
-if (savedUrl) {
-  document.getElementById('csvUrlInput').value = savedUrl;
-  fetchFromCsvUrl(true);
-}
 </script>
 </body>
 </html>
