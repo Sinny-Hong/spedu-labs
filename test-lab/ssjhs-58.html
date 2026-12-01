@@ -741,14 +741,13 @@
   }
 
   /* 平行活動卡片與影片浮動視窗 */
-  .act-group { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 6px 0; break-inside: avoid; }
+  .act-group { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin: 6px 0; break-inside: avoid; }
   .act-card { border: 2px solid #f59e0b; background: #fffbeb; border-radius: 10px; padding: 8px 10px; display: flex; gap: 8px; align-items: center; min-width: 0; }
-  .act-wide { grid-column: 1 / -1; }
   .act-icon { font-size: 1.9rem; line-height: 1; }
   .act-name { font-weight: 800; }
   .act-info { font-size: 0.86rem; }
-  .act-promo { grid-column: 1 / -1; flex-direction: column; align-items: stretch; width: 100%; max-width: 520px; justify-self: center; font: inherit; color: inherit; text-align: left; cursor: pointer; }
-  .act-thumb { position: relative; display: block; }
+  .act-promo { flex-direction: column; align-items: stretch; width: 100%; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+  .act-thumb { position: relative; display: block; width: 100%; max-width: 500px; margin: 0 auto; }
   .act-thumb img { display: block; width: 100%; height: auto; aspect-ratio: 2 / 1; border-radius: 6px; }
   .act-play { position: absolute; left: 2px; bottom: 2px; width: 40px; height: 40px; border-radius: 50%; background: rgba(0,0,0,0.68); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; padding-left: 3px; }
   .video-modal { display: none; position: fixed; inset: 0; z-index: 1000; background: rgba(0,0,0,0.78); align-items: center; justify-content: center; padding: 8px; }
@@ -770,7 +769,9 @@
     .act-card { border: 1px solid #444; border-radius: 0; background: #fff; padding: 2px 5px; gap: 4px; }
     .act-icon { font-size: 13pt; }
     .act-info { font-size: 7.8pt; line-height: 1.25; }
-    .act-promo { max-width: 62mm; }
+    .act-thumb { max-width: 58mm; }
+    .act-card:not(.act-promo) > div { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 6px; }
+    .act-card .act-info { display: flex; flex-wrap: wrap; column-gap: 6px; }
     .act-thumb img { border-radius: 0; }
   }
 
@@ -814,6 +815,31 @@
     .staff-card .hit { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     .staff-duty-btn { display: none !important; }
     .staff-duty { display: block; padding: 2px 4px 3px 16px; font-size: 7.6pt; border-top: 1px dashed #999; }
+  }
+
+  /* 檢錄單紙本版（僅批次列印區使用） */
+  @media print {
+    .ck-head { font-size: 12.5pt; font-weight: 800; margin-bottom: 5px; }
+    .ck-sec { break-inside: avoid; margin-bottom: 7px; }
+    .ck-sec.ck-alone { break-before: page; break-after: page; }
+    .ck-sec:last-child { break-after: auto; }
+    table.ck-outer { border-collapse: collapse; table-layout: fixed; }
+    .ck-outer > thead > tr > th { border: 0 !important; border-bottom: 1.6px solid #000 !important; background: #fff !important; padding: 2px 0 !important; text-align: left; }
+    .ck-title { display: flex; justify-content: space-between; gap: 8px; font-size: 10.5pt; }
+    .ck-title span:last-child { font-size: 8.2pt; font-weight: 400; text-align: right; }
+    .ck-note { font-size: 8pt; font-weight: 400; }
+    .ck-outer > tbody > tr > td { width: 50%; border: 0 !important; padding: 3px 0 0 !important; vertical-align: top; }
+    .ck-outer > tbody > tr > td:first-child { padding-right: 5px !important; }
+    .ck-sub { font-size: 9pt; font-weight: 800; margin-bottom: 1px; }
+    table.ck-list { border-collapse: collapse; font-size: 8.6pt; line-height: 1.15; }
+    table.ck-list th, table.ck-list td { border: 0.6px solid #666 !important; padding: 1.2px 3px !important; text-align: left; }
+    .ck-list .ck-pos { width: 13%; text-align: center; }
+    .ck-list .ck-box { width: 11%; text-align: center; }
+    .ck-list .ck-team td { font-weight: 800; background: #e5e7eb !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .ck-list .ck-bib { width: 18%; }
+    .ck-relay td { white-space: nowrap; }
+    .ck-list small { font-size: 7.2pt; margin-left: 2px; }
+    .ck-wait { border: 0.6px solid #666; padding: 5px; font-size: 8.6pt; }
   }
 
   /* 批次列印容器 */
@@ -919,18 +945,32 @@
       <div class="settings-dropdown-wrap">
         <button class="settings-btn" id="settingsBtn" title="列印與秩序冊" onclick="toggleSettingsMenu(event)">🖨️ 列印</button>
         <div class="settings-menu" id="settingsMenu" onclick="event.stopPropagation()">
-          <div class="menu-section-title">紙本列印輸出</div>
+          <div class="menu-section-title">列印</div>
+          <button class="menu-item-btn" onclick="printBatch('schedule')">
+            <span>🗓️ 時間表</span>
+          </button>
           <button class="menu-item-btn" onclick="printSingle()">
-            <span id="lblPrintSingle">🖨️ 列印單班公告 (A4)</span>
-            <span style="font-size:0.78rem;color:#64748b;">1頁</span>
+            <span>🖨️ 目前頁面</span>
           </button>
-          <button class="menu-item-btn" id="btnPrintAll" onclick="printAll()">
-            <span id="lblPrintAll">📚 列印全校29班總表</span>
-            <span style="font-size:0.78rem;color:#64748b;">29頁PDF</span>
+          <button class="menu-item-btn" onclick="printBatch('classes')">
+            <span>📚 全校班級名單</span>
           </button>
-          <a class="menu-item-btn menu-link" href="https://drive.google.com/file/d/1yFLfMLgycM-Tarxo3VlfXYHGbNox6LDa/view" target="_blank" rel="noopener">📖 開啟完整大會秩序冊 (PDF)</a>
+          <button class="menu-item-btn" onclick="printBatch('七年級')">
+            <span>📋 七年級檢錄單</span>
+          </button>
+          <button class="menu-item-btn" onclick="printBatch('八年級')">
+            <span>📋 八年級檢錄單</span>
+          </button>
+          <button class="menu-item-btn" onclick="printBatch('九年級')">
+            <span>📋 九年級檢錄單</span>
+          </button>
+          <button class="menu-item-btn" onclick="printBatch('staff')">
+            <span>👥 工作人員職掌</span>
+            <span style="font-size:0.78rem;color:#64748b;">2頁</span>
+          </button>
           <div class="menu-section-title">查詢</div>
-          <button class="menu-item-btn" onclick="openStaff()">👥 工作人員查詢</button>
+          <a class="menu-item-btn menu-link" href="https://drive.google.com/file/d/1yFLfMLgycM-Tarxo3VlfXYHGbNox6LDa/view" target="_blank" rel="noopener">📖 秩序冊 (PDF)</a>
+          <button class="menu-item-btn" onclick="openStaff()">👥 工作人員職掌</button>
         </div>
       </div>
     </div>
@@ -1071,25 +1111,12 @@ function switchMode(mode) {
   currentMode = mode;
   document.getElementById('btnModeSchedule').classList.toggle('active', mode === 'schedule');
   document.getElementById('controlPanel').style.display = mode === 'schedule' || mode === 'staff' ? 'none' : 'block';
-  document.getElementById('btnPrintAll').style.display = mode === 'schedule' || mode === 'staff' ? 'none' : 'flex';
   document.getElementById('btnModeClass').classList.toggle('active', mode === 'class');
   document.getElementById('btnModeEvent').classList.toggle('active', mode === 'event');
   document.getElementById('classControls').style.display = mode === 'class' ? 'flex' : 'none';
   document.getElementById('eventControls').style.display = mode === 'event' ? 'flex' : 'none';
   document.getElementById('checkinBar').style.display = mode === 'event' ? 'flex' : 'none';
 
-  // 更新列印選單中的文字
-  if (mode === 'schedule') {
-    document.getElementById('lblPrintSingle').textContent = '🖨️ 列印時間表';
-  } else if (mode === 'staff') {
-    document.getElementById('lblPrintSingle').textContent = '🖨️ 列印目前工作人員表';
-  } else if (mode === 'class') {
-    document.getElementById('lblPrintSingle').textContent = '🖨️ 列印本班公告 (A4)';
-    document.getElementById('lblPrintAll').textContent = '📚 列印全校29班總表';
-  } else {
-    document.getElementById('lblPrintSingle').textContent = '🖨️ 列印目前檢錄單';
-    document.getElementById('lblPrintAll').textContent = '📚 列印該年級全部項目';
-  }
   renderMain();
 }
 
@@ -1674,7 +1701,7 @@ function buildActivitiesHtml(keys) {
         ${info}
         <span class="act-thumb"><img src="${a.image}" alt="${a.name}海報"><span class="act-play" aria-hidden="true">▶</span></span>
       </button>` : `
-      <div class="act-card${keys.length === 2 && keys.includes('spedu') ? ' act-wide' : ''}">
+      <div class="act-card">
         <span class="act-icon" aria-hidden="true">${a.icon}</span>
         <div><div class="act-name">${a.name}</div>${info}</div>
       </div>`;
@@ -1746,7 +1773,7 @@ const STAFF_CARDS = {
   day: [
     {"tag":"現場資訊","name":"競賽播報","leads":["包雅瑭","古馨妤"],"rows":[{"label":"兩天","staff":["體育班學生支援"]}],"duties":["負責兩天田徑賽、趣味競賽及成績現場廣播播報。"]},
     {"tag":"現場資訊","name":"校慶拍攝","leads":["趙天宏"],"rows":[{"label":"兩天","staff":["蘇羿甄（競賽）","陳冠廷（競賽）","黃士峰（田賽）","郭子維（田賽）"]}],"duties":["競賽組（蘇羿甄、陳冠廷）、田賽組（黃士峰、郭子維）進行兩天賽事與活動紀錄拍攝。"]},
-    {"tag":"田賽","name":"跳遠","leads":["洪欣怡"],"rows":[{"label":"週四　上午","staff":["許杏凰","洪羽晶"]},{"label":"週五　上午","staff":["林青諭","黃雅茹"]}],"duties":["負責跳遠場地丈量、試跳判決與成績紀錄。"]},
+    {"tag":"田賽","name":"跳遠","leads":["洪欣怡"],"rows":[{"label":"週四　上午","staff":["林青諭","黃雅茹"]},{"label":"週五　上午","staff":["許杏凰","洪羽晶"]}],"duties":["負責跳遠場地丈量、試跳判決與成績紀錄。"]},
     {"tag":"田賽","name":"鉛球","leads":["楊多義"],"rows":[{"label":"週四　上午／下午","staff":["陳秋錡（上午）","王雅締（上午）","陳盈秀（上午）","陳泰銨（下午）","王關豪（下午）"]},{"label":"週五","staff":[]}],"duties":["第一天（週四）上、下午鉛球決賽丈量與判決；第二天無賽程安排。"]},
     {"tag":"徑賽","name":"檢錄","leads":["黃薇如"],"rows":[{"label":"週四　07:50 到位","staff":["王柏鈞","黃俊祥"]},{"label":"週五　09:50 到位","staff":["黃興","沈子皓"]}],"duties":["第一天 07:50 到位、第二天 09:50 到位，核對選手身分與號碼衣並帶隊入場。"]},
     {"tag":"徑賽","name":"發令","leads":["王柔諠"],"rows":[{"label":"兩天","staff":["體育班學生支援"]}],"duties":["負責各徑賽與接力項目起跑發令作業。"]},
@@ -1890,28 +1917,133 @@ function renderMain() {
   }
 }
 
-// 列印功能（同時支援班級模式與檢錄模式）
-function printSingle() {
+// 列印功能（各分頁共用同一組選項）
+const EVENT_LIST = ['100公尺預賽','100公尺決賽','200公尺','400公尺','800公尺','1500公尺','跳遠','鉛球','4×100公尺接力'];
+const GENDER_TITLE = { '國男組': '男子組', '國女組': '女子組' };
+
+// 檢錄單紙本版：取得單一性別的名單，依組別分組（不分組項目視為一組）
+function checkinPrintData(grade, ev, gen, kw) {
+  let items = allRecords.filter(r => r.grade === grade && matchEventName(r.event, ev) && r.event.includes(gen));
+  const placeholder = items.length === 1 && items[0].note === '未定';
+  const time = items.length ? (items[0].time || '時間待公告') : '';
+  const notes = [...new Set(items.map(r => r.note).filter(n => n && n.includes('晉級')))];
+  if (kw && !placeholder) items = items.filter(r => r.classId.includes(kw) || r.name.includes(kw) || r.bib.includes(kw));
+  const isRelay = ev === '4×100公尺接力';
+  const isHeat = isRelay || ['100公尺預賽','100公尺決賽','200公尺','400公尺'].includes(ev);
+  items.sort((a, b) => isHeat
+    ? (heatRank(a.group) - heatRank(b.group)) || (extractNum(a.lane) - extractNum(b.lane)) || a.classId.localeCompare(b.classId)
+    : extractNum(a.group) - extractNum(b.group));
+  const groups = new Map();
+  items.forEach(r => {
+    const key = isHeat ? (r.group || '未分組') : '';
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(r);
+  });
+  return { gen, items, placeholder, time, notes, isRelay, isHeat, groups: [...groups] };
+}
+
+function checkinTableHtml(d, rows) {
+  const box = r => checkedMap[getRecordUid(r)] ? '☑' : '□';
+  const posTitle = d.isHeat ? '道次' : (rows.some(r => (r.group || '').startsWith('號碼衣')) ? '號碼衣' : '順序');
+  let body = '';
+  let team = '';
+  rows.forEach(r => {
+    if (d.isRelay && r.classId !== team) {
+      team = r.classId;
+      body += `<tr class="ck-team"><td colspan="4">${r.lane ? '第 ' + r.lane + ' 道' : '道次待排'}　${r.classId} 班代表隊</td></tr>`;
+    }
+    const pos = d.isHeat ? (r.lane || '待排') : (r.group || '—').replace(/^(號碼衣|順序)\s*/, '');
+    const note = r.note && !r.note.includes('晉級') ? `<small>（${r.note}）</small>` : '';
+    body += `<tr>${d.isRelay ? `<td colspan="2" class="ck-bib">${r.bib}</td>` : `<td class="ck-pos">${pos}</td><td>${r.classId}　${r.bib}</td>`}<td>${r.name}${note}</td><td class="ck-box">${box(r)}</td></tr>`;
+  });
+  const head = d.isRelay ? '<th colspan="2" class="ck-bib">號碼</th>' : `<th class="ck-pos">${posTitle}</th><th>班級　號碼</th>`;
+  return `<table class="ck-list${d.isRelay ? ' ck-relay' : ''}"><thead><tr>${head}<th>姓名</th><th class="ck-box">點名</th></tr></thead><tbody>${body}</tbody></table>`;
+}
+
+// 一場比賽一個外層表格：跨頁時標題列自動重印，每一列（左右兩格）不拆開
+function checkinSectionHtml(title, time, notes, cells, cls) {
+  let trs = '';
+  for (let i = 0; i < cells.length; i += 2) trs += `<tr><td>${cells[i]}</td><td>${cells[i + 1] || ''}</td></tr>`;
+  return `<section class="ck-sec${cls}"><table class="ck-outer"><thead><tr><th colspan="2"><div class="ck-title"><span>${title}</span><span>⏰ ${time}</span></div>${notes.map(n => `<div class="ck-note">※ ${n}</div>`).join('')}</th></tr></thead><tbody>${trs}</tbody></table></section>`;
+}
+
+function buildCheckinPrintHtml(grade, events, genderMode = 'MIX', kw = '') {
+  const genders = genderMode === 'MIX' ? ['國男組', '國女組'] : [genderMode];
+  const sections = [];
+  events.forEach(ev => {
+    const data = genders.map(g => checkinPrintData(grade, ev, g, kw)).filter(d => d.items.length);
+    if (!data.length) return;
+    const cell = (d, label, rows) => `<div class="ck-sub">${label}</div>` + (d.placeholder
+      ? `<div class="ck-wait">${rows[0].name}（12/09 預賽結束後更新決賽名單）</div>`
+      : checkinTableHtml(d, rows));
+    const grouped = data.some(d => d.isRelay || d.groups.length > 1) || (ev !== '100公尺決賽' && data[0].isHeat);
+    if (grouped) {
+      // 分組項目：第1組在左、第2組在右；女子組單獨成頁
+      data.forEach(d => sections.push(checkinSectionHtml(
+        `${grade} ${ev}｜${GENDER_TITLE[d.gen]}`, d.time, d.notes,
+        d.groups.map(([name, rows]) => cell(d, `${name}（${d.isRelay ? new Set(rows.map(r => r.classId)).size + ' 隊' : rows.length + ' 人'}）`, rows)),
+        d.gen === '國女組' && data.length > 1 ? ' ck-alone' : ''
+      )));
+    } else {
+      // 不分組項目：左男右女
+      sections.push(checkinSectionHtml(
+        `${grade} ${ev}`, data[0].time,
+        data.flatMap(d => d.notes.map(n => `${GENDER_TITLE[d.gen]}：${n}`)),
+        genders.map(g => {
+          const d = data.find(x => x.gen === g);
+          return d ? cell(d, `${GENDER_TITLE[g]}（${d.placeholder ? '名單未定' : d.items.length + ' 人'}）`, d.items) : '';
+        }), ''
+      ));
+    }
+  });
+  const head = `<div class="ck-head">臺南市立新市國中 第58屆校慶運動會｜${grade}檢錄點名單</div>`;
+  return sections.length ? head + sections.join('') : head + '<p>目前篩選條件沒有名單。</p>';
+}
+
+function buildAllStaffPages() {
+  const saved = [staffTab, staffTeacher];
+  staffTeacher = '';
+  const pages = ['day', 'pre'].map(k => { staffTab = k; return buildStaffHtml(); });
+  [staffTab, staffTeacher] = saved;
+  return pages;
+}
+
+function buildFullScheduleHtml() {
+  const saved = scheduleDay;
+  scheduleDay = 'all';
+  const html = buildScheduleHtml();
+  scheduleDay = saved;
+  return html;
+}
+
+function startPrint(pages) {
+  document.getElementById('batchPrintArea').innerHTML = pages.map(h => `<div class="batch-page">${h}</div>`).join('');
+  document.body.classList.add('printing-all');
+  window.print();
+}
+
+function closePrintMenu() {
   document.getElementById('settingsMenu').classList.remove('open');
+  document.getElementById('settingsBtn').classList.remove('active');
+}
+
+function printSingle() {
+  closePrintMenu();
+  if (currentMode === 'event') {
+    startPrint([buildCheckinPrintHtml(eventGrade, [document.getElementById('eventSelect').value], currentGender,
+      document.getElementById('eventSearchInput').value.trim())]);
+    return;
+  }
   document.body.classList.remove('printing-all');
   window.print();
 }
 
-function printAll() {
-  document.getElementById('settingsMenu').classList.remove('open');
-  const batchArea = document.getElementById('batchPrintArea');
-  if (currentMode === 'class') {
-    batchArea.innerHTML = ALL_CLASSES.map(cls =>
-      `<div class="batch-page">${buildClassReportHtml(cls, '')}</div>`
-    ).join('');
-  } else {
-    const eventList = ['100公尺預賽','100公尺決賽','200公尺','400公尺','800公尺','1500公尺','跳遠','鉛球','4×100公尺接力'];
-    batchArea.innerHTML = eventList.map(ev =>
-      `<div class="batch-page">${buildEventCheckinHtml(eventGrade, ev, 'MIX', '')}</div>`
-    ).join('');
-  }
-  document.body.classList.add('printing-all');
-  window.print();
+function printBatch(type) {
+  closePrintMenu();
+  if (type === 'schedule') startPrint([buildFullScheduleHtml()]);
+  else if (type === 'classes') startPrint(ALL_CLASSES.map(c => buildClassReportHtml(c, '')));
+  else if (type === 'staff') startPrint(buildAllStaffPages());
+  else startPrint([buildCheckinPrintHtml(type, EVENT_LIST)]);
 }
 
 window.addEventListener('afterprint', () => {
