@@ -52,6 +52,22 @@
     align-items: center;
     gap: 10px;
   }
+  .brand-area {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .brand-logo {
+    height: 52px;
+    width: auto;
+    flex-shrink: 0;
+    border-radius: 10px;
+    background: #fdfbf5;
+    display: block;
+  }
+  @media screen and (max-width: 640px) {
+    .brand-logo { height: 44px; }
+  }
   .brand-area h1 {
     margin: 0;
     font-size: 1.15rem;
@@ -144,6 +160,17 @@
     margin: 4px 0 6px;
     text-transform: uppercase;
     letter-spacing: 0.04em;
+  }
+  .print-warn {
+    background: #fef2f2;
+    border: 1.5px solid #dc2626;
+    color: #b91c1c;
+    font-size: 0.86rem;
+    font-weight: 800;
+    line-height: 1.4;
+    border-radius: 8px;
+    padding: 7px 10px;
+    margin: 0 0 8px;
   }
   .menu-item-btn {
     width: 100%;
@@ -978,8 +1005,11 @@
 <header>
   <div class="header-inner">
     <div class="brand-area">
-      <h1>新市國中 第58屆校慶運動會</h1>
-      <p>班級公告查詢 ＆ 現場檢錄點名系統（1,020筆）</p>
+      <img class="brand-logo" src="assets/ssjhs-logo.jpg" alt="新市國中校慶 LOGO">
+      <div>
+        <h1>新市國中 第58屆校慶運動會</h1>
+        <p>班級公告查詢 ＆ 現場檢錄點名系統（1,020筆）</p>
+      </div>
     </div>
     <div class="header-actions">
       <div class="mode-switch">
@@ -991,20 +1021,21 @@
         <button class="settings-btn" id="settingsBtn" title="列印與秩序冊" onclick="toggleSettingsMenu(event)">🖨️ 列印</button>
         <div class="settings-menu" id="settingsMenu" onclick="event.stopPropagation()">
           <div class="menu-section-title">列印</div>
-          <button class="menu-item-btn" onclick="printBatch('schedule')">
-            <span>🗓️ 時間表</span>
-          </button>
+          <div class="print-warn">⚠️ 請使用瀏覽器開啟網頁才能正常列印</div>
           <button class="menu-item-btn" onclick="printSingle()">
             <span>🖨️ 目前頁面</span>
           </button>
+          <button class="menu-item-btn" onclick="printBatch('schedule')">
+            <span>🗓️ 校慶賽程及活動時間表</span>
+          </button>
           <button class="menu-item-btn" onclick="printBatch('classes')">
-            <span>📚 全校班級名單</span>
+            <span>📚 各班參賽選手名單</span>
           </button>
           <button class="menu-item-btn" onclick="printBatch('crossGrade')">
-            <span>📑 依項目印全年級檢錄</span>
+            <span>📑 競賽項目檢錄表</span>
           </button>
           <button class="menu-item-btn" onclick="printBatch('staff')">
-            <span>👥 工作人員職掌</span>
+            <span>👥 工作職掌表</span>
             <span style="font-size:0.78rem;color:#64748b;">2頁</span>
           </button>
           <div class="menu-section-title">查詢</div>
@@ -1931,7 +1962,7 @@ function staffPrintTableHtml(cards, isDay) {
 }
 
 function buildStaffHtml() {
-  const titles = { day: '當日執勤總表', pre: '事前工作小組' };
+  const titles = { day: '當日值勤任務', pre: '事前工作小組' };
   const options = ['pre', 'day'].map(k => `<optgroup label="${k === 'pre' ? '事前工作小組' : '當日工作人員（兩天執勤）'}">${
     STAFF_TEACHERS[k].map(n => `<option value="${k}|${n}"${staffTeacher === n && staffTab === k ? ' selected' : ''}>${n}</option>`).join('')}</optgroup>`).join('');
   const tabs = `<div class="staff-controls no-print">
@@ -1953,7 +1984,7 @@ function buildStaffHtml() {
   return tabs + `
     <div class="report-header">
       <div>
-        <h2 class="report-title">第58屆校慶運動會｜工作人員${staffTeacher ? '・' + staffTeacher + ' 老師' : ''}</h2>
+        <h2 class="report-title">第58屆校慶運動會｜工作職掌表${staffTeacher ? '・' + staffTeacher + ' 老師' : '－' + titles[staffTab]}</h2>
         <div class="report-sub">12/10（四）～12/11（五）</div>
       </div>
     </div>` + sections;
@@ -2131,7 +2162,7 @@ function buildCheckinPrintHtml(grade, events, genderMode = 'MIX', kw = '') {
 function buildAllStaffPages() {
   const saved = [staffTab, staffTeacher];
   staffTeacher = '';
-  const pages = ['day', 'pre'].map(k => { staffTab = k; return buildStaffHtml(); });
+  const pages = ['pre', 'day'].map(k => { staffTab = k; return buildStaffHtml(); });
   [staffTab, staffTeacher] = saved;
   return pages;
 }

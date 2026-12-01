@@ -1,0 +1,2195 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>臺南市立新市國中 第58屆校慶運動會｜班級＆檢錄雙模式查詢系統</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --primary: #1e40af;
+    --primary-dark: #1e3a8a;
+    --primary-light: #eff6ff;
+    --teal: #0f766e;
+    --teal-light: #f0fdfa;
+    --amber: #b45309;
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --border: #cbd5e1;
+    --text: #0f172a;
+    --muted: #475569;
+    --checked-bg: #dcfce7;
+    --checked-border: #22c55e;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Lexend', 'Noto Sans TC', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* 頂部標題列（含模式切換與列印按鈕） */
+  header {
+    background: linear-gradient(135deg, #1e3a8a, #1d4ed8);
+    color: #fff;
+    padding: 12px 16px;
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    box-shadow: 0 2px 10px rgba(15,23,42,0.18);
+  }
+  .header-inner {
+    max-width: 1080px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+  .brand-area h1 {
+    margin: 0;
+    font-size: 1.15rem;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+  }
+  .brand-area p {
+    margin: 2px 0 0;
+    font-size: 0.78rem;
+    opacity: 0.88;
+  }
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-left: auto;
+  }
+  .mode-switch {
+    display: inline-flex;
+    background: rgba(15, 23, 42, 0.35);
+    padding: 3px;
+    border-radius: 10px;
+    border: 1px solid rgba(255,255,255,0.2);
+  }
+  .mode-btn {
+    border: none;
+    background: transparent;
+    color: rgba(255,255,255,0.85);
+    padding: 7px 13px;
+    border-radius: 7px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+  .mode-btn.active {
+    background: #fff;
+    color: var(--primary-dark);
+    box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+  }
+  .settings-btn {
+    height: 38px;
+    padding: 0 10px;
+    white-space: nowrap;
+    font-family: inherit;
+    font-weight: 700;
+    border-radius: 10px;
+    border: 1px solid rgba(255,255,255,0.28);
+    background: rgba(255,255,255,0.12);
+    color: #fff;
+    font-size: 0.9rem;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.15s;
+  }
+  .settings-btn:hover, .settings-btn.active {
+    background: rgba(255,255,255,0.28);
+  }
+
+  /* 右上列印收折選單 */
+  .settings-dropdown-wrap {
+    position: relative;
+  }
+  .settings-menu {
+    display: none;
+    position: absolute;
+    right: 0;
+    top: calc(100% + 8px);
+    width: 320px;
+    max-width: calc(100vw - 24px);
+    background: #fff;
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+    box-shadow: 0 10px 25px rgba(15,23,42,0.2);
+    z-index: 60;
+  }
+  .settings-menu.open {
+    display: block;
+  }
+  .menu-section-title {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--muted);
+    margin: 4px 0 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .menu-item-btn {
+    width: 100%;
+    text-align: left;
+    padding: 9px 12px;
+    margin-bottom: 6px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: #f8fafc;
+    color: var(--text);
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .menu-item-btn:hover {
+    background: var(--primary-light);
+    border-color: var(--primary);
+    color: var(--primary);
+  }
+
+  /* 主容器與控制列 */
+  .container {
+    max-width: 1080px;
+    margin: 14px auto 40px;
+    padding: 0 12px;
+  }
+  .control-panel {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 14px;
+    margin-bottom: 12px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  }
+  .control-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+  .pill-group {
+    display: inline-flex;
+    background: #f1f5f9;
+    padding: 3px;
+    border-radius: 9px;
+    border: 1px solid var(--border);
+    gap: 2px;
+  }
+  .pill-btn {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    padding: 7px 13px;
+    border-radius: 7px;
+    font-size: 0.92rem;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+  .pill-btn:hover {
+    color: var(--text);
+  }
+  .pill-btn.active {
+    background: var(--primary);
+    color: #fff;
+    box-shadow: 0 1px 3px rgba(30,64,175,0.25);
+  }
+  .pill-btn.gender-active {
+    background: var(--teal);
+    color: #fff;
+  }
+  select.ctrl-select, input.ctrl-input {
+    padding: 8px 12px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    font-size: 0.94rem;
+    font-weight: 600;
+    font-family: inherit;
+    background: #fff;
+    color: var(--text);
+    min-height: 40px;
+  }
+  select.ctrl-select {
+    min-width: 165px;
+  }
+  input.ctrl-input {
+    flex: 1;
+    min-width: 170px;
+    font-weight: 400;
+  }
+  select.ctrl-select:focus, input.ctrl-input:focus {
+    outline: 2px solid var(--accent);
+    border-color: transparent;
+  }
+
+  /* 現場點名統計條（檢錄模式專用） */
+  .checkin-bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    background: #ecfdf5;
+    border: 1px solid #6ee7b7;
+    border-radius: 10px;
+    padding: 9px 14px;
+    margin-bottom: 12px;
+  }
+  .checkin-stats {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: #065f46;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .checkin-pill {
+    background: #fff;
+    border: 1px solid #34d399;
+    padding: 2px 10px;
+    border-radius: 999px;
+    font-size: 0.88rem;
+  }
+  .btn-reset-check {
+    padding: 5px 11px;
+    border-radius: 7px;
+    border: 1px solid #10b981;
+    background: #fff;
+    color: #065f46;
+    font-size: 0.84rem;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .btn-reset-check:hover {
+    background: #d1fae5;
+  }
+
+  /* 主內容面板 */
+  .panel {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  }
+  .report-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    border-bottom: 2px solid var(--text);
+    padding-bottom: 7px;
+    margin-bottom: 12px;
+    gap: 6px;
+  }
+  .report-title {
+    font-size: 1.24rem;
+    font-weight: 700;
+    margin: 0;
+  }
+  .report-sub {
+    font-size: 0.84rem;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  .report-meta {
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+
+  /* ==========================================
+     班級模式表格樣式
+     ========================================== */
+  .day-section {
+    margin-bottom: 14px;
+  }
+  .day-title {
+    background: #e2e8f0;
+    padding: 5px 11px;
+    font-weight: 700;
+    font-size: 0.96rem;
+    border-radius: 6px;
+    margin: 0 0 6px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.93rem;
+    table-layout: fixed;
+  }
+  th, td {
+    border: 1px solid #cbd5e1;
+    padding: 6px 8px;
+    text-align: left;
+    vertical-align: middle;
+    word-wrap: break-word;
+  }
+  th {
+    background: #f1f5f9;
+    font-weight: 700;
+  }
+  .col-time { width: 17%; }
+  .col-cat { width: 8%; text-align: center; }
+  .col-event { width: 22%; }
+  .col-athletes { width: 53%; }
+  .time-main { font-weight: 700; font-size: 0.95rem; white-space: nowrap; }
+  .time-sub { display: inline-block; font-size: 0.78rem; color: #475569; margin-left: 4px; }
+  .tag-cat {
+    display: inline-block;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .cat-pre { background: #f3e8ff; color: #6b21a8; }
+  .cat-field { background: #fef3c7; color: #92400e; }
+  .cat-track { background: #dbeafe; color: #1e40af; }
+  .cat-relay { background: #dcfce7; color: #166534; }
+  .relay-badge {
+    display: inline-block;
+    background: #f1f5f9;
+    border: 1px solid #94a3b8;
+    border-radius: 4px;
+    padding: 1px 6px;
+    font-size: 0.82rem;
+    font-weight: 700;
+  }
+  .athlete-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 8px;
+    align-items: center;
+  }
+  .athlete-item {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 3px;
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 5px;
+    padding: 2px 7px;
+    font-size: 0.88rem;
+    white-space: nowrap;
+  }
+  .athlete-item b { color: var(--primary); }
+  .athlete-pos { font-size: 0.78rem; color: #475569; }
+
+  /* ==========================================
+     檢錄模式（單一項目全年級・手機響應式檢錄卡）
+     ========================================== */
+  .event-group-block {
+    margin-bottom: 18px;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .event-group-header {
+    background: #1e293b;
+    color: #fff;
+    padding: 8px 12px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.95rem;
+    font-weight: 700;
+  }
+  .event-group-sub {
+    font-size: 0.82rem;
+    font-weight: 500;
+    color: #cbd5e1;
+  }
+  .heat-header {
+    background: #e2e8f0;
+    color: #0f172a;
+    padding: 5px 12px;
+    font-weight: 700;
+    font-size: 0.9rem;
+    border-top: 1px solid #cbd5e1;
+    border-bottom: 1px solid #cbd5e1;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .roster-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 12px;
+    border-bottom: 1px solid #e2e8f0;
+    background: #fff;
+    transition: background 0.12s;
+  }
+  .roster-row:last-child {
+    border-bottom: none;
+  }
+  .roster-row.checked {
+    background: var(--checked-bg);
+  }
+  .roster-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    flex: 1;
+  }
+  .pos-badge {
+    min-width: 68px;
+    padding: 5px 8px;
+    border-radius: 8px;
+    background: var(--primary-light);
+    color: var(--primary-dark);
+    border: 1px solid #bfdbfe;
+    font-weight: 700;
+    font-size: 0.88rem;
+    text-align: center;
+    white-space: nowrap;
+  }
+  .pos-badge.jersey {
+    background: #fef3c7;
+    color: #92400e;
+    border-color: #fde68a;
+  }
+  .athlete-main {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 8px;
+  }
+  .class-tag {
+    background: #334155;
+    color: #fff;
+    font-size: 0.8rem;
+    font-weight: 700;
+    padding: 1px 7px;
+    border-radius: 5px;
+  }
+  .bib-text {
+    font-weight: 700;
+    color: var(--primary);
+    font-size: 0.95rem;
+  }
+  .name-text {
+    font-weight: 700;
+    font-size: 1.05rem;
+    color: #0f172a;
+  }
+  .note-text {
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+
+  /* 大型現場點名核取鈕（適合手機拇指點擊） */
+  .check-btn {
+    min-width: 84px;
+    height: 40px;
+    border-radius: 9px;
+    border: 2px solid #cbd5e1;
+    background: #f8fafc;
+    color: #475569;
+    font-weight: 700;
+    font-size: 0.88rem;
+    cursor: pointer;
+    font-family: inherit;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    flex-shrink: 0;
+    transition: all 0.12s;
+  }
+  .roster-row.checked .check-btn {
+    background: #16a34a;
+    border-color: #15803d;
+    color: #fff;
+  }
+
+  /* 接力隊伍檢錄卡片（預設展開全部選手含候補與座號） */
+  .relay-team-card {
+    border-bottom: 1px solid #cbd5e1;
+    padding: 10px 12px;
+    background: #fff;
+  }
+  .relay-team-card:last-child {
+    border-bottom: none;
+  }
+  .relay-team-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+    padding-bottom: 6px;
+    border-bottom: 1px dashed #cbd5e1;
+  }
+  .relay-team-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 700;
+    font-size: 1rem;
+  }
+  .relay-members-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
+    gap: 6px;
+  }
+  .relay-member-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 6px 9px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    background: #f8fafc;
+  }
+  .relay-member-item.checked {
+    background: var(--checked-bg);
+    border-color: var(--checked-border);
+  }
+  .relay-member-info {
+    font-size: 0.9rem;
+  }
+  .relay-member-info b {
+    color: var(--primary);
+  }
+  .relay-seat {
+    display: block;
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+  .mini-check-btn {
+    padding: 5px 10px;
+    border-radius: 7px;
+    border: 1.5px solid #cbd5e1;
+    background: #fff;
+    color: #475569;
+    font-weight: 700;
+    font-size: 0.82rem;
+    cursor: pointer;
+    font-family: inherit;
+    white-space: nowrap;
+  }
+  .relay-member-item.checked .mini-check-btn {
+    background: #16a34a;
+    border-color: #15803d;
+    color: #fff;
+  }
+
+  .print-footer {
+    margin-top: 10px;
+    padding-top: 6px;
+    border-top: 1px dashed #94a3b8;
+    font-size: 0.84rem;
+    color: #475569;
+  }
+
+  /* 手機響應式微調 */
+  @media (max-width: 640px) {
+    header { padding: 10px 12px; }
+    .brand-area h1 { font-size: 1.02rem; }
+    .brand-area p { display: none; }
+    .mode-btn { padding: 6px 10px; font-size: 0.85rem; }
+    .control-row { gap: 6px; }
+    .pill-group { width: 100%; justify-content: space-between; }
+    .pill-btn { flex: 1; text-align: center; padding: 7px 6px; font-size: 0.88rem; }
+    select.ctrl-select { width: 100%; }
+    input.ctrl-input { width: 100%; }
+    .panel { padding: 12px; }
+    .relay-members-grid { grid-template-columns: 1fr; }
+    /* 手機版班級表格轉卡片感，避免窄欄擠壓 */
+    table, thead, tbody, th, td, tr { display: block; }
+    thead { display: none; }
+    tr {
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      margin-bottom: 8px;
+      padding: 6px 8px;
+      background: #fff;
+    }
+    td {
+      border: none;
+      padding: 2px 0;
+      width: 100% !important;
+      text-align: left !important;
+    }
+  }
+
+  /* 手機版班級表格分兩格：左邊賽程資訊、右邊選手（僅螢幕，不影響列印） */
+  @media screen and (max-width: 640px) {
+    tr {
+      display: grid;
+      grid-template-columns: 42% minmax(0, 1fr);
+      grid-template-rows: auto auto 1fr;
+      column-gap: 8px;
+    }
+    td.col-time, td.col-cat, td.col-event { grid-column: 1; }
+    td.col-athletes {
+      grid-column: 2;
+      grid-row: 1 / span 3;
+      border-left: 1px solid #cbd5e1;
+      padding-left: 8px;
+    }
+    .time-main { display: block; white-space: normal; }
+    .time-sub { margin-left: 0; }
+    .athlete-item { flex-wrap: wrap; white-space: normal; }
+  }
+
+  /* 晉級資訊（名單框外） */
+  .advance-note {
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: #92400e;
+    margin: 0 0 5px;
+  }
+
+  /* 列印選單內的連結 */
+  a.menu-link { text-decoration: none; }
+
+  /* 賽程時間頁 */
+  .sch-row {
+    display: grid;
+    grid-template-columns: 52px minmax(0, 1fr);
+    gap: 8px;
+    padding: 6px 8px;
+    border-bottom: 1px solid #cbd5e1;
+  }
+  .sch-time { font-weight: 700; }
+  .sch-item { display: flex; align-items: baseline; gap: 6px; }
+  .sch-item .tag-cat { flex-shrink: 0; }
+  .sch-stage { white-space: nowrap; }
+
+  .sch-filters { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .sch-filter {
+    border: 1px solid var(--border);
+    background: #f8fafc;
+    color: var(--muted);
+    border-radius: 999px;
+    padding: 7px 14px;
+    font-size: 0.88rem;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+  }
+  .sch-filter.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+  .sch-banner {
+    border: 1px solid;
+    border-radius: 8px;
+    padding: 7px 10px;
+    margin: 0 0 14px;
+    font-size: 0.94rem;
+  }
+  .sch-banner-time { font-weight: 700; }
+  .sch-banner-line { font-size: 0.86rem; color: #334155; }
+  .sch-rest { background: #fef9e7; border-color: #f3dc9b; }
+  .sch-ceremony { background: #f5efff; border-color: #d8c7f5; }
+  .sch-home { background: #ecfdf5; border-color: #b7e4cf; }
+  @media screen and (max-width: 640px) {
+    .sch-filters { display: grid; grid-template-columns: 1fr 1fr; }
+    .sch-filter { padding: 7px 4px; font-size: 0.82rem; }
+  }
+
+  /* 手機版三顆模式按鈕排成一整列 */
+  @media screen and (max-width: 640px) {
+    .header-actions { width: 100%; }
+    .mode-switch { flex: 1; min-width: 0; }
+    .mode-switch .mode-btn { flex: 1; padding: 6px 2px; font-size: 0.82rem; }
+  }
+  @media screen and (max-width: 359px) {
+    .mode-switch .mode-btn { font-size: 0.72rem; }
+  }
+  @media print {
+    .sch-body { font-size: 9.2pt; line-height: 1.26; }
+    .sch-cols { column-count: 2; column-gap: 4.5mm; font-size: 8.65pt; }
+    .sch-banner {
+      break-inside: avoid; margin: 0 0 3px; padding: 2.5px 5px; border-radius: 0; font-size: 0.96em;
+      -webkit-print-color-adjust: exact; print-color-adjust: exact;
+    }
+    .sch-banner-line { font-size: 0.92em; color: #111; }
+    .sch-row { grid-template-columns: 34px minmax(0, 1fr); gap: 4px; padding: 1.2px 3px; border-bottom: 0.5px solid #cbd5e1; break-inside: avoid; }
+    .sch-body .day-title { font-size: 9.2pt; padding: 2px 6px; break-after: avoid; }
+    .sch-row .tag-cat { font-size: 7.5pt; padding: 0 3px; }
+  }
+
+  /* 平行活動卡片與影片浮動視窗 */
+  .act-group { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin: 6px 0; break-inside: avoid; }
+  .act-card { border: 2px solid #f59e0b; background: #fffbeb; border-radius: 10px; padding: 8px 10px; display: flex; gap: 8px; align-items: center; min-width: 0; }
+  .act-icon { font-size: 1.9rem; line-height: 1; }
+  .act-name { font-weight: 800; }
+  .act-info { font-size: 0.86rem; }
+  .act-promo { flex-direction: column; align-items: stretch; width: 100%; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+  .act-thumb { position: relative; display: block; width: 100%; max-width: 500px; margin: 0 auto; }
+  .act-thumb img { display: block; width: 100%; height: auto; aspect-ratio: 2 / 1; border-radius: 6px; }
+  .act-play { position: absolute; left: 2px; bottom: 2px; width: 40px; height: 40px; border-radius: 50%; background: rgba(0,0,0,0.68); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; padding-left: 3px; }
+  .video-modal { display: none; position: fixed; inset: 0; z-index: 1000; background: rgba(0,0,0,0.78); align-items: center; justify-content: center; padding: 8px; }
+  .video-modal.open { display: flex; }
+  .video-box { display: flex; flex-direction: column; width: min(480px, 100%); height: 100%; background: #000; border-radius: 10px; overflow: hidden; }
+  .video-bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px; background: #fff; font-size: 0.88rem; }
+  .video-close { border: 1px solid #94a3b8; background: #fff; border-radius: 6px; padding: 6px 12px; font: inherit; font-weight: 700; cursor: pointer; }
+  .video-box video { display: block; flex: 1; width: 100%; min-height: 0; object-fit: contain; background: #000; }
+  @media screen and (max-width: 640px) {
+    .act-group { gap: 6px; }
+    .act-card { padding: 7px 8px; gap: 6px; }
+    .act-icon { font-size: 1.5rem; }
+    .act-play { width: 28px; height: 28px; font-size: 0.8rem; }
+    .act-info { font-size: 0.8rem; }
+  }
+  @media print {
+    .video-modal, .act-play { display: none !important; }
+    .act-group { gap: 4px; margin: 3px 0; }
+    .act-card { border: 1px solid #444; border-radius: 0; background: #fff; padding: 2px 5px; gap: 4px; }
+    .act-icon { font-size: 13pt; }
+    .act-info { font-size: 7.8pt; line-height: 1.25; }
+    .act-thumb { max-width: 58mm; }
+    .act-card:not(.act-promo) > div { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 6px; }
+    .act-card .act-info { display: flex; flex-wrap: wrap; column-gap: 6px; }
+    .act-thumb img { border-radius: 0; }
+  }
+
+  /* 工作人員查詢 */
+  .staff-controls { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  .staff-tabs { display: flex; gap: 6px; }
+  .staff-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 8px 0 16px; align-items: start; }
+  .staff-card { border: 1px solid #dbe3ec; border-radius: 10px; background: #fff; overflow: hidden; break-inside: avoid; }
+  .staff-card.picked { border-color: #eab308; }
+  .staff-main { display: grid; grid-template-columns: 40% minmax(0, 1fr); padding: 10px 0; }
+  .staff-left { padding: 0 8px 0 10px; border-right: 1px solid #e2e8f0; }
+  .staff-left h4 { margin: 0 0 3px; font-size: 1rem; }
+  .staff-leads { font-size: 0.82rem; color: #334155; }
+  .staff-leads span { font-size: 0.72rem; color: #64748b; }
+  .staff-right { padding: 0 8px 0 10px; min-width: 0; }
+  .staff-row + .staff-row { margin-top: 8px; }
+  .staff-label { font-size: 0.78rem; font-weight: 700; color: #475569; margin-bottom: 3px; }
+  .staff-pills { font-size: 0.9rem; line-height: 1.7; }
+  .staff-pill { display: inline-block; }
+  .staff-pill:not(:last-child)::after { content: "、"; font-weight: 400; }
+  .staff-card .hit { background: #fef08a; font-weight: 800; }
+  .staff-none { font-size: 0.84rem; color: #94a3b8; }
+  .staff-duty-btn { display: block; width: 100%; border: 0; border-top: 1px solid #eef2f6; background: #fafbfc; color: #475569; padding: 7px; font: inherit; font-size: 0.82rem; cursor: pointer; }
+  .staff-duty { display: none; margin: 0; padding: 6px 12px 8px 28px; font-size: 0.86rem; color: #1f2937; }
+  .staff-card.open .staff-duty { display: block; }
+  @media screen and (max-width: 640px) {
+    .staff-grid { grid-template-columns: minmax(0, 1fr); }
+    .staff-tabs { width: 100%; }
+    .staff-tabs .sch-filter { flex: 1; }
+  }
+  /* 列印專用：工作人員單欄標準表格 */
+  .staff-print-table { display: none; }
+  @media print {
+    .staff-grid { display: none !important; }
+    .staff-print-table {
+      display: table !important;
+      width: 100% !important;
+      border-collapse: collapse !important;
+      font-size: 10pt !important;
+      line-height: 1.34 !important;
+      margin: 3px 0 6px !important;
+      table-layout: fixed !important;
+    }
+    .staff-print-table th, .staff-print-table td {
+      border: 0.6px solid #64748b !important;
+      padding: 3.2px 4px !important;
+      vertical-align: top !important;
+      text-align: left !important;
+      word-wrap: break-word !important;
+    }
+    .staff-print-table th {
+      background: #f1f5f9 !important;
+      font-weight: 700 !important;
+      color: #0f172a !important;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .staff-print-table tr { break-inside: avoid; }
+    .sp-col-role { width: 14% !important; font-weight: 700; }
+    .sp-col-lead { width: 14% !important; }
+    .sp-col-member { width: 31% !important; }
+    .sp-col-duty { width: 41% !important; }
+    .staff-print-table.sp-pre { font-size: 9.2pt !important; line-height: 1.24 !important; }
+    .staff-print-table.sp-pre th, .staff-print-table.sp-pre td { padding: 2.3px 4px !important; }
+    .sp-pre .sp-col-role { width: 13% !important; }
+    .sp-pre .sp-col-lead { width: 15% !important; }
+    .sp-pre .sp-col-member { width: 27% !important; }
+    .sp-pre .sp-col-duty { width: 45% !important; }
+    .sp-row-lbl { font-weight: 700; color: #1e3a8a; }
+    .sp-duty-list { margin: 0; padding-left: 14px; }
+    .sp-duty-list li { margin: 0; }
+  }
+
+  /* 檢錄單紙本版（乾淨省紙細框表） */
+  @media print {
+    .ck-head { font-size: 13pt; font-weight: 800; border-bottom: 1.6px solid #0f172a; padding-bottom: 4px; margin-bottom: 7px; }
+    .ck-sec { break-inside: avoid; margin-bottom: 9px; }
+    .ck-sec.ck-alone { break-before: page; break-after: page; }
+    .ck-sec:last-child { break-after: auto; }
+    table.ck-outer { border-collapse: collapse; table-layout: fixed; width: 100% !important; }
+    .ck-outer > thead > tr > th {
+      border: 0.7px solid #64748b !important;
+      background: #f1f5f9 !important;
+      padding: 4px 7px !important;
+      text-align: left;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .ck-title { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 10.8pt; font-weight: 800; }
+    .ck-title span:last-child { font-size: 8.5pt; font-weight: 400; color: #334155; text-align: right; }
+    .ck-note { font-size: 8.2pt; font-weight: 400; color: #475569; margin-top: 2px; }
+    .ck-outer > tbody > tr > td { border: 0 !important; padding: 4px 5px 0 0 !important; vertical-align: top; }
+    .ck-outer > tbody > tr > td:last-child { padding-right: 0 !important; }
+    .ck-cols-2 > tbody > tr > td { width: 50%; }
+    .ck-cols-3 > tbody > tr > td { width: 33.33%; }
+    .ck-sub { font-size: 9.4pt; font-weight: 800; color: #1e3a8a; margin-bottom: 3px; padding: 2px 3px; border-bottom: 1px solid #cbd5e1; }
+    table.ck-list { border-collapse: collapse; font-size: var(--ck-fs, 9.5pt); line-height: 1.3; width: 100% !important; table-layout: fixed; }
+    table.ck-list th, table.ck-list td { border: 0.6px solid #94a3b8 !important; padding: var(--ck-pad, 3px) 1.5px !important; text-align: left; white-space: nowrap; }
+    table.ck-list th { font-size: 0.82em; }
+    table.ck-list th { background: #f8fafc !important; font-weight: 700; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .ck-list .ck-pos { width: 21%; text-align: center; }
+    .ck-list .ck-cls { width: 13%; text-align: center; }
+    .ck-list .ck-bib { width: 19%; text-align: center; }
+    .ck-list .ck-name { width: 33%; }
+    .ck-list .ck-box { width: 14%; text-align: center; }
+    .ck-list .ck-team td { font-weight: 800; background: #e2e8f0 !important; padding: 3px 5px !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .ck-list small { font-size: 7.8pt; color: #475569; margin-left: 3px; }
+    .ck-wait { border: 0.6px solid #94a3b8; padding: 6px; font-size: 9.2pt; color: #475569; }
+    /* 接力單一年級一頁時，稍微緊湊一點確保兩組（第一組＋第二組，約30-35列）穩穩放進一頁A4 */
+    table.ck-relay { line-height: 1.2; }
+    table.ck-relay .ck-bib { width: 22%; }
+    table.ck-relay .ck-name { width: 64%; }
+
+  }
+
+  /* 批次列印容器 */
+  #batchPrintArea { display: none; }
+  .batch-page { page-break-after: always; break-after: page; }
+  .batch-page:last-child { page-break-after: auto; break-after: auto; }
+
+  /* ==========================================
+     A4 單頁列印樣式
+     ========================================== */
+  @page {
+    size: A4 portrait;
+    margin: 11mm 13mm 11mm 13mm;
+  }
+  @media print {
+    html, body {
+      width: 100%;
+      margin: 0 !important;
+      padding: 0 !important;
+      background: #fff !important;
+      font-size: 9.8pt;
+      line-height: 1.32;
+      color: #000;
+    }
+    header, .no-print, .check-btn, .mini-check-btn {
+      display: none !important;
+    }
+    .container {
+      max-width: 100% !important;
+      width: 100% !important;
+      margin: 0 !important;
+      padding: 0 !important;
+    }
+    .panel {
+      border: none !important;
+      box-shadow: none !important;
+      padding: 0 !important;
+      margin: 0 !important;
+    }
+    body.printing-all #mainViewArea {
+      display: none !important;
+    }
+    body.printing-all #batchPrintArea {
+      display: block !important;
+    }
+    .report-header {
+      border-bottom: 1.8px solid #000;
+      padding-bottom: 4px;
+      margin-bottom: 6px;
+    }
+    .report-title { font-size: 14.5pt; }
+    .report-sub, .report-meta { font-size: 8.5pt; color: #222; }
+    table { display: table !important; width: 100% !important; font-size: 9.6pt; }
+    thead { display: table-header-group !important; }
+    tbody { display: table-row-group !important; }
+    tr { display: table-row !important; break-inside: avoid; border: none; margin: 0; padding: 0; }
+    th, td { display: table-cell !important; border: 1px solid #444 !important; padding: 3.5px 6px !important; }
+    th { background: #f3f4f6 !important; color: #000 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .col-time { width: 17% !important; }
+    .col-cat { width: 8% !important; text-align: center !important; }
+    .col-event { width: 22% !important; }
+    .col-athletes { width: 53% !important; }
+    .day-section { margin-bottom: 6px; break-inside: avoid; }
+    .day-title {
+      background: #e5e7eb !important;
+      color: #000 !important;
+      border: 1px solid #444;
+      border-bottom: none;
+      border-radius: 0;
+      padding: 2.5px 8px;
+      margin: 0;
+      font-size: 10.2pt;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .tag-cat { background: transparent !important; color: #000 !important; border: 1px solid #555; padding: 0 4px; font-size: 8.2pt; }
+    .relay-badge { background: #eee !important; color: #000; border: 1px solid #444; padding: 0 5px; font-size: 8.8pt; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .athlete-item { border: none; background: transparent; padding: 0; font-size: 9.6pt; }
+    .athlete-item b { color: #000; }
+    .roster-row { padding: 4px 8px; border-bottom: 1px solid #888; background: #fff !important; }
+    .roster-row::after { content: "□"; font-size: 12pt; font-weight: bold; }
+    .relay-members-grid { grid-template-columns: repeat(3, 1fr) !important; gap: 4px; }
+    .relay-member-item { border: 1px solid #888; background: #fff !important; padding: 3px 6px; }
+    .relay-member-item::after { content: "□"; font-size: 11pt; }
+    .print-footer { margin-top: 5px; padding-top: 4px; border-top: 1px solid #555; font-size: 8.5pt; color: #111; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="brand-area">
+      <h1>新市國中 第58屆校慶運動會</h1>
+      <p>班級公告查詢 ＆ 現場檢錄點名系統（1,020筆）</p>
+    </div>
+    <div class="header-actions">
+      <div class="mode-switch">
+        <button class="mode-btn active" id="btnModeSchedule" onclick="switchMode('schedule')">📅 時間表</button>
+        <button class="mode-btn" id="btnModeClass" onclick="switchMode('class')">🏫 班級查詢</button>
+        <button class="mode-btn" id="btnModeEvent" onclick="switchMode('event')">📋 檢錄查詢</button>
+      </div>
+      <div class="settings-dropdown-wrap">
+        <button class="settings-btn" id="settingsBtn" title="列印與秩序冊" onclick="toggleSettingsMenu(event)">🖨️ 列印</button>
+        <div class="settings-menu" id="settingsMenu" onclick="event.stopPropagation()">
+          <div class="menu-section-title">列印</div>
+          <button class="menu-item-btn" onclick="printBatch('schedule')">
+            <span>🗓️ 時間表</span>
+          </button>
+          <button class="menu-item-btn" onclick="printSingle()">
+            <span>🖨️ 目前頁面</span>
+          </button>
+          <button class="menu-item-btn" onclick="printBatch('classes')">
+            <span>📚 全校班級名單</span>
+          </button>
+          <button class="menu-item-btn" onclick="printBatch('crossGrade')">
+            <span>📑 依項目印全年級檢錄</span>
+          </button>
+          <button class="menu-item-btn" onclick="printBatch('staff')">
+            <span>👥 工作人員職掌</span>
+            <span style="font-size:0.78rem;color:#64748b;">2頁</span>
+          </button>
+          <div class="menu-section-title">查詢</div>
+          <a class="menu-item-btn menu-link" href="https://drive.google.com/file/d/1yFLfMLgycM-Tarxo3VlfXYHGbNox6LDa/view" target="_blank" rel="noopener">📖 秩序冊 (PDF)</a>
+          <button class="menu-item-btn" onclick="openStaff()">👥 工作人員職掌</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="container">
+  <!-- 動態控制面板（依模式切換顯示不同選單） -->
+  <div class="control-panel no-print" id="controlPanel" style="display:none;">
+    <!-- 模式 A：班級模式（七年級/八年級/九年級三個按鍵 ＋ 下拉式選單班級） -->
+    <div id="classControls" class="control-row">
+      <div class="pill-group" id="classGradeBtns">
+        <button class="pill-btn active" data-g="七年級" onclick="setClassGrade('七年級')">七年級</button>
+        <button class="pill-btn" data-g="八年級" onclick="setClassGrade('八年級')">八年級</button>
+        <button class="pill-btn" data-g="九年級" onclick="setClassGrade('九年級')">九年級</button>
+      </div>
+      <select id="classSelect" class="ctrl-select" onchange="onClassSelectChange()"></select>
+      <input type="text" id="classSearchInput" class="ctrl-input" placeholder="或直接輸入班級(如 311) / 選手姓名..." oninput="renderMain()" />
+    </div>
+
+    <!-- 模式 B：競賽檢錄模式（年級 ＋ 競賽項目下拉 ＋ 三個性別按鍵 男/女/混） -->
+    <div id="eventControls" class="control-row" style="display:none;">
+      <div class="pill-group" id="eventGradeBtns">
+        <button class="pill-btn active" data-g="七年級" onclick="setEventGrade('七年級')">七年級</button>
+        <button class="pill-btn" data-g="八年級" onclick="setEventGrade('八年級')">八年級</button>
+        <button class="pill-btn" data-g="九年級" onclick="setEventGrade('九年級')">九年級</button>
+      </div>
+      <select id="eventSelect" class="ctrl-select" onchange="renderMain()">
+        <option value="100公尺預賽">100公尺預賽（會前賽）</option>
+        <option value="100公尺決賽">100公尺決賽（正式賽）</option>
+        <option value="200公尺">200公尺（計時決賽）</option>
+        <option value="400公尺">400公尺（計時決賽）</option>
+        <option value="800公尺">800公尺（會前賽）</option>
+        <option value="1500公尺">1500公尺（會前賽）</option>
+        <option value="跳遠">跳遠（田賽決賽）</option>
+        <option value="鉛球">鉛球（田賽決賽）</option>
+        <option value="4×100公尺接力">4×100公尺接力（計時決賽）</option>
+      </select>
+      <div class="pill-group" id="genderBtns">
+        <button class="pill-btn gender-active" data-gen="國男組" onclick="setGender('國男組')">男</button>
+        <button class="pill-btn" data-gen="國女組" onclick="setGender('國女組')">女</button>
+        <button class="pill-btn" data-gen="MIX" onclick="setGender('MIX')">混</button>
+      </div>
+      <input type="text" id="eventSearchInput" class="ctrl-input" placeholder="篩選班級(如 101) 或 選手姓名..." oninput="renderMain()" />
+    </div>
+  </div>
+
+  <!-- 檢錄現場點名進度條（僅檢錄模式顯示） -->
+  <div id="checkinBar" class="checkin-bar no-print" style="display:none;">
+    <div class="checkin-stats">
+      <span>📋 現場檢錄統計：</span>
+      <span class="checkin-pill" id="statChecked">已到 0 / 應到 0 人</span>
+      <span class="checkin-pill" id="statMissing">未到 0 人</span>
+    </div>
+    <button class="btn-reset-check" onclick="resetCurrentCheckins()">↺ 清除本項點名</button>
+  </div>
+
+  <!-- 主顯示區 -->
+  <div class="panel" id="mainViewArea"></div>
+
+  <!-- 批次列印專用區 -->
+  <div id="batchPrintArea"></div>
+</div>
+
+<!-- 影片浮動視窗 -->
+<div class="video-modal no-print" id="videoModal" role="dialog" aria-modal="true" aria-label="校園CRPD共融活動影片" onclick="if (event.target === this) closeVideo()">
+  <div class="video-box">
+    <div class="video-bar">
+      <a id="videoExternal" target="_blank" rel="noopener">無法播放？在雲端硬碟開啟 ↗</a>
+      <button type="button" class="video-close" id="videoClose" onclick="closeVideo()">✕ 關閉</button>
+    </div>
+    <video id="videoPlayer" controls playsinline preload="none"></video>
+  </div>
+</div>
+
+<script>
+const EMBEDDED_DATA = [["七年級","101","會前賽","100公尺預賽（國女組）","12/09（三） 16:00（暫定；運動會預演後依現場廣播）｜預賽","第1組","2","10154","莊雁妮","取前8名晉級12/10決賽"],["七年級","102","會前賽","100公尺預賽（國女組）","12/09（三） 16:00（暫定；運動會預演後依現場廣播）｜預賽","第1組","3","10252","王翊馨","取前8名晉級12/10決賽"],["七年級","104","會前賽","100公尺預賽（國女組）","12/09（三） 16:00（暫定；運動會預演後依現場廣播）｜預賽","第1組","4","10457","鄭安媛","取前8名晉級12/10決賽"],["七年級","106","會前賽","100公尺預賽（國女組）","12/09（三） 16:00（暫定；運動會預演後依現場廣播）｜預賽","第1組","5","10652","柯宛杏","取前8名晉級12/10決賽"],["七年級","108","會前賽","100公尺預賽（國女組）","12/09（三） 16:00（暫定；運動會預演後依現場廣播）｜預賽","第1組","6","10851","丁信妤","取前8名晉級12/10決賽"],["七年級","109","會前賽","100公尺預賽（國女組）","12/09（三） 16:00（暫定；運動會預演後依現場廣播）｜預賽","第1組","7","10959","蔡昀桐","取前8名晉級12/10決賽"],["七年級","101","會前賽","100公尺預賽（國女組）","12/09（三） 16:00（暫定；運動會預演後依現場廣播）｜預賽","第2組","2","10155","許綵恩","取前8名晉級12/10決賽"],["七年級","103","會前賽","100公尺預賽（國女組）","12/09（三） 16:00（暫定；運動會預演後依現場廣播）｜預賽","第2組","3","10355","張艺婕","取前8名晉級12/10決賽"],["七年級","105","會前賽","100公尺預賽（國女組）","12/09（三） 16:00（暫定；運動會預演後依現場廣播）｜預賽","第2組","4","10551","王苡帆","取前8名晉級12/10決賽"],["七年級","106","會前賽","100公尺預賽（國女組）","12/09（三） 16:00（暫定；運動會預演後依現場廣播）｜預賽","第2組","5","10654","莊婕妤","取前8名晉級12/10決賽"],["七年級","108","會前賽","100公尺預賽（國女組）","12/09（三） 16:00（暫定；運動會預演後依現場廣播）｜預賽","第2組","6","10856","楊芳瑜","取前8名晉級12/10決賽"],["七年級","102","會前賽","100公尺預賽（國女組）","12/09（三） 16:00（暫定；運動會預演後依現場廣播）｜預賽","第3組","2","10251","王惟蓁","取前8名晉級12/10決賽"],["七年級","104","會前賽","100公尺預賽（國女組）","12/09（三） 16:00（暫定；運動會預演後依現場廣播）｜預賽","第3組","3","10453","方怡璇","取前8名晉級12/10決賽"],["七年級","105","會前賽","100公尺預賽（國女組）","12/09（三） 16:00（暫定；運動會預演後依現場廣播）｜預賽","第3組","4","10552","王思慧","取前8名晉級12/10決賽"],["七年級","107","會前賽","100公尺預賽（國女組）","12/09（三） 16:00（暫定；運動會預演後依現場廣播）｜預賽","第3組","5","10752","吳羽臻","取前8名晉級12/10決賽"],["七年級","109","會前賽","100公尺預賽（國女組）","12/09（三） 16:00（暫定；運動會預演後依現場廣播）｜預賽","第3組","6","10958","劉彥彤","取前8名晉級12/10決賽"],["七年級","101","會前賽","100公尺預賽（國男組）","12/09（三） 16:15（暫定；運動會預演後依現場廣播）｜預賽","第1組","2","10104","張雍宥","取前8名晉級12/10決賽"],["七年級","102","會前賽","100公尺預賽（國男組）","12/09（三） 16:15（暫定；運動會預演後依現場廣播）｜預賽","第1組","3","10202","張幃凱","取前8名晉級12/10決賽"],["七年級","104","會前賽","100公尺預賽（國男組）","12/09（三） 16:15（暫定；運動會預演後依現場廣播）｜預賽","第1組","4","10401","許聖永","取前8名晉級12/10決賽"],["七年級","105","會前賽","100公尺預賽（國男組）","12/09（三） 16:15（暫定；運動會預演後依現場廣播）｜預賽","第1組","5","10502","張佑翌","取前8名晉級12/10決賽"],["七年級","107","會前賽","100公尺預賽（國男組）","12/09（三） 16:15（暫定；運動會預演後依現場廣播）｜預賽","第1組","6","10708","翁立佐","取前8名晉級12/10決賽"],["七年級","109","會前賽","100公尺預賽（國男組）","12/09（三） 16:15（暫定；運動會預演後依現場廣播）｜預賽","第1組","7","10902","陳澤宇","取前8名晉級12/10決賽"],["七年級","101","會前賽","100公尺預賽（國男組）","12/09（三） 16:15（暫定；運動會預演後依現場廣播）｜預賽","第2組","2","10106","陳畊諺","取前8名晉級12/10決賽"],["七年級","103","會前賽","100公尺預賽（國男組）","12/09（三） 16:15（暫定；運動會預演後依現場廣播）｜預賽","第2組","3","10304","郭芓駒","取前8名晉級12/10決賽"],["七年級","104","會前賽","100公尺預賽（國男組）","12/09（三） 16:15（暫定；運動會預演後依現場廣播）｜預賽","第2組","4","10405","陳琦岳","取前8名晉級12/10決賽"],["七年級","106","會前賽","100公尺預賽（國男組）","12/09（三） 16:15（暫定；運動會預演後依現場廣播）｜預賽","第2組","5","10605","林恩瑋","取前8名晉級12/10決賽"],["七年級","108","會前賽","100公尺預賽（國男組）","12/09（三） 16:15（暫定；運動會預演後依現場廣播）｜預賽","第2組","6","10801","許洺維","取前8名晉級12/10決賽"],["七年級","109","會前賽","100公尺預賽（國男組）","12/09（三） 16:15（暫定；運動會預演後依現場廣播）｜預賽","第2組","7","10904","楊侑霖","取前8名晉級12/10決賽"],["七年級","102","會前賽","100公尺預賽（國男組）","12/09（三） 16:15（暫定；運動會預演後依現場廣播）｜預賽","第3組","2","10201","林恩齊","取前8名晉級12/10決賽"],["七年級","103","會前賽","100公尺預賽（國男組）","12/09（三） 16:15（暫定；運動會預演後依現場廣播）｜預賽","第3組","3","10307","楊冠浤","取前8名晉級12/10決賽"],["七年級","105","會前賽","100公尺預賽（國男組）","12/09（三） 16:15（暫定；運動會預演後依現場廣播）｜預賽","第3組","4","10501","許聖右","取前8名晉級12/10決賽"],["七年級","106","會前賽","100公尺預賽（國男組）","12/09（三） 16:15（暫定；運動會預演後依現場廣播）｜預賽","第3組","5","10606","謝秉諺","取前8名晉級12/10決賽"],["七年級","108","會前賽","100公尺預賽（國男組）","12/09（三） 16:15（暫定；運動會預演後依現場廣播）｜預賽","第3組","6","10803","李宇恩","取前8名晉級12/10決賽"],["七年級","101","會前賽","800公尺（國女組）","11/30（一） 16:00（暫定）｜計時決賽","號碼衣 粉1","","10152","吳若希",""],["七年級","101","會前賽","800公尺（國女組）","11/30（一） 16:00（暫定）｜計時決賽","號碼衣 粉2","","10157","胡綺恩",""],["七年級","102","會前賽","800公尺（國女組）","11/30（一） 16:00（暫定）｜計時決賽","號碼衣 粉3","","10254","蔡涵羽",""],["七年級","102","會前賽","800公尺（國女組）","11/30（一） 16:00（暫定）｜計時決賽","號碼衣 粉4","","10257","鍾依珊",""],["七年級","103","會前賽","800公尺（國女組）","11/30（一） 16:00（暫定）｜計時決賽","號碼衣 粉5","","10353","沈珈安",""],["七年級","104","會前賽","800公尺（國女組）","11/30（一） 16:00（暫定）｜計時決賽","號碼衣 粉6","","10453","方怡璇",""],["七年級","104","會前賽","800公尺（國女組）","11/30（一） 16:00（暫定）｜計時決賽","號碼衣 粉7","","10458","郭妤蓁",""],["七年級","105","會前賽","800公尺（國女組）","11/30（一） 16:00（暫定）｜計時決賽","號碼衣 粉8","","10557","林芊如",""],["七年級","105","會前賽","800公尺（國女組）","11/30（一） 16:00（暫定）｜計時決賽","號碼衣 粉9","","10558","鍾佩璇",""],["七年級","106","會前賽","800公尺（國女組）","11/30（一） 16:00（暫定）｜計時決賽","號碼衣 粉10","","10651","周晏聆",""],["七年級","107","會前賽","800公尺（國女組）","11/30（一） 16:00（暫定）｜計時決賽","號碼衣 粉11","","10755","沈旻靚",""],["七年級","108","會前賽","800公尺（國女組）","11/30（一） 16:00（暫定）｜計時決賽","號碼衣 粉12","","10852","王韻棋",""],["七年級","108","會前賽","800公尺（國女組）","11/30（一） 16:00（暫定）｜計時決賽","號碼衣 粉13","","10855","林庭萱",""],["七年級","109","會前賽","800公尺（國女組）","11/30（一） 16:00（暫定）｜計時決賽","號碼衣 粉14","","10954","林語蓉",""],["七年級","109","會前賽","800公尺（國女組）","11/30（一） 16:00（暫定）｜計時決賽","號碼衣 粉15","","10959","蔡昀桐",""],["七年級","101","會前賽","800公尺（國男組）","12/08（二） 16:00（暫定）｜計時決賽","號碼衣 紫1","","10103","康信凱",""],["七年級","101","會前賽","800公尺（國男組）","12/08（二） 16:00（暫定）｜計時決賽","號碼衣 紫2","","10108","黃兆廷",""],["七年級","102","會前賽","800公尺（國男組）","12/08（二） 16:00（暫定）｜計時決賽","號碼衣 紫3","","10205","吳秉蘴",""],["七年級","102","會前賽","800公尺（國男組）","12/08（二） 16:00（暫定）｜計時決賽","號碼衣 紫4","","10209","陳佳禾",""],["七年級","103","會前賽","800公尺（國男組）","12/08（二） 16:00（暫定）｜計時決賽","號碼衣 紫5","","10303","許恆翊",""],["七年級","103","會前賽","800公尺（國男組）","12/08（二） 16:00（暫定）｜計時決賽","號碼衣 紫6","","10308","鄭易宸",""],["七年級","104","會前賽","800公尺（國男組）","12/08（二） 16:00（暫定）｜計時決賽","號碼衣 紫7","","10401","許聖永",""],["七年級","104","會前賽","800公尺（國男組）","12/08（二） 16:00（暫定）｜計時決賽","號碼衣 紫8","","10404","李丞哲",""],["七年級","105","會前賽","800公尺（國男組）","12/08（二） 16:00（暫定）｜計時決賽","號碼衣 紫9","","10507","江承祐",""],["七年級","105","會前賽","800公尺（國男組）","12/08（二） 16:00（暫定）｜計時決賽","號碼衣 紫10","","10508","李秉軒",""],["七年級","106","會前賽","800公尺（國男組）","12/08（二） 16:00（暫定）｜計時決賽","號碼衣 紫11","","10602","龔翊安",""],["七年級","106","會前賽","800公尺（國男組）","12/08（二） 16:00（暫定）｜計時決賽","號碼衣 紫12","","10604","陳禾原",""],["七年級","107","會前賽","800公尺（國男組）","12/08（二） 16:00（暫定）｜計時決賽","號碼衣 紫13","","10704","沈弦辰",""],["七年級","108","會前賽","800公尺（國男組）","12/08（二） 16:00（暫定）｜計時決賽","號碼衣 紫14","","10805","陳相博",""],["七年級","108","會前賽","800公尺（國男組）","12/08（二） 16:00（暫定）｜計時決賽","號碼衣 紫15","","10808","簡嘉辰",""],["七年級","101","會前賽","1500公尺（國男組）","12/01（二） 16:00（暫定）｜計時決賽","號碼衣 黃1","","10103","康信凱",""],["七年級","102","會前賽","1500公尺（國男組）","12/01（二） 16:00（暫定）｜計時決賽","號碼衣 黃2","","10204","吳宥辰",""],["七年級","102","會前賽","1500公尺（國男組）","12/01（二） 16:00（暫定）｜計時決賽","號碼衣 黃3","","10206","陳芑華",""],["七年級","103","會前賽","1500公尺（國男組）","12/01（二） 16:00（暫定）｜計時決賽","號碼衣 黃4","","10303","許恆翊",""],["七年級","103","會前賽","1500公尺（國男組）","12/01（二） 16:00（暫定）｜計時決賽","號碼衣 黃5","","10308","鄭易宸",""],["七年級","104","會前賽","1500公尺（國男組）","12/01（二） 16:00（暫定）｜計時決賽","號碼衣 黃6","","10402","王峻佑",""],["七年級","105","會前賽","1500公尺（國男組）","12/01（二） 16:00（暫定）｜計時決賽","號碼衣 黃7","","10507","江承祐",""],["七年級","105","會前賽","1500公尺（國男組）","12/01（二） 16:00（暫定）｜計時決賽","號碼衣 黃8","","10511","林子睿",""],["七年級","106","會前賽","1500公尺（國男組）","12/01（二） 16:00（暫定）｜計時決賽","號碼衣 黃9","","10611","沈紘毅",""],["七年級","106","會前賽","1500公尺（國男組）","12/01（二） 16:00（暫定）｜計時決賽","號碼衣 黃10","","10612","張煜晟",""],["七年級","107","會前賽","1500公尺（國男組）","12/01（二） 16:00（暫定）｜計時決賽","號碼衣 黃11","","10702","王立宸",""],["七年級","107","會前賽","1500公尺（國男組）","12/01（二） 16:00（暫定）｜計時決賽","號碼衣 黃12","","10703","江韋德",""],["七年級","108","會前賽","1500公尺（國男組）","12/01（二） 16:00（暫定）｜計時決賽","號碼衣 黃13","","10806","陳柏羱",""],["七年級","108","會前賽","1500公尺（國男組）","12/01（二） 16:00（暫定）｜計時決賽","號碼衣 黃14","","10807","陳宥安",""],["九年級","306","會前賽","100公尺預賽（國女組）","12/09（三） 16:10（暫定；運動會預演後依現場廣播）｜預賽","第一組","1","30656","楊小旻","取前8名晉級12/10決賽"],["九年級","307","會前賽","100公尺預賽（國女組）","12/09（三） 16:10（暫定；運動會預演後依現場廣播）｜預賽","第一組","2","30751","李育鈞","取前8名晉級12/10決賽"],["九年級","303","會前賽","100公尺預賽（國女組）","12/09（三） 16:10（暫定；運動會預演後依現場廣播）｜預賽","第一組","3","30358","楊幸如","取前8名晉級12/10決賽"],["九年級","305","會前賽","100公尺預賽（國女組）","12/09（三） 16:10（暫定；運動會預演後依現場廣播）｜預賽","第一組","4","30558","楊昕錡","取前8名晉級12/10決賽"],["九年級","311","會前賽","100公尺預賽（國女組）","12/09（三） 16:10（暫定；運動會預演後依現場廣播）｜預賽","第一組","5","31151","林千晰","取前8名晉級12/10決賽"],["九年級","303","會前賽","100公尺預賽（國女組）","12/09（三） 16:10（暫定；運動會預演後依現場廣播）｜預賽","第一組","6","30357","陳柏如","取前8名晉級12/10決賽"],["九年級","309","會前賽","100公尺預賽（國女組）","12/09（三） 16:10（暫定；運動會預演後依現場廣播）｜預賽","第一組","7","30957","陳又慈","取前8名晉級12/10決賽"],["九年級","309","會前賽","100公尺預賽（國女組）","12/09（三） 16:10（暫定；運動會預演後依現場廣播）｜預賽","第一組","8","30960","童家稘","取前8名晉級12/10決賽"],["九年級","308","會前賽","100公尺預賽（國女組）","12/09（三） 16:10（暫定；運動會預演後依現場廣播）｜預賽","第二組","1","30851","鄭佑瑄","取前8名晉級12/10決賽"],["九年級","308","會前賽","100公尺預賽（國女組）","12/09（三） 16:10（暫定；運動會預演後依現場廣播）｜預賽","第二組","2","30853","周晨晏","取前8名晉級12/10決賽"],["九年級","301","會前賽","100公尺預賽（國女組）","12/09（三） 16:10（暫定；運動會預演後依現場廣播）｜預賽","第二組","3","30156","莊沂軒","取前8名晉級12/10決賽"],["九年級","304","會前賽","100公尺預賽（國女組）","12/09（三） 16:10（暫定；運動會預演後依現場廣播）｜預賽","第二組","4","30458","陳榆喬","取前8名晉級12/10決賽"],["九年級","304","會前賽","100公尺預賽（國女組）","12/09（三） 16:10（暫定；運動會預演後依現場廣播）｜預賽","第二組","5","30456","許妘瑄","取前8名晉級12/10決賽"],["九年級","301","會前賽","100公尺預賽（國女組）","12/09（三） 16:10（暫定；運動會預演後依現場廣播）｜預賽","第二組","6","30151","王宇萱","取前8名晉級12/10決賽"],["九年級","307","會前賽","100公尺預賽（國女組）","12/09（三） 16:10（暫定；運動會預演後依現場廣播）｜預賽","第二組","7","30756","鄭宇棠","取前8名晉級12/10決賽"],["九年級","305","會前賽","100公尺預賽（國女組）","12/09（三） 16:10（暫定；運動會預演後依現場廣播）｜預賽","第三組","1","30559","辛芳溦","取前8名晉級12/10決賽"],["九年級","306","會前賽","100公尺預賽（國女組）","12/09（三） 16:10（暫定；運動會預演後依現場廣播）｜預賽","第三組","2","30655","翁霈瑄","取前8名晉級12/10決賽"],["九年級","310","會前賽","100公尺預賽（國女組）","12/09（三） 16:10（暫定；運動會預演後依現場廣播）｜預賽","第三組","3","31053","陳品蓁","取前8名晉級12/10決賽"],["九年級","302","會前賽","100公尺預賽（國女組）","12/09（三） 16:10（暫定；運動會預演後依現場廣播）｜預賽","第三組","4","30256","張丹緁","取前8名晉級12/10決賽"],["九年級","310","會前賽","100公尺預賽（國女組）","12/09（三） 16:10（暫定；運動會預演後依現場廣播）｜預賽","第三組","5","31051","張喬涵","取前8名晉級12/10決賽"],["九年級","311","會前賽","100公尺預賽（國女組）","12/09（三） 16:10（暫定；運動會預演後依現場廣播）｜預賽","第三組","6","31152","葉瑄瀅","取前8名晉級12/10決賽"],["九年級","302","會前賽","100公尺預賽（國女組）","12/09（三） 16:10（暫定；運動會預演後依現場廣播）｜預賽","第三組","7","30257","林晏羽","取前8名晉級12/10決賽"],["九年級","311","會前賽","100公尺預賽（國男組）","12/09（三） 16:25（暫定；運動會預演後依現場廣播）｜預賽","第一組","1","31101","傅丞煬","取前8名晉級12/10決賽"],["九年級","308","會前賽","100公尺預賽（國男組）","12/09（三） 16:25（暫定；運動會預演後依現場廣播）｜預賽","第一組","2","30802","徐定宏","取前8名晉級12/10決賽"],["九年級","303","會前賽","100公尺預賽（國男組）","12/09（三） 16:25（暫定；運動會預演後依現場廣播）｜預賽","第一組","3","30309","穆宥勳","取前8名晉級12/10決賽"],["九年級","304","會前賽","100公尺預賽（國男組）","12/09（三） 16:25（暫定；運動會預演後依現場廣播）｜預賽","第一組","4","30404","林尚汶","取前8名晉級12/10決賽"],["九年級","302","會前賽","100公尺預賽（國男組）","12/09（三） 16:25（暫定；運動會預演後依現場廣播）｜預賽","第一組","5","30209","李孟頫","取前8名晉級12/10決賽"],["九年級","306","會前賽","100公尺預賽（國男組）","12/09（三） 16:25（暫定；運動會預演後依現場廣播）｜預賽","第一組","6","30601","周昱豪","取前8名晉級12/10決賽"],["九年級","305","會前賽","100公尺預賽（國男組）","12/09（三） 16:25（暫定；運動會預演後依現場廣播）｜預賽","第一組","7","30504","陳昱翰","取前8名晉級12/10決賽"],["九年級","309","會前賽","100公尺預賽（國男組）","12/09（三） 16:25（暫定；運動會預演後依現場廣播）｜預賽","第二組","1","30910","蘇聖堤","取前8名晉級12/10決賽"],["九年級","307","會前賽","100公尺預賽（國男組）","12/09（三） 16:25（暫定；運動會預演後依現場廣播）｜預賽","第二組","2","30703","呂柏締","取前8名晉級12/10決賽"],["九年級","301","會前賽","100公尺預賽（國男組）","12/09（三） 16:25（暫定；運動會預演後依現場廣播）｜預賽","第二組","3","30103","呂沅叡","取前8名晉級12/10決賽"],["九年級","302","會前賽","100公尺預賽（國男組）","12/09（三） 16:25（暫定；運動會預演後依現場廣播）｜預賽","第二組","4","30201","蔡桀愷","取前8名晉級12/10決賽"],["九年級","310","會前賽","100公尺預賽（國男組）","12/09（三） 16:25（暫定；運動會預演後依現場廣播）｜預賽","第二組","5","31009","陳軒琛","取前8名晉級12/10決賽"],["九年級","311","會前賽","100公尺預賽（國男組）","12/09（三） 16:25（暫定；運動會預演後依現場廣播）｜預賽","第二組","6","31104","劉旻憲","取前8名晉級12/10決賽"],["九年級","306","會前賽","100公尺預賽（國男組）","12/09（三） 16:25（暫定；運動會預演後依現場廣播）｜預賽","第二組","7","30605","林子硯","取前8名晉級12/10決賽"],["九年級","303","會前賽","100公尺預賽（國男組）","12/09（三） 16:25（暫定；運動會預演後依現場廣播）｜預賽","第三組","1","30302","張高旗","取前8名晉級12/10決賽"],["九年級","304","會前賽","100公尺預賽（國男組）","12/09（三） 16:25（暫定；運動會預演後依現場廣播）｜預賽","第三組","2","30401","鄭惟中","取前8名晉級12/10決賽"],["九年級","307","會前賽","100公尺預賽（國男組）","12/09（三） 16:25（暫定；運動會預演後依現場廣播）｜預賽","第三組","3","30708","陳柏翰","取前8名晉級12/10決賽"],["九年級","310","會前賽","100公尺預賽（國男組）","12/09（三） 16:25（暫定；運動會預演後依現場廣播）｜預賽","第三組","4","31013","蘇潮璿","取前8名晉級12/10決賽"],["九年級","309","會前賽","100公尺預賽（國男組）","12/09（三） 16:25（暫定；運動會預演後依現場廣播）｜預賽","第三組","5","30911","陳尚澤","取前8名晉級12/10決賽"],["九年級","308","會前賽","100公尺預賽（國男組）","12/09（三） 16:25（暫定；運動會預演後依現場廣播）｜預賽","第三組","6","30804","黃崇順","取前8名晉級12/10決賽"],["九年級","301","會前賽","800公尺（國女組）","11/30（一） 16:10（暫定）｜計時決賽","號碼衣 紅1","","30158","陳妍靜",""],["九年級","301","會前賽","800公尺（國女組）","11/30（一） 16:10（暫定）｜計時決賽","號碼衣 紅2","","30164","楊紫晶",""],["九年級","302","會前賽","800公尺（國女組）","11/30（一） 16:10（暫定）｜計時決賽","號碼衣 紅3","","30258","王渝婷",""],["九年級","302","會前賽","800公尺（國女組）","11/30（一） 16:10（暫定）｜計時決賽","號碼衣 紅4","","30259","李佳潔",""],["九年級","303","會前賽","800公尺（國女組）","11/30（一） 16:10（暫定）｜計時決賽","號碼衣 紅5","","30352","吳幸穎",""],["九年級","303","會前賽","800公尺（國女組）","11/30（一） 16:10（暫定）｜計時決賽","號碼衣 紅6","","30353","呂雅菁",""],["九年級","304","會前賽","800公尺（國女組）","11/30（一） 16:10（暫定）｜計時決賽","號碼衣 紅7","","30452","林妤柔",""],["九年級","304","會前賽","800公尺（國女組）","11/30（一） 16:10（暫定）｜計時決賽","號碼衣 紅8","","30457","黃佳羽",""],["九年級","305","會前賽","800公尺（國女組）","11/30（一） 16:10（暫定）｜計時決賽","號碼衣 紅9","","30553","杜若瑄",""],["九年級","305","會前賽","800公尺（國女組）","11/30（一） 16:10（暫定）｜計時決賽","號碼衣 紅10","","30554","林吟霏",""],["九年級","306","會前賽","800公尺（國女組）","11/30（一） 16:10（暫定）｜計時決賽","號碼衣 紅11","","30656","楊小旻",""],["九年級","306","會前賽","800公尺（國女組）","11/30（一） 16:10（暫定）｜計時決賽","號碼衣 紅12","","30658","蔡旻璇",""],["九年級","307","會前賽","800公尺（國女組）","11/30（一） 16:10（暫定）｜計時決賽","號碼衣 紅13","","30754","張芝怡",""],["九年級","308","會前賽","800公尺（國女組）","11/30（一） 16:10（暫定）｜計時決賽","號碼衣 紅14","","30858","李悅慈",""],["九年級","308","會前賽","800公尺（國女組）","11/30（一） 16:10（暫定）｜計時決賽","號碼衣 紅15","","30859","蘇芸萱",""],["九年級","309","會前賽","800公尺（國女組）","11/30（一） 16:10（暫定）｜計時決賽","號碼衣 紅16","","30952","王昱潔",""],["九年級","309","會前賽","800公尺（國女組）","11/30（一） 16:10（暫定）｜計時決賽","號碼衣 紅17","","30958","陳映帆",""],["九年級","310","會前賽","800公尺（國女組）","11/30（一） 16:10（暫定）｜計時決賽","號碼衣 紅18","","31052","蘇采瑜",""],["九年級","310","會前賽","800公尺（國女組）","11/30（一） 16:10（暫定）｜計時決賽","號碼衣 紅19","","31057","簡翊妃",""],["九年級","311","會前賽","800公尺（國女組）","11/30（一） 16:10（暫定）｜計時決賽","號碼衣 紅20","","31154","韓侑臻",""],["九年級","311","會前賽","800公尺（國女組）","11/30（一） 16:10（暫定）｜計時決賽","號碼衣 紅21","","31155","張同愛",""],["九年級","301","會前賽","800公尺（國男組）","12/08（二） 16:10（暫定）｜計時決賽","號碼衣 咖1","","30102","吳璨潁",""],["九年級","301","會前賽","800公尺（國男組）","12/08（二） 16:10（暫定）｜計時決賽","號碼衣 咖2","","30113","鄭詠霖",""],["九年級","302","會前賽","800公尺（國男組）","12/08（二） 16:10（暫定）｜計時決賽","號碼衣 咖3","","30210","方裕智",""],["九年級","302","會前賽","800公尺（國男組）","12/08（二） 16:10（暫定）｜計時決賽","號碼衣 咖4","","30211","洪宇謙",""],["九年級","303","會前賽","800公尺（國男組）","12/08（二） 16:10（暫定）｜計時決賽","號碼衣 咖5","","30305","陳翊豪",""],["九年級","303","會前賽","800公尺（國男組）","12/08（二） 16:10（暫定）｜計時決賽","號碼衣 咖6","","30308","楊烽琦",""],["九年級","304","會前賽","800公尺（國男組）","12/08（二） 16:10（暫定）｜計時決賽","號碼衣 咖7","","30402","林品澄",""],["九年級","304","會前賽","800公尺（國男組）","12/08（二） 16:10（暫定）｜計時決賽","號碼衣 咖8","","30406","王竣彥",""],["九年級","305","會前賽","800公尺（國男組）","12/08（二） 16:10（暫定）｜計時決賽","號碼衣 咖9","","30507","葉文宇",""],["九年級","306","會前賽","800公尺（國男組）","12/08（二） 16:10（暫定）｜計時決賽","號碼衣 咖10","","30604","陳柏佑",""],["九年級","306","會前賽","800公尺（國男組）","12/08（二） 16:10（暫定）｜計時決賽","號碼衣 咖11","","30610","戴雍哲",""],["九年級","307","會前賽","800公尺（國男組）","12/08（二） 16:10（暫定）｜計時決賽","號碼衣 咖12","","30703","呂柏締",""],["九年級","307","會前賽","800公尺（國男組）","12/08（二） 16:10（暫定）｜計時決賽","號碼衣 咖13","","30709","曾裕珹",""],["九年級","308","會前賽","800公尺（國男組）","12/08（二） 16:10（暫定）｜計時決賽","號碼衣 咖14","","30801","蔡昇益",""],["九年級","308","會前賽","800公尺（國男組）","12/08（二） 16:10（暫定）｜計時決賽","號碼衣 咖15","","30810","翁仲伯",""],["九年級","309","會前賽","800公尺（國男組）","12/08（二） 16:10（暫定）｜計時決賽","號碼衣 咖16","","30901","方紹瑋",""],["九年級","309","會前賽","800公尺（國男組）","12/08（二） 16:10（暫定）｜計時決賽","號碼衣 咖17","","30907","陳韋宇",""],["九年級","310","會前賽","800公尺（國男組）","12/08（二） 16:10（暫定）｜計時決賽","號碼衣 咖18","","31001","王泓凱",""],["九年級","310","會前賽","800公尺（國男組）","12/08（二） 16:10（暫定）｜計時決賽","號碼衣 咖19","","31004","李宥辰",""],["九年級","311","會前賽","800公尺（國男組）","12/08（二） 16:10（暫定）｜計時決賽","號碼衣 咖20","","31106","利晉毅",""],["九年級","311","會前賽","800公尺（國男組）","12/08（二） 16:10（暫定）｜計時決賽","號碼衣 咖21","","31108","呂張烽晏",""],["九年級","301","會前賽","1500公尺（國男組）","12/01（二） 16:30（暫定）｜計時決賽","號碼衣 深藍1","","30107","陳宥勛",""],["九年級","301","會前賽","1500公尺（國男組）","12/01（二） 16:30（暫定）｜計時決賽","號碼衣 深藍2","","30110","葉宥勝",""],["九年級","302","會前賽","1500公尺（國男組）","12/01（二） 16:30（暫定）｜計時決賽","號碼衣 深藍3","","30202","方偉鴻",""],["九年級","302","會前賽","1500公尺（國男組）","12/01（二） 16:30（暫定）｜計時決賽","號碼衣 深藍4","","30207","陳其緯",""],["九年級","303","會前賽","1500公尺（國男組）","12/01（二） 16:30（暫定）｜計時決賽","號碼衣 深藍5","","30303","張鉑灎",""],["九年級","303","會前賽","1500公尺（國男組）","12/01（二） 16:30（暫定）｜計時決賽","號碼衣 深藍6","","30304","陳亮均",""],["九年級","304","會前賽","1500公尺（國男組）","12/01（二） 16:30（暫定）｜計時決賽","號碼衣 深藍7","","30402","林品澄",""],["九年級","304","會前賽","1500公尺（國男組）","12/01（二） 16:30（暫定）｜計時決賽","號碼衣 深藍8","","30406","王竣彥",""],["九年級","305","會前賽","1500公尺（國男組）","12/01（二） 16:30（暫定）｜計時決賽","號碼衣 深藍9","","30505","陳祉熙",""],["九年級","305","會前賽","1500公尺（國男組）","12/01（二） 16:30（暫定）｜計時決賽","號碼衣 深藍10","","30507","葉文宇",""],["九年級","306","會前賽","1500公尺（國男組）","12/01（二） 16:30（暫定）｜計時決賽","號碼衣 深藍11","","30602","陳信融",""],["九年級","306","會前賽","1500公尺（國男組）","12/01（二） 16:30（暫定）｜計時決賽","號碼衣 深藍12","","30611","林昱暘",""],["九年級","307","會前賽","1500公尺（國男組）","12/01（二） 16:30（暫定）｜計時決賽","號碼衣 深藍13","","30702","吳柏縉",""],["九年級","307","會前賽","1500公尺（國男組）","12/01（二） 16:30（暫定）｜計時決賽","號碼衣 深藍14","","30706","洪銪澧",""],["九年級","308","會前賽","1500公尺（國男組）","12/01（二） 16:30（暫定）｜計時決賽","號碼衣 深藍15","","30804","黃崇順",""],["九年級","308","會前賽","1500公尺（國男組）","12/01（二） 16:30（暫定）｜計時決賽","號碼衣 深藍16","","30811","林泓宇",""],["九年級","309","會前賽","1500公尺（國男組）","12/01（二） 16:30（暫定）｜計時決賽","號碼衣 深藍17","","30909","謝承龍",""],["九年級","309","會前賽","1500公尺（國男組）","12/01（二） 16:30（暫定）｜計時決賽","號碼衣 深藍18","","30912","蘇峪守",""],["九年級","310","會前賽","1500公尺（國男組）","12/01（二） 16:30（暫定）｜計時決賽","號碼衣 深藍19","","31002","同善宇",""],["九年級","310","會前賽","1500公尺（國男組）","12/01（二） 16:30（暫定）｜計時決賽","號碼衣 深藍20","","31011","歐陽德",""],["九年級","311","會前賽","1500公尺（國男組）","12/01（二） 16:30（暫定）｜計時決賽","號碼衣 深藍21","","31102","王鈞愷",""],["九年級","311","會前賽","1500公尺（國男組）","12/01（二） 16:30（暫定）｜計時決賽","號碼衣 深藍22","","31107","林瑋晟",""],["八年級","203","會前賽","100公尺預賽（國女組）","12/09（三） 16:05（暫定；運動會預演後依現場廣播）｜預賽","第1組","2","20358","蘇乙璇","取前8名晉級12/10決賽"],["八年級","207","會前賽","100公尺預賽（國女組）","12/09（三） 16:05（暫定；運動會預演後依現場廣播）｜預賽","第1組","3","20757","劉亞欣","取前8名晉級12/10決賽"],["八年級","208","會前賽","100公尺預賽（國女組）","12/09（三） 16:05（暫定；運動會預演後依現場廣播）｜預賽","第1組","4","20851","林沛晶","取前8名晉級12/10決賽"],["八年級","205","會前賽","100公尺預賽（國女組）","12/09（三） 16:05（暫定；運動會預演後依現場廣播）｜預賽","第1組","5","20562","徐維妡","取前8名晉級12/10決賽"],["八年級","209","會前賽","100公尺預賽（國女組）","12/09（三） 16:05（暫定；運動會預演後依現場廣播）｜預賽","第1組","6","20956","翁子晴","取前8名晉級12/10決賽"],["八年級","204","會前賽","100公尺預賽（國女組）","12/09（三） 16:05（暫定；運動會預演後依現場廣播）｜預賽","第1組","7","20457","黃鈺淇","取前8名晉級12/10決賽"],["八年級","202","會前賽","100公尺預賽（國女組）","12/09（三） 16:05（暫定；運動會預演後依現場廣播）｜預賽","第2組","2","20256","陳佾汝","取前8名晉級12/10決賽"],["八年級","206","會前賽","100公尺預賽（國女組）","12/09（三） 16:05（暫定；運動會預演後依現場廣播）｜預賽","第2組","3","20651","王筠辰","取前8名晉級12/10決賽"],["八年級","201","會前賽","100公尺預賽（國女組）","12/09（三） 16:05（暫定；運動會預演後依現場廣播）｜預賽","第2組","4","20155","許喬媗","取前8名晉級12/10決賽"],["八年級","206","會前賽","100公尺預賽（國女組）","12/09（三） 16:05（暫定；運動會預演後依現場廣播）｜預賽","第2組","5","20655","黃鋅予","取前8名晉級12/10決賽"],["八年級","204","會前賽","100公尺預賽（國女組）","12/09（三） 16:05（暫定；運動會預演後依現場廣播）｜預賽","第2組","6","20459","林珈樂","取前8名晉級12/10決賽"],["八年級","207","會前賽","100公尺預賽（國女組）","12/09（三） 16:05（暫定；運動會預演後依現場廣播）｜預賽","第3組","2","20753","林玹瑜","取前8名晉級12/10決賽"],["八年級","202","會前賽","100公尺預賽（國女組）","12/09（三） 16:05（暫定；運動會預演後依現場廣播）｜預賽","第3組","3","20254","林佳涵","取前8名晉級12/10決賽"],["八年級","201","會前賽","100公尺預賽（國女組）","12/09（三） 16:05（暫定；運動會預演後依現場廣播）｜預賽","第3組","4","20156","曾伊暄","取前8名晉級12/10決賽"],["八年級","205","會前賽","100公尺預賽（國女組）","12/09（三） 16:05（暫定；運動會預演後依現場廣播）｜預賽","第3組","5","20552","郭綵婕","取前8名晉級12/10決賽"],["八年級","203","會前賽","100公尺預賽（國女組）","12/09（三） 16:05（暫定；運動會預演後依現場廣播）｜預賽","第3組","6","20357","劉以婕","取前8名晉級12/10決賽"],["八年級","209","會前賽","100公尺預賽（國女組）","12/09（三） 16:05（暫定；運動會預演後依現場廣播）｜預賽","第3組","7","20951","李甯娟","取前8名晉級12/10決賽"],["八年級","201","會前賽","100公尺預賽（國男組）","12/09（三） 16:20（暫定；運動會預演後依現場廣播）｜預賽","第一組","2","20106","林宥棠","取前8名晉級12/10決賽"],["八年級","205","會前賽","100公尺預賽（國男組）","12/09（三） 16:20（暫定；運動會預演後依現場廣播）｜預賽","第一組","3","20501","黃欽翌","取前8名晉級12/10決賽"],["八年級","208","會前賽","100公尺預賽（國男組）","12/09（三） 16:20（暫定；運動會預演後依現場廣播）｜預賽","第一組","4","20803","郭子森","取前8名晉級12/10決賽"],["八年級","209","會前賽","100公尺預賽（國男組）","12/09（三） 16:20（暫定；運動會預演後依現場廣播）｜預賽","第一組","5","20901","何永瑒","取前8名晉級12/10決賽"],["八年級","205","會前賽","100公尺預賽（國男組）","12/09（三） 16:20（暫定；運動會預演後依現場廣播）｜預賽","第一組","6","20505","黃子旭","取前8名晉級12/10決賽"],["八年級","202","會前賽","100公尺預賽（國男組）","12/09（三） 16:20（暫定；運動會預演後依現場廣播）｜預賽","第一組","7","20208","楊昇翰","取前8名晉級12/10決賽"],["八年級","206","會前賽","100公尺預賽（國男組）","12/09（三） 16:20（暫定；運動會預演後依現場廣播）｜預賽","第二組","2","20612","林秉勳","取前8名晉級12/10決賽"],["八年級","204","會前賽","100公尺預賽（國男組）","12/09（三） 16:20（暫定；運動會預演後依現場廣播）｜預賽","第二組","3","20401","李毅鴻","取前8名晉級12/10決賽"],["八年級","203","會前賽","100公尺預賽（國男組）","12/09（三） 16:20（暫定；運動會預演後依現場廣播）｜預賽","第二組","4","20305","陳恒生","取前8名晉級12/10決賽"],["八年級","203","會前賽","100公尺預賽（國男組）","12/09（三） 16:20（暫定；運動會預演後依現場廣播）｜預賽","第二組","5","20302","林景裕","取前8名晉級12/10決賽"],["八年級","202","會前賽","100公尺預賽（國男組）","12/09（三） 16:20（暫定；運動會預演後依現場廣播）｜預賽","第二組","6","20204","沈譽宸","取前8名晉級12/10決賽"],["八年級","209","會前賽","100公尺預賽（國男組）","12/09（三） 16:20（暫定；運動會預演後依現場廣播）｜預賽","第二組","7","20904","簡邑宸","取前8名晉級12/10決賽"],["八年級","206","會前賽","100公尺預賽（國男組）","12/09（三） 16:20（暫定；運動會預演後依現場廣播）｜預賽","第三組","2","20601","余漢隆","取前8名晉級12/10決賽"],["八年級","207","會前賽","100公尺預賽（國男組）","12/09（三） 16:20（暫定；運動會預演後依現場廣播）｜預賽","第三組","3","20704","董原凱","取前8名晉級12/10決賽"],["八年級","201","會前賽","100公尺預賽（國男組）","12/09（三） 16:20（暫定；運動會預演後依現場廣播）｜預賽","第三組","4","20105","張名緯","取前8名晉級12/10決賽"],["八年級","207","會前賽","100公尺預賽（國男組）","12/09（三） 16:20（暫定；運動會預演後依現場廣播）｜預賽","第三組","5","20710","謝東穎","取前8名晉級12/10決賽"],["八年級","208","會前賽","100公尺預賽（國男組）","12/09（三） 16:20（暫定；運動會預演後依現場廣播）｜預賽","第三組","6","20804","蕭佑丞","取前8名晉級12/10決賽"],["八年級","201","會前賽","800公尺（國女組）","11/30（一） 16:05（暫定）｜計時決賽","號碼衣 紅1","","20159","翁岑甄",""],["八年級","201","會前賽","800公尺（國女組）","11/30（一） 16:05（暫定）｜計時決賽","號碼衣 紅2","","20160","黃亭璇",""],["八年級","202","會前賽","800公尺（國女組）","11/30（一） 16:05（暫定）｜計時決賽","號碼衣 紅3","","20251","王珮芸",""],["八年級","202","會前賽","800公尺（國女組）","11/30（一） 16:05（暫定）｜計時決賽","號碼衣 紅4","","20260","張瑾煾",""],["八年級","203","會前賽","800公尺（國女組）","11/30（一） 16:05（暫定）｜計時決賽","號碼衣 紅5","","20352","周珈葳",""],["八年級","203","會前賽","800公尺（國女組）","11/30（一） 16:05（暫定）｜計時決賽","號碼衣 紅6","","20353","林羽晴",""],["八年級","204","會前賽","800公尺（國女組）","11/30（一） 16:05（暫定）｜計時決賽","號碼衣 紅7","","20459","林珈樂",""],["八年級","205","會前賽","800公尺（國女組）","11/30（一） 16:05（暫定）｜計時決賽","號碼衣 紅8","","20553","張淇涵",""],["八年級","205","會前賽","800公尺（國女組）","11/30（一） 16:05（暫定）｜計時決賽","號碼衣 紅9","","20554","王宥臻",""],["八年級","206","會前賽","800公尺（國女組）","11/30（一） 16:05（暫定）｜計時決賽","號碼衣 紅10","","20658","蔡欣怡",""],["八年級","206","會前賽","800公尺（國女組）","11/30（一） 16:05（暫定）｜計時決賽","號碼衣 紅11","","20662","余紫淇",""],["八年級","207","會前賽","800公尺（國女組）","11/30（一） 16:05（暫定）｜計時決賽","號碼衣 紅12","","20752","林思辰",""],["八年級","207","會前賽","800公尺（國女組）","11/30（一） 16:05（暫定）｜計時決賽","號碼衣 紅13","","20758","鄭芷昕",""],["八年級","208","會前賽","800公尺（國女組）","11/30（一） 16:05（暫定）｜計時決賽","號碼衣 紅14","","20852","林靖瑀",""],["八年級","208","會前賽","800公尺（國女組）","11/30（一） 16:05（暫定）｜計時決賽","號碼衣 紅15","","20853","謝明霓",""],["八年級","209","會前賽","800公尺（國女組）","11/30（一） 16:05（暫定）｜計時決賽","號碼衣 紅16","","20954","林昀芃",""],["八年級","209","會前賽","800公尺（國女組）","11/30（一） 16:05（暫定）｜計時決賽","號碼衣 紅17","","20955","姜妮均",""],["八年級","201","會前賽","800公尺（國男組）","12/08（二） 16:05（暫定）｜計時決賽","號碼衣 藍1","","20106","林宥棠",""],["八年級","201","會前賽","800公尺（國男組）","12/08（二） 16:05（暫定）｜計時決賽","號碼衣 藍2","","20109","林信長",""],["八年級","202","會前賽","800公尺（國男組）","12/08（二） 16:05（暫定）｜計時決賽","號碼衣 藍3","","20202","吳至浩",""],["八年級","202","會前賽","800公尺（國男組）","12/08（二） 16:05（暫定）｜計時決賽","號碼衣 藍4","","20208","楊昇翰",""],["八年級","203","會前賽","800公尺（國男組）","12/08（二） 16:05（暫定）｜計時決賽","號碼衣 藍5","","20301","周呈翰",""],["八年級","203","會前賽","800公尺（國男組）","12/08（二） 16:05（暫定）｜計時決賽","號碼衣 藍6","","20302","林景裕",""],["八年級","204","會前賽","800公尺（國男組）","12/08（二） 16:05（暫定）｜計時決賽","號碼衣 藍7","","20401","李毅鴻",""],["八年級","204","會前賽","800公尺（國男組）","12/08（二） 16:05（暫定）｜計時決賽","號碼衣 藍8","","20403","吳柚澄",""],["八年級","205","會前賽","800公尺（國男組）","12/08（二） 16:05（暫定）｜計時決賽","號碼衣 藍9","","20503","黃子晞",""],["八年級","205","會前賽","800公尺（國男組）","12/08（二） 16:05（暫定）｜計時決賽","號碼衣 藍10","","20504","謝承汶",""],["八年級","206","會前賽","800公尺（國男組）","12/08（二） 16:05（暫定）｜計時決賽","號碼衣 藍11","","20607","曾浩澤",""],["八年級","206","會前賽","800公尺（國男組）","12/08（二） 16:05（暫定）｜計時決賽","號碼衣 藍12","","20609","黃順生",""],["八年級","207","會前賽","800公尺（國男組）","12/08（二） 16:05（暫定）｜計時決賽","號碼衣 藍13","","20703","洪亮鈞",""],["八年級","207","會前賽","800公尺（國男組）","12/08（二） 16:05（暫定）｜計時決賽","號碼衣 藍14","","20705","廖承俊",""],["八年級","208","會前賽","800公尺（國男組）","12/08（二） 16:05（暫定）｜計時決賽","號碼衣 藍15","","20805","陳彥君",""],["八年級","208","會前賽","800公尺（國男組）","12/08（二） 16:05（暫定）｜計時決賽","號碼衣 藍16","","20806","蔡健寬",""],["八年級","209","會前賽","800公尺（國男組）","12/08（二） 16:05（暫定）｜計時決賽","號碼衣 藍17","","20902","吳映辰",""],["八年級","209","會前賽","800公尺（國男組）","12/08（二） 16:05（暫定）｜計時決賽","號碼衣 藍18","","20903","黎恒維",""],["八年級","201","會前賽","1500公尺（國男組）","12/01（二） 16:15（暫定）｜計時決賽","號碼衣 白1","","20109","林信長",""],["八年級","201","會前賽","1500公尺（國男組）","12/01（二） 16:15（暫定）｜計時決賽","號碼衣 白2","","20110","林暐恆",""],["八年級","202","會前賽","1500公尺（國男組）","12/01（二） 16:15（暫定）｜計時決賽","號碼衣 白3","","20205","周子濬",""],["八年級","202","會前賽","1500公尺（國男組）","12/01（二） 16:15（暫定）｜計時決賽","號碼衣 白4","","20207","陳謝冠宇",""],["八年級","203","會前賽","1500公尺（國男組）","12/01（二） 16:15（暫定）｜計時決賽","號碼衣 白5","","20301","周呈翰",""],["八年級","203","會前賽","1500公尺（國男組）","12/01（二） 16:15（暫定）｜計時決賽","號碼衣 白6","","20306","楊祐勛",""],["八年級","204","會前賽","1500公尺（國男組）","12/01（二） 16:15（暫定）｜計時決賽","號碼衣 白7","","20413","陳立翃",""],["八年級","204","會前賽","1500公尺（國男組）","12/01（二） 16:15（暫定）｜計時決賽","號碼衣 白8","","20414","楊翔勛",""],["八年級","205","會前賽","1500公尺（國男組）","12/01（二） 16:15（暫定）｜計時決賽","號碼衣 白9","","20503","黃子晞",""],["八年級","205","會前賽","1500公尺（國男組）","12/01（二） 16:15（暫定）｜計時決賽","號碼衣 白10","","20507","盧昊紳",""],["八年級","206","會前賽","1500公尺（國男組）","12/01（二） 16:15（暫定）｜計時決賽","號碼衣 白11","","20602","向竣煒",""],["八年級","206","會前賽","1500公尺（國男組）","12/01（二） 16:15（暫定）｜計時決賽","號碼衣 白12","","20606","陳昂澤",""],["八年級","207","會前賽","1500公尺（國男組）","12/01（二） 16:15（暫定）｜計時決賽","號碼衣 白13","","20701","吳祥恩",""],["八年級","207","會前賽","1500公尺（國男組）","12/01（二） 16:15（暫定）｜計時決賽","號碼衣 白14","","20702","邱宇澤",""],["八年級","208","會前賽","1500公尺（國男組）","12/01（二） 16:15（暫定）｜計時決賽","號碼衣 白15","","20806","蔡健寬",""],["八年級","208","會前賽","1500公尺（國男組）","12/01（二） 16:15（暫定）｜計時決賽","號碼衣 白16","","20808","塗翔丞",""],["七年級","101","田賽","跳遠（國女組）","12/11（五） 10:00｜決賽","順序 1","","10151","方采瑜",""],["七年級","102","田賽","跳遠（國女組）","12/11（五） 10:00｜決賽","順序 2","","10255","吳堉箖",""],["七年級","102","田賽","跳遠（國女組）","12/11（五） 10:00｜決賽","順序 3","","10258","阮心妤",""],["七年級","103","田賽","跳遠（國女組）","12/11（五） 10:00｜決賽","順序 4","","10351","方睿恩",""],["七年級","103","田賽","跳遠（國女組）","12/11（五） 10:00｜決賽","順序 5","","10355","張艺婕",""],["七年級","104","田賽","跳遠（國女組）","12/11（五） 10:00｜決賽","順序 6","","10451","陳郁心",""],["七年級","104","田賽","跳遠（國女組）","12/11（五） 10:00｜決賽","順序 7","","10454","呂幸恩",""],["七年級","105","田賽","跳遠（國女組）","12/11（五） 10:00｜決賽","順序 8","","10554","李品潔",""],["七年級","105","田賽","跳遠（國女組）","12/11（五） 10:00｜決賽","順序 9","","10561","徐聿緗",""],["七年級","106","田賽","跳遠（國女組）","12/11（五） 10:00｜決賽","順序 10","","10651","周晏聆",""],["七年級","107","田賽","跳遠（國女組）","12/11（五） 10:00｜決賽","順序 11","","10752","吳羽臻",""],["七年級","107","田賽","跳遠（國女組）","12/11（五） 10:00｜決賽","順序 12","","10755","沈旻靚",""],["七年級","108","田賽","跳遠（國女組）","12/11（五） 10:00｜決賽","順序 13","","10853","石苡嫻",""],["七年級","108","田賽","跳遠（國女組）","12/11（五） 10:00｜決賽","順序 14","","10854","周倢妤",""],["七年級","109","田賽","跳遠（國女組）","12/11（五） 10:00｜決賽","順序 15","","10951","朱芃綺",""],["七年級","109","田賽","跳遠（國女組）","12/11（五） 10:00｜決賽","順序 16","","10954","林語蓉",""],["七年級","101","田賽","跳遠（國男組）","12/10（四） 08:20｜決賽","順序 1","","10101","吳彥霆",""],["七年級","101","田賽","跳遠（國男組）","12/10（四） 08:20｜決賽","順序 2","","10107","鄭文珉",""],["七年級","102","田賽","跳遠（國男組）","12/10（四） 08:20｜決賽","順序 3","","10204","吳宥辰",""],["七年級","102","田賽","跳遠（國男組）","12/10（四） 08:20｜決賽","順序 4","","10205","吳秉蘴",""],["七年級","103","田賽","跳遠（國男組）","12/10（四） 08:20｜決賽","順序 5","","10301","王楚諺",""],["七年級","103","田賽","跳遠（國男組）","12/10（四） 08:20｜決賽","順序 6","","10309","梁翌晨",""],["七年級","104","田賽","跳遠（國男組）","12/10（四） 08:20｜決賽","順序 7","","10405","陳琦岳",""],["七年級","104","田賽","跳遠（國男組）","12/10（四） 08:20｜決賽","順序 8","","10409","羅潪詮",""],["七年級","105","田賽","跳遠（國男組）","12/10（四） 08:20｜決賽","順序 9","","10509","陳睿謙",""],["七年級","105","田賽","跳遠（國男組）","12/10（四） 08:20｜決賽","順序 10","","10510","潘威凱",""],["七年級","106","田賽","跳遠（國男組）","12/10（四） 08:20｜決賽","順序 11","","10601","陳諺寬",""],["七年級","106","田賽","跳遠（國男組）","12/10（四） 08:20｜決賽","順序 12","","10602","龔翊安",""],["七年級","107","田賽","跳遠（國男組）","12/10（四） 08:20｜決賽","順序 13","","10707","林宸楷",""],["七年級","107","田賽","跳遠（國男組）","12/10（四） 08:20｜決賽","順序 14","","10708","翁立佐",""],["七年級","108","田賽","跳遠（國男組）","12/10（四） 08:20｜決賽","順序 15","","10802","劉秉易",""],["七年級","108","田賽","跳遠（國男組）","12/10（四） 08:20｜決賽","順序 16","","10807","陳宥安",""],["七年級","109","田賽","跳遠（國男組）","12/10（四） 08:20｜決賽","順序 17","","10901","洪鼎翔",""],["七年級","109","田賽","跳遠（國男組）","12/10（四） 08:20｜決賽","順序 18","","10903","黃育宸",""],["七年級","101","田賽","鉛球（國女組）","12/10（四） 08:20｜決賽","順序 1","","10155","許綵恩",""],["七年級","102","田賽","鉛球（國女組）","12/10（四） 08:20｜決賽","順序 2","","10259","吳琬妘",""],["七年級","102","田賽","鉛球（國女組）","12/10（四） 08:20｜決賽","順序 3","","10260","高羽芹",""],["七年級","103","田賽","鉛球（國女組）","12/10（四） 08:20｜決賽","順序 4","","10357","謝語臻",""],["七年級","104","田賽","鉛球（國女組）","12/10（四） 08:20｜決賽","順序 5","","10455","許芝穎",""],["七年級","104","田賽","鉛球（國女組）","12/10（四） 08:20｜決賽","順序 6","","10459","楊伯青",""],["七年級","105","田賽","鉛球（國女組）","12/10（四） 08:20｜決賽","順序 7","","10560","王詠儀",""],["七年級","106","田賽","鉛球（國女組）","12/10（四） 08:20｜決賽","順序 8","","10653","張詠晴",""],["七年級","107","田賽","鉛球（國女組）","12/10（四） 08:20｜決賽","順序 9","","10762","鄭伊婷",""],["七年級","108","田賽","鉛球（國女組）","12/10（四） 08:20｜決賽","順序 10","","10852","王韻棋",""],["七年級","109","田賽","鉛球（國女組）","12/10（四） 08:20｜決賽","順序 11","","10955","莊沛妮",""],["七年級","109","田賽","鉛球（國女組）","12/10（四） 08:20｜決賽","順序 12","","10957","馮舒汎",""],["七年級","101","田賽","鉛球（國男組）","12/10（四） 13:30｜決賽","順序 1","","10102","邱禹綸",""],["七年級","101","田賽","鉛球（國男組）","12/10（四） 13:30｜決賽","順序 2","","10107","鄭文珉",""],["七年級","102","田賽","鉛球（國男組）","12/10（四） 13:30｜決賽","順序 3","","10207","張宇鴻",""],["七年級","102","田賽","鉛球（國男組）","12/10（四） 13:30｜決賽","順序 4","","10208","楊茗緯",""],["七年級","103","田賽","鉛球（國男組）","12/10（四） 13:30｜決賽","順序 5","","10304","郭芓駒",""],["七年級","104","田賽","鉛球（國男組）","12/10（四） 13:30｜決賽","順序 6","","10403","王之頡",""],["七年級","104","田賽","鉛球（國男組）","12/10（四） 13:30｜決賽","順序 7","","10406","莊濬宇",""],["七年級","105","田賽","鉛球（國男組）","12/10（四） 13:30｜決賽","順序 8","","10511","林子睿",""],["七年級","105","田賽","鉛球（國男組）","12/10（四） 13:30｜決賽","順序 9","","10512","林宸仰",""],["七年級","106","田賽","鉛球（國男組）","12/10（四） 13:30｜決賽","順序 10","","10603","王佑丞",""],["七年級","106","田賽","鉛球（國男組）","12/10（四） 13:30｜決賽","順序 11","","10604","陳禾原",""],["七年級","107","田賽","鉛球（國男組）","12/10（四） 13:30｜決賽","順序 12","","10711","劉林子鈞",""],["七年級","108","田賽","鉛球（國男組）","12/10（四） 13:30｜決賽","順序 13","","10804","呂鈺承",""],["七年級","108","田賽","鉛球（國男組）","12/10（四） 13:30｜決賽","順序 14","","10809","陳建凱",""],["七年級","109","田賽","鉛球（國男組）","12/10（四） 13:30｜決賽","順序 16","","10901","洪鼎翔",""],["七年級","109","田賽","鉛球（國男組）","12/10（四） 13:30｜決賽","順序 17","","10902","陳澤宇",""],["七年級","七年級_ALL","徑賽","100公尺（國女組）","預賽 12/09（三）16:00（時間暫定） ／ 12/10（四） 08:30｜決賽","預賽後產生決賽名單","","","（依12/09預賽晉級名單填入）","未定"],["七年級","七年級_ALL","徑賽","100公尺（國男組）","預賽 12/09（三）16:15（時間暫定） ／ 12/10（四） 09:00｜決賽","預賽後產生決賽名單","","","（依12/09預賽晉級名單填入）","未定"],["七年級","101","徑賽","200公尺（國女組）","12/11（五） 10:30｜計時決賽","第1組","1","10152","吳若希",""],["七年級","102","徑賽","200公尺（國女組）","12/11（五） 10:30｜計時決賽","第1組","2","10256","吳芊慧",""],["七年級","104","徑賽","200公尺（國女組）","12/11（五） 10:30｜計時決賽","第1組","3","10456","翁凡喬",""],["七年級","106","徑賽","200公尺（國女組）","12/11（五） 10:30｜計時決賽","第1組","4","10653","張詠晴",""],["七年級","108","徑賽","200公尺（國女組）","12/11（五） 10:30｜計時決賽","第1組","5","10857","賴文諭",""],["七年級","101","徑賽","200公尺（國女組）","12/11（五） 10:30｜計時決賽","第2組","1","10154","莊雁妮",""],["七年級","103","徑賽","200公尺（國女組）","12/11（五） 10:30｜計時決賽","第2組","2","10358","吳鈺涵",""],["七年級","105","徑賽","200公尺（國女組）","12/11（五） 10:30｜計時決賽","第2組","3","10553","張鄅嫙",""],["七年級","107","徑賽","200公尺（國女組）","12/11（五） 10:30｜計時決賽","第2組","4","10759","曾于亭",""],["七年級","109","徑賽","200公尺（國女組）","12/11（五） 10:30｜計時決賽","第2組","5","10953","林芷妤",""],["七年級","102","徑賽","200公尺（國女組）","12/11（五） 10:30｜計時決賽","第3組","1","10255","吳堉箖",""],["七年級","104","徑賽","200公尺（國女組）","12/11（五） 10:30｜計時決賽","第3組","2","10452","許芸綵",""],["七年級","105","徑賽","200公尺（國女組）","12/11（五） 10:30｜計時決賽","第3組","3","10554","李品潔",""],["七年級","108","徑賽","200公尺（國女組）","12/11（五） 10:30｜計時決賽","第3組","4","10854","周倢妤",""],["七年級","109","徑賽","200公尺（國女組）","12/11（五） 10:30｜計時決賽","第3組","5","10956","陳品言",""],["七年級","101","徑賽","200公尺（國男組）","12/11（五） 11:00｜計時決賽","第1組","1","10104","張雍宥",""],["七年級","102","徑賽","200公尺（國男組）","12/11（五） 11:00｜計時決賽","第1組","2","10203","邱威齊",""],["七年級","104","徑賽","200公尺（國男組）","12/11（五） 11:00｜計時決賽","第1組","3","10403","王之頡",""],["七年級","105","徑賽","200公尺（國男組）","12/11（五） 11:00｜計時決賽","第1組","4","10504","李庭漢",""],["七年級","107","徑賽","200公尺（國男組）","12/11（五） 11:00｜計時決賽","第1組","5","10707","林宸楷",""],["七年級","109","徑賽","200公尺（國男組）","12/11（五） 11:00｜計時決賽","第1組","6","10903","黃育宸",""],["七年級","101","徑賽","200公尺（國男組）","12/11（五） 11:00｜計時決賽","第2組","1","10105","陳亮宇",""],["七年級","103","徑賽","200公尺（國男組）","12/11（五） 11:00｜計時決賽","第2組","2","10305","陳惟允",""],["七年級","104","徑賽","200公尺（國男組）","12/11（五） 11:00｜計時決賽","第2組","3","10404","李丞哲",""],["七年級","106","徑賽","200公尺（國男組）","12/11（五） 11:00｜計時決賽","第2組","4","10607","許品彥",""],["七年級","108","徑賽","200公尺（國男組）","12/11（五） 11:00｜計時決賽","第2組","5","10802","劉秉易",""],["七年級","109","徑賽","200公尺（國男組）","12/11（五） 11:00｜計時決賽","第2組","6","10904","楊侑霖",""],["七年級","102","徑賽","200公尺（國男組）","12/11（五） 11:00｜計時決賽","第3組","1","10202","張幃凱",""],["七年級","103","徑賽","200公尺（國男組）","12/11（五） 11:00｜計時決賽","第3組","2","10307","楊冠浤",""],["七年級","105","徑賽","200公尺（國男組）","12/11（五） 11:00｜計時決賽","第3組","3","10503","林秉飛",""],["七年級","106","徑賽","200公尺（國男組）","12/11（五） 11:00｜計時決賽","第3組","4","10608","陳胤承",""],["七年級","108","徑賽","200公尺（國男組）","12/11（五） 11:00｜計時決賽","第3組","5","10804","呂鈺承",""],["七年級","103","徑賽","400公尺（國女組）","12/10（四） 09:20｜計時決賽","第1組","1","10354","張語宸",""],["七年級","104","徑賽","400公尺（國女組）","12/10（四） 09:20｜計時決賽","第1組","2","10454","呂幸恩",""],["七年級","105","徑賽","400公尺（國女組）","12/10（四） 09:20｜計時決賽","第1組","3","10556","蕭琬璇",""],["七年級","107","徑賽","400公尺（國女組）","12/10（四） 09:20｜計時決賽","第1組","4","10758","陳暄霓",""],["七年級","108","徑賽","400公尺（國女組）","12/10（四） 09:20｜計時決賽","第1組","5","10853","石苡嫻",""],["七年級","109","徑賽","400公尺（國女組）","12/10（四） 09:20｜計時決賽","第1組","6","10952","吳品羭",""],["七年級","104","徑賽","400公尺（國女組）","12/10（四） 09:20｜計時決賽","第2組","1","10452","許芸綵",""],["七年級","105","徑賽","400公尺（國女組）","12/10（四） 09:20｜計時決賽","第2組","2","10555","洪雨涵",""],["七年級","106","徑賽","400公尺（國女組）","12/10（四） 09:20｜計時決賽","第2組","3","10655","田薪緹",""],["七年級","108","徑賽","400公尺（國女組）","12/10（四） 09:20｜計時決賽","第2組","4","10851","丁信妤",""],["七年級","109","徑賽","400公尺（國女組）","12/10（四） 09:20｜計時決賽","第2組","5","10951","朱芃綺",""],["七年級","101","徑賽","400公尺（國男組）","12/10（四） 09:40｜計時決賽","第1組","1","10101","吳彥霆",""],["七年級","103","徑賽","400公尺（國男組）","12/10（四） 09:40｜計時決賽","第1組","2","10306","黃楷程",""],["七年級","105","徑賽","400公尺（國男組）","12/10（四） 09:40｜計時決賽","第1組","3","10505","邱志易",""],["七年級","106","徑賽","400公尺（國男組）","12/10（四） 09:40｜計時決賽","第1組","4","10610","鍾啓玄",""],["七年級","108","徑賽","400公尺（國男組）","12/10（四） 09:40｜計時決賽","第1組","5","10806","陳柏羱",""],["七年級","101","徑賽","400公尺（國男組）","12/10（四） 09:40｜計時決賽","第2組","1","10106","陳畊諺",""],["七年級","104","徑賽","400公尺（國男組）","12/10（四） 09:40｜計時決賽","第2組","2","10402","王峻佑",""],["七年級","105","徑賽","400公尺（國男組）","12/10（四） 09:40｜計時決賽","第2組","3","10506","林蒲稚",""],["七年級","107","徑賽","400公尺（國男組）","12/10（四） 09:40｜計時決賽","第2組","4","10709","陳元斌",""],["七年級","103","徑賽","400公尺（國男組）","12/10（四） 09:40｜計時決賽","第3組","1","10302","張唯軒",""],["七年級","104","徑賽","400公尺（國男組）","12/10（四） 09:40｜計時決賽","第3組","2","10408","張新富",""],["七年級","106","徑賽","400公尺（國男組）","12/10（四） 09:40｜計時決賽","第3組","3","10609","鄭莞翰",""],["七年級","108","徑賽","400公尺（國男組）","12/10（四） 09:40｜計時決賽","第3組","4","10801","許洺維",""],["七年級","101","接力","4×100公尺接力（國女組）","12/10（四） 13:30｜計時決賽","第1組","2","10151","方采瑜","座號 10101"],["七年級","101","接力","4×100公尺接力（國女組）","12/10（四） 13:30｜計時決賽","第1組","2","10152","吳若希","座號 10106"],["七年級","101","接力","4×100公尺接力（國女組）","12/10（四） 13:30｜計時決賽","第1組","2","10153","林宜萱","座號 10109"],["七年級","101","接力","4×100公尺接力（國女組）","12/10（四） 13:30｜計時決賽","第1組","2","10154","莊雁妮","座號 10117"],["七年級","101","接力","4×100公尺接力（國女組）","12/10（四） 13:30｜計時決賽","第1組","2","10155","許綵恩","座號 10119"],["七年級","101","接力","4×100公尺接力（國女組）","12/10（四） 13:30｜計時決賽","第1組","2","10156","鄭心綾","座號 10127"],["七年級","102","接力","4×100公尺接力（國女組）","12/10（四） 13:30｜計時決賽","第1組","3","10251","王惟蓁","座號 10201"],["七年級","102","接力","4×100公尺接力（國女組）","12/10（四） 13:30｜計時決賽","第1組","3","10252","王翊馨","座號 10202"],["七年級","102","接力","4×100公尺接力（國女組）","12/10（四） 13:30｜計時決賽","第1組","3","10253","黃唯甯","座號 10223"],["七年級","102","接力","4×100公尺接力（國女組）","12/10（四） 13:30｜計時決賽","第1組","3","10254","蔡涵羽","座號 10226"],["七年級","103","接力","4×100公尺接力（國女組）","12/10（四） 13:30｜計時決賽","第1組","5","10351","方睿恩","座號 10301"],["七年級","103","接力","4×100公尺接力（國女組）","12/10（四） 13:30｜計時決賽","第1組","5","10352","吳若彤","座號 10305"],["七年級","103","接力","4×100公尺接力（國女組）","12/10（四） 13:30｜計時決賽","第1組","5","10353","沈珈安","座號 10308"],["七年級","103","接力","4×100公尺接力（國女組）","12/10（四） 13:30｜計時決賽","第1組","5","10354","張語宸","座號 10311"],["七年級","103","接力","4×100公尺接力（國女組）","12/10（四） 13:30｜計時決賽","第1組","5","10356","陳宇鏇","座號 10317"],["七年級","103","接力","4×100公尺接力（國女組）","12/10（四） 13:30｜計時決賽","第1組","5","10358","吳鈺涵","座號 10328"],["七年級","104","接力","4×100公尺接力（國女組）","12/10（四） 13:30｜計時決賽","第1組","1","10451","陳郁心","座號 10420"],["七年級","104","接力","4×100公尺接力（國女組）","12/10（四） 13:30｜計時決賽","第1組","1","10452","許芸綵","座號 10416"],["七年級","104","接力","4×100公尺接力（國女組）","12/10（四） 13:30｜計時決賽","第1組","1","10453","方怡璇","座號 10402"],["七年級","104","接力","4×100公尺接力（國女組）","12/10（四） 13:30｜計時決賽","第1組","1","10454","呂幸恩","座號 10406"],["七年級","104","接力","4×100公尺接力（國女組）","12/10（四） 13:30｜計時決賽","第1組","1","10457","鄭安媛","座號 10426"],["七年級","104","接力","4×100公尺接力（國女組）","12/10（四） 13:30｜計時決賽","第1組","1","10460","吳紋彤","座號 10405"],["七年級","105","接力","4×100公尺接力（國女組）","12/10（四） 13:30｜計時決賽","第2組","4","10551","王苡帆","座號 10503"],["七年級","105","接力","4×100公尺接力（國女組）","12/10（四） 13:30｜計時決賽","第2組","4","10556","蕭琬璇","座號 10525"],["七年級","105","接力","4×100公尺接力（國女組）","12/10（四） 13:30｜計時決賽","第2組","4","10559","陳思蓉","座號 10520"],["七年級","105","接力","4×100公尺接力（國女組）","12/10（四） 13:30｜計時決賽","第2組","4","10560","王詠儀","座號 10504"],["七年級","105","接力","4×100公尺接力（國女組）","12/10（四） 13:30｜計時決賽","第2組","4","10562","陳珮柔","座號 10522"],["七年級","106","接力","4×100公尺接力（國女組）","12/10（四） 13:30｜計時決賽","第2組","3","10651","周晏聆","座號 10606"],["七年級","106","接力","4×100公尺接力（國女組）","12/10（四） 13:30｜計時決賽","第2組","3","10652","柯宛杏","座號 10608"],["七年級","106","接力","4×100公尺接力（國女組）","12/10（四） 13:30｜計時決賽","第2組","3","10654","莊婕妤","座號 10612"],["七年級","106","接力","4×100公尺接力（國女組）","12/10（四） 13:30｜計時決賽","第2組","3","10655","田薪緹","座號 10604"],["七年級","106","接力","4×100公尺接力（國女組）","12/10（四） 13:30｜計時決賽","第2組","3","10656","王瀅晴","座號 10603"],["七年級","106","接力","4×100公尺接力（國女組）","12/10（四） 13:30｜計時決賽","第2組","3","10657","劉祉岑","座號 10621"],["七年級","107","接力","4×100公尺接力（國女組）","12/10（四） 13:30｜計時決賽","第1組","4","10751","王子云","座號 10702"],["七年級","107","接力","4×100公尺接力（國女組）","12/10（四） 13:30｜計時決賽","第1組","4","10752","吳羽臻","座號 10705"],["七年級","107","接力","4×100公尺接力（國女組）","12/10（四） 13:30｜計時決賽","第1組","4","10758","陳暄霓","座號 10717"],["七年級","107","接力","4×100公尺接力（國女組）","12/10（四） 13:30｜計時決賽","第1組","4","10759","曾于亭","座號 10718"],["七年級","107","接力","4×100公尺接力（國女組）","12/10（四） 13:30｜計時決賽","第1組","4","10760","黃柔熏","座號 10719"],["七年級","107","接力","4×100公尺接力（國女組）","12/10（四） 13:30｜計時決賽","第1組","4","10763","鄭喬瑀","座號 10724"],["七年級","108","接力","4×100公尺接力（國女組）","12/10（四） 13:30｜計時決賽","第2組","1","10851","丁信妤","座號 10801"],["七年級","108","接力","4×100公尺接力（國女組）","12/10（四） 13:30｜計時決賽","第2組","1","10852","王韻棋","座號 10803"],["七年級","108","接力","4×100公尺接力（國女組）","12/10（四） 13:30｜計時決賽","第2組","1","10853","石苡嫻","座號 10804"],["七年級","108","接力","4×100公尺接力（國女組）","12/10（四） 13:30｜計時決賽","第2組","1","10854","周倢妤","座號 10807"],["七年級","108","接力","4×100公尺接力（國女組）","12/10（四） 13:30｜計時決賽","第2組","1","10856","楊芳瑜","座號 10815"],["七年級","108","接力","4×100公尺接力（國女組）","12/10（四） 13:30｜計時決賽","第2組","1","10857","賴文諭","座號 10817"],["七年級","109","接力","4×100公尺接力（國女組）","12/10（四） 13:30｜計時決賽","第2組","2","10951","朱芃綺","座號 10901"],["七年級","109","接力","4×100公尺接力（國女組）","12/10（四） 13:30｜計時決賽","第2組","2","10952","吳品羭","座號 10902"],["七年級","109","接力","4×100公尺接力（國女組）","12/10（四） 13:30｜計時決賽","第2組","2","10954","林語蓉","座號 10906"],["七年級","109","接力","4×100公尺接力（國女組）","12/10（四） 13:30｜計時決賽","第2組","2","10957","馮舒汎","座號 10912"],["七年級","109","接力","4×100公尺接力（國女組）","12/10（四） 13:30｜計時決賽","第2組","2","10958","劉彥彤","座號 10916"],["七年級","109","接力","4×100公尺接力（國女組）","12/10（四） 13:30｜計時決賽","第2組","2","10959","蔡昀桐","座號 10917"],["七年級","101","接力","4×100公尺接力（國男組）","12/10（四） 14:00｜計時決賽","第1組","2","10101","吳彥霆","座號 10104"],["七年級","101","接力","4×100公尺接力（國男組）","12/10（四） 14:00｜計時決賽","第1組","2","10103","康信凱","座號 10113"],["七年級","101","接力","4×100公尺接力（國男組）","12/10（四） 14:00｜計時決賽","第1組","2","10104","張雍宥","座號 10116"],["七年級","101","接力","4×100公尺接力（國男組）","12/10（四） 14:00｜計時決賽","第1組","2","10105","陳亮宇","座號 10120"],["七年級","101","接力","4×100公尺接力（國男組）","12/10（四） 14:00｜計時決賽","第1組","2","10106","陳畊諺","座號 10124"],["七年級","101","接力","4×100公尺接力（國男組）","12/10（四） 14:00｜計時決賽","第1組","2","10107","鄭文珉","座號 10128"],["七年級","102","接力","4×100公尺接力（國男組）","12/10（四） 14:00｜計時決賽","第2組","2","10201","林恩齊","座號 10212"],["七年級","102","接力","4×100公尺接力（國男組）","12/10（四） 14:00｜計時決賽","第2組","2","10204","吳宥辰","座號 10207"],["七年級","102","接力","4×100公尺接力（國男組）","12/10（四） 14:00｜計時決賽","第2組","2","10205","吳秉蘴","座號 10206"],["七年級","102","接力","4×100公尺接力（國男組）","12/10（四） 14:00｜計時決賽","第2組","2","10206","陳芑華","座號 10219"],["七年級","103","接力","4×100公尺接力（國男組）","12/10（四） 14:00｜計時決賽","第1組","1","10301","王楚諺","座號 10304"],["七年級","103","接力","4×100公尺接力（國男組）","12/10（四） 14:00｜計時決賽","第1組","1","10303","許恆翊","座號 10314"],["七年級","103","接力","4×100公尺接力（國男組）","12/10（四） 14:00｜計時決賽","第1組","1","10304","郭芓駒","座號 10315"],["七年級","103","接力","4×100公尺接力（國男組）","12/10（四） 14:00｜計時決賽","第1組","1","10306","黃楷程","座號 10321"],["七年級","103","接力","4×100公尺接力（國男組）","12/10（四） 14:00｜計時決賽","第1組","1","10307","楊冠浤","座號 10322"],["七年級","103","接力","4×100公尺接力（國男組）","12/10（四） 14:00｜計時決賽","第1組","1","10308","鄭易宸","座號 10325"],["七年級","104","接力","4×100公尺接力（國男組）","12/10（四） 14:00｜計時決賽","第2組","1","10401","許聖永","座號 10418"],["七年級","104","接力","4×100公尺接力（國男組）","12/10（四） 14:00｜計時決賽","第2組","1","10402","王峻佑","座號 10404"],["七年級","104","接力","4×100公尺接力（國男組）","12/10（四） 14:00｜計時決賽","第2組","1","10403","王之頡","座號 10403"],["七年級","104","接力","4×100公尺接力（國男組）","12/10（四） 14:00｜計時決賽","第2組","1","10404","李丞哲","座號 10407"],["七年級","104","接力","4×100公尺接力（國男組）","12/10（四） 14:00｜計時決賽","第2組","1","10405","陳琦岳","座號 10421"],["七年級","104","接力","4×100公尺接力（國男組）","12/10（四） 14:00｜計時決賽","第2組","1","10407","黃昱翔","座號 10422"],["七年級","105","接力","4×100公尺接力（國男組）","12/10（四） 14:00｜計時決賽","第1組","4","10501","許聖右","座號 10519"],["七年級","105","接力","4×100公尺接力（國男組）","12/10（四） 14:00｜計時決賽","第1組","4","10504","李庭漢","座號 10508"],["七年級","105","接力","4×100公尺接力（國男組）","12/10（四） 14:00｜計時決賽","第1組","4","10505","邱志易","座號 10514"],["七年級","105","接力","4×100公尺接力（國男組）","12/10（四） 14:00｜計時決賽","第1組","4","10507","江承祐","座號 10505"],["七年級","105","接力","4×100公尺接力（國男組）","12/10（四） 14:00｜計時決賽","第1組","4","10508","李秉軒","座號 10506"],["七年級","105","接力","4×100公尺接力（國男組）","12/10（四） 14:00｜計時決賽","第1組","4","10510","潘威凱","座號 10524"],["七年級","106","接力","4×100公尺接力（國男組）","12/10（四） 14:00｜計時決賽","第1組","3","10601","陳諺寬","座號 10619"],["七年級","106","接力","4×100公尺接力（國男組）","12/10（四） 14:00｜計時決賽","第1組","3","10604","陳禾原","座號 10616"],["七年級","106","接力","4×100公尺接力（國男組）","12/10（四） 14:00｜計時決賽","第1組","3","10605","林恩瑋","座號 10607"],["七年級","106","接力","4×100公尺接力（國男組）","12/10（四） 14:00｜計時決賽","第1組","3","10606","謝秉諺","座號 10625"],["七年級","106","接力","4×100公尺接力（國男組）","12/10（四） 14:00｜計時決賽","第1組","3","10607","許品彥","座號 10613"],["七年級","106","接力","4×100公尺接力（國男組）","12/10（四） 14:00｜計時決賽","第1組","3","10608","陳胤承","座號 10618"],["七年級","107","接力","4×100公尺接力（國男組）","12/10（四） 14:00｜計時決賽","第2組","3","10702","王立宸","座號 10703"],["七年級","107","接力","4×100公尺接力（國男組）","12/10（四） 14:00｜計時決賽","第2組","3","10703","江韋德","座號 10704"],["七年級","107","接力","4×100公尺接力（國男組）","12/10（四） 14:00｜計時決賽","第2組","3","10704","沈弦辰","座號 10708"],["七年級","107","接力","4×100公尺接力（國男組）","12/10（四） 14:00｜計時決賽","第2組","3","10707","林宸楷","座號 10712"],["七年級","107","接力","4×100公尺接力（國男組）","12/10（四） 14:00｜計時決賽","第2組","3","10708","翁立佐","座號 10715"],["七年級","107","接力","4×100公尺接力（國男組）","12/10（四） 14:00｜計時決賽","第2組","3","10711","劉林子鈞","座號 10722"],["七年級","108","接力","4×100公尺接力（國男組）","12/10（四） 14:00｜計時決賽","第2組","4","10801","許洺維","座號 10810"],["七年級","108","接力","4×100公尺接力（國男組）","12/10（四） 14:00｜計時決賽","第2組","4","10802","劉秉易","座號 10816"],["七年級","108","接力","4×100公尺接力（國男組）","12/10（四） 14:00｜計時決賽","第2組","4","10804","呂鈺承","座號 10805"],["七年級","108","接力","4×100公尺接力（國男組）","12/10（四） 14:00｜計時決賽","第2組","4","10806","陳柏羱","座號 10813"],["七年級","108","接力","4×100公尺接力（國男組）","12/10（四） 14:00｜計時決賽","第2組","4","10807","陳宥安","座號 10811"],["七年級","108","接力","4×100公尺接力（國男組）","12/10（四） 14:00｜計時決賽","第2組","4","10808","簡嘉辰","座號 10818"],["七年級","109","接力","4×100公尺接力（國男組）","12/10（四） 14:00｜計時決賽","第1組","5","10901","洪鼎翔","座號 10907"],["七年級","109","接力","4×100公尺接力（國男組）","12/10（四） 14:00｜計時決賽","第1組","5","10902","陳澤宇","座號 10911"],["七年級","109","接力","4×100公尺接力（國男組）","12/10（四） 14:00｜計時決賽","第1組","5","10903","黃育宸","座號 10913"],["七年級","109","接力","4×100公尺接力（國男組）","12/10（四） 14:00｜計時決賽","第1組","5","10904","楊侑霖","座號 10915"],["九年級","301","田賽","跳遠（國女組）","12/11（五） 11:00｜決賽","順序 1","","30152","王品蓉",""],["九年級","301","田賽","跳遠（國女組）","12/11（五） 11:00｜決賽","順序 2","","30155","林琪媛",""],["九年級","302","田賽","跳遠（國女組）","12/11（五） 11:00｜決賽","順序 3","","30252","陳頤婷",""],["九年級","302","田賽","跳遠（國女組）","12/11（五） 11:00｜決賽","順序 4","","30253","李玟葶",""],["九年級","303","田賽","跳遠（國女組）","12/11（五） 11:00｜決賽","順序 5","","30359","劉語晴",""],["九年級","303","田賽","跳遠（國女組）","12/11（五） 11:00｜決賽","順序 6","","30362","康雅淳",""],["九年級","304","田賽","跳遠（國女組）","12/11（五） 11:00｜決賽","順序 7","","30451","蔡鎂蓁",""],["九年級","304","田賽","跳遠（國女組）","12/11（五） 11:00｜決賽","順序 8","","30452","林妤柔",""],["九年級","305","田賽","跳遠（國女組）","12/11（五） 11:00｜決賽","順序 9","","30555","林亮怡",""],["九年級","305","田賽","跳遠（國女組）","12/11（五） 11:00｜決賽","順序 10","","30559","辛芳溦",""],["九年級","306","田賽","跳遠（國女組）","12/11（五） 11:00｜決賽","順序 11","","30651","黃映筑",""],["九年級","306","田賽","跳遠（國女組）","12/11（五） 11:00｜決賽","順序 12","","30652","鄭仲晴",""],["九年級","307","田賽","跳遠（國女組）","12/11（五） 11:00｜決賽","順序 13","","30753","周采旻",""],["九年級","308","田賽","跳遠（國女組）","12/11（五） 11:00｜決賽","順序 14","","30854","曾于婕",""],["九年級","308","田賽","跳遠（國女組）","12/11（五） 11:00｜決賽","順序 15","","30862","林韋彤",""],["九年級","309","田賽","跳遠（國女組）","12/11（五） 11:00｜決賽","順序 16","","30954","林妍真",""],["九年級","309","田賽","跳遠（國女組）","12/11（五） 11:00｜決賽","順序 17","","30955","林純靚",""],["九年級","310","田賽","跳遠（國女組）","12/11（五） 11:00｜決賽","順序 18","","31054","蔡云軒",""],["九年級","310","田賽","跳遠（國女組）","12/11（五） 11:00｜決賽","順序 19","","31056","林允馨",""],["九年級","311","田賽","跳遠（國女組）","12/11（五） 11:00｜決賽","順序 20","","31157","許琦鑫",""],["九年級","311","田賽","跳遠（國女組）","12/11（五） 11:00｜決賽","順序 21","","31159","洪明慧",""],["九年級","301","田賽","跳遠（國男組）","12/10（四） 10:20｜決賽","順序 1","","30105","林紘毅",""],["九年級","301","田賽","跳遠（國男組）","12/10（四） 10:20｜決賽","順序 2","","30112","鄭凱元",""],["九年級","302","田賽","跳遠（國男組）","12/10（四） 10:20｜決賽","順序 3","","30203","黃千佑",""],["九年級","302","田賽","跳遠（國男組）","12/10（四） 10:20｜決賽","順序 4","","30204","林佑承",""],["九年級","303","田賽","跳遠（國男組）","12/10（四） 10:20｜決賽","順序 5","","30304","陳亮均",""],["九年級","303","田賽","跳遠（國男組）","12/10（四） 10:20｜決賽","順序 6","","30312","莊竣凱",""],["九年級","304","田賽","跳遠（國男組）","12/10（四） 10:20｜決賽","順序 7","","30404","林尚汶",""],["九年級","304","田賽","跳遠（國男組）","12/10（四） 10:20｜決賽","順序 8","","30405","李品儀",""],["九年級","305","田賽","跳遠（國男組）","12/10（四） 10:20｜決賽","順序 9","","30502","陳明鴻",""],["九年級","305","田賽","跳遠（國男組）","12/10（四） 10:20｜決賽","順序 10","","30504","陳昱翰",""],["九年級","306","田賽","跳遠（國男組）","12/10（四） 10:20｜決賽","順序 11","","30601","周昱豪",""],["九年級","306","田賽","跳遠（國男組）","12/10（四） 10:20｜決賽","順序 12","","30602","陳信融",""],["九年級","307","田賽","跳遠（國男組）","12/10（四） 10:20｜決賽","順序 13","","30701","王柏崴",""],["九年級","307","田賽","跳遠（國男組）","12/10（四） 10:20｜決賽","順序 14","","30704","卓秩鉉",""],["九年級","308","田賽","跳遠（國男組）","12/10（四） 10:20｜決賽","順序 15","","30802","徐定宏",""],["九年級","308","田賽","跳遠（國男組）","12/10（四） 10:20｜決賽","順序 16","","30803","蔡秉烜",""],["九年級","309","田賽","跳遠（國男組）","12/10（四） 10:20｜決賽","順序 17","","30905","陳宇勛",""],["九年級","309","田賽","跳遠（國男組）","12/10（四） 10:20｜決賽","順序 18","","30908","陳瀚宇",""],["九年級","310","田賽","跳遠（國男組）","12/10（四） 10:20｜決賽","順序 19","","31003","吳恩愷",""],["九年級","310","田賽","跳遠（國男組）","12/10（四） 10:20｜決賽","順序 20","","31007","侯昱祥",""],["九年級","311","田賽","跳遠（國男組）","12/10（四） 10:20｜決賽","順序 21","","31103","周翰陞",""],["九年級","311","田賽","跳遠（國男組）","12/10（四） 10:20｜決賽","順序 22","","31104","劉旻憲",""],["九年級","301","田賽","鉛球（國女組）","12/10（四） 10:20｜決賽","順序 1","","30152","王品蓉",""],["九年級","301","田賽","鉛球（國女組）","12/10（四） 10:20｜決賽","順序 2","","30153","王婕瑜",""],["九年級","302","田賽","鉛球（國女組）","12/10（四） 10:20｜決賽","順序 3","","30254","橋氏清梅",""],["九年級","302","田賽","鉛球（國女組）","12/10（四） 10:20｜決賽","順序 4","","30255","林羿妙",""],["九年級","303","田賽","鉛球（國女組）","12/10（四） 10:20｜決賽","順序 5","","30351","王碧汶",""],["九年級","303","田賽","鉛球（國女組）","12/10（四） 10:20｜決賽","順序 6","","30356","陳沛勳",""],["九年級","304","田賽","鉛球（國女組）","12/10（四） 10:20｜決賽","順序 7","","30453","周芷緹",""],["九年級","304","田賽","鉛球（國女組）","12/10（四） 10:20｜決賽","順序 8","","30454","王芯嫻",""],["九年級","305","田賽","鉛球（國女組）","12/10（四） 10:20｜決賽","順序 9","","30551","方巧蓁",""],["九年級","305","田賽","鉛球（國女組）","12/10（四） 10:20｜決賽","順序 10","","30552","吳蕎安",""],["九年級","306","田賽","鉛球（國女組）","12/10（四） 10:20｜決賽","順序 11","","30653","林珮穎",""],["九年級","306","田賽","鉛球（國女組）","12/10（四） 10:20｜決賽","順序 12","","30654","賴桂儀",""],["九年級","307","田賽","鉛球（國女組）","12/10（四） 10:20｜決賽","順序 13","","30752","李婉靜",""],["九年級","307","田賽","鉛球（國女組）","12/10（四） 10:20｜決賽","順序 14","","30755","楊語芠",""],["九年級","308","田賽","鉛球（國女組）","12/10（四） 10:20｜決賽","順序 15","","30860","陳侑婗",""],["九年級","308","田賽","鉛球（國女組）","12/10（四） 10:20｜決賽","順序 16","","30861","鄭之綺",""],["九年級","309","田賽","鉛球（國女組）","12/10（四） 10:20｜決賽","順序 17","","30961","葉秀甄",""],["九年級","309","田賽","鉛球（國女組）","12/10（四） 10:20｜決賽","順序 18","","30962","蕭品俞",""],["九年級","310","田賽","鉛球（國女組）","12/10（四） 10:20｜決賽","順序 19","","31055","林怡妡",""],["九年級","310","田賽","鉛球（國女組）","12/10（四） 10:20｜決賽","順序 20","","31056","林允馨",""],["九年級","311","田賽","鉛球（國女組）","12/10（四） 10:20｜決賽","順序 21","","31158","蘇昱霏",""],["九年級","311","田賽","鉛球（國女組）","12/10（四） 10:20｜決賽","順序 22","","31160","陳家嘉",""],["九年級","301","田賽","鉛球（國男組）","12/10（四） 14:10｜決賽","順序 1","","30101","方翌軒",""],["九年級","301","田賽","鉛球（國男組）","12/10（四） 14:10｜決賽","順序 2","","30111","鄭家宏",""],["九年級","302","田賽","鉛球（國男組）","12/10（四） 14:10｜決賽","順序 3","","30205","楊晨羽",""],["九年級","302","田賽","鉛球（國男組）","12/10（四） 14:10｜決賽","順序 4","","30206","王翊安",""],["九年級","303","田賽","鉛球（國男組）","12/10（四） 14:10｜決賽","順序 5","","30307","楊子頤",""],["九年級","303","田賽","鉛球（國男組）","12/10（四） 14:10｜決賽","順序 6","","30310","羅紳瑞",""],["九年級","304","田賽","鉛球（國男組）","12/10（四） 14:10｜決賽","順序 7","","30403","陳弘霖",""],["九年級","304","田賽","鉛球（國男組）","12/10（四） 14:10｜決賽","順序 8","","30409","翁偉洺",""],["九年級","305","田賽","鉛球（國男組）","12/10（四） 14:10｜決賽","順序 9","","30506","楊汶濬",""],["九年級","305","田賽","鉛球（國男組）","12/10（四） 14:10｜決賽","順序 10","","30508","潘正貴",""],["九年級","306","田賽","鉛球（國男組）","12/10（四） 14:10｜決賽","順序 11","","30603","王庭敬",""],["九年級","306","田賽","鉛球（國男組）","12/10（四） 14:10｜決賽","順序 12","","30604","陳柏佑",""],["九年級","307","田賽","鉛球（國男組）","12/10（四） 14:10｜決賽","順序 13","","30707","張景皓",""],["九年級","307","田賽","鉛球（國男組）","12/10（四） 14:10｜決賽","順序 14","","30708","陳柏翰",""],["九年級","308","田賽","鉛球（國男組）","12/10（四） 14:10｜決賽","順序 15","","30805","許峻維",""],["九年級","308","田賽","鉛球（國男組）","12/10（四） 14:10｜決賽","順序 16","","30806","蘇品睿",""],["九年級","309","田賽","鉛球（國男組）","12/10（四） 14:10｜決賽","順序 17","","30903","林恆稷",""],["九年級","309","田賽","鉛球（國男組）","12/10（四） 14:10｜決賽","順序 18","","30906","陳亮穎",""],["九年級","310","田賽","鉛球（國男組）","12/10（四） 14:10｜決賽","順序 19","","31005","辛勝智",""],["九年級","310","田賽","鉛球（國男組）","12/10（四） 14:10｜決賽","順序 20","","31006","林晟銘",""],["九年級","311","田賽","鉛球（國男組）","12/10（四） 14:10｜決賽","順序 21","","31102","王鈞愷",""],["九年級","311","田賽","鉛球（國男組）","12/10（四） 14:10｜決賽","順序 22","","31103","周翰陞",""],["九年級","九年級_ALL","徑賽","100公尺（國女組）","12/10（四） 08:50｜決賽","預賽後產生決賽名單","","","（依12/09預賽晉級名單填入）","未定"],["九年級","九年級_ALL","徑賽","100公尺（國男組）","12/10（四） 09:10｜決賽","預賽後產生決賽名單","","","（依12/09預賽晉級名單填入）","未定"],["九年級","306","徑賽","200公尺（國女組）","12/11（五） 10:50｜計時決賽","第一組","1","30657","林芸溱",""],["九年級","306","徑賽","200公尺（國女組）","12/11（五） 10:50｜計時決賽","第一組","2","30658","蔡旻璇",""],["九年級","302","徑賽","200公尺（國女組）","12/11（五） 10:50｜計時決賽","第一組","3","30251","田芸萍",""],["九年級","307","徑賽","200公尺（國女組）","12/11（五） 10:50｜計時決賽","第一組","4","30754","張芝怡",""],["九年級","308","徑賽","200公尺（國女組）","12/11（五） 10:50｜計時決賽","第一組","5","30855","葉芮妤",""],["九年級","303","徑賽","200公尺（國女組）","12/11（五） 10:50｜計時決賽","第一組","6","30361","湯芷晴",""],["九年級","301","徑賽","200公尺（國女組）","12/11（五） 10:50｜計時決賽","第二組","1","30155","林琪媛",""],["九年級","309","徑賽","200公尺（國女組）","12/11（五） 10:50｜計時決賽","第二組","2","30958","陳映帆",""],["九年級","311","徑賽","200公尺（國女組）","12/11（五） 10:50｜計時決賽","第二組","3","31152","葉瑄瀅",""],["九年級","302","徑賽","200公尺（國女組）","12/11（五） 10:50｜計時決賽","第二組","4","30253","李玟葶",""],["九年級","311","徑賽","200公尺（國女組）","12/11（五） 10:50｜計時決賽","第二組","5","31153","胡姿云",""],["九年級","305","徑賽","200公尺（國女組）","12/11（五） 10:50｜計時決賽","第二組","6","30557","莊蕎安",""],["九年級","304","徑賽","200公尺（國女組）","12/11（五） 10:50｜計時決賽","第三組","1","30451","蔡鎂蓁",""],["九年級","308","徑賽","200公尺（國女組）","12/11（五） 10:50｜計時決賽","第三組","2","30852","陳暄依",""],["九年級","305","徑賽","200公尺（國女組）","12/11（五） 10:50｜計時決賽","第三組","3","30556","張雅晴",""],["九年級","303","徑賽","200公尺（國女組）","12/11（五） 10:50｜計時決賽","第三組","4","30355","張詠晴",""],["九年級","304","徑賽","200公尺（國女組）","12/11（五） 10:50｜計時決賽","第三組","5","30455","廖芷妘",""],["九年級","309","徑賽","200公尺（國女組）","12/11（五） 10:50｜計時決賽","第四組","1","30953","周紜羽",""],["九年級","301","徑賽","200公尺（國女組）","12/11（五） 10:50｜計時決賽","第四組","2","30164","楊紫晶",""],["九年級","310","徑賽","200公尺（國女組）","12/11（五） 10:50｜計時決賽","第四組","3","31053","陳品蓁",""],["九年級","307","徑賽","200公尺（國女組）","12/11（五） 10:50｜計時決賽","第四組","4","30753","周采旻",""],["九年級","310","徑賽","200公尺（國女組）","12/11（五） 10:50｜計時決賽","第四組","5","31051","張喬涵",""],["九年級","303","徑賽","200公尺（國男組）","12/11（五） 11:20｜計時決賽","第一組","1","30306","黃楷翔",""],["九年級","304","徑賽","200公尺（國男組）","12/11（五） 11:20｜計時決賽","第一組","2","30407","王子瑒",""],["九年級","308","徑賽","200公尺（國男組）","12/11（五） 11:20｜計時決賽","第一組","3","30807","劉峻瑜",""],["九年級","309","徑賽","200公尺（國男組）","12/11（五） 11:20｜計時決賽","第一組","4","30902","王尚恩",""],["九年級","305","徑賽","200公尺（國男組）","12/11（五） 11:20｜計時決賽","第一組","5","30509","蘇柏鍠",""],["九年級","309","徑賽","200公尺（國男組）","12/11（五） 11:20｜計時決賽","第一組","6","30911","陳尚澤",""],["九年級","305","徑賽","200公尺（國男組）","12/11（五） 11:20｜計時決賽","第二組","1","30501","洪楀佺",""],["九年級","310","徑賽","200公尺（國男組）","12/11（五） 11:20｜計時決賽","第二組","2","31012","陳睿謙",""],["九年級","302","徑賽","200公尺（國男組）","12/11（五） 11:20｜計時決賽","第二組","3","30203","黃千佑",""],["九年級","306","徑賽","200公尺（國男組）","12/11（五） 11:20｜計時決賽","第二組","4","30606","吳奕翰",""],["九年級","302","徑賽","200公尺（國男組）","12/11（五） 11:20｜計時決賽","第二組","5","30201","蔡桀愷",""],["九年級","306","徑賽","200公尺（國男組）","12/11（五） 11:20｜計時決賽","第二組","6","30607","周承翰",""],["九年級","308","徑賽","200公尺（國男組）","12/11（五） 11:20｜計時決賽","第三組","1","30803","蔡秉烜",""],["九年級","310","徑賽","200公尺（國男組）","12/11（五） 11:20｜計時決賽","第三組","2","31010","陳裕泓",""],["九年級","307","徑賽","200公尺（國男組）","12/11（五） 11:20｜計時決賽","第三組","3","30706","洪銪澧",""],["九年級","301","徑賽","200公尺（國男組）","12/11（五） 11:20｜計時決賽","第三組","4","30113","鄭詠霖",""],["九年級","307","徑賽","200公尺（國男組）","12/11（五） 11:20｜計時決賽","第三組","5","30705","周晉全",""],["九年級","311","徑賽","200公尺（國男組）","12/11（五） 11:20｜計時決賽","第四組","1","31105","林長庚",""],["九年級","303","徑賽","200公尺（國男組）","12/11（五） 11:20｜計時決賽","第四組","2","30313","王崇愷",""],["九年級","304","徑賽","200公尺（國男組）","12/11（五） 11:20｜計時決賽","第四組","3","30401","鄭惟中",""],["九年級","301","徑賽","200公尺（國男組）","12/11（五） 11:20｜計時決賽","第四組","4","30105","林紘毅",""],["九年級","311","徑賽","200公尺（國男組）","12/11（五） 11:20｜計時決賽","第四組","5","31101","傅丞煬",""],["九年級","303","徑賽","400公尺（國女組）","12/10（四） 09:30｜計時決賽","第一組","1","30360","蔡涵渝",""],["九年級","308","徑賽","400公尺（國女組）","12/10（四） 09:30｜計時決賽","第一組","2","30856","田又綺",""],["九年級","304","徑賽","400公尺（國女組）","12/10（四） 09:30｜計時決賽","第一組","3","30457","黃佳羽",""],["九年級","309","徑賽","400公尺（國女組）","12/10（四） 09:30｜計時決賽","第一組","4","30959","曾文綺",""],["九年級","306","徑賽","400公尺（國女組）","12/10（四） 09:30｜計時決賽","第一組","5","30660","陳怜頵",""],["九年級","308","徑賽","400公尺（國女組）","12/10（四） 09:30｜計時決賽","第一組","6","30857","陳小淅",""],["九年級","311","徑賽","400公尺（國女組）","12/10（四） 09:30｜計時決賽","第一組","7","31154","韓侑臻",""],["九年級","302","徑賽","400公尺（國女組）","12/10（四） 09:30｜計時決賽","第二組","1","30251","田芸萍",""],["九年級","301","徑賽","400公尺（國女組）","12/10（四） 09:30｜計時決賽","第二組","2","30154","林于如",""],["九年級","311","徑賽","400公尺（國女組）","12/10（四） 09:30｜計時決賽","第二組","3","31156","王柔涵",""],["九年級","306","徑賽","400公尺（國女組）","12/10（四） 09:30｜計時決賽","第二組","4","30659","郭于璇",""],["九年級","310","徑賽","400公尺（國女組）","12/10（四） 09:30｜計時決賽","第二組","5","31052","蘇采瑜",""],["九年級","303","徑賽","400公尺（國女組）","12/10（四） 09:30｜計時決賽","第二組","6","30354","邵苡諼",""],["九年級","310","徑賽","400公尺（國女組）","12/10（四） 09:30｜計時決賽","第二組","7","31057","簡翊妃",""],["九年級","304","徑賽","400公尺（國女組）","12/10（四） 09:30｜計時決賽","第三組","1","30455","廖芷妘",""],["九年級","309","徑賽","400公尺（國女組）","12/10（四） 09:30｜計時決賽","第三組","2","30951","毛宸琪",""],["九年級","307","徑賽","400公尺（國女組）","12/10（四） 09:30｜計時決賽","第三組","3","30757","黃琬庭",""],["九年級","302","徑賽","400公尺（國女組）","12/10（四） 09:30｜計時決賽","第三組","4","30258","王渝婷",""],["九年級","301","徑賽","400公尺（國女組）","12/10（四） 09:30｜計時決賽","第三組","5","30158","陳妍靜",""],["九年級","305","徑賽","400公尺（國女組）","12/10（四） 09:30｜計時決賽","第三組","6","30555","林亮怡",""],["九年級","310","徑賽","400公尺（國男組）","12/10（四） 10:00｜計時決賽","第一組","1","31009","陳軒琛",""],["九年級","307","徑賽","400公尺（國男組）","12/10（四） 10:00｜計時決賽","第一組","2","30711","劉竑屹",""],["九年級","304","徑賽","400公尺（國男組）","12/10（四） 10:00｜計時決賽","第一組","3","30408","陳奕翰",""],["九年級","311","徑賽","400公尺（國男組）","12/10（四） 10:00｜計時決賽","第一組","4","31106","利晉毅",""],["九年級","304","徑賽","400公尺（國男組）","12/10（四） 10:00｜計時決賽","第一組","5","30405","李品儀",""],["九年級","305","徑賽","400公尺（國男組）","12/10（四） 10:00｜計時決賽","第一組","6","30506","楊汶濬",""],["九年級","308","徑賽","400公尺（國男組）","12/10（四） 10:00｜計時決賽","第二組","1","30809","吳承軒",""],["九年級","301","徑賽","400公尺（國男組）","12/10（四） 10:00｜計時決賽","第二組","2","30111","鄭家宏",""],["九年級","306","徑賽","400公尺（國男組）","12/10（四） 10:00｜計時決賽","第二組","3","30609","楊昕諺",""],["九年級","302","徑賽","400公尺（國男組）","12/10（四） 10:00｜計時決賽","第二組","4","30208","李學璋",""],["九年級","301","徑賽","400公尺（國男組）","12/10（四） 10:00｜計時決賽","第二組","5","30110","葉宥勝",""],["九年級","306","徑賽","400公尺（國男組）","12/10（四） 10:00｜計時決賽","第二組","6","30608","李坤哲",""],["九年級","303","徑賽","400公尺（國男組）","12/10（四） 10:00｜計時決賽","第三組","1","30301","姜彥呈",""],["九年級","302","徑賽","400公尺（國男組）","12/10（四） 10:00｜計時決賽","第三組","2","30212","黃凱揚",""],["九年級","307","徑賽","400公尺（國男組）","12/10（四） 10:00｜計時決賽","第三組","3","30701","王柏崴",""],["九年級","310","徑賽","400公尺（國男組）","12/10（四） 10:00｜計時決賽","第三組","4","31010","陳裕泓",""],["九年級","311","徑賽","400公尺（國男組）","12/10（四） 10:00｜計時決賽","第三組","5","31108","呂張烽晏",""],["九年級","309","徑賽","400公尺（國男組）","12/10（四） 10:00｜計時決賽","第四組","1","30908","陳瀚宇",""],["九年級","309","徑賽","400公尺（國男組）","12/10（四） 10:00｜計時決賽","第四組","2","30901","方紹瑋",""],["九年級","308","徑賽","400公尺（國男組）","12/10（四） 10:00｜計時決賽","第四組","3","30808","游喬淳",""],["九年級","303","徑賽","400公尺（國男組）","12/10（四） 10:00｜計時決賽","第四組","4","30311","籃秉翔",""],["九年級","305","徑賽","400公尺（國男組）","12/10（四） 10:00｜計時決賽","第四組","5","30503","陳宥霖",""],["九年級","301","接力","4×100公尺接力（國女組）","12/10（四） 13:50｜計時決賽","第一組","6","30151","王宇萱","座號 30102"],["九年級","301","接力","4×100公尺接力（國女組）","12/10（四） 13:50｜計時決賽","第一組","6","30152","王品蓉","座號 30103"],["九年級","301","接力","4×100公尺接力（國女組）","12/10（四） 13:50｜計時決賽","第一組","6","30156","莊沂軒","座號 30112"],["九年級","301","接力","4×100公尺接力（國女組）","12/10（四） 13:50｜計時決賽","第一組","6","30158","陳妍靜","座號 30114"],["九年級","301","接力","4×100公尺接力（國女組）","12/10（四） 13:50｜計時決賽","第一組","6","30161","楊玉文","座號 30120"],["九年級","301","接力","4×100公尺接力（國女組）","12/10（四） 13:50｜計時決賽","第一組","6","30164","楊紫晶","座號 30128"],["九年級","302","接力","4×100公尺接力（國女組）","12/10（四） 13:50｜計時決賽","第二組","","30251","田芸萍","座號 30205"],["九年級","302","接力","4×100公尺接力（國女組）","12/10（四） 13:50｜計時決賽","第二組","","30254","橋氏清梅","座號 30224"],["九年級","302","接力","4×100公尺接力（國女組）","12/10（四） 13:50｜計時決賽","第二組","","30256","張丹緁","座號 30217"],["九年級","302","接力","4×100公尺接力（國女組）","12/10（四） 13:50｜計時決賽","第二組","","30258","王渝婷","座號 30204"],["九年級","302","接力","4×100公尺接力（國女組）","12/10（四） 13:50｜計時決賽","第二組","","30260","李季洧","座號 30208"],["九年級","302","接力","4×100公尺接力（國女組）","12/10（四） 13:50｜計時決賽","第二組","","30261","李宜融","座號 30210"],["九年級","303","接力","4×100公尺接力（國女組）","12/10（四） 13:50｜計時決賽","第一組","1","30354","邵苡諼","座號 30305"],["九年級","303","接力","4×100公尺接力（國女組）","12/10（四） 13:50｜計時決賽","第一組","1","30356","陳沛勳","座號 30312"],["九年級","303","接力","4×100公尺接力（國女組）","12/10（四） 13:50｜計時決賽","第一組","1","30358","楊幸如","座號 30318"],["九年級","303","接力","4×100公尺接力（國女組）","12/10（四） 13:50｜計時決賽","第一組","1","30360","蔡涵渝","座號 30326"],["九年級","303","接力","4×100公尺接力（國女組）","12/10（四） 13:50｜計時決賽","第一組","1","30361","湯芷晴","座號 30328"],["九年級","303","接力","4×100公尺接力（國女組）","12/10（四） 13:50｜計時決賽","第一組","1","30362","康雅淳","座號 30330"],["九年級","304","接力","4×100公尺接力（國女組）","12/10（四） 13:50｜計時決賽","第二組","","30451","蔡鎂蓁","座號 30431"],["九年級","304","接力","4×100公尺接力（國女組）","12/10（四） 13:50｜計時決賽","第二組","","30452","林妤柔","座號 30406"],["九年級","304","接力","4×100公尺接力（國女組）","12/10（四） 13:50｜計時決賽","第二組","","30453","周芷緹","座號 30405"],["九年級","304","接力","4×100公尺接力（國女組）","12/10（四） 13:50｜計時決賽","第二組","","30455","廖芷妘","座號 30423"],["九年級","305","接力","4×100公尺接力（國女組）","12/10（四） 13:50｜計時決賽","第一組","2","30551","方巧蓁","座號 30501"],["九年級","305","接力","4×100公尺接力（國女組）","12/10（四） 13:50｜計時決賽","第一組","2","30555","林亮怡","座號 30506"],["九年級","305","接力","4×100公尺接力（國女組）","12/10（四） 13:50｜計時決賽","第一組","2","30557","莊蕎安","座號 30511"],["九年級","305","接力","4×100公尺接力（國女組）","12/10（四） 13:50｜計時決賽","第一組","2","30558","楊昕錡","座號 30526"],["九年級","305","接力","4×100公尺接力（國女組）","12/10（四） 13:50｜計時決賽","第一組","2","30560","李姵儀","座號 30503"],["九年級","305","接力","4×100公尺接力（國女組）","12/10（四） 13:50｜計時決賽","第一組","2","30561","陳貞妤","座號 30517"],["九年級","306","接力","4×100公尺接力（國女組）","12/10（四） 13:50｜計時決賽","第一組","4","30651","黃映筑","座號 30619"],["九年級","306","接力","4×100公尺接力（國女組）","12/10（四） 13:50｜計時決賽","第一組","4","30652","鄭仲晴","座號 30622"],["九年級","306","接力","4×100公尺接力（國女組）","12/10（四） 13:50｜計時決賽","第一組","4","30655","翁霈瑄","座號 30612"],["九年級","306","接力","4×100公尺接力（國女組）","12/10（四） 13:50｜計時決賽","第一組","4","30656","楊小旻","座號 30620"],["九年級","306","接力","4×100公尺接力（國女組）","12/10（四） 13:50｜計時決賽","第一組","4","30658","蔡旻璇","座號 30621"],["九年級","306","接力","4×100公尺接力（國女組）","12/10（四） 13:50｜計時決賽","第一組","4","30661","鄧名家","座號 30623"],["九年級","307","接力","4×100公尺接力（國女組）","12/10（四） 13:50｜計時決賽","第一組","5","30751","李育鈞","座號 30705"],["九年級","307","接力","4×100公尺接力（國女組）","12/10（四） 13:50｜計時決賽","第一組","5","30753","周采旻","座號 30709"],["九年級","307","接力","4×100公尺接力（國女組）","12/10（四） 13:50｜計時決賽","第一組","5","30754","張芝怡","座號 30715"],["九年級","307","接力","4×100公尺接力（國女組）","12/10（四） 13:50｜計時決賽","第一組","5","30755","楊語芠","座號 30722"],["九年級","307","接力","4×100公尺接力（國女組）","12/10（四） 13:50｜計時決賽","第一組","5","30756","鄭宇棠","座號 30725"],["九年級","307","接力","4×100公尺接力（國女組）","12/10（四） 13:50｜計時決賽","第一組","5","30757","黃琬庭","座號 30727"],["九年級","308","接力","4×100公尺接力（國女組）","12/10（四） 13:50｜計時決賽","第一組","3","30851","鄭佑瑄","座號 30823"],["九年級","308","接力","4×100公尺接力（國女組）","12/10（四） 13:50｜計時決賽","第一組","3","30852","陳暄依","座號 30813"],["九年級","308","接力","4×100公尺接力（國女組）","12/10（四） 13:50｜計時決賽","第一組","3","30853","周晨晏","座號 30805"],["九年級","308","接力","4×100公尺接力（國女組）","12/10（四） 13:50｜計時決賽","第一組","3","30854","曾于婕","座號 30814"],["九年級","308","接力","4×100公尺接力（國女組）","12/10（四） 13:50｜計時決賽","第一組","3","30861","鄭之綺","座號 30822"],["九年級","309","接力","4×100公尺接力（國女組）","12/10（四） 13:50｜計時決賽","第二組","","30952","王昱潔","座號 30905"],["九年級","309","接力","4×100公尺接力（國女組）","12/10（四） 13:50｜計時決賽","第二組","","30953","周紜羽","座號 30906"],["九年級","309","接力","4×100公尺接力（國女組）","12/10（四） 13:50｜計時決賽","第二組","","30956","洪芷婷","座號 30910"],["九年級","309","接力","4×100公尺接力（國女組）","12/10（四） 13:50｜計時決賽","第二組","","30957","陳又慈","座號 30913"],["九年級","309","接力","4×100公尺接力（國女組）","12/10（四） 13:50｜計時決賽","第二組","","30958","陳映帆","座號 30916"],["九年級","309","接力","4×100公尺接力（國女組）","12/10（四） 13:50｜計時決賽","第二組","","30960","童家稘","座號 30920"],["九年級","310","接力","4×100公尺接力（國女組）","12/10（四） 13:50｜計時決賽","第二組","","31052","蘇采瑜","座號 31018"],["九年級","310","接力","4×100公尺接力（國女組）","12/10（四） 13:50｜計時決賽","第二組","","31053","陳品蓁","座號 31012"],["九年級","310","接力","4×100公尺接力（國女組）","12/10（四） 13:50｜計時決賽","第二組","","31056","林允馨","座號 31007"],["九年級","310","接力","4×100公尺接力（國女組）","12/10（四） 13:50｜計時決賽","第二組","","31057","簡翊妃","座號 31022"],["九年級","311","接力","4×100公尺接力（國女組）","12/10（四） 13:50｜計時決賽","第二組","","31151","林千晰","座號 31107"],["九年級","311","接力","4×100公尺接力（國女組）","12/10（四） 13:50｜計時決賽","第二組","","31152","葉瑄瀅","座號 31121"],["九年級","311","接力","4×100公尺接力（國女組）","12/10（四） 13:50｜計時決賽","第二組","","31153","胡姿云","座號 31112"],["九年級","311","接力","4×100公尺接力（國女組）","12/10（四） 13:50｜計時決賽","第二組","","31155","張同愛","座號 31114"],["九年級","311","接力","4×100公尺接力（國女組）","12/10（四） 13:50｜計時決賽","第二組","","31158","蘇昱霏","座號 31125"],["九年級","311","接力","4×100公尺接力（國女組）","12/10（四） 13:50｜計時決賽","第二組","","31160","陳家嘉","座號 31118"],["九年級","301","接力","4×100公尺接力（國男組）","12/10（四） 14:20｜計時決賽","第一組","1","30103","呂沅叡","座號 30106"],["九年級","301","接力","4×100公尺接力（國男組）","12/10（四） 14:20｜計時決賽","第一組","1","30105","林紘毅","座號 30109"],["九年級","301","接力","4×100公尺接力（國男組）","12/10（四） 14:20｜計時決賽","第一組","1","30111","鄭家宏","座號 30124"],["九年級","301","接力","4×100公尺接力（國男組）","12/10（四） 14:20｜計時決賽","第一組","1","30112","鄭凱元","座號 30125"],["九年級","301","接力","4×100公尺接力（國男組）","12/10（四） 14:20｜計時決賽","第一組","1","30113","鄭詠霖","座號 30126"],["九年級","301","接力","4×100公尺接力（國男組）","12/10（四） 14:20｜計時決賽","第一組","1","30114","蕭詰洺","座號 30127"],["九年級","302","接力","4×100公尺接力（國男組）","12/10（四） 14:20｜計時決賽","第二組","","30201","蔡桀愷","座號 30223"],["九年級","302","接力","4×100公尺接力（國男組）","12/10（四） 14:20｜計時決賽","第二組","","30202","方偉鴻","座號 30202"],["九年級","302","接力","4×100公尺接力（國男組）","12/10（四） 14:20｜計時決賽","第二組","","30203","黃千佑","座號 30221"],["九年級","302","接力","4×100公尺接力（國男組）","12/10（四） 14:20｜計時決賽","第二組","","30204","林佑承","座號 30213"],["九年級","302","接力","4×100公尺接力（國男組）","12/10（四） 14:20｜計時決賽","第二組","","30205","楊晨羽","座號 30222"],["九年級","302","接力","4×100公尺接力（國男組）","12/10（四） 14:20｜計時決賽","第二組","","30206","王翊安","座號 30203"],["九年級","303","接力","4×100公尺接力（國男組）","12/10（四） 14:20｜計時決賽","第二組","","30302","張高旗","座號 30308"],["九年級","303","接力","4×100公尺接力（國男組）","12/10（四） 14:20｜計時決賽","第二組","","30303","張鉑灎","座號 30311"],["九年級","303","接力","4×100公尺接力（國男組）","12/10（四） 14:20｜計時決賽","第二組","","30304","陳亮均","座號 30313"],["九年級","303","接力","4×100公尺接力（國男組）","12/10（四） 14:20｜計時決賽","第二組","","30308","楊烽琦","座號 30319"],["九年級","303","接力","4×100公尺接力（國男組）","12/10（四） 14:20｜計時決賽","第二組","","30309","穆宥勳","座號 30322"],["九年級","303","接力","4×100公尺接力（國男組）","12/10（四） 14:20｜計時決賽","第二組","","30313","王崇愷","座號 30331"],["九年級","304","接力","4×100公尺接力（國男組）","12/10（四） 14:20｜計時決賽","第一組","3","30401","鄭惟中","座號 30425"],["九年級","304","接力","4×100公尺接力（國男組）","12/10（四） 14:20｜計時決賽","第一組","3","30402","林品澄","座號 30408"],["九年級","304","接力","4×100公尺接力（國男組）","12/10（四） 14:20｜計時決賽","第一組","3","30404","林尚汶","座號 30407"],["九年級","304","接力","4×100公尺接力（國男組）","12/10（四） 14:20｜計時決賽","第一組","3","30406","王竣彥","座號 30432"],["九年級","305","接力","4×100公尺接力（國男組）","12/10（四） 14:20｜計時決賽","第二組","","30502","陳明鴻","座號 30513"],["九年級","305","接力","4×100公尺接力（國男組）","12/10（四） 14:20｜計時決賽","第二組","","30504","陳昱翰","座號 30515"],["九年級","305","接力","4×100公尺接力（國男組）","12/10（四） 14:20｜計時決賽","第二組","","30505","陳祉熙","座號 30516"],["九年級","305","接力","4×100公尺接力（國男組）","12/10（四） 14:20｜計時決賽","第二組","","30507","葉文宇","座號 30520"],["九年級","305","接力","4×100公尺接力（國男組）","12/10（四） 14:20｜計時決賽","第二組","","30510","林品寬","座號 30507"],["九年級","305","接力","4×100公尺接力（國男組）","12/10（四） 14:20｜計時決賽","第二組","","30511","陳暐澄","座號 30518"],["九年級","306","接力","4×100公尺接力（國男組）","12/10（四） 14:20｜計時決賽","第一組","5","30601","周昱豪","座號 30607"],["九年級","306","接力","4×100公尺接力（國男組）","12/10（四） 14:20｜計時決賽","第一組","5","30602","陳信融","座號 30617"],["九年級","306","接力","4×100公尺接力（國男組）","12/10（四） 14:20｜計時決賽","第一組","5","30604","陳柏佑","座號 30618"],["九年級","306","接力","4×100公尺接力（國男組）","12/10（四） 14:20｜計時決賽","第一組","5","30605","林子硯","座號 30608"],["九年級","306","接力","4×100公尺接力（國男組）","12/10（四） 14:20｜計時決賽","第一組","5","30610","戴雍哲","座號 30625"],["九年級","306","接力","4×100公尺接力（國男組）","12/10（四） 14:20｜計時決賽","第一組","5","30611","林昱暘","座號 30610"],["九年級","307","接力","4×100公尺接力（國男組）","12/10（四） 14:20｜計時決賽","第一組","2","30701","王柏崴","座號 30701"],["九年級","307","接力","4×100公尺接力（國男組）","12/10（四） 14:20｜計時決賽","第一組","2","30703","呂柏締","座號 30704"],["九年級","307","接力","4×100公尺接力（國男組）","12/10（四） 14:20｜計時決賽","第一組","2","30708","陳柏翰","座號 30718"],["九年級","307","接力","4×100公尺接力（國男組）","12/10（四） 14:20｜計時決賽","第一組","2","30709","曾裕珹","座號 30720"],["九年級","307","接力","4×100公尺接力（國男組）","12/10（四） 14:20｜計時決賽","第一組","2","30710","黃士紘","座號 30721"],["九年級","307","接力","4×100公尺接力（國男組）","12/10（四） 14:20｜計時決賽","第一組","2","30711","劉竑屹","座號 30724"],["九年級","308","接力","4×100公尺接力（國男組）","12/10（四） 14:20｜計時決賽","第二組","","30801","蔡昇益","座號 30820"],["九年級","308","接力","4×100公尺接力（國男組）","12/10（四） 14:20｜計時決賽","第二組","","30802","徐定宏","座號 30808"],["九年級","308","接力","4×100公尺接力（國男組）","12/10（四） 14:20｜計時決賽","第二組","","30803","蔡秉烜","座號 30821"],["九年級","308","接力","4×100公尺接力（國男組）","12/10（四） 14:20｜計時決賽","第二組","","30804","黃崇順","座號 30815"],["九年級","308","接力","4×100公尺接力（國男組）","12/10（四） 14:20｜計時決賽","第二組","","30811","林泓宇","座號 30806"],["九年級","309","接力","4×100公尺接力（國男組）","12/10（四） 14:20｜計時決賽","第二組","","30901","方紹瑋","座號 30901"],["九年級","309","接力","4×100公尺接力（國男組）","12/10（四） 14:20｜計時決賽","第二組","","30902","王尚恩","座號 30903"],["九年級","309","接力","4×100公尺接力（國男組）","12/10（四） 14:20｜計時決賽","第二組","","30903","林恆稷","座號 30908"],["九年級","309","接力","4×100公尺接力（國男組）","12/10（四） 14:20｜計時決賽","第二組","","30904","胡亘騏","座號 30911"],["九年級","309","接力","4×100公尺接力（國男組）","12/10（四） 14:20｜計時決賽","第二組","","30910","蘇聖堤","座號 30926"],["九年級","309","接力","4×100公尺接力（國男組）","12/10（四） 14:20｜計時決賽","第二組","","30911","陳尚澤","座號 30927"],["九年級","310","接力","4×100公尺接力（國男組）","12/10（四） 14:20｜計時決賽","第一組","6","31001","王泓凱","座號 31001"],["九年級","310","接力","4×100公尺接力（國男組）","12/10（四） 14:20｜計時決賽","第一組","6","31009","陳軒琛","座號 31013"],["九年級","310","接力","4×100公尺接力（國男組）","12/10（四） 14:20｜計時決賽","第一組","6","31010","陳裕泓","座號 31014"],["九年級","310","接力","4×100公尺接力（國男組）","12/10（四） 14:20｜計時決賽","第一組","6","31013","蘇潮璿","座號 31019"],["九年級","311","接力","4×100公尺接力（國男組）","12/10（四） 14:20｜計時決賽","第一組","4","31101","傅丞煬","座號 31120"],["九年級","311","接力","4×100公尺接力（國男組）","12/10（四） 14:20｜計時決賽","第一組","4","31102","王鈞愷","座號 31103"],["九年級","311","接力","4×100公尺接力（國男組）","12/10（四） 14:20｜計時決賽","第一組","4","31103","周翰陞","座號 31106"],["九年級","311","接力","4×100公尺接力（國男組）","12/10（四） 14:20｜計時決賽","第一組","4","31104","劉旻憲","座號 31122"],["九年級","311","接力","4×100公尺接力（國男組）","12/10（四） 14:20｜計時決賽","第一組","4","31105","林長庚","座號 31108"],["九年級","311","接力","4×100公尺接力（國男組）","12/10（四） 14:20｜計時決賽","第一組","4","31106","利晉毅","座號 31104"],["八年級","201","田賽","跳遠（國女組）","12/11（五） 10:30｜決賽","順序 1","","20151","朱昱慈",""],["八年級","201","田賽","跳遠（國女組）","12/11（五） 10:30｜決賽","順序 2","","20152","蔡詠恩",""],["八年級","202","田賽","跳遠（國女組）","12/11（五） 10:30｜決賽","順序 3","","20255","邱于恬",""],["八年級","202","田賽","跳遠（國女組）","12/11（五） 10:30｜決賽","順序 4","","20258","鍾雅婷",""],["八年級","203","田賽","跳遠（國女組）","12/11（五） 10:30｜決賽","順序 5","","20357","劉以婕",""],["八年級","204","田賽","跳遠（國女組）","12/11（五） 10:30｜決賽","順序 6","","20451","郭聿烜",""],["八年級","204","田賽","跳遠（國女組）","12/11（五） 10:30｜決賽","順序 7","","20456","葉亞綺",""],["八年級","205","田賽","跳遠（國女組）","12/11（五） 10:30｜決賽","順序 8","","20558","林佳昀",""],["八年級","205","田賽","跳遠（國女組）","12/11（五） 10:30｜決賽","順序 9","","20559","王茉恩",""],["八年級","206","田賽","跳遠（國女組）","12/11（五） 10:30｜決賽","順序 10","","20652","朱羿璇",""],["八年級","206","田賽","跳遠（國女組）","12/11（五） 10:30｜決賽","順序 11","","20659","蘇品安",""],["八年級","207","田賽","跳遠（國女組）","12/11（五） 10:30｜決賽","順序 12","","20753","林玹瑜",""],["八年級","207","田賽","跳遠（國女組）","12/11（五） 10:30｜決賽","順序 13","","20756","陳歆妮",""],["八年級","209","田賽","跳遠（國女組）","12/11（五） 10:30｜決賽","順序 14","","20957","黃怡臻",""],["八年級","209","田賽","跳遠（國女組）","12/11（五） 10:30｜決賽","順序 15","","20961","羅姵忻",""],["八年級","201","田賽","跳遠（國男組）","12/10（四） 09:20｜決賽","順序 1","","20101","陳柚嘉",""],["八年級","201","田賽","跳遠（國男組）","12/10（四） 09:20｜決賽","順序 2","","20102","魏沐軒",""],["八年級","202","田賽","跳遠（國男組）","12/10（四） 09:20｜決賽","順序 3","","20203","吳緯騰",""],["八年級","202","田賽","跳遠（國男組）","12/10（四） 09:20｜決賽","順序 4","","20204","沈譽宸",""],["八年級","203","田賽","跳遠（國男組）","12/10（四） 09:20｜決賽","順序 5","","20305","陳恒生",""],["八年級","203","田賽","跳遠（國男組）","12/10（四） 09:20｜決賽","順序 6","","20311","陳又愷",""],["八年級","204","田賽","跳遠（國男組）","12/10（四） 09:20｜決賽","順序 7","","20402","王晨愷",""],["八年級","204","田賽","跳遠（國男組）","12/10（四） 09:20｜決賽","順序 8","","20409","吳育瑋",""],["八年級","205","田賽","跳遠（國男組）","12/10（四） 09:20｜決賽","順序 9","","20502","吳柏翰",""],["八年級","205","田賽","跳遠（國男組）","12/10（四） 09:20｜決賽","順序 10","","20509","葉倪恩",""],["八年級","206","田賽","跳遠（國男組）","12/10（四） 09:20｜決賽","順序 11","","20604","洪晨堯",""],["八年級","206","田賽","跳遠（國男組）","12/10（四） 09:20｜決賽","順序 12","","20610","楊子緯",""],["八年級","207","田賽","跳遠（國男組）","12/10（四） 09:20｜決賽","順序 13","","20707","潘駿明",""],["八年級","207","田賽","跳遠（國男組）","12/10（四） 09:20｜決賽","順序 14","","20708","鄭永鴻",""],["八年級","208","田賽","跳遠（國男組）","12/10（四） 09:20｜決賽","順序 15","","20801","孫浩宸",""],["八年級","208","田賽","跳遠（國男組）","12/10（四） 09:20｜決賽","順序 16","","20808","塗翔丞",""],["八年級","209","田賽","跳遠（國男組）","12/10（四） 09:20｜決賽","順序 17","","20904","簡邑宸",""],["八年級","201","田賽","鉛球（國女組）","12/10（四） 09:20｜決賽","順序 1","","20153","莊瀅潔",""],["八年級","201","田賽","鉛球（國女組）","12/10（四） 09:20｜決賽","順序 2","","20151","朱昱慈",""],["八年級","202","田賽","鉛球（國女組）","12/10（四） 09:20｜決賽","順序 3","","20252","王譩妡",""],["八年級","202","田賽","鉛球（國女組）","12/10（四） 09:20｜決賽","順序 4","","20257","黃宥禎",""],["八年級","203","田賽","鉛球（國女組）","12/10（四） 09:20｜決賽","順序 5","","20351","田昕尼",""],["八年級","203","田賽","鉛球（國女組）","12/10（四） 09:20｜決賽","順序 6","","20356","陳沛橙",""],["八年級","204","田賽","鉛球（國女組）","12/10（四） 09:20｜決賽","順序 7","","20452","陳玥彤",""],["八年級","204","田賽","鉛球（國女組）","12/10（四） 09:20｜決賽","順序 8","","20453","楊沛潔",""],["八年級","205","田賽","鉛球（國女組）","12/10（四） 09:20｜決賽","順序 9","","20551","侯念儀",""],["八年級","205","田賽","鉛球（國女組）","12/10（四） 09:20｜決賽","順序 10","","20552","郭綵婕",""],["八年級","206","田賽","鉛球（國女組）","12/10（四） 09:20｜決賽","順序 11","","20654","陳宜錦",""],["八年級","206","田賽","鉛球（國女組）","12/10（四） 09:20｜決賽","順序 12","","20656","詹昀真",""],["八年級","207","田賽","鉛球（國女組）","12/10（四） 09:20｜決賽","順序 13","","20754","張詠捷",""],["八年級","207","田賽","鉛球（國女組）","12/10（四） 09:20｜決賽","順序 14","","20756","陳歆妮",""],["八年級","209","田賽","鉛球（國女組）","12/10（四） 09:20｜決賽","順序 15","","20959","鄭楷潔",""],["八年級","209","田賽","鉛球（國女組）","12/10（四） 09:20｜決賽","順序 16","","20960","賴品慧",""],["八年級","201","田賽","鉛球（國男組）","12/10（四） 13:50｜決賽","順序 1","","20103","盧子暘",""],["八年級","201","田賽","鉛球（國男組）","12/10（四） 13:50｜決賽","順序 2","","20104","陳俊廷",""],["八年級","202","田賽","鉛球（國男組）","12/10（四） 13:50｜決賽","順序 3","","20201","石柏昕",""],["八年級","202","田賽","鉛球（國男組）","12/10（四） 13:50｜決賽","順序 4","","20206","翁丞宥",""],["八年級","203","田賽","鉛球（國男組）","12/10（四） 13:50｜決賽","順序 5","","20304","陳俊廷",""],["八年級","203","田賽","鉛球（國男組）","12/10（四） 13:50｜決賽","順序 6","","20310","潘育緯",""],["八年級","204","田賽","鉛球（國男組）","12/10（四） 13:50｜決賽","順序 7","","20406","李泳霖",""],["八年級","204","田賽","鉛球（國男組）","12/10（四） 13:50｜決賽","順序 8","","20407","康宸宥",""],["八年級","205","田賽","鉛球（國男組）","12/10（四） 13:50｜決賽","順序 9","","20501","黃欽翌",""],["八年級","205","田賽","鉛球（國男組）","12/10（四） 13:50｜決賽","順序 10","","20502","吳柏翰",""],["八年級","206","田賽","鉛球（國男組）","12/10（四） 13:50｜決賽","順序 11","","20605","胡睿杰",""],["八年級","206","田賽","鉛球（國男組）","12/10（四） 13:50｜決賽","順序 12","","20606","陳昂澤",""],["八年級","207","田賽","鉛球（國男組）","12/10（四） 13:50｜決賽","順序 13","","20701","吳祥恩",""],["八年級","207","田賽","鉛球（國男組）","12/10（四） 13:50｜決賽","順序 14","","20706","劉致呈",""],["八年級","208","田賽","鉛球（國男組）","12/10（四） 13:50｜決賽","順序 15","","20810","葉侑軒",""],["八年級","208","田賽","鉛球（國男組）","12/10（四） 13:50｜決賽","順序 16","","20812","凃秉衛",""],["八年級","八年級_ALL","徑賽","100公尺（國女組）","12/10（四） 08:40｜決賽","預賽後產生決賽名單","","","（依12/09預賽晉級名單填入）","未定"],["八年級","八年級_ALL","徑賽","100公尺（國男組）","12/10（四） 09:05｜決賽","預賽後產生決賽名單","","","（依12/09預賽晉級名單填入）","未定"],["八年級","209","徑賽","200公尺（國女組）","12/11（五） 10:40｜計時決賽","第一組","","20958","黃楷涵",""],["八年級","201","徑賽","200公尺（國女組）","12/11（五） 10:40｜計時決賽","第一組","","20157","黃字綺",""],["八年級","206","徑賽","200公尺（國女組）","12/11（五） 10:40｜計時決賽","第一組","","20657","劉倢君",""],["八年級","207","徑賽","200公尺（國女組）","12/11（五） 10:40｜計時決賽","第一組","","20754","張詠捷",""],["八年級","204","徑賽","200公尺（國女組）","12/11（五） 10:40｜計時決賽","第一組","","20455","鄭羽恩",""],["八年級","205","徑賽","200公尺（國女組）","12/11（五） 10:40｜計時決賽","第二組","","20557","王語歆",""],["八年級","202","徑賽","200公尺（國女組）","12/11（五） 10:40｜計時決賽","第二組","","20259","汪靚安",""],["八年級","203","徑賽","200公尺（國女組）","12/11（五） 10:40｜計時決賽","第二組","","20358","蘇乙璇",""],["八年級","209","徑賽","200公尺（國女組）","12/11（五） 10:40｜計時決賽","第二組","","20957","黃怡臻",""],["八年級","203","徑賽","200公尺（國女組）","12/11（五） 10:40｜計時決賽","第二組","","20354","林翊妡",""],["八年級","202","徑賽","200公尺（國女組）","12/11（五） 10:40｜計時決賽","第三組","","20254","林佳涵",""],["八年級","206","徑賽","200公尺（國女組）","12/11（五） 10:40｜計時決賽","第三組","","20653","莊睿晴",""],["八年級","204","徑賽","200公尺（國女組）","12/11（五） 10:40｜計時決賽","第三組","","20454","李姣錡",""],["八年級","205","徑賽","200公尺（國女組）","12/11（五） 10:40｜計時決賽","第三組","","20556","羅雅桐",""],["八年級","207","徑賽","200公尺（國女組）","12/11（五） 10:40｜計時決賽","第三組","","20751","王雨緹",""],["八年級","201","徑賽","200公尺（國女組）","12/11（五） 10:40｜計時決賽","第三組","","20158","廖文萱",""],["八年級","205","徑賽","200公尺（國男組）","12/11（五） 11:10｜計時決賽","第一組","1","20508","魏佑宸",""],["八年級","206","徑賽","200公尺（國男組）","12/11（五） 11:10｜計時決賽","第一組","2","20603","林子濬",""],["八年級","203","徑賽","200公尺（國男組）","12/11（五） 11:10｜計時決賽","第一組","3","20307","鄭佑麟",""],["八年級","204","徑賽","200公尺（國男組）","12/11（五） 11:10｜計時決賽","第一組","4","20404","陳宥瑋",""],["八年級","202","徑賽","200公尺（國男組）","12/11（五） 11:10｜計時決賽","第一組","5","20203","吳緯騰",""],["八年級","205","徑賽","200公尺（國男組）","12/11（五） 11:10｜計時決賽","第一組","6","20504","謝承汶",""],["八年級","209","徑賽","200公尺（國男組）","12/11（五） 11:10｜計時決賽","第二組","1","20903","黎恒維",""],["八年級","201","徑賽","200公尺（國男組）","12/11（五） 11:10｜計時決賽","第二組","2","20107","莊証翔",""],["八年級","208","徑賽","200公尺（國男組）","12/11（五） 11:10｜計時決賽","第二組","3","20807","王承竣",""],["八年級","206","徑賽","200公尺（國男組）","12/11（五） 11:10｜計時決賽","第二組","4","20611","楊介瑋",""],["八年級","208","徑賽","200公尺（國男組）","12/11（五） 11:10｜計時決賽","第二組","5","20804","蕭佑丞",""],["八年級","202","徑賽","200公尺（國男組）","12/11（五） 11:10｜計時決賽","第二組","6","20201","石柏昕",""],["八年級","207","徑賽","200公尺（國男組）","12/11（五） 11:10｜計時決賽","第三組","1","20704","董原凱",""],["八年級","207","徑賽","200公尺（國男組）","12/11（五） 11:10｜計時決賽","第三組","2","20702","邱宇澤",""],["八年級","203","徑賽","200公尺（國男組）","12/11（五） 11:10｜計時決賽","第三組","3","20303","陳易軒",""],["八年級","209","徑賽","200公尺（國男組）","12/11（五） 11:10｜計時決賽","第三組","4","20901","何永瑒",""],["八年級","201","徑賽","200公尺（國男組）","12/11（五） 11:10｜計時決賽","第三組","5","20108","林昊謙",""],["八年級","202","徑賽","400公尺（國女組）","12/10（四） 09:25｜計時決賽","第一組","1","20251","王珮芸",""],["八年級","205","徑賽","400公尺（國女組）","12/10（四） 09:25｜計時決賽","第一組","2","20554","王宥臻",""],["八年級","204","徑賽","400公尺（國女組）","12/10（四） 09:25｜計時決賽","第一組","3","20460","楊千閲",""],["八年級","202","徑賽","400公尺（國女組）","12/10（四） 09:25｜計時決賽","第一組","4","20256","陳佾汝",""],["八年級","201","徑賽","400公尺（國女組）","12/10（四） 09:25｜計時決賽","第一組","5","20156","曾伊暄",""],["八年級","205","徑賽","400公尺（國女組）","12/10（四） 09:25｜計時決賽","第二組","1","20555","陳芷誼",""],["八年級","209","徑賽","400公尺（國女組）","12/10（四） 09:25｜計時決賽","第二組","2","20952","辛家儀",""],["八年級","201","徑賽","400公尺（國女組）","12/10（四） 09:25｜計時決賽","第二組","3","20155","許喬媗",""],["八年級","207","徑賽","400公尺（國女組）","12/10（四） 09:25｜計時決賽","第二組","4","20755","郭家妤",""],["八年級","207","徑賽","400公尺（國女組）","12/10（四） 09:25｜計時決賽","第二組","5","20759","謝柏勳",""],["八年級","208","徑賽","400公尺（國女組）","12/10（四） 09:25｜計時決賽","第三組","1","20853","謝明霓",""],["八年級","206","徑賽","400公尺（國女組）","12/10（四） 09:25｜計時決賽","第三組","2","20660","郭雨瑄",""],["八年級","206","徑賽","400公尺（國女組）","12/10（四） 09:25｜計時決賽","第三組","3","20661","顏依紘",""],["八年級","203","徑賽","400公尺（國女組）","12/10（四） 09:25｜計時決賽","第三組","4","20354","林翊妡",""],["八年級","203","徑賽","400公尺（國女組）","12/10（四） 09:25｜計時決賽","第三組","5","20353","林羽晴",""],["八年級","203","徑賽","400公尺（國男組）","12/10（四） 09:50｜計時決賽","第一組","1","20308","謝秉睿",""],["八年級","206","徑賽","400公尺（國男組）","12/10（四） 09:50｜計時決賽","第一組","2","20608","黃夏恩",""],["八年級","208","徑賽","400公尺（國男組）","12/10（四） 09:50｜計時決賽","第一組","3","20802","陳彥辰",""],["八年級","205","徑賽","400公尺（國男組）","12/10（四） 09:50｜計時決賽","第一組","4","20505","黃子旭",""],["八年級","202","徑賽","400公尺（國男組）","12/10（四） 09:50｜計時決賽","第一組","5","20202","吳至浩",""],["八年級","209","徑賽","400公尺（國男組）","12/10（四） 09:50｜計時決賽","第一組","6","20902","吳映辰",""],["八年級","205","徑賽","400公尺（國男組）","12/10（四） 09:50｜計時決賽","第二組","1","20510","王振宇",""],["八年級","202","徑賽","400公尺（國男組）","12/10（四） 09:50｜計時決賽","第二組","2","20207","陳謝冠宇",""],["八年級","204","徑賽","400公尺（國男組）","12/10（四） 09:50｜計時決賽","第二組","3","20408","戴旭",""],["八年級","201","徑賽","400公尺（國男組）","12/10（四） 09:50｜計時決賽","第二組","4","20107","莊証翔",""],["八年級","207","徑賽","400公尺（國男組）","12/10（四） 09:50｜計時決賽","第二組","5","20708","鄭永鴻",""],["八年級","203","徑賽","400公尺（國男組）","12/10（四） 09:50｜計時決賽","第二組","6","20306","楊祐勛",""],["八年級","207","徑賽","400公尺（國男組）","12/10（四） 09:50｜計時決賽","第三組","1","20710","謝東穎",""],["八年級","201","徑賽","400公尺（國男組）","12/10（四） 09:50｜計時決賽","第三組","2","20102","魏沐軒",""],["八年級","204","徑賽","400公尺（國男組）","12/10（四） 09:50｜計時決賽","第三組","3","20404","陳宥瑋",""],["八年級","206","徑賽","400公尺（國男組）","12/10（四） 09:50｜計時決賽","第三組","4","20601","余漢隆",""],["八年級","208","徑賽","400公尺（國男組）","12/10（四） 09:50｜計時決賽","第三組","5","20809","陳奕霖",""],["八年級","201","接力","4×100公尺接力（國女組）","12/10（四） 13:40｜計時決賽","第一組","","20155","許喬媗","座號 20114"],["八年級","201","接力","4×100公尺接力（國女組）","12/10（四） 13:40｜計時決賽","第一組","","20156","曾伊暄","座號 20117"],["八年級","201","接力","4×100公尺接力（國女組）","12/10（四） 13:40｜計時決賽","第一組","","20157","黃字綺","座號 20118"],["八年級","201","接力","4×100公尺接力（國女組）","12/10（四） 13:40｜計時決賽","第一組","","20158","廖文萱","座號 20121"],["八年級","201","接力","4×100公尺接力（國女組）","12/10（四） 13:40｜計時決賽","第一組","","20159","翁岑甄","座號 20108"],["八年級","201","接力","4×100公尺接力（國女組）","12/10（四） 13:40｜計時決賽","第一組","","20161","劉語彤","座號 20122"],["八年級","202","接力","4×100公尺接力（國女組）","12/10（四） 13:40｜計時決賽","第二組","","20251","王珮芸","座號 20201"],["八年級","202","接力","4×100公尺接力（國女組）","12/10（四） 13:40｜計時決賽","第二組","","20253","周品妤","座號 20209"],["八年級","202","接力","4×100公尺接力（國女組）","12/10（四） 13:40｜計時決賽","第二組","","20254","林佳涵","座號 20211"],["八年級","202","接力","4×100公尺接力（國女組）","12/10（四） 13:40｜計時決賽","第二組","","20255","邱于恬","座號 20212"],["八年級","202","接力","4×100公尺接力（國女組）","12/10（四） 13:40｜計時決賽","第二組","","20256","陳佾汝","座號 20217"],["八年級","202","接力","4×100公尺接力（國女組）","12/10（四） 13:40｜計時決賽","第二組","","20259","汪靚安","座號 20229"],["八年級","203","接力","4×100公尺接力（國女組）","12/10（四） 13:40｜計時決賽","第一組","","20352","周珈葳","座號 20307"],["八年級","203","接力","4×100公尺接力（國女組）","12/10（四） 13:40｜計時決賽","第一組","","20353","林羽晴","座號 20308"],["八年級","203","接力","4×100公尺接力（國女組）","12/10（四） 13:40｜計時決賽","第一組","","20354","林翊妡","座號 20310"],["八年級","203","接力","4×100公尺接力（國女組）","12/10（四） 13:40｜計時決賽","第一組","","20355","張境育","座號 20313"],["八年級","203","接力","4×100公尺接力（國女組）","12/10（四） 13:40｜計時決賽","第一組","","20357","劉以婕","座號 20324"],["八年級","203","接力","4×100公尺接力（國女組）","12/10（四） 13:40｜計時決賽","第一組","","20358","蘇乙璇","座號 20330"],["八年級","204","接力","4×100公尺接力（國女組）","12/10（四） 13:40｜計時決賽","第一組","","20451","郭聿烜","座號 20416"],["八年級","204","接力","4×100公尺接力（國女組）","12/10（四） 13:40｜計時決賽","第一組","","20454","李姣錡","座號 20406"],["八年級","204","接力","4×100公尺接力（國女組）","12/10（四） 13:40｜計時決賽","第一組","","20455","鄭羽恩","座號 20426"],["八年級","204","接力","4×100公尺接力（國女組）","12/10（四） 13:40｜計時決賽","第一組","","20457","黃鈺淇","座號 20421"],["八年級","204","接力","4×100公尺接力（國女組）","12/10（四） 13:40｜計時決賽","第一組","","20458","林雨柔","座號 20411"],["八年級","204","接力","4×100公尺接力（國女組）","12/10（四） 13:40｜計時決賽","第一組","","20459","林珈樂","座號 20412"],["八年級","205","接力","4×100公尺接力（國女組）","12/10（四） 13:40｜計時決賽","第二組","","20554","王宥臻","座號 20501"],["八年級","205","接力","4×100公尺接力（國女組）","12/10（四） 13:40｜計時決賽","第二組","","20555","陳芷誼","座號 20517"],["八年級","205","接力","4×100公尺接力（國女組）","12/10（四） 13:40｜計時決賽","第二組","","20557","王語歆","座號 20505"],["八年級","205","接力","4×100公尺接力（國女組）","12/10（四） 13:40｜計時決賽","第二組","","20559","王茉恩","座號 20530"],["八年級","205","接力","4×100公尺接力（國女組）","12/10（四） 13:40｜計時決賽","第二組","","20560","徐于婷","座號 20511"],["八年級","205","接力","4×100公尺接力（國女組）","12/10（四） 13:40｜計時決賽","第二組","","20561","曾祺媛","座號 20518"],["八年級","206","接力","4×100公尺接力（國女組）","12/10（四） 13:40｜計時決賽","第一組","","20651","王筠辰","座號 20602"],["八年級","206","接力","4×100公尺接力（國女組）","12/10（四） 13:40｜計時決賽","第一組","","20652","朱羿璇","座號 20605"],["八年級","206","接力","4×100公尺接力（國女組）","12/10（四） 13:40｜計時決賽","第一組","","20655","黃鋅予","座號 20620"],["八年級","206","接力","4×100公尺接力（國女組）","12/10（四） 13:40｜計時決賽","第一組","","20656","詹昀真","座號 20623"],["八年級","206","接力","4×100公尺接力（國女組）","12/10（四） 13:40｜計時決賽","第一組","","20657","劉倢君","座號 20624"],["八年級","206","接力","4×100公尺接力（國女組）","12/10（四） 13:40｜計時決賽","第一組","","20659","蘇品安","座號 20630"],["八年級","207","接力","4×100公尺接力（國女組）","12/10（四） 13:40｜計時決賽","第二組","","20751","王雨緹","座號 20701"],["八年級","207","接力","4×100公尺接力（國女組）","12/10（四） 13:40｜計時決賽","第二組","","20752","林思辰","座號 20704"],["八年級","207","接力","4×100公尺接力（國女組）","12/10（四） 13:40｜計時決賽","第二組","","20753","林玹瑜","座號 20705"],["八年級","207","接力","4×100公尺接力（國女組）","12/10（四） 13:40｜計時決賽","第二組","","20756","陳歆妮","座號 20714"],["八年級","207","接力","4×100公尺接力（國女組）","12/10（四） 13:40｜計時決賽","第二組","","20757","劉亞欣","座號 20721"],["八年級","207","接力","4×100公尺接力（國女組）","12/10（四） 13:40｜計時決賽","第二組","","20759","謝柏勳","座號 20727"],["八年級","208","接力","4×100公尺接力（國女組）","12/10（四） 13:40｜計時決賽","第一組","","20851","林沛晶","座號 20805"],["八年級","208","接力","4×100公尺接力（國女組）","12/10（四） 13:40｜計時決賽","第一組","","20852","林靖瑀","座號 20806"],["八年級","208","接力","4×100公尺接力（國女組）","12/10（四） 13:40｜計時決賽","第一組","","20853","謝明霓","座號 20822"],["八年級","209","接力","4×100公尺接力（國女組）","12/10（四） 13:40｜計時決賽","第二組","","20951","李甯娟","座號 20905"],["八年級","209","接力","4×100公尺接力（國女組）","12/10（四） 13:40｜計時決賽","第二組","","20953","周湘昀","座號 20907"],["八年級","209","接力","4×100公尺接力（國女組）","12/10（四） 13:40｜計時決賽","第二組","","20956","翁子晴","座號 20910"],["八年級","209","接力","4×100公尺接力（國女組）","12/10（四） 13:40｜計時決賽","第二組","","20957","黃怡臻","座號 20913"],["八年級","209","接力","4×100公尺接力（國女組）","12/10（四） 13:40｜計時決賽","第二組","","20958","黃楷涵","座號 20914"],["八年級","209","接力","4×100公尺接力（國女組）","12/10（四） 13:40｜計時決賽","第二組","","20961","羅姵忻","座號 20920"],["八年級","201","接力","4×100公尺接力（國男組）","12/10（四） 14:10｜計時決賽","第一組","4","20102","魏沐軒","座號 20127"],["八年級","201","接力","4×100公尺接力（國男組）","12/10（四） 14:10｜計時決賽","第一組","4","20103","盧子暘","座號 20126"],["八年級","201","接力","4×100公尺接力（國男組）","12/10（四） 14:10｜計時決賽","第一組","4","20105","張名緯","座號 20109"],["八年級","201","接力","4×100公尺接力（國男組）","12/10（四） 14:10｜計時決賽","第一組","4","20106","林宥棠","座號 20105"],["八年級","201","接力","4×100公尺接力（國男組）","12/10（四） 14:10｜計時決賽","第一組","4","20107","莊証翔","座號 20111"],["八年級","201","接力","4×100公尺接力（國男組）","12/10（四） 14:10｜計時決賽","第一組","4","20108","林昊謙","座號 20103"],["八年級","202","接力","4×100公尺接力（國男組）","12/10（四） 14:10｜計時決賽","第一組","1","20202","吳至浩","座號 20204"],["八年級","202","接力","4×100公尺接力（國男組）","12/10（四） 14:10｜計時決賽","第一組","1","20203","吳緯騰","座號 20205"],["八年級","202","接力","4×100公尺接力（國男組）","12/10（四） 14:10｜計時決賽","第一組","1","20204","沈譽宸","座號 20206"],["八年級","202","接力","4×100公尺接力（國男組）","12/10（四） 14:10｜計時決賽","第一組","1","20207","陳謝冠宇","座號 20219"],["八年級","202","接力","4×100公尺接力（國男組）","12/10（四） 14:10｜計時決賽","第一組","1","20208","楊昇翰","座號 20222"],["八年級","202","接力","4×100公尺接力（國男組）","12/10（四） 14:10｜計時決賽","第一組","1","20209","東心海","座號 20228"],["八年級","203","接力","4×100公尺接力（國男組）","12/10（四） 14:10｜計時決賽","第二組","4","20301","周呈翰","座號 20306"],["八年級","203","接力","4×100公尺接力（國男組）","12/10（四） 14:10｜計時決賽","第二組","4","20302","林景裕","座號 20311"],["八年級","203","接力","4×100公尺接力（國男組）","12/10（四） 14:10｜計時決賽","第二組","4","20304","陳俊廷","座號 20319"],["八年級","203","接力","4×100公尺接力（國男組）","12/10（四） 14:10｜計時決賽","第二組","4","20305","陳恒生","座號 20320"],["八年級","203","接力","4×100公尺接力（國男組）","12/10（四） 14:10｜計時決賽","第二組","4","20307","鄭佑麟","座號 20327"],["八年級","203","接力","4×100公尺接力（國男組）","12/10（四） 14:10｜計時決賽","第二組","4","20309","楊子緒","座號 20331"],["八年級","204","接力","4×100公尺接力（國男組）","12/10（四） 14:10｜計時決賽","第一組","2","20401","李毅鴻","座號 20408"],["八年級","204","接力","4×100公尺接力（國男組）","12/10（四） 14:10｜計時決賽","第一組","2","20404","陳宥瑋","座號 20419"],["八年級","204","接力","4×100公尺接力（國男組）","12/10（四） 14:10｜計時決賽","第一組","2","20405","康宸彬","座號 20415"],["八年級","204","接力","4×100公尺接力（國男組）","12/10（四） 14:10｜計時決賽","第一組","2","20410","黃昱明","座號 20420"],["八年級","204","接力","4×100公尺接力（國男組）","12/10（四） 14:10｜計時決賽","第一組","2","20411","吳鈞恩","座號 20404"],["八年級","204","接力","4×100公尺接力（國男組）","12/10（四） 14:10｜計時決賽","第一組","2","20412","鄭揚泓","座號 20427"],["八年級","205","接力","4×100公尺接力（國男組）","12/10（四） 14:10｜計時決賽","第二組","2","20501","黃欽翌","座號 20522"],["八年級","205","接力","4×100公尺接力（國男組）","12/10（四） 14:10｜計時決賽","第二組","2","20503","黃子晞","座號 20520"],["八年級","205","接力","4×100公尺接力（國男組）","12/10（四） 14:10｜計時決賽","第二組","2","20504","謝承汶","座號 20525"],["八年級","205","接力","4×100公尺接力（國男組）","12/10（四） 14:10｜計時決賽","第二組","2","20505","黃子旭","座號 20519"],["八年級","205","接力","4×100公尺接力（國男組）","12/10（四） 14:10｜計時決賽","第二組","2","20506","吳佑瀚","座號 20506"],["八年級","205","接力","4×100公尺接力（國男組）","12/10（四） 14:10｜計時決賽","第二組","2","20508","魏佑宸","座號 20526"],["八年級","206","接力","4×100公尺接力（國男組）","12/10（四） 14:10｜計時決賽","第二組","3","20601","余漢隆","座號 20606"],["八年級","206","接力","4×100公尺接力（國男組）","12/10（四） 14:10｜計時決賽","第二組","3","20604","洪晨堯","座號 20610"],["八年級","206","接力","4×100公尺接力（國男組）","12/10（四） 14:10｜計時決賽","第二組","3","20606","陳昂澤","座號 20616"],["八年級","206","接力","4×100公尺接力（國男組）","12/10（四） 14:10｜計時決賽","第二組","3","20608","黃夏恩","座號 20618"],["八年級","206","接力","4×100公尺接力（國男組）","12/10（四） 14:10｜計時決賽","第二組","3","20610","楊子緯","座號 20621"],["八年級","206","接力","4×100公尺接力（國男組）","12/10（四） 14:10｜計時決賽","第二組","3","20611","楊介瑋","座號 20622"],["八年級","207","接力","4×100公尺接力（國男組）","12/10（四） 14:10｜計時決賽","第一組","3","20701","吳祥恩","座號 20702"],["八年級","207","接力","4×100公尺接力（國男組）","12/10（四） 14:10｜計時決賽","第一組","3","20702","邱宇澤","座號 20706"],["八年級","207","接力","4×100公尺接力（國男組）","12/10（四） 14:10｜計時決賽","第一組","3","20704","董原凱","座號 20719"],["八年級","207","接力","4×100公尺接力（國男組）","12/10（四） 14:10｜計時決賽","第一組","3","20705","廖承俊","座號 20720"],["八年級","207","接力","4×100公尺接力（國男組）","12/10（四） 14:10｜計時決賽","第一組","3","20708","鄭永鴻","座號 20724"],["八年級","207","接力","4×100公尺接力（國男組）","12/10（四） 14:10｜計時決賽","第一組","3","20709","劉冠迪","座號 20728"],["八年級","208","接力","4×100公尺接力（國男組）","12/10（四） 14:10｜計時決賽","第一組","5","20802","陳彥辰","座號 20811"],["八年級","208","接力","4×100公尺接力（國男組）","12/10（四） 14:10｜計時決賽","第一組","5","20803","郭子森","座號 20808"],["八年級","208","接力","4×100公尺接力（國男組）","12/10（四） 14:10｜計時決賽","第一組","5","20804","蕭佑丞","座號 20817"],["八年級","208","接力","4×100公尺接力（國男組）","12/10（四） 14:10｜計時決賽","第一組","5","20805","陳彥君","座號 20810"],["八年級","208","接力","4×100公尺接力（國男組）","12/10（四） 14:10｜計時決賽","第一組","5","20807","王承竣","座號 20801"],["八年級","208","接力","4×100公尺接力（國男組）","12/10（四） 14:10｜計時決賽","第一組","5","20811","卓子軒","座號 20804"],["八年級","209","接力","4×100公尺接力（國男組）","12/10（四） 14:10｜計時決賽","第二組","1","20901","何永瑒","座號 20902"],["八年級","209","接力","4×100公尺接力（國男組）","12/10（四） 14:10｜計時決賽","第二組","1","20902","吳映辰","座號 20903"],["八年級","209","接力","4×100公尺接力（國男組）","12/10（四） 14:10｜計時決賽","第二組","1","20903","黎恒維","座號 20917"],["八年級","209","接力","4×100公尺接力（國男組）","12/10（四） 14:10｜計時決賽","第二組","1","20904","簡邑宸","座號 20919"]];
+
+function hydrate(arr) {
+  return arr.map((r, idx) => ({
+    id: 'rec_' + idx,
+    grade: r[0],
+    classId: r[1],
+    category: r[2],
+    event: r[3],
+    time: r[4],
+    group: r[5],
+    lane: r[6],
+    bib: r[7],
+    name: r[8],
+    note: r[9]
+  }));
+}
+
+let allRecords = hydrate(EMBEDDED_DATA);
+let currentMode = 'schedule'; // 'schedule' | 'class' | 'event'
+let classGrade = '七年級';
+let currentClass = '101';
+let eventGrade = '七年級';
+let currentGender = '國男組'; // '國男組' | '國女組' | 'MIX'
+
+// 現場點名狀態（存在 localStorage，重新整理也不會不見）
+let checkedMap = {};
+try {
+  checkedMap = JSON.parse(localStorage.getItem('ssjhs58_checkins') || '{}');
+} catch (e) {
+  checkedMap = {};
+}
+
+function saveCheckins() {
+  localStorage.setItem('ssjhs58_checkins', JSON.stringify(checkedMap));
+}
+
+function getRecordUid(r) {
+  return `${r.grade}|${r.classId}|${r.event}|${r.bib}|${r.name}`;
+}
+
+const GRADE_CLASSES = {
+  '七年級': ['101','102','103','104','105','106','107','108','109'],
+  '八年級': ['201','202','203','204','205','206','207','208','209'],
+  '九年級': ['301','302','303','304','305','306','307','308','309','310','311']
+};
+
+const ALL_CLASSES = [
+  ...GRADE_CLASSES['七年級'],
+  ...GRADE_CLASSES['八年級'],
+  ...GRADE_CLASSES['九年級']
+];
+
+function gradeOfClass(cls) {
+  if (cls.startsWith('1')) return '七年級';
+  if (cls.startsWith('2')) return '八年級';
+  return '九年級';
+}
+
+// 模式切換
+function switchMode(mode) {
+  currentMode = mode;
+  document.getElementById('btnModeSchedule').classList.toggle('active', mode === 'schedule');
+  document.getElementById('controlPanel').style.display = mode === 'schedule' || mode === 'staff' ? 'none' : 'block';
+  document.getElementById('btnModeClass').classList.toggle('active', mode === 'class');
+  document.getElementById('btnModeEvent').classList.toggle('active', mode === 'event');
+  document.getElementById('classControls').style.display = mode === 'class' ? 'flex' : 'none';
+  document.getElementById('eventControls').style.display = mode === 'event' ? 'flex' : 'none';
+  document.getElementById('checkinBar').style.display = mode === 'event' ? 'flex' : 'none';
+
+  renderMain();
+}
+
+// 列印選單收折
+function toggleSettingsMenu(e) {
+  e.stopPropagation();
+  const menu = document.getElementById('settingsMenu');
+  const btn = document.getElementById('settingsBtn');
+  const isOpen = menu.classList.toggle('open');
+  btn.classList.toggle('active', isOpen);
+}
+document.addEventListener('click', () => {
+  document.getElementById('settingsMenu').classList.remove('open');
+  document.getElementById('settingsBtn').classList.remove('active');
+});
+
+// 班級模式控制
+function setClassGrade(g) {
+  classGrade = g;
+  document.querySelectorAll('#classGradeBtns .pill-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.g === g);
+  });
+  populateClassSelect();
+  renderMain();
+}
+
+function populateClassSelect() {
+  const sel = document.getElementById('classSelect');
+  const list = GRADE_CLASSES[classGrade];
+  sel.innerHTML = list.map(c => `<option value="${c}">${c} 班</option>`).join('');
+  if (list.includes(currentClass)) {
+    sel.value = currentClass;
+  } else {
+    currentClass = list[0];
+    sel.value = currentClass;
+  }
+}
+
+function onClassSelectChange() {
+  currentClass = document.getElementById('classSelect').value;
+  document.getElementById('classSearchInput').value = '';
+  renderMain();
+}
+
+// 檢錄模式控制
+function setEventGrade(g) {
+  eventGrade = g;
+  document.querySelectorAll('#eventGradeBtns .pill-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.g === g);
+  });
+  renderMain();
+}
+
+function setGender(gen) {
+  currentGender = gen;
+  document.querySelectorAll('#genderBtns .pill-btn').forEach(b => {
+    b.classList.toggle('gender-active', b.dataset.gen === gen);
+  });
+  renderMain();
+}
+
+// 時間排序工具
+function getSectionKey(r) {
+  const t = r.time || '';
+  if (r.category === '會前賽' || t.includes('11/30') || t.includes('12/01') || t.includes('12/08') || t.includes('12/09')) {
+    return '會前賽賽程（11/30 ～ 12/09，15:50後檢錄）';
+  }
+  if (t.includes('12/10')) return '12/10（四）第一天正式賽';
+  if (t.includes('12/11')) return '12/11（五）第二天正式賽';
+  return '其他 / 時間待定';
+}
+
+function getDateSortKey(rawTime) {
+  const t = rawTime || '';
+  let d = '99/99';
+  const dm = t.match(/(1[12]\/\d{2})/);
+  if (dm) d = dm[1];
+  const cm = t.match(/(\d{1,2}:\d{2})/);
+  const c = cm ? cm[1].padStart(5, '0') : '99:99';
+  return `${d}_${c}`;
+}
+
+function formatCompactTime(rawTime, isPreMeet) {
+  if (!rawTime) return '<span class="time-main">時間待定</span>';
+  const dm = rawTime.match(/(1[12]\/\d{2}[（(][一二三四五六日][）)])/);
+  const cm = rawTime.match(/(\d{1,2}:\d{2})/);
+  const datePart = dm ? dm[1] : '';
+  const clock = cm ? cm[1] : '';
+  let stage = '';
+  if (rawTime.includes('計時決賽')) stage = '計時決賽';
+  else if (rawTime.includes('決賽')) stage = '決賽';
+  else if (rawTime.includes('預賽')) stage = '預賽';
+
+  if (isPreMeet && datePart && clock) {
+    return `<span class="time-main">${datePart} ${clock}</span>${stage ? `<span class="time-sub">${stage}</span>` : ''}`;
+  }
+  if (clock) {
+    return `<span class="time-main">${clock}</span>${stage ? `<span class="time-sub">${stage}</span>` : ''}`;
+  }
+  return `<span class="time-main">${rawTime}</span>`;
+}
+
+// ==========================================
+// 渲染 A：班級查詢模式
+// ==========================================
+function buildClassReportHtml(targetClass, keyword = '') {
+  const isNameSearch = keyword.length > 0 && !/^[123]\d{2}$/.test(keyword);
+  let filtered = [];
+
+  if (isNameSearch) {
+    filtered = allRecords.filter(r =>
+      r.name.includes(keyword) || r.bib.includes(keyword) || r.event.includes(keyword)
+    );
+  } else {
+    const g = gradeOfClass(targetClass);
+    const gradeAllTag = g + '_ALL';
+    filtered = allRecords.filter(r =>
+      r.classId === targetClass || r.classId === gradeAllTag
+    );
+  }
+
+  const eventGroups = new Map();
+  filtered.forEach(r => {
+    if (r.note === '未定' && r.time.includes('預賽') && r.time.includes('／')) {
+      const parts = r.time.split('／');
+      const key2 = `12/10（四）第一天正式賽||${parts[1].trim()}||${r.event}（決賽）||${r.category}`;
+      if (!eventGroups.has(key2)) eventGroups.set(key2, []);
+      eventGroups.get(key2).push({...r, time: parts[1].trim(), event: r.event + '【決賽】'});
+    } else {
+      const sec = getSectionKey(r);
+      const key = `${sec}||${r.time || '時間待定'}||${r.event}||${r.category}`;
+      if (!eventGroups.has(key)) eventGroups.set(key, []);
+      eventGroups.get(key).push(r);
+    }
+  });
+
+  const sectionsOrder = [
+    '會前賽賽程（11/30 ～ 12/09，15:50後檢錄）',
+    '12/10（四）第一天正式賽',
+    '12/11（五）第二天正式賽',
+    '其他 / 時間待定'
+  ];
+  const bySec = {};
+  sectionsOrder.forEach(s => bySec[s] = []);
+
+  eventGroups.forEach((items, key) => {
+    const [sec, time, event, category] = key.split('||');
+    if (!bySec[sec]) bySec[sec] = [];
+    bySec[sec].push({ time, event, category, items });
+  });
+
+  sectionsOrder.forEach(s => {
+    bySec[s].sort((a, b) => getDateSortKey(a.time).localeCompare(getDateSortKey(b.time)));
+  });
+
+  const titleText = isNameSearch
+    ? `臺南市立新市國中 第58屆校慶運動會｜關鍵字「${keyword}」查詢結果`
+    : `臺南市立新市國中 第58屆校慶運動會｜${targetClass} 班 參賽項目與檢錄時間表`;
+
+  let html = `
+    <div class="report-header">
+      <div>
+        <h2 class="report-title">${titleText}</h2>
+        <div class="report-sub">※ 會前賽於第七節下課 15:50 後檢錄（16:00 起賽，依現場廣播）；正式賽請於賽前 20 分鐘至檢錄處報到。</div>
+      </div>
+      <div class="report-meta">製表日期：${new Date().toLocaleDateString('zh-TW')}</div>
+    </div>
+  `;
+
+  let totalBlocks = 0;
+  sectionsOrder.forEach(sec => {
+    const list = bySec[sec];
+    if (!list || list.length === 0) return;
+    totalBlocks += list.length;
+    const isPreSec = sec.startsWith('會前賽');
+    html += `<div class="day-section"><h3 class="day-title">📅 ${sec}</h3><table>
+      <thead>
+        <tr>
+          <th class="col-time">${isPreSec ? '日期／時間' : '時間／賽別'}</th>
+          <th class="col-cat">類別</th>
+          <th class="col-event">競賽項目</th>
+          <th class="col-athletes">參賽選手（號碼／姓名／組別道次或號碼衣）</th>
+        </tr>
+      </thead>
+      <tbody>`;
+    list.forEach(blk => {
+      const catCls = blk.category === '會前賽' ? 'cat-pre' : (blk.category === '田賽' ? 'cat-field' : (blk.category === '接力' ? 'cat-relay' : 'cat-track'));
+      let athletesHtml = '';
+
+      if (blk.items.length === 1 && blk.items[0].note === '未定') {
+        athletesHtml = `<span style="color:#475569;">${blk.items[0].name}</span>`;
+      } else if (blk.category === '接力' && !isNameSearch) {
+        const first = blk.items[0];
+        const laneInfo = [first.group, first.lane ? `第${first.lane}道` : ''].filter(Boolean).join('／');
+        const badge = laneInfo ? `<span class="relay-badge">【${laneInfo}】</span>` : '';
+        const names = blk.items.map(it =>
+          `<span class="athlete-item"><b>${it.bib}</b> ${it.name}</span>`
+        ).join('');
+        athletesHtml = `<div class="athlete-list">${badge}${names}</div>`;
+      } else {
+        const items = blk.items.map(it => {
+          const pos = [it.group, it.lane ? `第${it.lane}道` : ''].filter(Boolean).join('/');
+          const clsTag = isNameSearch ? `[${it.classId}] ` : '';
+          return `<span class="athlete-item">${clsTag}<b>${it.bib}</b> ${it.name}${pos ? `<span class="athlete-pos">(${pos})</span>` : ''}</span>`;
+        }).join('');
+        athletesHtml = `<div class="athlete-list">${items}</div>`;
+      }
+
+      html += `
+        <tr>
+          <td class="col-time">${formatCompactTime(blk.time, isPreSec)}</td>
+          <td class="col-cat"><span class="tag-cat ${catCls}">${blk.category}</span></td>
+          <td class="col-event"><strong>${blk.event}</strong></td>
+          <td class="col-athletes">${athletesHtml}</td>
+        </tr>
+      `;
+    });
+    html += `</tbody></table></div>`;
+  });
+
+  if (totalBlocks === 0) {
+    html += `<p style="text-align:center;color:#64748b;padding:24px 0;">查無符合條件的參賽資料。</p>`;
+  }
+
+  html += `
+    <div class="print-footer">
+      <strong>【班級公告欄張貼用】</strong> 100M 決賽名單於 12/09 預賽後更新；接力正式 4 棒與棒次由各班於檢錄時現場確認；實際時間依大會廣播為準。
+    </div>
+  `;
+  return html;
+}
+
+// ==========================================
+// 渲染 B：檢錄查詢模式（單一項目全年級＋點名統計）
+// ==========================================
+function matchEventName(recordEvent, selectedBaseEvent) {
+  if (selectedBaseEvent === '100公尺決賽') {
+    return recordEvent.startsWith('100公尺（') || recordEvent.startsWith('100公尺決賽（');
+  }
+  if (selectedBaseEvent === '100公尺預賽') {
+    return recordEvent.startsWith('100公尺預賽（');
+  }
+  return recordEvent.startsWith(selectedBaseEvent + '（');
+}
+
+function extractNum(str) {
+  const m = (str || '').match(/(\d+)/);
+  return m ? parseInt(m[1], 10) : 999;
+}
+
+function heatRank(g) {
+  if (!g) return 99;
+  const map = { '一':1, '二':2, '三':3, '四':4, '五':5, '六':6 };
+  const m1 = g.match(/第(\d+)組/);
+  if (m1) return parseInt(m1[1], 10);
+  const m2 = g.match(/第([一二三四五六])組/);
+  if (m2) return map[m2[1]] || 99;
+  return 99;
+}
+
+function buildEventCheckinHtml(grade, baseEvent, genderMode, keyword = '') {
+  const genders = genderMode === 'MIX' ? ['國男組', '國女組'] : [genderMode];
+  const kw = keyword.trim();
+
+  let html = `
+    <div class="report-header">
+      <div>
+        <h2 class="report-title">臺南市立新市國中 第58屆校慶運動會｜${grade}「${baseEvent}」檢錄點名單</h2>
+        <div class="report-sub">※ 點擊右側「點名」按鈕可即時記錄已到選手並自動統計人數；列印時自動轉為紙本檢錄勾選單。</div>
+      </div>
+      <div class="report-meta">檢錄組用表｜${new Date().toLocaleDateString('zh-TW')}</div>
+    </div>
+  `;
+
+  let totalExpected = 0;
+  let totalChecked = 0;
+  let renderedSections = 0;
+
+  genders.forEach(gen => {
+    // 1500公尺僅有國男組
+    if (baseEvent === '1500公尺' && gen === '國女組') return;
+
+    let items = allRecords.filter(r =>
+      r.grade === grade &&
+      matchEventName(r.event, baseEvent) &&
+      r.event.includes(gen)
+    );
+
+    if (items.length === 0) return;
+
+    // 取得該組時間
+    const sampleTime = items[0].time || '時間待公告';
+    const isPlaceholder = items.length === 1 && items[0].note === '未定';
+
+    if (!isPlaceholder && kw) {
+      items = items.filter(r =>
+        r.classId.includes(kw) || r.name.includes(kw) || r.bib.includes(kw)
+      );
+    }
+
+    // 晉級資訊整組只顯示一次，放在名單框外
+    const advanceNotes = [...new Set(items.map(r => r.note).filter(n => n && n.includes('晉級')))];
+
+    renderedSections++;
+    html += `
+      ${advanceNotes.map(n => `<div class="advance-note">※ ${gen}：${n}</div>`).join('')}
+      <div class="event-group-block">
+        <div class="event-group-header">
+          <span>🏅 ${grade} ${baseEvent}（${gen}）</span>
+          <span class="event-group-sub">⏰ ${sampleTime}</span>
+        </div>
+    `;
+
+    if (isPlaceholder) {
+      html += `<div style="padding:18px;text-align:center;color:#475569;">${items[0].name}（12/09 預賽結束後更新決賽名單）</div></div>`;
+      return;
+    }
+
+    if (items.length === 0) {
+      html += `<div style="padding:16px;text-align:center;color:#64748b;">此組別無符合「${kw}」的選手。</div></div>`;
+      return;
+    }
+
+    // 接力項目：依組別 -> 道次 -> 班級分隊，預設展開該班全部選手（含候補與座號）
+    if (baseEvent === '4×100公尺接力') {
+      const teamsMap = new Map();
+      items.forEach(r => {
+        if (!teamsMap.has(r.classId)) {
+          teamsMap.set(r.classId, {
+            classId: r.classId,
+            group: r.group || '未分組',
+            lane: r.lane || '',
+            members: []
+          });
+        }
+        teamsMap.get(r.classId).members.push(r);
+      });
+
+      const teams = Array.from(teamsMap.values()).sort((a, b) => {
+        const hDiff = heatRank(a.group) - heatRank(b.group);
+        if (hDiff !== 0) return hDiff;
+        const lDiff = extractNum(a.lane) - extractNum(b.lane);
+        if (lDiff !== 0) return lDiff;
+        return a.classId.localeCompare(b.classId);
+      });
+
+      let curHeat = '';
+      teams.forEach(tm => {
+        if (tm.group !== curHeat) {
+          curHeat = tm.group;
+          html += `<div class="heat-header"><span>📌 ${curHeat}</span><span>共 ${teams.filter(x => x.group === curHeat).length} 隊</span></div>`;
+        }
+        const teamCheckedCount = tm.members.filter(m => checkedMap[getRecordUid(m)]).length;
+        totalExpected += tm.members.length;
+        totalChecked += teamCheckedCount;
+
+        const laneLabel = tm.lane ? `第 ${tm.lane} 道` : '道次待排';
+        html += `
+          <div class="relay-team-card">
+            <div class="relay-team-top">
+              <div class="relay-team-title">
+                <span class="pos-badge">${laneLabel}</span>
+                <span>${tm.classId} 班代表隊</span>
+              </div>
+              <span style="font-size:0.84rem;font-weight:700;color:#0f766e;">已檢錄 ${teamCheckedCount} / ${tm.members.length} 人（含候補）</span>
+            </div>
+            <div class="relay-members-grid">
+        `;
+        tm.members.forEach(m => {
+          const uid = getRecordUid(m);
+          const isChk = !!checkedMap[uid];
+          const seatInfo = m.note ? m.note : '含候補／棒次現場確認';
+          html += `
+            <div class="relay-member-item ${isChk ? 'checked' : ''}">
+              <div class="relay-member-info">
+                <div><b>${m.bib}</b> ${m.name}</div>
+                <span class="relay-seat">${seatInfo}</span>
+              </div>
+              <button class="mini-check-btn" onclick="toggleCheckin('${encodeURIComponent(uid)}')">
+                ${isChk ? '✓ 已到' : '點名'}
+              </button>
+            </div>
+          `;
+        });
+        html += `</div></div>`;
+      });
+    } else {
+      // 一般田賽 / 徑賽 / 會前賽
+      const isTrackHeat = ['100公尺預賽', '100公尺決賽', '200公尺', '400公尺'].includes(baseEvent);
+      const isJersey = ['800公尺', '1500公尺'].includes(baseEvent);
+
+      items.sort((a, b) => {
+        if (isTrackHeat) {
+          const hDiff = heatRank(a.group) - heatRank(b.group);
+          if (hDiff !== 0) return hDiff;
+          return extractNum(a.lane) - extractNum(b.lane);
+        }
+        return extractNum(a.group) - extractNum(b.group);
+      });
+
+      let curHeat = '';
+      items.forEach(r => {
+        if (isTrackHeat && r.group && r.group !== curHeat) {
+          curHeat = r.group;
+          const heatCount = items.filter(x => x.group === curHeat).length;
+          html += `<div class="heat-header"><span>📌 ${curHeat}</span><span>本組 ${heatCount} 人</span></div>`;
+        }
+        const uid = getRecordUid(r);
+        const isChk = !!checkedMap[uid];
+        totalExpected++;
+        if (isChk) totalChecked++;
+
+        let posLabel = r.group || '—';
+        if (isTrackHeat) {
+          posLabel = r.lane ? `第 ${r.lane} 道` : '道次待排';
+        } else if (isJersey) {
+          posLabel = (r.group || '').replace('號碼衣 ', '');
+        }
+
+        html += `
+          <div class="roster-row ${isChk ? 'checked' : ''}">
+            <div class="roster-left">
+              <span class="pos-badge ${isJersey ? 'jersey' : ''}">${posLabel}</span>
+              <div class="athlete-main">
+                <span class="class-tag">${r.classId}班</span>
+                <span class="bib-text">${r.bib}</span>
+                <span class="name-text">${r.name}</span>
+                ${r.note && !r.note.includes('晉級') ? `<span class="note-text">（${r.note}）</span>` : ''}
+              </div>
+            </div>
+            <button class="check-btn" onclick="toggleCheckin('${encodeURIComponent(uid)}')">
+              ${isChk ? '✓ 已到' : '點名'}
+            </button>
+          </div>
+        `;
+      });
+    }
+
+    html += `</div>`;
+  });
+
+  if (renderedSections === 0) {
+    html += `<p style="text-align:center;color:#64748b;padding:24px 0;">此年級無「${baseEvent}（${genderMode}）」賽程資料。</p>`;
+  }
+
+  // 更新上方點名統計數字
+  document.getElementById('statChecked').textContent = `已到 ${totalChecked} / 應到 ${totalExpected} 人`;
+  document.getElementById('statMissing').textContent = `未到 ${Math.max(0, totalExpected - totalChecked)} 人`;
+
+  return html;
+}
+
+function toggleCheckin(encodedUid) {
+  const uid = decodeURIComponent(encodedUid);
+  if (checkedMap[uid]) {
+    delete checkedMap[uid];
+  } else {
+    checkedMap[uid] = true;
+  }
+  saveCheckins();
+  renderMain();
+}
+
+function resetCurrentCheckins() {
+  const baseEvent = document.getElementById('eventSelect').value;
+  const genders = currentGender === 'MIX' ? ['國男組', '國女組'] : [currentGender];
+  allRecords.forEach(r => {
+    if (r.grade === eventGrade && matchEventName(r.event, baseEvent) && genders.some(g => r.event.includes(g))) {
+      delete checkedMap[getRecordUid(r)];
+    }
+  });
+  saveCheckins();
+  renderMain();
+}
+
+// ==========================================
+// 時間表頁
+// 正式賽依大會秩序冊第 18–20 頁「賽事時間表」；會前賽沿用檢錄資料（暫定）
+// 格式：[時間, [[類別, 內容], ...]]；day 供日期篩選；banner 為典禮／休息／放學橫幅
+// 放學、整理場地、閉幕時間依「第58屆校慶運動會各項賽程表_(暫).xlsx」
+// ==========================================
+const T = '徑賽', F = '田賽', P = '會前賽';
+const SCHEDULE = [
+  { day: 'pre', title: '會前賽 11/30（一）｜15:50 檢錄・時間暫定', rows: [
+    ['16:00', [[P, '七年級女子 800公尺｜計時決賽']]],
+    ['16:05', [[P, '八年級女子 800公尺｜計時決賽']]],
+    ['16:10', [[P, '九年級女子 800公尺｜計時決賽']]]
+  ]},
+  { day: 'pre', title: '會前賽 12/01（二）｜15:50 檢錄・時間暫定', rows: [
+    ['16:00', [[P, '七年級男子 1500公尺｜計時決賽']]],
+    ['16:15', [[P, '八年級男子 1500公尺｜計時決賽']]],
+    ['16:30', [[P, '九年級男子 1500公尺｜計時決賽']]]
+  ]},
+  { day: 'pre', title: '會前賽 12/08（二）｜15:50 檢錄・時間暫定', rows: [
+    ['16:00', [[P, '七年級男子 800公尺｜計時決賽']]],
+    ['16:05', [[P, '八年級男子 800公尺｜計時決賽']]],
+    ['16:10', [[P, '九年級男子 800公尺｜計時決賽']]]
+  ]},
+  { day: 'pre', title: '會前賽 12/09（三）｜15:50 檢錄・時間暫定，運動會預演後依現場廣播', rows: [
+    ['16:00', [[P, '七年級女子 100公尺｜預賽']]],
+    ['16:05', [[P, '八年級女子 100公尺｜預賽']]],
+    ['16:10', [[P, '九年級女子 100公尺｜預賽']]],
+    ['16:15', [[P, '七年級男子 100公尺｜預賽']]],
+    ['16:20', [[P, '八年級男子 100公尺｜預賽']]],
+    ['16:25', [[P, '九年級男子 100公尺｜預賽']]]
+  ]},
+  { day: 'd1', title: '12/10（四）第一天正式賽・上午', rows: [
+    ['08:20', [[F, '七年級男子 跳遠｜決賽'], [F, '七年級女子 鉛球｜決賽']]],
+    ['08:30', [[T, '七年級女子 100公尺｜決賽']]],
+    ['08:40', [[T, '八年級女子 100公尺｜決賽']]],
+    ['08:50', [[T, '九年級女子 100公尺｜決賽']]],
+    { activities: ['art', 'market'] },
+    ['09:00', [[T, '七年級男子 100公尺｜決賽']]],
+    ['09:05', [[T, '八年級男子 100公尺｜決賽']]],
+    ['09:10', [[T, '九年級男子 100公尺｜決賽']]],
+    ['09:20', [[T, '七年級女子 400公尺｜計時決賽'], [F, '八年級男子 跳遠｜決賽'], [F, '八年級女子 鉛球｜決賽']]],
+    ['09:25', [[T, '八年級女子 400公尺｜計時決賽']]],
+    ['09:30', [[T, '九年級女子 400公尺｜計時決賽']]],
+    ['09:40', [[T, '七年級男子 400公尺｜計時決賽']]],
+    ['09:50', [[T, '八年級男子 400公尺｜計時決賽']]],
+    ['10:00', [[T, '九年級男子 400公尺｜計時決賽']]],
+    ['10:10', [[T, '七年級 趣味競賽 1｜計時決賽']]],
+    ['10:20', [[T, '八年級 趣味競賽 1｜計時決賽'], [F, '九年級男子 跳遠｜決賽'], [F, '九年級女子 鉛球｜決賽']]],
+    ['10:30', [[T, '九年級 趣味競賽 1｜計時決賽']]],
+    ['10:50', [[T, '七年級 趣味競賽 2｜計時決賽']]],
+    ['11:00', [[T, '八年級 趣味競賽 2｜計時決賽']]],
+    ['11:10', [[T, '九年級 趣味競賽 2｜計時決賽']]]
+  ]},
+  { day: 'd1', banner: 'rest', time: '11:30～13:20（暫定）', name: '🍱 中午休息・回班用餐與午休',
+    lines: ['含教室整潔與秩序評分；時間聽從學務處當天廣播'] },
+  { day: 'd1', title: '12/10（四）第一天正式賽・下午', rows: [
+    ['13:30', [[T, '七年級女子 4×100公尺接力｜計時決賽'], [F, '七年級男子 鉛球｜決賽']]],
+    ['13:40', [[T, '八年級女子 4×100公尺接力｜計時決賽']]],
+    ['13:50', [[T, '九年級女子 4×100公尺接力｜計時決賽'], [F, '八年級男子 鉛球｜決賽']]],
+    ['14:00', [[T, '七年級男子 4×100公尺接力｜計時決賽']]],
+    ['14:10', [[T, '八年級男子 4×100公尺接力｜計時決賽'], [F, '九年級男子 鉛球｜決賽']]],
+    ['14:20', [[T, '九年級男子 4×100公尺接力｜計時決賽']]]
+  ]},
+  { day: 'd1', banner: 'home', time: '15:00（暫定）', name: '🏁 第一天賽事結束・整理場地、回教室', lines: [] },
+  { day: 'd1', banner: 'home', time: '15:30（暫定）', name: '🏫 統一放學', lines: ['聽從學務處當天廣播時間'] },
+  { day: 'd2', banner: 'ceremony', time: '08:30～09:50（暫定）', name: '🎉 12/11（五）開幕典禮',
+    lines: ['上半場：運動員、會旗與聖火進場 → 升會旗、唱國歌', '下半場：學生表演、貴賓致詞 → 頒獎、宣誓、禮成（準備 10:00 開賽）'] },
+  { day: 'd2', title: '12/11（五）第二天正式賽・上午', rows: [
+    { activities: ['expo', 'spedu'] },
+    ['10:00', [[T, '教職員工 趣味競賽（呼拉圈接力）｜計時決賽'], [F, '七年級女子 跳遠｜決賽']]],
+    ['10:30', [[T, '七年級女子 200公尺｜計時決賽'], [F, '八年級女子 跳遠｜決賽']]],
+    ['10:40', [[T, '八年級女子 200公尺｜計時決賽']]],
+    ['10:50', [[T, '九年級女子 200公尺｜計時決賽']]],
+    ['11:00', [[T, '七年級男子 200公尺｜計時決賽'], [F, '九年級女子 跳遠｜決賽']]],
+    ['11:10', [[T, '八年級男子 200公尺｜計時決賽']]],
+    ['11:20', [[T, '九年級男子 200公尺｜計時決賽']]]
+  ]},
+  { day: 'd2', banner: 'rest', time: '11:40～13:20（暫定）', name: '🍱 中午休息・回班用餐與午休',
+    lines: ['含教室整潔與秩序評分；時間聽從學務處當天廣播'] },
+  { day: 'd2', title: '12/11（五）第二天正式賽・下午', rows: [
+    ['13:30', [[T, '七年級 1600公尺大隊接力｜計時決賽']]],
+    ['13:40', [[T, '八年級 1600公尺大隊接力｜計時決賽']]],
+    ['13:50', [[T, '九年級 1600公尺大隊接力｜計時決賽']]]
+  ]},
+  { day: 'd2', banner: 'home', time: '14:00（暫定）', name: '🧹 整理場地、回教室', lines: [] },
+  { day: 'd2', banner: 'ceremony', time: '15:00（暫定）', name: '🏆 閉幕典禮暨頒獎',
+    lines: ['主席致詞 → 成績報告與頒獎 → 降會旗 → 禮成退場'] },
+  { day: 'd2', banner: 'home', time: '15:50（暫定）', name: '🏫 統一放學', lines: ['聽從學務處當天廣播時間'] }
+];
+
+// 平行活動卡片
+const SPEDU_VIDEO_URL = 'https://drive.google.com/file/d/1NzjbZdAraqlGS21d2cSFJTYddArLd2Qu/view?usp=sharing';
+const ACTIVITIES = {
+  art: { icon: '🎨', name: '校園美展', time: '12/10（四）09:00～11:00', place: '全校佈展，中庭投票' },
+  market: { icon: '🛍️', name: '跳蚤市場', time: '12/10（四）09:00～11:00', place: '風雨球場' },
+  expo: { icon: '🎓', name: '技職博覽會', time: '12/11（五）10:00～12:00', place: '光電球場', note: '約 12 所高中職' },
+  spedu: { name: '校園CRPD共融活動', time: '12/11（五）10:00～11:30', place: '司令台後方', image: 'assets/spedu-promo.png', video: 'assets/spedu-promo.mp4' }
+};
+
+function buildActivitiesHtml(keys) {
+  return `<div class="act-group">${keys.map(k => {
+    const a = ACTIVITIES[k];
+    const info = `<div class="act-info"><div>🕘 ${a.time}</div><div>📍 ${a.place}</div>${a.note ? `<div>🏫 ${a.note}</div>` : ''}</div>`;
+    return a.video ? `
+      <button type="button" class="act-card act-promo" aria-label="播放${a.name}影片" onclick="openVideo('${a.video}')">
+        <span class="act-name">${a.name}</span>
+        ${info}
+        <span class="act-thumb"><img src="${a.image}" alt="${a.name}海報"><span class="act-play" aria-hidden="true">▶</span></span>
+      </button>` : `
+      <div class="act-card">
+        <span class="act-icon" aria-hidden="true">${a.icon}</span>
+        <div><div class="act-name">${a.name}</div>${info}</div>
+      </div>`;
+  }).join('')}</div>`;
+}
+
+function openVideo(src) {
+  const player = document.getElementById('videoPlayer');
+  player.src = src;
+  document.getElementById('videoExternal').href = SPEDU_VIDEO_URL;
+  document.getElementById('videoModal').classList.add('open');
+  document.getElementById('videoClose').focus();
+  // 瀏覽器擋下自動播放時，仍可按播放鍵
+  player.play().catch(() => {});
+}
+
+function closeVideo() {
+  const player = document.getElementById('videoPlayer');
+  player.pause();
+  player.removeAttribute('src');
+  player.load();
+  document.getElementById('videoModal').classList.remove('open');
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && document.getElementById('videoModal').classList.contains('open')) closeVideo();
+});
+
+const SCHEDULE_FILTERS = [
+  ['all', '全部'], ['pre', '會前賽 (11/30~12/09)'], ['d1', '12/10 (四) 第一天'], ['d2', '12/11 (五) 第二天']
+];
+let scheduleDay = 'all';
+
+function setScheduleDay(day) {
+  scheduleDay = day;
+  renderMain();
+}
+
+function buildScheduleHtml() {
+  const catClass = { [T]: 'cat-track', [F]: 'cat-field', [P]: 'cat-pre' };
+  const list = SCHEDULE.filter(sec => scheduleDay === 'all' || sec.day === scheduleDay);
+  const filters = `<div class="sch-filters no-print">${SCHEDULE_FILTERS.map(([k, label]) =>
+    `<button class="sch-filter${k === scheduleDay ? ' active' : ''}" aria-pressed="${k === scheduleDay}" onclick="setScheduleDay('${k}')">${label}</button>`).join('')}</div>`;
+  return filters + `
+    <div class="report-header">
+      <div>
+        <h2 class="report-title">臺南市立新市國中 第58屆校慶運動會｜時間表</h2>
+        <div class="report-sub">※ 會前賽於 15:50 後檢錄；正式賽請於賽前 20 分鐘至檢錄處報到。實際時間依大會廣播為準。</div>
+      </div>
+    </div>
+  ` + `<div class="sch-body${scheduleDay === 'all' ? ' sch-cols' : ''}">` + list.map(sec => sec.banner ? `
+    <div class="sch-banner sch-${sec.banner}">
+      <div><span class="sch-banner-time">${sec.time}</span>｜<strong>${sec.name}</strong></div>
+      ${sec.lines.map(l => `<div class="sch-banner-line">${l}</div>`).join('')}
+    </div>` : `
+    <div class="day-section"><h3 class="day-title">📅 ${sec.title}</h3>
+      ${sec.rows.map(row => row.activities ? buildActivitiesHtml(row.activities) : (([time, items]) => `
+        <div class="sch-row">
+          <div class="sch-time">${time}</div>
+          <div>${items.map(([cat, text]) => `<div class="sch-item"><span class="tag-cat ${catClass[cat]}">${cat}</span><span>${text.replace(/｜(.+)$/, '｜<span class="sch-stage">$1</span>')}</span></div>`).join('')}</div>
+        </div>`)(row)).join('')}
+    </div>`).join('') + '</div>';
+}
+
+// ==========================================
+// 工作人員查詢（資料依大會工作分配 JSON）
+// ==========================================
+const STAFF_CARDS = {
+  day: [
+    {"tag":"現場資訊","name":"競賽播報","leads":["包雅瑭","古馨妤"],"rows":[{"label":"兩天","staff":["體育班學生支援"]}],"duties":["負責兩天田徑賽、趣味競賽及成績現場廣播播報。"]},
+    {"tag":"現場資訊","name":"校慶拍攝","leads":["趙天宏"],"rows":[{"label":"兩天","staff":["蘇羿甄（競賽）","陳冠廷（競賽）","黃士峰（田賽）","郭子維（田賽）"]}],"duties":["競賽組（蘇羿甄、陳冠廷）、田賽組（黃士峰、郭子維）進行兩天賽事與活動紀錄拍攝。"]},
+    {"tag":"田賽","name":"跳遠","leads":["洪欣怡"],"rows":[{"label":"週四　上午","staff":["林青諭","黃雅茹"]},{"label":"週五　上午","staff":["許杏凰","洪羽晶"]}],"duties":["負責跳遠場地丈量、試跳判決與成績紀錄。"]},
+    {"tag":"田賽","name":"鉛球","leads":["楊多義"],"rows":[{"label":"週四　上午／下午","staff":["陳秋錡（上午）","王雅締（上午）","陳盈秀（上午）","陳泰銨（下午）","王關豪（下午）"]},{"label":"週五","staff":[]}],"duties":["第一天（週四）上、下午鉛球決賽丈量與判決；第二天無賽程安排。"]},
+    {"tag":"徑賽","name":"檢錄","leads":["黃薇如"],"rows":[{"label":"週四　07:50 到位","staff":["王柏鈞","黃俊祥"]},{"label":"週五　09:50 到位","staff":["黃興","沈子皓"]}],"duties":["第一天 07:50 到位、第二天 09:50 到位，核對選手身分與號碼衣並帶隊入場。"]},
+    {"tag":"徑賽","name":"發令","leads":["王柔諠"],"rows":[{"label":"兩天","staff":["體育班學生支援"]}],"duties":["負責各徑賽與接力項目起跑發令作業。"]},
+    {"tag":"徑賽","name":"計時裁判","leads":["林睿棠"],"rows":[{"label":"週四","staff":["徐子皓","陳婉伶","王壬廷","楊迺姍"]},{"label":"週五","staff":["李春坪","李佩樺","陳靜雯","何森田"]}],"duties":["負責徑賽各道次選手碼錶計時。"]},
+    {"tag":"徑賽","name":"終點名次裁判","leads":["王源章"],"rows":[{"label":"週四","staff":["葉純娟","潘儒瑩","劉宛青","蔡絢如","吳珮瑜（100m攝影）"]},{"label":"週五","staff":["黃仕胤","邱瓊儀","辜廉盛","謝牧瑾"]}],"duties":["判定選手抵達終點先後名次（週四 100m 由吳珮瑜負責終點攝影輔助判定）。"]},
+    {"tag":"徑賽","name":"終點紀錄","leads":["蘇琬玲"],"rows":[{"label":"兩天","staff":["林郁秀","黃心蘭","實習教師詩涵"]}],"duties":["彙整計時成績及終點名次，上傳至網路芳鄰系統並公告於體育組。"]},
+    {"tag":"專項競賽","name":"趣味競賽裁判","leads":["計時組","終點組"],"rows":[{"label":"兩天・依實際賽程","staff":["計時／終點兩組兼任","每班各1位裁判"]}],"duties":["依實際賽程由計時組與終點組兼任，每班配置 1 位裁判執行規則判定與計時。"]},
+    {"tag":"專項競賽","name":"接力區檢查","leads":["陳竑元","郭睿逸"],"rows":[{"label":"週四　下午 4×100","staff":["①發令員","②林睿棠","③王源章","④吳珮瑜","陳竑元（支援③④）","郭睿逸（支援③④）"]},{"label":"週五　下午大隊接力","staff":["①發令員、陳竑元","③郭睿逸、發令員","②王源章或吳珮瑜支援"]}],"duties":["檢查各接力區交接棒是否符合規則與接力區範圍。"]},
+    {"tag":"成績作業","name":"總積分／獎狀","leads":["方文鋒"],"rows":[{"label":"兩天","staff":["蘇玲惠","劉景欣","教務處同仁"]}],"duties":["計算各年級與班級總錦標積分、印製各項競賽獎狀。"]},
+    {"tag":"成績作業","name":"大會成績公告","leads":["陳昕妤"],"rows":[{"label":"兩天","staff":["蔡麗淑","志工"]}],"duties":["張貼與更新現場大會成績公告欄。"]},
+    {"tag":"現場維護","name":"運動防護／機動","leads":["趙泓糶"],"rows":[{"label":"兩天","staff":["護理師","敏惠團隊"]}],"duties":["現場運動傷害防護、緊急醫療處置及臨時機動支援（如隨救護車等）。"]},
+    {"tag":"現場維護","name":"安全秩序","leads":["廖珮育"],"rows":[{"label":"兩天","staff":["糾察隊（生教組協調）"]}],"duties":["維護會場周邊秩序、場地動線與門禁安全。"]},
+    {"tag":"現場維護","name":"環境清潔","leads":["黃昇平"],"rows":[{"label":"兩天","staff":["衛生組志工"]}],"duties":["督導休息區與校園環境清潔及資源回收分類。"]}
+  ],
+  pre: [
+    {"tag":"大會幹部","name":"大會核心幹部","leads":[],"rows":[{"label":"大會會長（校長）","staff":["陳成煌"]},{"label":"籌備主任","staff":["張瑛宜"]},{"label":"籌備副主任","staff":["方文鋒","楊多義","陳明君","人事主任","會計主任"]},{"label":"執行幹事","staff":["學務處","體育組團隊"]}],"duties":[]},
+    {"tag":"行政統籌","name":"規劃行政組","leads":["張瑛宜（籌備主任）","學務處、體育組團隊（執行幹事）"],"rows":[{"label":"","staff":["學務處各組（活、衛、體）"]}],"duties":["督導整體計畫執行、籌備會議。","精神總錦標辦法與評分人力（主任）、成績統計事宜（幹事）。","運動會進場規劃執行（含評分相關）。（活）","典禮表演活動安排。（活）","校慶環境維護。（衛）","秩序冊、申購比賽佈置用品。（體）","其他交辦事項。（幹事）"]},
+    {"tag":"安全交通","name":"安全秩序組","leads":["張瑛宜"],"rows":[{"label":"","staff":["陳昕妤","黃昇平","吳珮瑜","蔡麗淑","糾察志工","總務處協助"]}],"duties":["休息區位置規劃。","學生安全秩序管理等。","校園與教學區管制（師+糾察志工）［含交通門禁管控、鐵門管制（總務處協助）］。","發文警局協助支援人力。"]},
+    {"tag":"典禮廣播","name":"典禮組","leads":["廖珮育（組長）","蕭翔文（副組長）","包雅瑭（兩天賽事廣播組長）","陳昕妤（開閉幕典禮組長）"],"rows":[{"label":"","staff":["張坤得","洪福源","糾察隊等","古馨妤（廣播）","體育組志工","普通班志工"]}],"duties":["擔任開閉幕典禮司儀工作。","趣味競賽、田徑賽及成績播報。","協助頒獎事宜。","普通班志工（活）；體育班志工（體）。"]},
+    {"tag":"接待美展","name":"招待展覽組","leads":["陳明君"],"rows":[{"label":"","staff":["會計主任","人事主任","黃心蘭","劉宛青"]}],"duties":["負責招待貴賓等事宜。","校慶美展規劃執行。"]},
+    {"tag":"總務場佈","name":"總務組","leads":["總務處"],"rows":[{"label":"","staff":["總務處團隊"]}],"duties":["協助活動物品採購。","校慶禮品、禮金代收、登錄、公佈。","典禮會場佈置撤收與休息區帳篷搭建。","邀請卡、感謝函之寄送。"]},
+    {"tag":"頒獎典禮","name":"頒獎組","leads":["楊多義"],"rows":[{"label":"","staff":["陳盈秀","王雅締","陳泰銨","王關豪"]}],"duties":["當天錦旗懸掛。","負責開幕頒獎事宜。","苔元金屬獎學金（註冊組）。","資深教職員（名單-人事、禮金-總務）。","頒獎順序及儀態訓練。"]},
+    {"tag":"成績獎狀","name":"成績獎狀組","leads":["方文鋒"],"rows":[{"label":"","staff":["王柏鈞","黃興","沈子皓","實習教師（佳靜）","普通班志工（活）"]}],"duties":["校運會前協助彙整全校資料上傳。","校運會當天協助成績資料輸送。","當天協助印製各項獎狀、計算總錦標分數。"]},
+    {"tag":"賽務規劃","name":"競賽組","leads":["蘇玲惠（組長）","吳珮瑜（組長）"],"rows":[{"label":"","staff":["劉景欣","普通班志工","王柔諠","林睿棠","王源章","黃薇如","趙泓糶"]}],"duties":["競賽規程編擬。","賽程編排。","其他交辦事項。"]},
+    {"tag":"成績登錄","name":"終點紀錄組","leads":[],"rows":[{"label":"","staff":["蘇琬玲","林郁秀","實習教師（詩涵）"]}],"duties":["將計時成績及終點名次彙整。","將比賽結果上傳至系統（網路芳鄰內）。","將比賽結果公告體育組。"]},
+    {"tag":"場地器材","name":"場地器材組","leads":["王柔諠","莊浚崩","黃薇如"],"rows":[{"label":"","staff":["體育班學生"]}],"duties":["各競賽場地之規劃、分配。","器材收拾及佈置，學生工作分組。","比賽器材之清查、準備及保管。"]},
+    {"tag":"競賽裁判","name":"裁判組","leads":["林睿棠"],"rows":[{"label":"","staff":["體育教師","行政及專任教師"]}],"duties":["裁判會議、各項競賽活動裁判工作。","其他交辦事項。"]},
+    {"tag":"醫療救護","name":"醫護組","leads":["方柔今"],"rows":[{"label":"","staff":["敏惠醫專護理團隊"]}],"duties":["負責醫護事宜。","其他交辦事項。"]},
+    {"tag":"機動支援","name":"機動組","leads":["趙泓糶"],"rows":[{"label":"","staff":["當天未安排裁判任務之教師"]}],"duties":["負責大會臨時交辦事務（如跟救護車等）。"]}
+  ]
+};
+const STAFF_TEACHERS = {"pre":["方文鋒","方柔今","王柏鈞","王柔諠","王源章","王雅締","王關豪","包雅瑭","古馨妤","吳珮瑜","沈子皓","林郁秀","林睿棠","洪福源","張坤得","張瑛宜","莊浚崩","陳成煌","陳明君","陳昕妤","陳盈秀","陳泰銨","黃心蘭","黃昇平","黃薇如","黃興","楊多義","廖珮育","趙泓糶","劉宛青","劉景欣","蔡麗淑","蕭翔文","蘇玲惠","蘇琬玲"],"day":["方文鋒","王壬廷","王柏鈞","王柔諠","王源章","王雅締","王關豪","包雅瑭","古馨妤","何森田","吳珮瑜","李佩樺","李春坪","沈子皓","林青諭","林郁秀","林睿棠","邱瓊儀","洪羽晶","洪欣怡","徐子皓","許杏凰","郭子維","郭睿逸","陳冠廷","陳昕妤","陳秋錡","陳竑元","陳盈秀","陳婉伶","陳泰銨","陳靜雯","辜廉盛","黃士峰","黃心蘭","黃仕胤","黃昇平","黃俊祥","黃雅茹","黃薇如","黃興","楊多義","楊迺姍","葉純娟","廖珮育","趙天宏","趙泓糶","劉宛青","劉景欣","潘儒瑩","蔡絢如","蔡麗淑","謝牧瑾","蘇玲惠","蘇羿甄","蘇琬玲"]};
+let staffTab = 'day';
+let staffTeacher = '';
+
+function setStaffTab(tab) {
+  staffTab = tab;
+  staffTeacher = '';
+  renderMain();
+}
+
+function setStaffTeacher(value) {
+  // 選項值格式「分類|姓名」
+  const [tab, name] = value.split('|');
+  if (name) staffTab = tab;
+  staffTeacher = name || '';
+  renderMain();
+}
+
+function toggleStaffDuty(btn) {
+  const open = btn.closest('.staff-card').classList.toggle('open');
+  btn.setAttribute('aria-expanded', open);
+  btn.textContent = open ? '工作職掌 ▴' : '工作職掌 ▾';
+}
+
+function staffHas(text) {
+  return !!staffTeacher && text.replace(/\s/g, '').includes(staffTeacher);
+}
+
+function staffCardHtml(c) {
+  const pill = t => `<span class="staff-pill${staffHas(t) ? ' hit' : ''}">${t}</span>`;
+  return `
+    <article class="staff-card${staffTeacher ? ' picked' : ''}">
+      <div class="staff-main">
+        <div class="staff-left">
+          <h4>${c.name}</h4>
+          ${c.leads.length ? `<div class="staff-leads"><span>組長</span>${c.leads.map(t => `<div${staffHas(t) ? ' class="hit"' : ''}>${t.replace('（組長）', '')}</div>`).join('')}</div>` : ''}
+        </div>
+        <div class="staff-right">
+          ${c.rows.map(r => `
+            <div class="staff-row">
+              ${r.label ? `<div class="staff-label">${r.label}</div>` : ''}
+              <div class="staff-pills">${r.staff.length ? r.staff.map(pill).join('') : '<span class="staff-none">無安排</span>'}</div>
+            </div>`).join('')}
+        </div>
+      </div>
+      ${c.duties.length ? `
+      <button type="button" class="staff-duty-btn" aria-expanded="false" onclick="toggleStaffDuty(this)">工作職掌 ▾</button>
+      <ul class="staff-duty">${c.duties.map(d => `<li>${d}</li>`).join('')}</ul>` : ''}
+    </article>`;
+}
+
+function staffPrintTableHtml(cards, isDay) {
+  const col1Title = isDay ? '工作項目' : '工作組別';
+  const col2Title = isDay ? '組長' : '負責人／組長';
+  const col3Title = isDay ? '時段／執勤人員' : '組員／支援人員';
+  const rows = cards.map(c => {
+    const leadsHtml = c.leads.length
+      ? c.leads.map(t => `<div${staffHas(t) ? ' class="hit"' : ''}>${t.replace('（組長）', '')}</div>`).join('')
+      : '<span style="color:#64748b;">—</span>';
+    const membersHtml = c.rows.map(r => {
+      const people = r.staff.length
+        ? r.staff.map(t => `<span${staffHas(t) ? ' class="hit"' : ''}>${t}</span>`).join('、')
+        : '<span style="color:#64748b;">無安排</span>';
+      return r.label ? `<div><span class="sp-row-lbl">${r.label}：</span>${people}</div>` : `<div>${people}</div>`;
+    }).join('');
+    const dutiesHtml = c.duties.length
+      ? `<ul class="sp-duty-list">${c.duties.map(d => `<li>${d}</li>`).join('')}</ul>`
+      : '—';
+    return `<tr>
+      <td class="sp-col-role">${c.name}</td>
+      <td class="sp-col-lead">${leadsHtml}</td>
+      <td class="sp-col-member">${membersHtml}</td>
+      <td class="sp-col-duty">${dutiesHtml}</td>
+    </tr>`;
+  }).join('');
+  return `<table class="staff-print-table${isDay ? '' : ' sp-pre'}">
+    <thead><tr>
+      <th class="sp-col-role">${col1Title}</th>
+      <th class="sp-col-lead">${col2Title}</th>
+      <th class="sp-col-member">${col3Title}</th>
+      <th class="sp-col-duty">主要工作內容</th>
+    </tr></thead>
+    <tbody>${rows}</tbody>
+  </table>`;
+}
+
+function buildStaffHtml() {
+  const titles = { day: '當日執勤總表', pre: '事前工作小組' };
+  const options = ['pre', 'day'].map(k => `<optgroup label="${k === 'pre' ? '事前工作小組' : '當日工作人員（兩天執勤）'}">${
+    STAFF_TEACHERS[k].map(n => `<option value="${k}|${n}"${staffTeacher === n && staffTab === k ? ' selected' : ''}>${n}</option>`).join('')}</optgroup>`).join('');
+  const tabs = `<div class="staff-controls no-print">
+    <div class="staff-tabs">${Object.keys(titles).map(k => {
+      const on = !staffTeacher && staffTab === k;
+      return `<button type="button" class="sch-filter${on ? ' active' : ''}" aria-pressed="${on}" onclick="setStaffTab('${k}')">${titles[k]}</button>`;
+    }).join('')}</div>
+    <select class="ctrl-select" aria-label="選擇教師姓名" onchange="setStaffTeacher(this.value)"><option value="">全部人員（可選教師姓名）</option>${options}</select>
+  </div>`;
+  // 選了教師：先顯示所選分類，再顯示另一分類中屬於該教師的卡片
+  const keys = staffTeacher ? [staffTab, staffTab === 'day' ? 'pre' : 'day'] : [staffTab];
+  const sections = keys.map(k => {
+    const cards = STAFF_CARDS[k].filter(c => !staffTeacher || staffHas(JSON.stringify([c.leads, c.rows])));
+    if (!cards.length) return '';
+    return `<h3 class="day-title">${titles[k]}</h3>
+      <div class="staff-grid">${cards.map(staffCardHtml).join('')}</div>
+      ${staffPrintTableHtml(cards, k === 'day')}`;
+  }).join('');
+  return tabs + `
+    <div class="report-header">
+      <div>
+        <h2 class="report-title">第58屆校慶運動會｜工作人員${staffTeacher ? '・' + staffTeacher + ' 老師' : ''}</h2>
+        <div class="report-sub">12/10（四）～12/11（五）</div>
+      </div>
+    </div>` + sections;
+}
+
+function openStaff() {
+  document.getElementById('settingsMenu').classList.remove('open');
+  document.getElementById('settingsBtn').classList.remove('active');
+  switchMode('staff');
+  window.scrollTo(0, 0);
+}
+
+// 主渲染入口
+function renderMain() {
+  const area = document.getElementById('mainViewArea');
+  if (currentMode === 'schedule') {
+    area.innerHTML = buildScheduleHtml();
+  } else if (currentMode === 'staff') {
+    area.innerHTML = buildStaffHtml();
+  } else if (currentMode === 'class') {
+    const q = document.getElementById('classSearchInput').value.trim();
+    if (/^[123]\d{2}$/.test(q) && q !== currentClass) {
+      currentClass = q;
+      classGrade = gradeOfClass(q);
+      document.querySelectorAll('#classGradeBtns .pill-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.g === classGrade);
+      });
+      populateClassSelect();
+      document.getElementById('classSearchInput').value = '';
+      area.innerHTML = buildClassReportHtml(currentClass, '');
+      return;
+    }
+    area.innerHTML = buildClassReportHtml(currentClass, q);
+  } else {
+    const baseEvent = document.getElementById('eventSelect').value;
+    const kw = document.getElementById('eventSearchInput').value.trim();
+    area.innerHTML = buildEventCheckinHtml(eventGrade, baseEvent, currentGender, kw);
+  }
+}
+
+// 列印功能（各分頁共用同一組選項）
+const EVENT_LIST = ['100公尺預賽','100公尺決賽','200公尺','400公尺','800公尺','1500公尺','跳遠','鉛球','4×100公尺接力'];
+const GENDER_TITLE = { '國男組': '男子組', '國女組': '女子組' };
+
+// 檢錄單紙本版：取得單一性別的名單，依組別分組（不分組項目視為一組）
+function checkinPrintData(grade, ev, gen, kw) {
+  let items = allRecords.filter(r => r.grade === grade && matchEventName(r.event, ev) && r.event.includes(gen));
+  const placeholder = items.length === 1 && items[0].note === '未定';
+  const time = items.length ? (items[0].time || '時間待公告') : '';
+  const notes = [...new Set(items.map(r => r.note).filter(n => n && n.includes('晉級')))];
+  if (kw && !placeholder) items = items.filter(r => r.classId.includes(kw) || r.name.includes(kw) || r.bib.includes(kw));
+  const isRelay = ev === '4×100公尺接力';
+  const isHeat = isRelay || ['100公尺預賽','100公尺決賽','200公尺','400公尺'].includes(ev);
+  items.sort((a, b) => isHeat
+    ? (heatRank(a.group) - heatRank(b.group)) || (extractNum(a.lane) - extractNum(b.lane)) || a.classId.localeCompare(b.classId)
+    : extractNum(a.group) - extractNum(b.group));
+  const groups = new Map();
+  items.forEach(r => {
+    const key = isHeat ? (r.group || '未分組') : '';
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(r);
+  });
+  return { gen, items, placeholder, time, notes, isRelay, isHeat, groups: [...groups] };
+}
+
+function checkinTableHtml(d, rows) {
+  const box = r => checkedMap[getRecordUid(r)] ? '☑' : '□';
+  const posTitle = d.isHeat ? '道次' : (rows.some(r => (r.group || '').startsWith('號碼衣')) ? '號碼衣' : '順序');
+  let body = '';
+  let team = '';
+  rows.forEach(r => {
+    if (d.isRelay && r.classId !== team) {
+      team = r.classId;
+      body += `<tr class="ck-team"><td colspan="4">${r.lane ? '第 ' + r.lane + ' 道' : '道次待排'}｜${r.classId} 班代表隊</td></tr>`;
+    }
+    const pos = d.isHeat ? (r.lane || '待排') : (r.group || '—').replace(/^(號碼衣|順序)\s*/, '');
+    const note = r.note && !r.note.includes('晉級') ? `<small>${r.note.replace('座號 ', '')}</small>` : '';
+    if (d.isRelay) {
+      body += `<tr><td colspan="2" class="ck-bib">${r.bib}</td><td class="ck-name">${r.name}${note}</td><td class="ck-box">${box(r)}</td></tr>`;
+    } else {
+      body += `<tr><td class="ck-pos">${pos}</td><td class="ck-cls">${r.classId}</td><td class="ck-bib">${r.bib}</td><td class="ck-name">${r.name}${note}</td><td class="ck-box">${box(r)}</td></tr>`;
+    }
+  });
+  const head = d.isRelay
+    ? '<th colspan="2" class="ck-bib">號碼</th><th class="ck-name">姓名（座號）</th><th class="ck-box">點名</th>'
+    : `<th class="ck-pos">${posTitle}</th><th class="ck-cls">班級</th><th class="ck-bib">號碼</th><th class="ck-name">姓名</th><th class="ck-box">點名</th>`;
+  return `<table class="ck-list${d.isRelay ? ' ck-relay' : ''}"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
+}
+
+// 一場比賽一個外層表格：cols 支援 2 欄或 3 欄並排，跨頁時標題列自動重印
+function checkinSectionHtml(title, time, notes, cells, cls, cols = 2, fit = '') {
+  let trs = '';
+  for (let i = 0; i < cells.length; i += cols) {
+    let tds = '';
+    for (let c = 0; c < cols; c++) tds += `<td>${cells[i + c] || ''}</td>`;
+    trs += `<tr>${tds}</tr>`;
+  }
+  return `<section class="ck-sec${cls}" style="${fit}"><table class="ck-outer ck-cols-${cols}"><thead><tr><th colspan="${cols}"><div class="ck-title"><span>${title}</span><span>⏰ ${time}</span></div>${notes.map(n => `<div class="ck-note">※ ${n}</div>`).join('')}</th></tr></thead><tbody>${trs}</tbody></table></section>`;
+}
+
+// 同項目檢錄單：一般項目七、八、九年級三欄並排一頁；4×100公尺接力改為一個年級一頁（左第1組、右第2組）
+// 依最長一欄的列數放大字型與行高（A4 一頁可用列高約 232mm）
+function checkinFitStyle(units, maxPt, lineHeight) {
+  const rowMm = Math.min(7.4, 232 / units);
+  const pt = Math.max(9, Math.min(maxPt, (rowMm - 0.9) / (0.3528 * lineHeight)));
+  const pad = Math.max(1.2, (rowMm - pt * 0.3528 * lineHeight - 0.16) / 2 / 0.2646);
+  return `--ck-fs:${pt.toFixed(1)}pt;--ck-pad:${pad.toFixed(1)}px`;
+}
+
+function buildCrossGradeEventPages(ev, gen, kw = '') {
+  const grades = ['七年級', '八年級', '九年級'];
+  const dataByGrade = grades.map(g => ({ grade: g, d: checkinPrintData(g, ev, gen, kw) })).filter(x => x.d.items.length);
+  if (!dataByGrade.length) return [];
+
+  if (ev === '4×100公尺接力') {
+    return dataByGrade.map(({ grade, d }) => {
+      const groupCells = d.groups.map(([gName, rows]) => {
+        const teamCnt = new Set(rows.map(r => r.classId)).size;
+        return `<div class="ck-sub">${gName}（${teamCnt} 隊／${rows.length} 人）</div>${checkinTableHtml(d, rows)}`;
+      });
+      return `<div class="ck-head">臺南市立新市國中 第58屆校慶運動會｜${grade} ${ev}（${GENDER_TITLE[gen]}）檢錄單</div>` +
+        checkinSectionHtml(`${grade} ${ev}｜${GENDER_TITLE[gen]}`, d.time, d.notes, groupCells, '', 2,
+          checkinFitStyle(Math.max(...d.groups.map(([, rows]) => rows.length + new Set(rows.map(r => r.classId)).size + 2)), 11.5, 1.2));
+    });
+  }
+
+  const cells = dataByGrade.map(({ grade, d }) => {
+    const label = `${grade}（${d.placeholder ? '名單未定' : d.items.length + ' 人'}）｜${d.time.split('｜')[0]}`;
+    if (d.placeholder) return `<div class="ck-sub">${label}</div><div class="ck-wait">${d.items[0].name}</div>`;
+    if (d.isHeat && d.groups.length > 1) {
+      const merged = d.groups.map(([gName, rows]) => `<div class="ck-sub" style="margin-top:4px;">${gName}（${rows.length} 人）</div>${checkinTableHtml(d, rows)}`).join('');
+      return `<div class="ck-sub">${label}</div>${merged}`;
+    }
+    return `<div class="ck-sub">${label}</div>${checkinTableHtml(d, d.items)}`;
+  });
+  const notes = [...new Set(dataByGrade.flatMap(x => x.d.notes))];
+  return [`<div class="ck-head">臺南市立新市國中 第58屆校慶運動會｜${ev}（${GENDER_TITLE[gen]}）全年級檢錄單</div>` +
+    checkinSectionHtml(`${ev}｜${GENDER_TITLE[gen]}（七～九年級）`, '依各年級時段檢錄', notes, cells, '', 3,
+      checkinFitStyle(Math.max(...dataByGrade.map(({ d }) => d.items.length + d.groups.length * 2 + 2)), 10.5, 1.3))];
+}
+
+function buildCheckinPrintHtml(grade, events, genderMode = 'MIX', kw = '') {
+  const genders = genderMode === 'MIX' ? ['國男組', '國女組'] : [genderMode];
+  const sections = [];
+  events.forEach(ev => {
+    const data = genders.map(g => checkinPrintData(grade, ev, g, kw)).filter(d => d.items.length);
+    if (!data.length) return;
+    const cell = (d, label, rows) => `<div class="ck-sub">${label}</div>` + (d.placeholder
+      ? `<div class="ck-wait">${rows[0].name}（12/09 預賽結束後更新決賽名單）</div>`
+      : checkinTableHtml(d, rows));
+    const grouped = data.some(d => d.isRelay || d.groups.length > 1) || (ev !== '100公尺決賽' && data[0].isHeat);
+    if (grouped) {
+      // 分組項目：第1組在左、第2組在右；女子組單獨成頁
+      data.forEach(d => sections.push(checkinSectionHtml(
+        `${grade} ${ev}｜${GENDER_TITLE[d.gen]}`, d.time, d.notes,
+        d.groups.map(([name, rows]) => cell(d, `${name}（${d.isRelay ? new Set(rows.map(r => r.classId)).size + ' 隊' : rows.length + ' 人'}）`, rows)),
+        d.gen === '國女組' && data.length > 1 ? ' ck-alone' : ''
+      )));
+    } else {
+      // 不分組項目：左男右女
+      sections.push(checkinSectionHtml(
+        `${grade} ${ev}`, data[0].time,
+        data.flatMap(d => d.notes.map(n => `${GENDER_TITLE[d.gen]}：${n}`)),
+        genders.map(g => {
+          const d = data.find(x => x.gen === g);
+          return d ? cell(d, `${GENDER_TITLE[g]}（${d.placeholder ? '名單未定' : d.items.length + ' 人'}）`, d.items) : '';
+        }), ''
+      ));
+    }
+  });
+  const head = `<div class="ck-head">臺南市立新市國中 第58屆校慶運動會｜${grade}檢錄點名單</div>`;
+  return sections.length ? head + sections.join('') : head + '<p>目前篩選條件沒有名單。</p>';
+}
+
+function buildAllStaffPages() {
+  const saved = [staffTab, staffTeacher];
+  staffTeacher = '';
+  const pages = ['day', 'pre'].map(k => { staffTab = k; return buildStaffHtml(); });
+  [staffTab, staffTeacher] = saved;
+  return pages;
+}
+
+function buildFullScheduleHtml() {
+  const saved = scheduleDay;
+  scheduleDay = 'all';
+  const html = buildScheduleHtml();
+  scheduleDay = saved;
+  return html;
+}
+
+function startPrint(pages) {
+  document.getElementById('batchPrintArea').innerHTML = pages.map(h => `<div class="batch-page">${h}</div>`).join('');
+  document.body.classList.add('printing-all');
+  window.print();
+}
+
+function closePrintMenu() {
+  document.getElementById('settingsMenu').classList.remove('open');
+  document.getElementById('settingsBtn').classList.remove('active');
+}
+
+function printSingle() {
+  closePrintMenu();
+  if (currentMode === 'event') {
+    startPrint([buildCheckinPrintHtml(eventGrade, [document.getElementById('eventSelect').value], currentGender,
+      document.getElementById('eventSearchInput').value.trim())]);
+    return;
+  }
+  document.body.classList.remove('printing-all');
+  window.print();
+}
+
+function printBatch(type) {
+  closePrintMenu();
+  if (type === 'schedule') startPrint([buildFullScheduleHtml()]);
+  else if (type === 'classes') startPrint(ALL_CLASSES.map(c => buildClassReportHtml(c, '')));
+  else if (type === 'staff') startPrint(buildAllStaffPages());
+  else if (type === 'crossGrade') {
+    const pages = [];
+    EVENT_LIST.forEach(ev => {
+      ['國男組', '國女組'].forEach(gen => {
+        pages.push(...buildCrossGradeEventPages(ev, gen, ''));
+      });
+    });
+    startPrint(pages);
+  }
+  else startPrint([buildCheckinPrintHtml(type, EVENT_LIST)]);
+}
+
+window.addEventListener('afterprint', () => {
+  document.body.classList.remove('printing-all');
+});
+
+// 初始化
+populateClassSelect();
+renderMain();
+</script>
+</body>
+</html>
