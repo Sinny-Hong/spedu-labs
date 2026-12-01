@@ -743,6 +743,7 @@
   /* 平行活動卡片與影片浮動視窗 */
   .act-group { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 6px 0; break-inside: avoid; }
   .act-card { border: 2px solid #f59e0b; background: #fffbeb; border-radius: 10px; padding: 8px 10px; display: flex; gap: 8px; align-items: center; min-width: 0; }
+  .act-wide { grid-column: 1 / -1; }
   .act-icon { font-size: 1.9rem; line-height: 1; }
   .act-name { font-weight: 800; }
   .act-info { font-size: 0.86rem; }
@@ -781,19 +782,15 @@
   .staff-card.picked { border-color: #eab308; }
   .staff-main { display: grid; grid-template-columns: 40% minmax(0, 1fr); padding: 10px 0; }
   .staff-left { padding: 0 8px 0 10px; border-right: 1px solid #e2e8f0; }
-  .staff-left h4 { margin: 5px 0 3px; font-size: 1rem; }
-  .staff-tag { display: inline-block; font-size: 0.74rem; font-weight: 700; padding: 1px 7px; border-radius: 999px; background: #f1f5f9; color: #475569; }
-  .staff-tag[data-tag="徑賽"] { background: #dbeafe; color: #1e40af; }
-  .staff-tag[data-tag="田賽"] { background: #fef3c7; color: #92400e; }
-  .staff-tag[data-tag="現場資訊"], .staff-tag[data-tag="典禮廣播"] { background: #f3e8ff; color: #6b21a8; }
-  .staff-tag[data-tag="現場維護"], .staff-tag[data-tag="安全交通"], .staff-tag[data-tag="醫療救護"] { background: #dcfce7; color: #166534; }
+  .staff-left h4 { margin: 0 0 3px; font-size: 1rem; }
   .staff-leads { font-size: 0.82rem; color: #334155; }
   .staff-leads span { font-size: 0.72rem; color: #64748b; }
   .staff-right { padding: 0 8px 0 10px; min-width: 0; }
   .staff-row + .staff-row { margin-top: 8px; }
   .staff-label { font-size: 0.78rem; font-weight: 700; color: #475569; margin-bottom: 3px; }
-  .staff-pills { display: flex; flex-wrap: wrap; gap: 4px; }
-  .staff-pill { background: #f1f5f9; border-radius: 999px; padding: 2px 9px; font-size: 0.86rem; }
+  .staff-pills { font-size: 0.9rem; line-height: 1.7; }
+  .staff-pill { display: inline-block; }
+  .staff-pill:not(:last-child)::after { content: "、"; font-weight: 400; }
   .staff-card .hit { background: #fef08a; font-weight: 800; }
   .staff-none { font-size: 0.84rem; color: #94a3b8; }
   .staff-duty-btn { display: block; width: 100%; border: 0; border-top: 1px solid #eef2f6; background: #fafbfc; color: #475569; padding: 7px; font: inherit; font-size: 0.82rem; cursor: pointer; }
@@ -810,14 +807,13 @@
     .staff-main { padding: 3px 0; }
     .staff-left, .staff-right { padding: 0 4px; }
     .staff-left h4 { font-size: 9pt; margin: 1px 0; }
-    .staff-tag, .staff-leads, .staff-leads span, .staff-label, .staff-none { font-size: 7.4pt; }
+    .staff-leads, .staff-leads span, .staff-label, .staff-none { font-size: 7.4pt; }
     .staff-row + .staff-row { margin-top: 2px; }
     .staff-label { margin-bottom: 0; }
-    .staff-pills { gap: 0 3px; }
-    .staff-pill { font-size: 8.2pt; padding: 0 3px; background: transparent; border: 1px solid #bbb; }
+    .staff-pills { font-size: 8.4pt; line-height: 1.3; }
     .staff-card .hit { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     .staff-duty-btn { display: none !important; }
-    .staff-duty { padding: 2px 4px 3px 16px; font-size: 7.6pt; border-top: 1px dashed #999; }
+    .staff-duty { display: block; padding: 2px 4px 3px 16px; font-size: 7.6pt; border-top: 1px dashed #999; }
   }
 
   /* 批次列印容器 */
@@ -1637,7 +1633,7 @@ const SCHEDULE = [
   { day: 'd2', banner: 'ceremony', time: '08:30～09:50（暫定）', name: '🎉 12/11（五）開幕典禮',
     lines: ['上半場：運動員、會旗與聖火進場 → 升會旗、唱國歌', '下半場：學生表演、貴賓致詞 → 頒獎、宣誓、禮成（準備 10:00 開賽）'] },
   { day: 'd2', title: '12/11（五）第二天正式賽・上午', rows: [
-    { activities: ['spedu'] },
+    { activities: ['expo', 'spedu'] },
     ['10:00', [[T, '教職員工 趣味競賽（呼拉圈接力）｜計時決賽'], [F, '七年級女子 跳遠｜決賽']]],
     ['10:30', [[T, '七年級女子 200公尺｜計時決賽'], [F, '八年級女子 跳遠｜決賽']]],
     ['10:40', [[T, '八年級女子 200公尺｜計時決賽']]],
@@ -1664,20 +1660,21 @@ const SPEDU_VIDEO_URL = 'https://drive.google.com/file/d/1NzjbZdAraqlGS21d2cSFJT
 const ACTIVITIES = {
   art: { icon: '🎨', name: '校園美展', time: '12/10（四）09:00～11:00', place: '全校佈展，中庭投票' },
   market: { icon: '🛍️', name: '跳蚤市場', time: '12/10（四）09:00～11:00', place: '風雨球場' },
+  expo: { icon: '🎓', name: '技職博覽會', time: '12/11（五）10:00～12:00', place: '光電球場', note: '約 12 所高中職' },
   spedu: { name: '校園CRPD共融活動', time: '12/11（五）10:00～11:30', place: '司令台後方', image: 'assets/spedu-promo.png', video: 'assets/spedu-promo.mp4' }
 };
 
 function buildActivitiesHtml(keys) {
   return `<div class="act-group">${keys.map(k => {
     const a = ACTIVITIES[k];
-    const info = `<div class="act-info"><div>🕘 ${a.time}</div><div>📍 ${a.place}</div></div>`;
+    const info = `<div class="act-info"><div>🕘 ${a.time}</div><div>📍 ${a.place}</div>${a.note ? `<div>🏫 ${a.note}</div>` : ''}</div>`;
     return a.video ? `
       <button type="button" class="act-card act-promo" aria-label="播放${a.name}影片" onclick="openVideo('${a.video}')">
         <span class="act-name">${a.name}</span>
         ${info}
         <span class="act-thumb"><img src="${a.image}" alt="${a.name}海報"><span class="act-play" aria-hidden="true">▶</span></span>
       </button>` : `
-      <div class="act-card">
+      <div class="act-card${keys.length === 2 && keys.includes('spedu') ? ' act-wide' : ''}">
         <span class="act-icon" aria-hidden="true">${a.icon}</span>
         <div><div class="act-name">${a.name}</div>${info}</div>
       </div>`;
@@ -1815,9 +1812,8 @@ function staffCardHtml(c) {
     <article class="staff-card${staffTeacher ? ' picked' : ''}">
       <div class="staff-main">
         <div class="staff-left">
-          <span class="staff-tag" data-tag="${c.tag}">${c.tag}</span>
           <h4>${c.name}</h4>
-          ${c.leads.length ? `<div class="staff-leads"><span>主責</span>${c.leads.map(t => `<div${staffHas(t) ? ' class="hit"' : ''}>${t}</div>`).join('')}</div>` : ''}
+          ${c.leads.length ? `<div class="staff-leads"><span>組長</span>${c.leads.map(t => `<div${staffHas(t) ? ' class="hit"' : ''}>${t.replace('（組長）', '')}</div>`).join('')}</div>` : ''}
         </div>
         <div class="staff-right">
           ${c.rows.map(r => `
