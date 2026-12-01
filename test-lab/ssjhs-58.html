@@ -750,12 +750,12 @@
   .act-thumb { position: relative; display: block; }
   .act-thumb img { display: block; width: 100%; height: auto; aspect-ratio: 2 / 1; border-radius: 6px; }
   .act-play { position: absolute; left: 2px; bottom: 2px; width: 40px; height: 40px; border-radius: 50%; background: rgba(0,0,0,0.68); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; padding-left: 3px; }
-  .video-modal { display: none; position: fixed; inset: 0; z-index: 1000; background: rgba(0,0,0,0.78); align-items: center; justify-content: center; padding: 12px; }
+  .video-modal { display: none; position: fixed; inset: 0; z-index: 1000; background: rgba(0,0,0,0.78); align-items: center; justify-content: center; padding: 8px; }
   .video-modal.open { display: flex; }
-  .video-box { width: min(900px, 100%); background: #fff; border-radius: 10px; padding: 8px; }
-  .video-bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; font-size: 0.88rem; }
+  .video-box { display: flex; flex-direction: column; width: min(480px, 100%); height: 100%; background: #000; border-radius: 10px; overflow: hidden; }
+  .video-bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px; background: #fff; font-size: 0.88rem; }
   .video-close { border: 1px solid #94a3b8; background: #fff; border-radius: 6px; padding: 6px 12px; font: inherit; font-weight: 700; cursor: pointer; }
-  .video-box iframe { display: block; width: 100%; aspect-ratio: 16 / 9; max-height: 75vh; border: 0; background: #000; }
+  .video-box video { display: block; flex: 1; width: 100%; min-height: 0; object-fit: contain; background: #000; }
   @media screen and (max-width: 640px) {
     .act-group { gap: 6px; }
     .act-card { padding: 7px 8px; gap: 6px; }
@@ -951,13 +951,13 @@
 </div>
 
 <!-- 影片浮動視窗 -->
-<div class="video-modal no-print" id="videoModal" role="dialog" aria-modal="true" aria-label="宣導影片" onclick="if (event.target === this) closeVideo()">
+<div class="video-modal no-print" id="videoModal" role="dialog" aria-modal="true" aria-label="校園CRPD共融活動影片" onclick="if (event.target === this) closeVideo()">
   <div class="video-box">
     <div class="video-bar">
       <a id="videoExternal" target="_blank" rel="noopener">無法播放？在雲端硬碟開啟 ↗</a>
       <button type="button" class="video-close" id="videoClose" onclick="closeVideo()">✕ 關閉</button>
     </div>
-    <iframe id="videoFrame" title="宣導影片" allow="autoplay; fullscreen" allowfullscreen></iframe>
+    <video id="videoPlayer" controls playsinline preload="none"></video>
   </div>
 </div>
 
@@ -1613,7 +1613,7 @@ const SPEDU_VIDEO_URL = 'https://drive.google.com/file/d/1NzjbZdAraqlGS21d2cSFJT
 const ACTIVITIES = {
   art: { icon: '🎨', name: '校園美展', time: '12/10（四）09:00～11:00', place: '全校佈展，中庭投票' },
   market: { icon: '🛍️', name: '跳蚤市場', time: '12/10（四）09:00～11:00', place: '風雨球場' },
-  spedu: { time: '12/11（五）10:00～11:30', place: '司令台後方', image: 'assets/spedu-promo.png', video: SPEDU_VIDEO_URL }
+  spedu: { name: '校園CRPD共融活動', time: '12/11（五）10:00～11:30', place: '司令台後方', image: 'assets/spedu-promo.png', video: 'assets/spedu-promo.mp4' }
 };
 
 function buildActivitiesHtml(keys) {
@@ -1621,9 +1621,10 @@ function buildActivitiesHtml(keys) {
     const a = ACTIVITIES[k];
     const info = `<div class="act-info"><div>🕘 ${a.time}</div><div>📍 ${a.place}</div></div>`;
     return a.video ? `
-      <button type="button" class="act-card act-promo" aria-label="播放宣導影片" onclick="openVideo('${a.video}')">
+      <button type="button" class="act-card act-promo" aria-label="播放${a.name}影片" onclick="openVideo('${a.video}')">
+        <span class="act-name">${a.name}</span>
         ${info}
-        <span class="act-thumb"><img src="${a.image}" alt="特教宣導活動海報"><span class="act-play" aria-hidden="true">▶</span></span>
+        <span class="act-thumb"><img src="${a.image}" alt="${a.name}海報"><span class="act-play" aria-hidden="true">▶</span></span>
       </button>` : `
       <div class="act-card">
         <span class="act-icon" aria-hidden="true">${a.icon}</span>
@@ -1632,15 +1633,21 @@ function buildActivitiesHtml(keys) {
   }).join('')}</div>`;
 }
 
-function openVideo(url) {
-  document.getElementById('videoFrame').src = url.replace(/\/view.*$/, '/preview');
-  document.getElementById('videoExternal').href = url;
+function openVideo(src) {
+  const player = document.getElementById('videoPlayer');
+  player.src = src;
+  document.getElementById('videoExternal').href = SPEDU_VIDEO_URL;
   document.getElementById('videoModal').classList.add('open');
   document.getElementById('videoClose').focus();
+  // 瀏覽器擋下自動播放時，仍可按播放鍵
+  player.play().catch(() => {});
 }
 
 function closeVideo() {
-  document.getElementById('videoFrame').src = '';
+  const player = document.getElementById('videoPlayer');
+  player.pause();
+  player.removeAttribute('src');
+  player.load();
   document.getElementById('videoModal').classList.remove('open');
 }
 
