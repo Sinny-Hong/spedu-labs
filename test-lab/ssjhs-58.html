@@ -740,6 +740,39 @@
     .sch-row .tag-cat { font-size: 7.5pt; }
   }
 
+  /* 平行活動卡片與影片浮動視窗 */
+  .act-group { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 6px 0; break-inside: avoid; }
+  .act-card { border: 2px solid #f59e0b; background: #fffbeb; border-radius: 10px; padding: 8px 10px; display: flex; gap: 8px; align-items: center; min-width: 0; }
+  .act-icon { font-size: 1.9rem; line-height: 1; }
+  .act-name { font-weight: 800; }
+  .act-info { font-size: 0.86rem; }
+  .act-promo { grid-column: 1 / -1; flex-direction: column; align-items: stretch; width: 100%; max-width: 520px; justify-self: center; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+  .act-thumb { position: relative; display: block; }
+  .act-thumb img { display: block; width: 100%; height: auto; aspect-ratio: 2 / 1; border-radius: 6px; }
+  .act-play { position: absolute; left: 2px; bottom: 2px; width: 40px; height: 40px; border-radius: 50%; background: rgba(0,0,0,0.68); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; padding-left: 3px; }
+  .video-modal { display: none; position: fixed; inset: 0; z-index: 1000; background: rgba(0,0,0,0.78); align-items: center; justify-content: center; padding: 12px; }
+  .video-modal.open { display: flex; }
+  .video-box { width: min(900px, 100%); background: #fff; border-radius: 10px; padding: 8px; }
+  .video-bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; font-size: 0.88rem; }
+  .video-close { border: 1px solid #94a3b8; background: #fff; border-radius: 6px; padding: 6px 12px; font: inherit; font-weight: 700; cursor: pointer; }
+  .video-box iframe { display: block; width: 100%; aspect-ratio: 16 / 9; max-height: 75vh; border: 0; background: #000; }
+  @media screen and (max-width: 640px) {
+    .act-group { gap: 6px; }
+    .act-card { padding: 7px 8px; gap: 6px; }
+    .act-icon { font-size: 1.5rem; }
+    .act-play { width: 28px; height: 28px; font-size: 0.8rem; }
+    .act-info { font-size: 0.8rem; }
+  }
+  @media print {
+    .video-modal, .act-play { display: none !important; }
+    .act-group { gap: 4px; margin: 3px 0; }
+    .act-card { border: 1px solid #444; border-radius: 0; background: #fff; padding: 2px 5px; gap: 4px; }
+    .act-icon { font-size: 13pt; }
+    .act-info { font-size: 7.8pt; line-height: 1.25; }
+    .act-promo { max-width: 62mm; }
+    .act-thumb img { border-radius: 0; }
+  }
+
   /* 批次列印容器 */
   #batchPrintArea { display: none; }
   .batch-page { page-break-after: always; break-after: page; }
@@ -915,6 +948,17 @@
 
   <!-- 批次列印專用區 -->
   <div id="batchPrintArea"></div>
+</div>
+
+<!-- 影片浮動視窗 -->
+<div class="video-modal no-print" id="videoModal" role="dialog" aria-modal="true" aria-label="宣導影片" onclick="if (event.target === this) closeVideo()">
+  <div class="video-box">
+    <div class="video-bar">
+      <a id="videoExternal" target="_blank" rel="noopener">無法播放？在雲端硬碟開啟 ↗</a>
+      <button type="button" class="video-close" id="videoClose" onclick="closeVideo()">✕ 關閉</button>
+    </div>
+    <iframe id="videoFrame" title="宣導影片" allow="autoplay; fullscreen" allowfullscreen></iframe>
+  </div>
 </div>
 
 <script>
@@ -1510,6 +1554,7 @@ const SCHEDULE = [
     ['08:30', [[T, '七年級女子 100公尺｜決賽']]],
     ['08:40', [[T, '八年級女子 100公尺｜決賽']]],
     ['08:50', [[T, '九年級女子 100公尺｜決賽']]],
+    { activities: ['art', 'market'] },
     ['09:00', [[T, '七年級男子 100公尺｜決賽']]],
     ['09:05', [[T, '八年級男子 100公尺｜決賽']]],
     ['09:10', [[T, '九年級男子 100公尺｜決賽']]],
@@ -1541,6 +1586,7 @@ const SCHEDULE = [
   { day: 'd2', banner: 'ceremony', time: '08:30～09:50（暫定）', name: '🎉 12/11（五）開幕典禮',
     lines: ['上半場：運動員、會旗與聖火進場 → 升會旗、唱國歌', '下半場：學生表演、貴賓致詞 → 頒獎、宣誓、禮成（準備 10:00 開賽）'] },
   { day: 'd2', title: '12/11（五）第二天正式賽・上午', rows: [
+    { activities: ['spedu'] },
     ['10:00', [[T, '教職員工 趣味競賽（呼拉圈接力）｜計時決賽'], [F, '七年級女子 跳遠｜決賽']]],
     ['10:30', [[T, '七年級女子 200公尺｜計時決賽'], [F, '八年級女子 跳遠｜決賽']]],
     ['10:40', [[T, '八年級女子 200公尺｜計時決賽']]],
@@ -1561,6 +1607,46 @@ const SCHEDULE = [
     lines: ['主席致詞 → 成績報告與頒獎 → 降會旗 → 禮成退場'] },
   { day: 'd2', banner: 'home', time: '15:50（暫定）', name: '🏫 統一放學', lines: ['聽從學務處當天廣播時間'] }
 ];
+
+// 平行活動卡片
+const SPEDU_VIDEO_URL = 'https://drive.google.com/file/d/1NzjbZdAraqlGS21d2cSFJTYddArLd2Qu/view?usp=sharing';
+const ACTIVITIES = {
+  art: { icon: '🎨', name: '校園美展', time: '12/10（四）09:00～11:00', place: '全校佈展，中庭投票' },
+  market: { icon: '🛍️', name: '跳蚤市場', time: '12/10（四）09:00～11:00', place: '風雨球場' },
+  spedu: { time: '12/11（五）10:00～11:30', place: '司令台後方', image: 'assets/spedu-promo.png', video: SPEDU_VIDEO_URL }
+};
+
+function buildActivitiesHtml(keys) {
+  return `<div class="act-group">${keys.map(k => {
+    const a = ACTIVITIES[k];
+    const info = `<div class="act-info"><div>🕘 ${a.time}</div><div>📍 ${a.place}</div></div>`;
+    return a.video ? `
+      <button type="button" class="act-card act-promo" aria-label="播放宣導影片" onclick="openVideo('${a.video}')">
+        ${info}
+        <span class="act-thumb"><img src="${a.image}" alt="特教宣導活動海報"><span class="act-play" aria-hidden="true">▶</span></span>
+      </button>` : `
+      <div class="act-card">
+        <span class="act-icon" aria-hidden="true">${a.icon}</span>
+        <div><div class="act-name">${a.name}</div>${info}</div>
+      </div>`;
+  }).join('')}</div>`;
+}
+
+function openVideo(url) {
+  document.getElementById('videoFrame').src = url.replace(/\/view.*$/, '/preview');
+  document.getElementById('videoExternal').href = url;
+  document.getElementById('videoModal').classList.add('open');
+  document.getElementById('videoClose').focus();
+}
+
+function closeVideo() {
+  document.getElementById('videoFrame').src = '';
+  document.getElementById('videoModal').classList.remove('open');
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && document.getElementById('videoModal').classList.contains('open')) closeVideo();
+});
 
 const SCHEDULE_FILTERS = [
   ['all', '全部'], ['pre', '會前賽 (11/30~12/09)'], ['d1', '12/10 (四) 第一天'], ['d2', '12/11 (五) 第二天']
@@ -1590,11 +1676,11 @@ function buildScheduleHtml() {
       ${sec.lines.map(l => `<div class="sch-banner-line">${l}</div>`).join('')}
     </div>` : `
     <div class="day-section"><h3 class="day-title">📅 ${sec.title}</h3>
-      ${sec.rows.map(([time, items]) => `
+      ${sec.rows.map(row => row.activities ? buildActivitiesHtml(row.activities) : (([time, items]) => `
         <div class="sch-row">
           <div class="sch-time">${time}</div>
           <div>${items.map(([cat, text]) => `<div class="sch-item"><span class="tag-cat ${catClass[cat]}">${cat}</span><span>${text.replace(/｜(.+)$/, '｜<span class="sch-stage">$1</span>')}</span></div>`).join('')}</div>
-        </div>`).join('')}
+        </div>`)(row)).join('')}
     </div>`).join('') + '</div>';
 }
 
