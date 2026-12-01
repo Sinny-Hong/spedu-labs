@@ -773,6 +773,53 @@
     .act-thumb img { border-radius: 0; }
   }
 
+  /* 工作人員查詢 */
+  .staff-controls { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  .staff-tabs { display: flex; gap: 6px; }
+  .staff-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 8px 0 16px; align-items: start; }
+  .staff-card { border: 1px solid #dbe3ec; border-radius: 10px; background: #fff; overflow: hidden; break-inside: avoid; }
+  .staff-card.picked { border-color: #eab308; }
+  .staff-main { display: grid; grid-template-columns: 40% minmax(0, 1fr); padding: 10px 0; }
+  .staff-left { padding: 0 8px 0 10px; border-right: 1px solid #e2e8f0; }
+  .staff-left h4 { margin: 5px 0 3px; font-size: 1rem; }
+  .staff-tag { display: inline-block; font-size: 0.74rem; font-weight: 700; padding: 1px 7px; border-radius: 999px; background: #f1f5f9; color: #475569; }
+  .staff-tag[data-tag="徑賽"] { background: #dbeafe; color: #1e40af; }
+  .staff-tag[data-tag="田賽"] { background: #fef3c7; color: #92400e; }
+  .staff-tag[data-tag="現場資訊"], .staff-tag[data-tag="典禮廣播"] { background: #f3e8ff; color: #6b21a8; }
+  .staff-tag[data-tag="現場維護"], .staff-tag[data-tag="安全交通"], .staff-tag[data-tag="醫療救護"] { background: #dcfce7; color: #166534; }
+  .staff-leads { font-size: 0.82rem; color: #334155; }
+  .staff-leads span { font-size: 0.72rem; color: #64748b; }
+  .staff-right { padding: 0 8px 0 10px; min-width: 0; }
+  .staff-row + .staff-row { margin-top: 8px; }
+  .staff-label { font-size: 0.78rem; font-weight: 700; color: #475569; margin-bottom: 3px; }
+  .staff-pills { display: flex; flex-wrap: wrap; gap: 4px; }
+  .staff-pill { background: #f1f5f9; border-radius: 999px; padding: 2px 9px; font-size: 0.86rem; }
+  .staff-card .hit { background: #fef08a; font-weight: 800; }
+  .staff-none { font-size: 0.84rem; color: #94a3b8; }
+  .staff-duty-btn { display: block; width: 100%; border: 0; border-top: 1px solid #eef2f6; background: #fafbfc; color: #475569; padding: 7px; font: inherit; font-size: 0.82rem; cursor: pointer; }
+  .staff-duty { display: none; margin: 0; padding: 6px 12px 8px 28px; font-size: 0.86rem; color: #1f2937; }
+  .staff-card.open .staff-duty { display: block; }
+  @media screen and (max-width: 640px) {
+    .staff-grid { grid-template-columns: minmax(0, 1fr); }
+    .staff-tabs { width: 100%; }
+    .staff-tabs .sch-filter { flex: 1; }
+  }
+  @media print {
+    .staff-grid { gap: 4px; margin: 3px 0 6px; font-size: 8.4pt; line-height: 1.25; }
+    .staff-card, .staff-card.picked { border: 1px solid #555; border-radius: 0; }
+    .staff-main { padding: 3px 0; }
+    .staff-left, .staff-right { padding: 0 4px; }
+    .staff-left h4 { font-size: 9pt; margin: 1px 0; }
+    .staff-tag, .staff-leads, .staff-leads span, .staff-label, .staff-none { font-size: 7.4pt; }
+    .staff-row + .staff-row { margin-top: 2px; }
+    .staff-label { margin-bottom: 0; }
+    .staff-pills { gap: 0 3px; }
+    .staff-pill { font-size: 8.2pt; padding: 0 3px; background: transparent; border: 1px solid #bbb; }
+    .staff-card .hit { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .staff-duty-btn { display: none !important; }
+    .staff-duty { padding: 2px 4px 3px 16px; font-size: 7.6pt; border-top: 1px dashed #999; }
+  }
+
   /* 批次列印容器 */
   #batchPrintArea { display: none; }
   .batch-page { page-break-after: always; break-after: page; }
@@ -886,6 +933,8 @@
             <span style="font-size:0.78rem;color:#64748b;">29頁PDF</span>
           </button>
           <a class="menu-item-btn menu-link" href="https://drive.google.com/file/d/1yFLfMLgycM-Tarxo3VlfXYHGbNox6LDa/view" target="_blank" rel="noopener">📖 開啟完整大會秩序冊 (PDF)</a>
+          <div class="menu-section-title">查詢</div>
+          <button class="menu-item-btn" onclick="openStaff()">👥 工作人員查詢</button>
         </div>
       </div>
     </div>
@@ -1025,8 +1074,8 @@ function gradeOfClass(cls) {
 function switchMode(mode) {
   currentMode = mode;
   document.getElementById('btnModeSchedule').classList.toggle('active', mode === 'schedule');
-  document.getElementById('controlPanel').style.display = mode === 'schedule' ? 'none' : 'block';
-  document.getElementById('btnPrintAll').style.display = mode === 'schedule' ? 'none' : 'flex';
+  document.getElementById('controlPanel').style.display = mode === 'schedule' || mode === 'staff' ? 'none' : 'block';
+  document.getElementById('btnPrintAll').style.display = mode === 'schedule' || mode === 'staff' ? 'none' : 'flex';
   document.getElementById('btnModeClass').classList.toggle('active', mode === 'class');
   document.getElementById('btnModeEvent').classList.toggle('active', mode === 'event');
   document.getElementById('classControls').style.display = mode === 'class' ? 'flex' : 'none';
@@ -1036,6 +1085,8 @@ function switchMode(mode) {
   // 更新列印選單中的文字
   if (mode === 'schedule') {
     document.getElementById('lblPrintSingle').textContent = '🖨️ 列印時間表';
+  } else if (mode === 'staff') {
+    document.getElementById('lblPrintSingle').textContent = '🖨️ 列印目前工作人員表';
   } else if (mode === 'class') {
     document.getElementById('lblPrintSingle').textContent = '🖨️ 列印本班公告 (A4)';
     document.getElementById('lblPrintAll').textContent = '📚 列印全校29班總表';
@@ -1691,11 +1742,137 @@ function buildScheduleHtml() {
     </div>`).join('') + '</div>';
 }
 
+// ==========================================
+// 工作人員查詢（資料依大會工作分配 JSON）
+// ==========================================
+const STAFF_CARDS = {
+  day: [
+    {"tag":"現場資訊","name":"競賽播報","leads":["包雅瑭","古馨妤"],"rows":[{"label":"兩天","staff":["體育班學生支援"]}],"duties":["負責兩天田徑賽、趣味競賽及成績現場廣播播報。"]},
+    {"tag":"現場資訊","name":"校慶拍攝","leads":["趙天宏"],"rows":[{"label":"兩天","staff":["蘇羿甄（競賽）","陳冠廷（競賽）","黃士峰（田賽）","郭子維（田賽）"]}],"duties":["競賽組（蘇羿甄、陳冠廷）、田賽組（黃士峰、郭子維）進行兩天賽事與活動紀錄拍攝。"]},
+    {"tag":"田賽","name":"跳遠","leads":["洪欣怡"],"rows":[{"label":"週四　上午","staff":["許杏凰","洪羽晶"]},{"label":"週五　上午","staff":["林青諭","黃雅茹"]}],"duties":["負責跳遠場地丈量、試跳判決與成績紀錄。"]},
+    {"tag":"田賽","name":"鉛球","leads":["楊多義"],"rows":[{"label":"週四　上午／下午","staff":["陳秋錡（上午）","王雅締（上午）","陳盈秀（上午）","陳泰銨（下午）","王關豪（下午）"]},{"label":"週五","staff":[]}],"duties":["第一天（週四）上、下午鉛球決賽丈量與判決；第二天無賽程安排。"]},
+    {"tag":"徑賽","name":"檢錄","leads":["黃薇如"],"rows":[{"label":"週四　07:50 到位","staff":["王柏鈞","黃俊祥"]},{"label":"週五　09:50 到位","staff":["黃興","沈子皓"]}],"duties":["第一天 07:50 到位、第二天 09:50 到位，核對選手身分與號碼衣並帶隊入場。"]},
+    {"tag":"徑賽","name":"發令","leads":["王柔諠"],"rows":[{"label":"兩天","staff":["體育班學生支援"]}],"duties":["負責各徑賽與接力項目起跑發令作業。"]},
+    {"tag":"徑賽","name":"計時裁判","leads":["林睿棠"],"rows":[{"label":"週四","staff":["徐子皓","陳婉伶","王壬廷","楊迺姍"]},{"label":"週五","staff":["李春坪","李佩樺","陳靜雯","何森田"]}],"duties":["負責徑賽各道次選手碼錶計時。"]},
+    {"tag":"徑賽","name":"終點名次裁判","leads":["王源章"],"rows":[{"label":"週四","staff":["葉純娟","潘儒瑩","劉宛青","蔡絢如","吳珮瑜（100m攝影）"]},{"label":"週五","staff":["黃仕胤","邱瓊儀","辜廉盛","謝牧瑾"]}],"duties":["判定選手抵達終點先後名次（週四 100m 由吳珮瑜負責終點攝影輔助判定）。"]},
+    {"tag":"徑賽","name":"終點紀錄","leads":["蘇琬玲"],"rows":[{"label":"兩天","staff":["林郁秀","黃心蘭","實習教師詩涵"]}],"duties":["彙整計時成績及終點名次，上傳至網路芳鄰系統並公告於體育組。"]},
+    {"tag":"專項競賽","name":"趣味競賽裁判","leads":["計時組","終點組"],"rows":[{"label":"兩天・依實際賽程","staff":["計時／終點兩組兼任","每班各1位裁判"]}],"duties":["依實際賽程由計時組與終點組兼任，每班配置 1 位裁判執行規則判定與計時。"]},
+    {"tag":"專項競賽","name":"接力區檢查","leads":["陳竑元","郭睿逸"],"rows":[{"label":"週四　下午 4×100","staff":["①發令員","②林睿棠","③王源章","④吳珮瑜","陳竑元（支援③④）","郭睿逸（支援③④）"]},{"label":"週五　下午大隊接力","staff":["①發令員、陳竑元","③郭睿逸、發令員","②王源章或吳珮瑜支援"]}],"duties":["檢查各接力區交接棒是否符合規則與接力區範圍。"]},
+    {"tag":"成績作業","name":"總積分／獎狀","leads":["方文鋒"],"rows":[{"label":"兩天","staff":["蘇玲惠","劉景欣","教務處同仁"]}],"duties":["計算各年級與班級總錦標積分、印製各項競賽獎狀。"]},
+    {"tag":"成績作業","name":"大會成績公告","leads":["陳昕妤"],"rows":[{"label":"兩天","staff":["蔡麗淑","志工"]}],"duties":["張貼與更新現場大會成績公告欄。"]},
+    {"tag":"現場維護","name":"運動防護／機動","leads":["趙泓糶"],"rows":[{"label":"兩天","staff":["護理師","敏惠團隊"]}],"duties":["現場運動傷害防護、緊急醫療處置及臨時機動支援（如隨救護車等）。"]},
+    {"tag":"現場維護","name":"安全秩序","leads":["廖珮育"],"rows":[{"label":"兩天","staff":["糾察隊（生教組協調）"]}],"duties":["維護會場周邊秩序、場地動線與門禁安全。"]},
+    {"tag":"現場維護","name":"環境清潔","leads":["黃昇平"],"rows":[{"label":"兩天","staff":["衛生組志工"]}],"duties":["督導休息區與校園環境清潔及資源回收分類。"]}
+  ],
+  pre: [
+    {"tag":"大會幹部","name":"大會核心幹部","leads":[],"rows":[{"label":"大會會長（校長）","staff":["陳成煌"]},{"label":"籌備主任","staff":["張瑛宜"]},{"label":"籌備副主任","staff":["方文鋒","楊多義","陳明君","人事主任","會計主任"]},{"label":"執行幹事","staff":["學務處","體育組團隊"]}],"duties":[]},
+    {"tag":"行政統籌","name":"規劃行政組","leads":["張瑛宜（籌備主任）","學務處、體育組團隊（執行幹事）"],"rows":[{"label":"","staff":["學務處各組（活、衛、體）"]}],"duties":["督導整體計畫執行、籌備會議。","精神總錦標辦法與評分人力（主任）、成績統計事宜（幹事）。","運動會進場規劃執行（含評分相關）。（活）","典禮表演活動安排。（活）","校慶環境維護。（衛）","秩序冊、申購比賽佈置用品。（體）","其他交辦事項。（幹事）"]},
+    {"tag":"安全交通","name":"安全秩序組","leads":["張瑛宜"],"rows":[{"label":"","staff":["陳昕妤","黃昇平","吳珮瑜","蔡麗淑","糾察志工","總務處協助"]}],"duties":["休息區位置規劃。","學生安全秩序管理等。","校園與教學區管制（師+糾察志工）［含交通門禁管控、鐵門管制（總務處協助）］。","發文警局協助支援人力。"]},
+    {"tag":"典禮廣播","name":"典禮組","leads":["廖珮育（組長）","蕭翔文（副組長）","包雅瑭（兩天賽事廣播組長）","陳昕妤（開閉幕典禮組長）"],"rows":[{"label":"","staff":["張坤得","洪福源","糾察隊等","古馨妤（廣播）","體育組志工","普通班志工"]}],"duties":["擔任開閉幕典禮司儀工作。","趣味競賽、田徑賽及成績播報。","協助頒獎事宜。","普通班志工（活）；體育班志工（體）。"]},
+    {"tag":"接待美展","name":"招待展覽組","leads":["陳明君"],"rows":[{"label":"","staff":["會計主任","人事主任","黃心蘭","劉宛青"]}],"duties":["負責招待貴賓等事宜。","校慶美展規劃執行。"]},
+    {"tag":"總務場佈","name":"總務組","leads":["總務處"],"rows":[{"label":"","staff":["總務處團隊"]}],"duties":["協助活動物品採購。","校慶禮品、禮金代收、登錄、公佈。","典禮會場佈置撤收與休息區帳篷搭建。","邀請卡、感謝函之寄送。"]},
+    {"tag":"頒獎典禮","name":"頒獎組","leads":["楊多義"],"rows":[{"label":"","staff":["陳盈秀","王雅締","陳泰銨","王關豪"]}],"duties":["當天錦旗懸掛。","負責開幕頒獎事宜。","苔元金屬獎學金（註冊組）。","資深教職員（名單-人事、禮金-總務）。","頒獎順序及儀態訓練。"]},
+    {"tag":"成績獎狀","name":"成績獎狀組","leads":["方文鋒"],"rows":[{"label":"","staff":["王柏鈞","黃興","沈子皓","實習教師（佳靜）","普通班志工（活）"]}],"duties":["校運會前協助彙整全校資料上傳。","校運會當天協助成績資料輸送。","當天協助印製各項獎狀、計算總錦標分數。"]},
+    {"tag":"賽務規劃","name":"競賽組","leads":["蘇玲惠（組長）","吳珮瑜（組長）"],"rows":[{"label":"","staff":["劉景欣","普通班志工","王柔諠","林睿棠","王源章","黃薇如","趙泓糶"]}],"duties":["競賽規程編擬。","賽程編排。","其他交辦事項。"]},
+    {"tag":"成績登錄","name":"終點紀錄組","leads":[],"rows":[{"label":"","staff":["蘇琬玲","林郁秀","實習教師（詩涵）"]}],"duties":["將計時成績及終點名次彙整。","將比賽結果上傳至系統（網路芳鄰內）。","將比賽結果公告體育組。"]},
+    {"tag":"場地器材","name":"場地器材組","leads":["王柔諠","莊浚崩","黃薇如"],"rows":[{"label":"","staff":["體育班學生"]}],"duties":["各競賽場地之規劃、分配。","器材收拾及佈置，學生工作分組。","比賽器材之清查、準備及保管。"]},
+    {"tag":"競賽裁判","name":"裁判組","leads":["林睿棠"],"rows":[{"label":"","staff":["體育教師","行政及專任教師"]}],"duties":["裁判會議、各項競賽活動裁判工作。","其他交辦事項。"]},
+    {"tag":"醫療救護","name":"醫護組","leads":["方柔今"],"rows":[{"label":"","staff":["敏惠醫專護理團隊"]}],"duties":["負責醫護事宜。","其他交辦事項。"]},
+    {"tag":"機動支援","name":"機動組","leads":["趙泓糶"],"rows":[{"label":"","staff":["當天未安排裁判任務之教師"]}],"duties":["負責大會臨時交辦事務（如跟救護車等）。"]}
+  ]
+};
+const STAFF_TEACHERS = {"pre":["方文鋒","方柔今","王柏鈞","王柔諠","王源章","王雅締","王關豪","包雅瑭","古馨妤","吳珮瑜","沈子皓","林郁秀","林睿棠","洪福源","張坤得","張瑛宜","莊浚崩","陳成煌","陳明君","陳昕妤","陳盈秀","陳泰銨","黃心蘭","黃昇平","黃薇如","黃興","楊多義","廖珮育","趙泓糶","劉宛青","劉景欣","蔡麗淑","蕭翔文","蘇玲惠","蘇琬玲"],"day":["方文鋒","王壬廷","王柏鈞","王柔諠","王源章","王雅締","王關豪","包雅瑭","古馨妤","何森田","吳珮瑜","李佩樺","李春坪","沈子皓","林青諭","林郁秀","林睿棠","邱瓊儀","洪羽晶","洪欣怡","徐子皓","許杏凰","郭子維","郭睿逸","陳冠廷","陳昕妤","陳秋錡","陳竑元","陳盈秀","陳婉伶","陳泰銨","陳靜雯","辜廉盛","黃士峰","黃心蘭","黃仕胤","黃昇平","黃俊祥","黃雅茹","黃薇如","黃興","楊多義","楊迺姍","葉純娟","廖珮育","趙天宏","趙泓糶","劉宛青","劉景欣","潘儒瑩","蔡絢如","蔡麗淑","謝牧瑾","蘇玲惠","蘇羿甄","蘇琬玲"]};
+let staffTab = 'day';
+let staffTeacher = '';
+
+function setStaffTab(tab) {
+  staffTab = tab;
+  staffTeacher = '';
+  renderMain();
+}
+
+function setStaffTeacher(value) {
+  // 選項值格式「分類|姓名」
+  const [tab, name] = value.split('|');
+  if (name) staffTab = tab;
+  staffTeacher = name || '';
+  renderMain();
+}
+
+function toggleStaffDuty(btn) {
+  const open = btn.closest('.staff-card').classList.toggle('open');
+  btn.setAttribute('aria-expanded', open);
+  btn.textContent = open ? '工作職掌 ▴' : '工作職掌 ▾';
+}
+
+function staffHas(text) {
+  return !!staffTeacher && text.replace(/\s/g, '').includes(staffTeacher);
+}
+
+function staffCardHtml(c) {
+  const pill = t => `<span class="staff-pill${staffHas(t) ? ' hit' : ''}">${t}</span>`;
+  return `
+    <article class="staff-card${staffTeacher ? ' picked' : ''}">
+      <div class="staff-main">
+        <div class="staff-left">
+          <span class="staff-tag" data-tag="${c.tag}">${c.tag}</span>
+          <h4>${c.name}</h4>
+          ${c.leads.length ? `<div class="staff-leads"><span>主責</span>${c.leads.map(t => `<div${staffHas(t) ? ' class="hit"' : ''}>${t}</div>`).join('')}</div>` : ''}
+        </div>
+        <div class="staff-right">
+          ${c.rows.map(r => `
+            <div class="staff-row">
+              ${r.label ? `<div class="staff-label">${r.label}</div>` : ''}
+              <div class="staff-pills">${r.staff.length ? r.staff.map(pill).join('') : '<span class="staff-none">無安排</span>'}</div>
+            </div>`).join('')}
+        </div>
+      </div>
+      ${c.duties.length ? `
+      <button type="button" class="staff-duty-btn" aria-expanded="false" onclick="toggleStaffDuty(this)">工作職掌 ▾</button>
+      <ul class="staff-duty">${c.duties.map(d => `<li>${d}</li>`).join('')}</ul>` : ''}
+    </article>`;
+}
+
+function buildStaffHtml() {
+  const titles = { day: '當日執勤總表', pre: '事前工作小組' };
+  const options = ['pre', 'day'].map(k => `<optgroup label="${k === 'pre' ? '事前工作小組' : '當日工作人員（兩天執勤）'}">${
+    STAFF_TEACHERS[k].map(n => `<option value="${k}|${n}"${staffTeacher === n && staffTab === k ? ' selected' : ''}>${n}</option>`).join('')}</optgroup>`).join('');
+  const tabs = `<div class="staff-controls no-print">
+    <div class="staff-tabs">${Object.keys(titles).map(k => {
+      const on = !staffTeacher && staffTab === k;
+      return `<button type="button" class="sch-filter${on ? ' active' : ''}" aria-pressed="${on}" onclick="setStaffTab('${k}')">${titles[k]}</button>`;
+    }).join('')}</div>
+    <select class="ctrl-select" aria-label="選擇教師姓名" onchange="setStaffTeacher(this.value)"><option value="">全部人員（可選教師姓名）</option>${options}</select>
+  </div>`;
+  // 選了教師：先顯示所選分類，再顯示另一分類中屬於該教師的卡片
+  const keys = staffTeacher ? [staffTab, staffTab === 'day' ? 'pre' : 'day'] : [staffTab];
+  const sections = keys.map(k => {
+    const cards = STAFF_CARDS[k].filter(c => !staffTeacher || staffHas(JSON.stringify([c.leads, c.rows])));
+    return cards.length ? `<h3 class="day-title">${titles[k]}</h3><div class="staff-grid">${cards.map(staffCardHtml).join('')}</div>` : '';
+  }).join('');
+  return tabs + `
+    <div class="report-header">
+      <div>
+        <h2 class="report-title">第58屆校慶運動會｜工作人員${staffTeacher ? '・' + staffTeacher + ' 老師' : ''}</h2>
+        <div class="report-sub">12/10（四）～12/11（五）</div>
+      </div>
+    </div>` + sections;
+}
+
+function openStaff() {
+  document.getElementById('settingsMenu').classList.remove('open');
+  document.getElementById('settingsBtn').classList.remove('active');
+  switchMode('staff');
+  window.scrollTo(0, 0);
+}
+
 // 主渲染入口
 function renderMain() {
   const area = document.getElementById('mainViewArea');
   if (currentMode === 'schedule') {
     area.innerHTML = buildScheduleHtml();
+  } else if (currentMode === 'staff') {
+    area.innerHTML = buildStaffHtml();
   } else if (currentMode === 'class') {
     const q = document.getElementById('classSearchInput').value.trim();
     if (/^[123]\d{2}$/.test(q) && q !== currentClass) {
