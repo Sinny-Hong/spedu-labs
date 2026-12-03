@@ -48,5 +48,24 @@
     </div>
   </main>
   <script src="shared/js/seasonal-effects-v1.js"></script>
+  <script src="shared/js/seasonal-effects.js"></script>
+  <script>
+    // 節慶動畫改用首頁的現行版本；試算表同步與 Sinny 仍沿用測試頁原本的功能。
+    document.addEventListener("click", event => {
+      const button = event.target.closest("#playEffect, #stopEffect");
+      if (!button) return;
+      window.SeasonalEffects.stop();
+      if (button.id === "stopEffect") return;
+      const select = document.getElementById("testTheme");
+      const manual = document.getElementById("testMode").value === "manual";
+      const code = manual ? select.value : document.getElementById("sheetCode").textContent.trim();
+      if (![...select.options].some(option => option.value === code && code !== "sinny")) return;
+      event.stopPropagation();
+      window.SeasonalEffectsV1.stop();
+      const played = window.SeasonalEffects.play(code);
+      const name = [...select.options].find(option => option.value === code).textContent;
+      document.getElementById("effectStatus").textContent = played ? name : "已依減少動態效果設定略過動畫";
+    }, true);
+  </script>
 </body>
 </html>
