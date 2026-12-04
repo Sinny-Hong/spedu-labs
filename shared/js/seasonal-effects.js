@@ -15,7 +15,7 @@
   });
   // 還沒有專屬動畫的節慶，先用大表情符號頂著。
   const EMOJI_ONLY = Object.freeze({
-    "new-year": "🎆", "lunar-new-year": "🧧", lantern: "🏮",
+    lantern: "🏮",
     valentine: "💝", easter: "🐣", "mothers-day": "💐", "fathers-day": "👔",
     "dragon-boat": "🐲", "mid-autumn": "🥮", "teachers-day": "📚", birthday: "🎂"
   });
@@ -284,6 +284,51 @@
       @keyframes xmas-twinkle { from { opacity: .4; } to { opacity: 1; } }
       @keyframes xmas-star-pulse { from { transform: scale(.92) rotate(-5deg); } to { transform: scale(1.12) rotate(5deg); } }
       @keyframes xmas-wave { from { transform: rotate(-14deg); } to { transform: rotate(16deg); } }
+      #${LAYER_ID} .ny-sky { position: absolute; inset: 0; background: linear-gradient(rgba(8, 14, 48, .9), rgba(35, 28, 82, .82)); }
+      #${LAYER_ID} .ny-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+      #${LAYER_ID} .ny-count, #${LAYER_ID} .ny-greeting {
+        position: absolute; left: 0; right: 0; top: 50%; z-index: 2; opacity: 0; text-align: center;
+        font-family: "Fredoka", "Baloo 2", "Comic Sans MS", "Marker Felt", "Microsoft JhengHei", system-ui, sans-serif;
+        font-weight: 900; line-height: 1.1; color: #fff3b0; text-shadow: 0 0 18px rgba(255, 190, 60, .75), 0 4px 2px rgba(0, 0, 0, .4);
+      }
+      #${LAYER_ID} .ny-count b { display: block; font-size: min(42vw, 36vh, 280px); line-height: 1; }
+      #${LAYER_ID} .ny-count span { display: block; font-size: min(13vw, 10vh, 76px); color: #fff; }
+      #${LAYER_ID} .ny-greeting { font-size: min(12vw, 11vh, 88px); }
+      #${LAYER_ID} .ny-greeting span { display: block; }
+      #${LAYER_ID} .ny-greeting span:last-child { font-size: 1.5em; color: #fff; }
+      #${LAYER_ID} .lny-stage {
+        position: absolute; inset: 0; background: rgba(255, 244, 222, .88);
+        font-family: "DFKai-SB", "BiauKai", "Kaiti TC", "TW-Kai", "Noto Serif TC", "PMingLiU", serif; font-weight: 900;
+      }
+      #${LAYER_ID} .lny-paper {
+        position: absolute; display: flex; align-items: center; color: #ffe08a; background: #c8161d;
+        border: 3px solid #e9b949; border-radius: 4px; font-size: var(--char); line-height: 1.12;
+        box-shadow: 0 5px 10px rgba(110, 20, 10, .28); text-shadow: 0 2px 1px rgba(80, 0, 0, .45);
+      }
+      #${LAYER_ID} .lny-top { left: 50%; top: 2vh; transform: translateX(-50%); flex-direction: row-reverse; gap: .18em; padding: .1em .4em; white-space: nowrap; }
+      #${LAYER_ID} .lny-side { top: var(--side-top); flex-direction: column; padding: .2em .14em; }
+      #${LAYER_ID} .lny-side.first { right: var(--edge); }
+      #${LAYER_ID} .lny-side.second { left: var(--edge); }
+      #${LAYER_ID} .lny-cord { position: absolute; width: 3px; margin-left: -1.5px; background: #8a5a22; }
+      #${LAYER_ID} .lny-cracker {
+        position: absolute; width: calc(var(--char) * .24); height: calc(var(--char) * .62); border-radius: 4px;
+        background: linear-gradient(90deg, #a90f16, #ef3b32 45%, #a90f16); border-block: 3px solid #f4c95d;
+      }
+      #${LAYER_ID} .lny-bit { position: absolute; left: 0; top: 0; display: block; }
+      #${LAYER_ID} .lny-center {
+        position: absolute; left: 50%; top: 52%; transform: translate(-50%, -50%);
+        display: grid; justify-items: center; gap: calc(var(--char) * .25); width: max-content; max-width: var(--center-width);
+      }
+      #${LAYER_ID} .lny-spring {
+        display: grid; place-items: center; width: var(--spring); height: var(--spring); margin: calc(var(--spring) * .2);
+        background: #c8161d; border: 4px solid #e9b949; border-radius: 8px; opacity: 0;
+      }
+      #${LAYER_ID} .lny-spring span { color: #ffe08a; font-size: calc(var(--spring) * .72); line-height: 1; transform: rotate(-45deg); }
+      #${LAYER_ID} .lny-greeting {
+        color: #b3131a; text-align: center; opacity: 0; line-height: 1.15; font-size: min(7.4vw, 6.5vh, 54px);
+        font-family: "Fredoka", "Baloo 2", "Comic Sans MS", "Marker Felt", "Microsoft JhengHei", system-ui, sans-serif;
+      }
+      #${LAYER_ID} .lny-sheep { font-size: calc(var(--spring) * .55); line-height: 1; opacity: 0; }
       @keyframes seasonal-banner-party {
         0% { transform: translate(-50%, -105%) rotate(-1deg); opacity: 0; }
         12% { transform: translate(-50%, 0) rotate(1deg); opacity: 1; }
@@ -872,8 +917,271 @@
     return true;
   }
 
+  // ===== 元旦：3、2、1 倒數 + 煙火（無聲、不做全畫面閃白） =====
+  function addFireworks(layer, total) {
+    const width = window.innerWidth;
+    const height = window.innerHeight;
+    const compact = width <= 600;
+    const scale = Math.min(window.devicePixelRatio || 1, 2);
+    const canvas = document.createElement("canvas");
+    canvas.className = "ny-canvas";
+    canvas.width = width * scale;
+    canvas.height = height * scale;
+    layer.append(canvas);
+    const context = canvas.getContext("2d");
+    if (!context) return;
+    context.scale(scale, scale);
+
+    const colors = ["#ffd23f", "#ff6b6b", "#4dd7fa", "#7cf29a", "#d79bff", "#ff9f43"];
+    const radius = Math.min(width, height) * (compact ? .3 : .24);
+    // [爆開時間, 橫向位置, 縱向位置, 形狀, 大小倍率]
+    const shows = [
+      [3500, .5, .32, "circle", 1.35],
+      [4300, .22, .24, "heart", .95], [4750, .78, .28, "star", .95],
+      [5350, .3, .7, "circle", .85], [5700, .72, .72, "heart", .85],
+      [6200, .5, .17, "star", 1], [6600, .16, .45, "circle", .8], [6800, .84, .5, "circle", .8]
+    ].map(([at, x, y, shape, size], index) => ({
+      at, x: width * x, y: height * y, color: colors[index % colors.length],
+      points: fireworkPoints(shape, compact ? 40 : 64).map(([px, py]) => [px * radius * size, py * radius * size])
+    }));
+    const rise = 600;
+    const life = 1500;
+    let startTime = 0;
+
+    function dot(x, y, size, color, alpha) {
+      context.globalAlpha = alpha;
+      context.fillStyle = color;
+      context.beginPath();
+      context.arc(x, y, size, 0, Math.PI * 2);
+      context.fill();
+    }
+
+    function frame(now) {
+      if (!startTime) startTime = now;
+      const elapsed = now - startTime;
+      context.clearRect(0, 0, width, height);
+      shows.forEach(show => {
+        const age = elapsed - show.at;
+        if (age < -rise || age > life) return;
+        if (age < 0) {   // 升空
+          const t = 1 + age / rise;
+          const y = height - (height - show.y) * (1 - (1 - t) * (1 - t));
+          for (let i = 0; i < 6; i++) dot(show.x, y + i * 9, 3.5 - i * .45, "#fff3b0", 1 - i * .16);
+          return;
+        }
+        const t = age / life;
+        const spread = 1 - Math.pow(1 - t, 3);
+        const fade = Math.max(0, 1 - Math.pow(t, 2.2));
+        show.points.forEach(([px, py]) => {
+          [1, .78, .56].forEach((tail, i) => {
+            dot(show.x + px * spread * tail, show.y + py * spread * tail + 55 * t * t,
+              (compact ? 2.6 : 3.6) * (1 - i * .25), show.color, fade * (1 - i * .35));
+          });
+        });
+      });
+      if (elapsed < total) animationFrames.push(window.requestAnimationFrame(frame));
+    }
+    animationFrames.push(window.requestAnimationFrame(frame));
+  }
+
+  // 回傳單位大小（半徑約 1）的煙火形狀座標
+  function fireworkPoints(shape, count) {
+    return Array.from({ length: count }, (_, i) => {
+      const angle = i / count * Math.PI * 2;
+      if (shape === "heart") {
+        return [Math.pow(Math.sin(angle), 3),
+          -(13 * Math.cos(angle) - 5 * Math.cos(2 * angle) - 2 * Math.cos(3 * angle) - Math.cos(4 * angle)) / 16];
+      }
+      if (shape === "star") {
+        const position = i / count * 10;
+        const from = Math.floor(position);
+        const corner = k => {
+          const r = k % 2 ? .45 : 1.1;
+          const a = -Math.PI / 2 + k * Math.PI / 5;
+          return [r * Math.cos(a), r * Math.sin(a)];
+        };
+        const [x0, y0] = corner(from), [x1, y1] = corner(from + 1), part = position - from;
+        return [x0 + (x1 - x0) * part, y0 + (y1 - y0) * part];
+      }
+      const r = i % 2 ? .62 : 1;
+      return [r * Math.cos(angle), r * Math.sin(angle)];
+    });
+  }
+
+  function playNewYear() {
+    const total = 8400;
+    const layer = makeLayer(total + 300);
+    const sky = document.createElement("div");
+    sky.className = "ny-sky";
+    layer.append(sky);
+    sky.animate([
+      { opacity: 0 }, { opacity: 1, offset: .05 }, { opacity: 1, offset: .9 }, { opacity: 0 }
+    ], { duration: total, fill: "both" });
+    addFireworks(layer, total);
+
+    [["3", "Three"], ["2", "Two"], ["1", "One"]].forEach(([number, word], index) => {
+      const count = document.createElement("div");
+      count.className = "ny-count";
+      count.innerHTML = `<b>${number}</b><span>${word}</span>`;
+      layer.append(count);
+      count.animate([
+        { opacity: 0, transform: "translateY(-50%) scale(.4)" },
+        { opacity: 1, transform: "translateY(-50%) scale(1.08)", offset: .25 },
+        { opacity: 1, transform: "translateY(-50%) scale(1)", offset: .75 },
+        { opacity: 0, transform: "translateY(-50%) scale(.8)" }
+      ], { duration: 900, delay: 200 + index * 900, easing: "ease-out", fill: "both" });
+    });
+
+    const now = new Date();
+    const year = now.getFullYear() + (now.getMonth() >= 6 ? 1 : 0);   // 下半年顯示即將到來的年份
+    const greeting = document.createElement("div");
+    greeting.className = "ny-greeting";
+    greeting.innerHTML = `<span>Happy</span><span>New Year!</span><span>${year}</span>`;
+    layer.append(greeting);
+    greeting.animate([
+      { opacity: 0, transform: "translateY(-50%) scale(.3)", offset: 0 },
+      { opacity: 1, transform: "translateY(-50%) scale(1.07)", offset: .1 },
+      { opacity: 1, transform: "translateY(-50%) scale(1)", offset: .16 },
+      { opacity: 1, transform: "translateY(-50%) scale(1)", offset: .86 },
+      { opacity: 0, transform: "translateY(-50%) scale(.95)", offset: 1 }
+    ], { duration: total - 3600, delay: 3600, easing: "ease-out", fill: "both" });
+    return true;
+  }
+
+  // ===== 農曆新年：春聯展開 + 鞭炮 + 春字拜年（無聲） =====
+  const COUPLET = Object.freeze({ top: "吉祥如意", first: "三羊開泰迎新歲", second: "五福臨門賀豐年" });
+
+  // 紙屑與火光：從 (x, y) 往外散開後落下
+  function burstCracker(layer, x, y, delay) {
+    const colors = ["#d7191f", "#ef3b32", "#d7191f", "#f4b62c"];
+    const glow = document.createElement("span");
+    glow.className = "lny-bit";
+    glow.style.cssText = "width:56px;height:56px;border-radius:50%;opacity:0;background:radial-gradient(rgba(255,214,90,.9),rgba(255,140,30,0) 70%)";
+    layer.append(glow);
+    glow.animate([
+      { transform: `translate(${x - 28}px, ${y - 28}px) scale(.3)`, opacity: 0 },
+      { transform: `translate(${x - 28}px, ${y - 28}px) scale(1)`, opacity: .85, offset: .3 },
+      { transform: `translate(${x - 28}px, ${y - 28}px) scale(1.3)`, opacity: 0 }
+    ], { duration: 420, delay, fill: "both" });
+    for (let i = 0; i < 7; i++) {
+      const bit = document.createElement("span");
+      bit.className = "lny-bit";
+      bit.style.cssText = `width:${6 + Math.random() * 5}px;height:${4 + Math.random() * 4}px;opacity:0;background:${colors[i % colors.length]}`;
+      layer.append(bit);
+      const dx = (Math.random() - .5) * 130;
+      const dy = -20 - Math.random() * 50;
+      bit.animate([
+        { transform: `translate(${x}px, ${y}px) rotate(0deg)`, opacity: 1 },
+        { transform: `translate(${x + dx * .7}px, ${y + dy}px) rotate(200deg)`, opacity: 1, offset: .35 },
+        { transform: `translate(${x + dx}px, ${y + 110}px) rotate(480deg)`, opacity: 0 }
+      ], { duration: 1100 + Math.random() * 500, delay, easing: "ease-out", fill: "forwards" });
+    }
+  }
+
+  function addFirecrackers(layer, x, top, char, offset) {
+    const count = 10;
+    const step = char * .5;
+    const cord = document.createElement("span");
+    cord.className = "lny-cord";
+    cord.style.cssText = `left:${x}px;top:0;height:${top + step * count}px`;
+    layer.append(cord);
+    cord.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 400, delay: 5000, fill: "both" });
+    for (let i = 0; i < count; i++) {
+      const side = i % 2 ? 1 : -1;
+      const y = top + i * step;
+      const cracker = document.createElement("span");
+      cracker.className = "lny-cracker";
+      cracker.style.cssText = `left:${x - char * .12 + side * char * .15}px;top:${y}px;transform:rotate(${side * -22}deg)`;
+      layer.append(cracker);
+      const delay = 1400 + (count - 1 - i) * 330 + offset;   // 由下往上炸
+      cracker.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 80, delay, fill: "forwards" });
+      burstCracker(layer, x + side * char * .15, y + char * .3, delay);
+    }
+  }
+
+  function addLuckyRain(layer, delay) {
+    const width = window.innerWidth;
+    const height = window.innerHeight;
+    const count = width <= 600 ? 14 : 24;
+    for (let i = 0; i < count; i++) {
+      const coin = i % 2 === 1;
+      const size = coin ? 18 + Math.random() * 8 : 26 + Math.random() * 14;
+      const item = document.createElement("span");
+      item.className = "lny-bit";
+      item.style.cssText = coin
+        ? `width:${size}px;height:${size}px;border-radius:50%;background:#f7c843;border:3px solid #c98f12;box-sizing:border-box;opacity:0`
+        : `font-size:${size}px;line-height:1;opacity:0`;
+      if (!coin) item.textContent = "🧧";
+      layer.append(item);
+      const x = Math.random() * (width - size);
+      const spin = (Math.random() - .5) * 360;
+      item.animate([
+        { transform: `translate(${x}px, ${-size * 2}px) rotate(0deg)`, opacity: 1 },
+        { transform: `translate(${x}px, ${height + size}px) rotate(${spin}deg)`, opacity: 1 }
+      ], { duration: 1600 + Math.random() * 900, delay: delay + Math.random() * 900, easing: "ease-in", fill: "forwards" });
+    }
+  }
+
+  function playLunarNewYear() {
+    const total = 8400;
+    const layer = makeLayer(total + 300);
+    const width = window.innerWidth;
+    const height = window.innerHeight;
+    const compact = width <= 600;
+    const char = Math.min(width * (compact ? .105 : .055), height * .078, 68);
+    const edge = compact ? 8 : width * .06;
+    const sideTop = height * .02 + char * 1.9;
+
+    const stage = document.createElement("div");
+    stage.className = "lny-stage";
+    stage.style.setProperty("--char", `${char}px`);
+    stage.style.setProperty("--edge", `${edge}px`);
+    stage.style.setProperty("--side-top", `${sideTop}px`);
+    stage.style.setProperty("--spring", `${Math.min(width * .24, height * .17, 170)}px`);
+    stage.style.setProperty("--center-width", `${width - 2 * (edge + char * 2.2)}px`);
+    const chars = text => [...text].map(c => `<span>${c}</span>`).join("");
+    // 傳統貼法：上聯在右、下聯在左、橫批由右到左
+    stage.innerHTML = `<div class="lny-paper lny-top">${chars(COUPLET.top)}</div>` +
+      `<div class="lny-paper lny-side first">${chars(COUPLET.first)}</div>` +
+      `<div class="lny-paper lny-side second">${chars(COUPLET.second)}</div>` +
+      `<div class="lny-center"><div class="lny-spring"><span>春</span></div>` +
+      `<div class="lny-greeting">Happy<br>Chinese<br>New Year!</div><div class="lny-sheep">🐑</div></div>`;
+    layer.append(stage);
+    stage.animate([
+      { opacity: 0 }, { opacity: 1, offset: .04 }, { opacity: 1, offset: .92 }, { opacity: 0 }
+    ], { duration: total, fill: "both" });
+
+    stage.querySelectorAll(".lny-paper").forEach(paper => {
+      const top = paper.classList.contains("lny-top");
+      paper.animate([
+        { clipPath: top ? "inset(0 50% 0 50%)" : "inset(0 0 100% 0)" },
+        { clipPath: "inset(-12px -12px -12px -12px)" }
+      ], { duration: 900, delay: paper.classList.contains("second") ? 500 : top ? 800 : 200, easing: "ease-out", fill: "both" });
+    });
+
+    const inner = edge + char * 1.7;
+    addFirecrackers(stage, width - inner, sideTop + char * .8, char, 0);
+    addFirecrackers(stage, inner, sideTop + char * .8, char, 165);
+    addLuckyRain(stage, 4900);
+
+    // 疊在紙屑上方，避免被擋住
+    const center = stage.querySelector(".lny-center");
+    stage.append(center);
+    const pop = (selector, delay, turn) => center.querySelector(selector).animate([
+      { opacity: 0, transform: `${turn} scale(.3)` },
+      { opacity: 1, transform: `${turn} scale(1.1)`, offset: .7 },
+      { opacity: 1, transform: `${turn} scale(1)` }
+    ], { duration: 600, delay, easing: "ease-out", fill: "both" });
+    pop(".lny-spring", 4800, "rotate(45deg)");
+    pop(".lny-greeting", 5300, "");
+    pop(".lny-sheep", 5800, "");
+    return true;
+  }
+
   function playTheme(code) {
     if (reducedMotion()) return false;
+    if (code === "new-year") return playNewYear();
+    if (code === "lunar-new-year") return playLunarNewYear();
     if (code === "halloween") return playHalloween();
     if (code === "thanksgiving") return playThanksgiving();
     if (code === "christmas") return playChristmas();

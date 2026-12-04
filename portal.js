@@ -42,6 +42,7 @@ const CLASSROOM_ACCESS_KEY = "speduClassroomAccess";
 const CLASSROOM_PASSWORD_HASH = "4a081bff0bf93d06ee54ff45353e8b65bce23522ae6a45769f5968ff5956356e";
 const QUICK_CONTACT_KEY = "speduContactQuickSelectionsV1";
 const NO_HOMEWORK = "今天沒作業 (≧▽≦)";
+const HOMEWORK_IDS = ["homework1", "homework2", "homework3"];
 const QUICK_OPTIONS = {
   class: [
     "L1 單字", "L1 課文", "L2 單字", "L2 課文", "L3 單字", "L3 課文",
@@ -50,14 +51,14 @@ const QUICK_OPTIONS = {
   ],
   homework: ["考卷訂正與簽名", "單字講義", "課文翻譯講義", "文法講義", "1200 單字", NO_HOMEWORK],
   message: [
-    "🚨 我會記得帶課本。", "🚨 我會記得帶講義。", "🚨 我會記得請家長簽名。",
+    "🚨 我會記得帶課本。", "🚨 我會記得帶講義。", "🚨 我會記得帶聯絡簿。", "🚨 我會記得請家長簽名。",
     "🚨 我會記得請導師簽名。", "🚨 我上課會保持安靜。", "L夾內的通知單簽名。"
   ]
 };
 const quickSelections = loadQuickSelections();
 
 function loadQuickSelections() {
-  const blank = { class1: "", class2: "", homework1: "", homework2: "", message1: "", message2: "" };
+  const blank = { class1: "", class2: "", class3: "", homework1: "", homework2: "", homework3: "", message1: "", message2: "", message3: "" };
   try {
     const saved = JSON.parse(localStorage.getItem(QUICK_CONTACT_KEY) || "{}");
     Object.keys(blank).forEach(key => {
@@ -67,8 +68,8 @@ function loadQuickSelections() {
   } catch(error) {
     console.warn("聯絡簿快捷選單的本機資料無法讀取，已改用空白狀態。", error);
   }
-  if (blank.homework1 === NO_HOMEWORK) blank.homework2 = "";
-  else if (blank.homework2 === NO_HOMEWORK) blank.homework1 = "";
+  const noHomeworkKey = HOMEWORK_IDS.find(key => blank[key] === NO_HOMEWORK);
+  if (noHomeworkKey) HOMEWORK_IDS.forEach(key => { if (key !== noHomeworkKey) blank[key] = ""; });
   return blank;
 }
 
@@ -90,7 +91,7 @@ function closeQuickMenus(exceptPicker) {
 }
 
 function updateHomeworkCloudVisibility() {
-  const hideCloud = quickSelections.homework1 === NO_HOMEWORK || quickSelections.homework2 === NO_HOMEWORK;
+  const hideCloud = HOMEWORK_IDS.some(id => quickSelections[id] === NO_HOMEWORK);
   document.getElementById("homeworkContent")?.classList.toggle("is-quick-hidden", hideCloud);
 }
 
@@ -109,11 +110,12 @@ function renderQuickPicker(id) {
 function setQuickSelection(id, value) {
   const group = id.replace(/\d$/, "");
   if (group === "homework") {
-    const otherId = id === "homework1" ? "homework2" : "homework1";
-    if (value === NO_HOMEWORK || (value && quickSelections[otherId] === NO_HOMEWORK)) {
-      quickSelections[otherId] = "";
-      renderQuickPicker(otherId);
-    }
+    HOMEWORK_IDS.filter(otherId => otherId !== id).forEach(otherId => {
+      if (value === NO_HOMEWORK || (value && quickSelections[otherId] === NO_HOMEWORK)) {
+        quickSelections[otherId] = "";
+        renderQuickPicker(otherId);
+      }
+    });
   }
   quickSelections[id] = value;
   renderQuickPicker(id);
@@ -125,7 +127,7 @@ function buildQuickPickers() {
   document.querySelectorAll("[data-quick-group]").forEach(stack => {
     const group = stack.dataset.quickGroup;
     const groupName = group === "class" ? "上課內容" : group === "homework" ? "回家作業" : "親師交流";
-    for (let number = 1; number <= 2; number++) {
+    for (let number = 1; number <= 3; number++) {
       const id = `${group}${number}`;
       const picker = document.createElement("div");
       picker.className = "quick-picker";
