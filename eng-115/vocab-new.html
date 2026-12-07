@@ -26,14 +26,15 @@
     .tabs { display: flex; gap: 5px; }
     .tab, .tool { height: 36px; padding: 0 12px; border: 1px solid #94a3b8; border-radius: 6px; background: #f8fafc; font-size: 14px; font-weight: 700; font-family: var(--font-zh); color: #334155; cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; }
     .tab:hover, .tool:hover { background: #eef2f7; }
+    .tool:disabled { opacity: .4; cursor: default; }
     .tab[aria-pressed="true"], .tool[aria-pressed="true"] { background: #2563eb; border-color: #2563eb; color: #fff; }
     #printBtn { background: #0f766e; border-color: #0f766e; color: #fff; }
     #printBtn:hover { background: #0d6962; }
     .tab:focus-visible, .tool:focus-visible, .field select:focus-visible { outline: 2px solid #2563eb; outline-offset: 1px; }
-    .tools { display: flex; flex-wrap: wrap; gap: 5px; margin-left: auto; align-items: flex-end; }
+    .tools { display: flex; flex-wrap: wrap; gap: 5px; align-items: flex-end; }
     .tab-menu { position: relative; }
     .menu { position: absolute; top: 40px; left: 0; z-index: 110; min-width: 100%; background: #fff; border: 1px solid #cbd5e1; border-radius: 8px; box-shadow: 0 8px 24px #0f172a2b; padding: 6px; display: flex; flex-direction: column; gap: 2px; }
-    .menu.right { left: auto; right: 0; }
+    .menu.right { left: 0; right: auto; }
     .menu[hidden] { display: none; }
     .menu button { height: 38px; padding: 0 14px; border: 0; border-radius: 6px; background: #fff; text-align: left; font-size: 14px; font-family: var(--font-zh); color: #334155; cursor: pointer; white-space: nowrap; }
     .menu button:hover { background: #f1f5f9; }
@@ -79,7 +80,9 @@
     @media screen { .write-cell.has-val .write-print-hint { visibility: hidden; } }
 
     /* ---- A4 頁面 ---- */
-    #stage { width: 210mm; flex: none; margin-left: auto; margin-right: auto; }
+    #stage { width: 210mm; flex: none; margin-left: auto; margin-right: auto; zoom: var(--page-zoom, 1); }
+    .zoom-tools { margin-left: 0; }
+    #zoomReset { min-width: 58px; justify-content: center; }
     .page-a4 { width: 210mm; height: 297mm; background: #fff; box-shadow: 0 10px 25px -5px rgba(0,0,0,.1); margin: 15px 0; padding: 6mm 8mm; box-sizing: border-box; position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-start; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     .title-large { font-size: 24px; font-weight: 700; }
     .info-text { font-size: 16px; font-weight: 500; }
@@ -120,7 +123,7 @@
       body { background: #fff; display: block; min-height: 0; }
       .no-print, .toolbar, #inkLayer, .ink-tools, .module-notice { display: none !important; }
       * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
-      #stage { margin: 0; }
+      #stage { margin: 0; zoom: 1 !important; }
       .page-a4 { box-shadow: none; margin: 0; }
       .write-print-hint { display: flex !important; }
       .row-border-style { border-bottom: .65px solid #475569 !important; }
@@ -147,6 +150,11 @@
           </div>
         </div>
       </nav>
+      <div class="tools zoom-tools" role="group" aria-label="紙面縮放">
+        <button type="button" class="tool" id="zoomOut" title="縮小紙面" aria-label="縮小紙面"><span>－</span></button>
+        <button type="button" class="tool" id="zoomReset" title="回到 100%" aria-label="回到 100%"><span>100%</span></button>
+        <button type="button" class="tool" id="zoomIn" title="放大紙面" aria-label="放大紙面"><span>＋</span></button>
+      </div>
       <div class="tools">
         <button type="button" class="tool" id="zhuyinBtn" aria-pressed="false"><span>注音</span></button>
         <button type="button" class="tool" id="inkBtn" aria-pressed="false"><span>手寫</span></button>
@@ -169,6 +177,21 @@
   <script src="vocab-data.js"></script>
   <script src="vocab-app.js"></script>
   <script>
+    /* 紙面縮放：只放大 A4 紙面（功能列、手寫工具盒不受影響）；列印一律 100% */
+    (function () {
+      var steps = [1, 1.25, 1.5, 1.75, 2, 2.5, 3], idx = 0;
+      var out = document.getElementById('zoomOut'), inn = document.getElementById('zoomIn'), rst = document.getElementById('zoomReset');
+      function apply() {
+        document.documentElement.style.setProperty('--page-zoom', steps[idx]);
+        rst.firstElementChild.textContent = Math.round(steps[idx] * 100) + '%';
+        out.disabled = idx === 0; inn.disabled = idx === steps.length - 1;
+      }
+      out.addEventListener('click', function () { if (idx > 0) { idx--; apply(); } });
+      inn.addEventListener('click', function () { if (idx < steps.length - 1) { idx++; apply(); } });
+      rst.addEventListener('click', function () { idx = 0; apply(); });
+      apply();
+    })();
+
     /* 量測固定工具列高度，讓手寫工具盒與選單永遠避開它 */
     (function () {
       var tb = document.querySelector('.toolbar');
