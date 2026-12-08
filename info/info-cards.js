@@ -50,18 +50,9 @@ window.INFO_DATA = [
     id: "vocational-program",
     category: "升學與就業",
     tag: "綜合職能科",
-    title: "認識綜合職能科",
-    desc: "了解綜合職能科的學習內容、課程方向與未來發展。",
+    title: "認識綜合職能科與能力評估",
+    desc: "一次認識綜合職能科課程與實習、能力評估內容、操作範例與日常互動題庫。",
     filename: "vocational-program.html",
     themeColor: "#f59e0b"
-  },
-  {
-    id: "ability-assessment-guide",
-    category: "升學與就業",
-    tag: "綜合職能科",
-    title: "能力評估準備指南",
-    desc: "認識評估內容與操作能力，從日常生活累積孩子的實際能力。",
-    filename: "ability-assessment-guide.html",
-    themeColor: "#0f8f83"
   }
 ];
