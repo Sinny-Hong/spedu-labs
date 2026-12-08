@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Sinny Spedu Labs｜異想教室控制台</title>
   <link rel="icon" type="image/png" href="assets/logo-round.png" />
-  <link rel="stylesheet" href="portal.css" />
+  <link rel="stylesheet" href="portal.css?v=20261209" />
 </head>
 <body>
   <div class="app-shell">
@@ -39,8 +39,6 @@
           </div>
         </div>
         <div class="status-group">
-          <span class="online-dot" id="onlineDot"></span>
-          <span id="connectionText">連線正常</span>
           <a class="test-lab-btn" href="./test-lab/index.html"><i data-lucide="flask-conical"></i><span>Test Lab</span></a>
           <a class="ghost-btn edit-notice-btn" title="Edit Notice" aria-label="Edit Notice" href="https://docs.google.com/spreadsheets/d/1DWvNNRUklFwKL72E_2XPXLfJfEnm6dyT3We98b6NHnU/edit?usp=sharing" target="_blank" rel="noopener"><i data-lucide="pencil" aria-hidden="true"></i><span>Edit Notice</span></a>
         </div>
@@ -48,37 +46,33 @@
 
       <section class="workspace">
         <div class="content-panel" id="contentPanel">
-          <div class="panel-bar" id="panelBar">
-            <div class="panel-info" aria-label="今日日期與週次">
-              <span class="info-date-block" id="portalDate"></span>
-              <span class="info-week-block" id="portalWeek" hidden></span>
-            </div>
-            <div class="panel-controls">
-              <div class="panel-action-group">
-                <button class="panel-btn" id="whiteboardToggle" type="button" aria-pressed="false" aria-controls="whiteboardPanel" title="開啟手寫板">
-                  <i data-lucide="pen-tool" aria-hidden="true"></i>
-                  <span>手寫板</span>
-                </button>
-                <button class="panel-btn" id="fullscreenToggle" type="button" aria-pressed="false" title="中央內容區全螢幕">
-                  <i data-lucide="maximize-2" aria-hidden="true"></i>
-                  <span>全螢幕</span>
-                </button>
-              </div>
-              <div class="panel-view-group">
-                <select class="view-select" id="viewSelect" aria-label="切換功能頁面">
-                  <option value="contact" selected>聯絡簿</option>
-                  <option value="task">今日任務</option>
-                  <option value="missing">未繳作業</option>
-                </select>
-                <span class="view-sync-badge loading" id="viewSyncBadge" title="資料更新中">
-                  <span class="view-sync-dot" id="viewSyncDot" aria-hidden="true"></span>
-                  <span class="view-sync-text" id="viewSyncText">更新中</span>
-                </span>
-              </div>
+          <div class="date-bar">
+            <div class="date-main"><span id="barDate"></span><b id="barWeek"></b></div>
+            <div class="date-tools">
+              <button type="button" id="boardToggle" aria-label="手寫板" title="手寫板" aria-pressed="false"><i data-lucide="pencil-line"></i></button>
+              <button type="button" id="fullToggle" aria-label="全螢幕" title="全螢幕" aria-pressed="false"><i data-lucide="maximize"></i></button>
+              <select id="viewSelect" aria-label="切換功能">
+                <option value="contact">聯絡簿</option>
+                <option value="task">今日任務</option>
+                <option value="missing">未繳作業</option>
+              </select>
+              <span class="online-dot loading" id="onlineDot"></span>
+              <span id="connectionText">更新中</span>
             </div>
           </div>
 
-          <div class="tab-stage" id="tabStage">
+          <div class="tab-stage">
+            <div class="board" id="board" hidden>
+              <canvas id="boardCanvas" aria-label="手寫板畫布"></canvas>
+              <div class="board-tools">
+                <button type="button" class="board-color active" data-color="#e11d48" style="--c:#e11d48" aria-label="紅筆"></button>
+                <button type="button" class="board-color" data-color="#1257b8" style="--c:#1257b8" aria-label="藍筆"></button>
+                <button type="button" class="board-color" data-color="#111827" style="--c:#111827" aria-label="黑筆"></button>
+                <button type="button" id="boardUndo">復原</button>
+                <button type="button" id="boardClear">清除</button>
+                <button type="button" id="boardClose">關閉</button>
+              </div>
+            </div>
             <section class="tab-page" id="task">
               <div class="task-card pinned" id="taskCard">
                 <img class="task-watermark" src="assets/watermark-icon.png" alt="" />
@@ -94,7 +88,7 @@
             <section class="tab-page active" id="contact">
               <div class="contact-grid">
                 <article class="info-card blue">
-                  <h3 class="info-card-heading"><span>今日上課內容</span></h3>
+                  <h3 class="info-card-heading"><span class="card-title"><span>今日上課內容</span></span></h3>
                   <div class="quick-stack" data-quick-group="class" aria-label="上課內容快捷選單"></div>
                   <div class="cloud-content" id="classContent"><p>課文及單字講義</p></div>
                 </article>
@@ -128,52 +122,13 @@
               <div class="missing-page">
                 <div class="missing-heading">
                   <div><h2>作業缺交</h2><p>後台勾選代表已交；此處只列出尚未繳交的項目。</p></div>
-                  <span id="missingCount">載入中…</span>
+                  <span id="missingCount">讀取中…</span>
                 </div>
                 <div class="grade-board" id="missingBoard">
-                  <section class="grade-column" data-grade="一"><h3>七年級</h3><div class="grade-list">資料載入中…</div></section>
-                  <section class="grade-column" data-grade="二"><h3>八年級</h3><div class="grade-list">資料載入中…</div></section>
-                  <section class="grade-column" data-grade="三"><h3>九年級</h3><div class="grade-list">資料載入中…</div></section>
+                  <section class="grade-column" data-grade="一"><h3>七年級</h3><div class="grade-list">讀取中…</div></section>
+                  <section class="grade-column" data-grade="二"><h3>八年級</h3><div class="grade-list">讀取中…</div></section>
+                  <section class="grade-column" data-grade="三"><h3>九年級</h3><div class="grade-list">讀取中…</div></section>
                 </div>
-              </div>
-            </section>
-
-            <section class="whiteboard-panel" id="whiteboardPanel" hidden aria-label="課堂手寫板">
-              <div class="whiteboard-toolbar" role="toolbar" aria-label="手寫板工具列">
-                <div class="wb-group" aria-label="繪圖工具">
-                  <button class="wb-tool active" type="button" data-wb-tool="pen" aria-pressed="true" title="畫筆">
-                    <i data-lucide="pencil" aria-hidden="true"></i><span>畫筆</span>
-                  </button>
-                  <button class="wb-tool" type="button" data-wb-tool="eraser" aria-pressed="false" title="橡皮擦">
-                    <i data-lucide="eraser" aria-hidden="true"></i><span>橡皮擦</span>
-                  </button>
-                </div>
-                <div class="wb-group wb-colors" aria-label="筆刷顏色">
-                  <button class="wb-color active" type="button" data-wb-color="#14213d" aria-label="深藍色" aria-pressed="true" style="--swatch:#14213d"></button>
-                  <button class="wb-color" type="button" data-wb-color="#dc2626" aria-label="紅色" aria-pressed="false" style="--swatch:#dc2626"></button>
-                  <button class="wb-color" type="button" data-wb-color="#1d4ed8" aria-label="藍色" aria-pressed="false" style="--swatch:#1d4ed8"></button>
-                  <button class="wb-color" type="button" data-wb-color="#15803d" aria-label="綠色" aria-pressed="false" style="--swatch:#15803d"></button>
-                  <button class="wb-color" type="button" data-wb-color="#ea580c" aria-label="橘色" aria-pressed="false" style="--swatch:#ea580c"></button>
-                </div>
-                <div class="wb-group wb-sizes" aria-label="筆刷粗細">
-                  <button class="wb-size" type="button" data-wb-size="3" aria-label="細筆" aria-pressed="false">細</button>
-                  <button class="wb-size active" type="button" data-wb-size="6" aria-label="中筆" aria-pressed="true">中</button>
-                  <button class="wb-size" type="button" data-wb-size="12" aria-label="粗筆" aria-pressed="false">粗</button>
-                </div>
-                <div class="wb-group wb-actions">
-                  <button class="wb-action" id="wbUndo" type="button" disabled title="復原上一筆">
-                    <i data-lucide="undo-2" aria-hidden="true"></i><span>復原</span>
-                  </button>
-                  <button class="wb-action wb-danger" id="wbClear" type="button" disabled title="清除全部">
-                    <i data-lucide="trash-2" aria-hidden="true"></i><span>清除</span>
-                  </button>
-                  <button class="wb-action wb-close" id="wbClose" type="button" title="關閉手寫板">
-                    <i data-lucide="x" aria-hidden="true"></i><span>關閉</span>
-                  </button>
-                </div>
-              </div>
-              <div class="whiteboard-stage" id="whiteboardStage">
-                <canvas class="whiteboard-canvas" id="whiteboardCanvas"></canvas>
               </div>
             </section>
 
@@ -262,7 +217,7 @@
 
   <script src="shared/js/lucide.min.js"></script>
   <script src="shared/js/qrcode.min.js"></script>
-  <script src="portal.js"></script>
+  <script src="portal.js?v=20261209"></script>
   <script src="shared/js/seasonal-effects.js"></script>
 </body>
 </html>
