@@ -38,6 +38,15 @@ window.INFO_DATA = [
     themeColor: "#dc6658"
   },
   {
+    id: "placement-selector",
+    category: "升學與就業",
+    tag: "志願選填",
+    title: "臺南區互動志願選填練習",
+    desc: "先看 3-3-10 選填教學，再依序選職群科系、挑學校打圈並排志願序與列印。",
+    filename: "placement-selector.html",
+    themeColor: "#1d527c"
+  },
+  {
     id: "vocational-program",
     category: "升學與就業",
     tag: "綜合職能科",

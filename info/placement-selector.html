@@ -1,0 +1,2540 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="臺南區身心障礙學生適性輔導安置互動式志願選填練習工具，先看教學規則，再依序選職群科系、挑學校、排志願順序並檢查 3-3-10 法則。">
+  <title>臺南區互動志願選填練習｜異想教室</title>
+  <style>
+    :root {
+      --blue-950: #123451;
+      --blue-800: #1d527c;
+      --blue-700: #28688f;
+      --blue-100: #e8f3f8;
+      --blue-50: #f3f9fc;
+      --orange-600: #e77831;
+      --orange-500: #f18c41;
+      --orange-100: #fff0e4;
+      --purple-700: #6950a1;
+      --purple-100: #f0ebff;
+      --green-700: #29785b;
+      --green-100: #e7f5ef;
+      --red-700: #b7473b;
+      --red-100: #fff0ee;
+      --yellow-100: #fff7cf;
+      --ink: #24323d;
+      --muted: #5f6f79;
+      --line: #d4e0e7;
+      --line-soft: #e6eef3;
+      --paper: #fffdfa;
+      --white: #ffffff;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 92% 4%, rgba(241, 140, 65, .10), transparent 22rem),
+        linear-gradient(180deg, #f7fbfd 0%, var(--paper) 36%, #f7fbfd 100%);
+      font-family: "Noto Sans TC", "Microsoft JhengHei", system-ui, -apple-system, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-tap-highlight-color: transparent;
+    }
+    a { color: inherit; }
+    button, input, select { font: inherit; }
+    .hidden { display: none !important; }
+    .print-only { display: none; }
+
+    /* ==================== 外框結構（與 info 子頁統整） ==================== */
+    .layout {
+      width: min(1160px, calc(100% - 28px));
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 224px minmax(0, 1fr);
+      gap: 24px;
+      align-items: start;
+    }
+
+    .sidebar {
+      position: sticky;
+      top: 10px;
+      height: calc(100vh - 20px);
+      padding: 10px 10px;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+    }
+    .brand {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 14px;
+      text-decoration: none;
+    }
+    .brand img {
+      width: 48px;
+      height: 48px;
+      object-fit: contain;
+      filter: drop-shadow(0 5px 10px rgba(18, 52, 81, .14));
+    }
+    .brand strong { display: block; color: var(--blue-950); font-size: 16px; line-height: 1.2; }
+    .brand small { display: block; color: var(--muted); font-size: 12px; letter-spacing: .05em; }
+
+    .nav-title {
+      margin: 8px 0 4px 10px;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: .1em;
+    }
+    .side-nav { display: grid; gap: 4px; }
+    .side-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 8px 11px;
+      border: 0;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 700;
+      text-align: left;
+      cursor: pointer;
+    }
+    .side-btn:hover { background: var(--blue-100); color: var(--blue-800); }
+    .side-btn.active { background: var(--blue-800); color: #fff; }
+    .side-btn.special-active { background: var(--purple-700); color: #fff; }
+    .side-pill {
+      min-width: 22px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      text-align: center;
+      background: rgba(18, 52, 81, .1);
+      color: var(--blue-950);
+    }
+    .side-btn.active .side-pill,
+    .side-btn.special-active .side-pill {
+      background: rgba(255, 255, 255, .24);
+      color: #fff;
+    }
+
+    .sidebar-note {
+      margin-top: auto;
+      padding: 9px 10px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      color: var(--muted);
+      background: rgba(255, 255, 255, .8);
+      font-size: 11.5px;
+      line-height: 1.5;
+    }
+
+    /* 手機頂部極簡列 + 步驟膠囊列 */
+    .mobile-sticky {
+      display: none;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, .97);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--line);
+    }
+    .mobile-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 6px 10px;
+      min-height: 40px;
+    }
+    .mobile-back {
+      color: var(--blue-950);
+      font-weight: 800;
+      font-size: 13px;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .mobile-title {
+      font-size: 13.5px;
+      font-weight: 900;
+      color: var(--blue-950);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .mobile-right {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    /* 緊湊 4 步驟分頁列（桌機與手機皆可用） */
+    .step-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 2px;
+      padding: 4px 6px 6px;
+      background: #f2f7fa;
+      border-top: 1px solid var(--line-soft);
+    }
+    .step-tab {
+      border: 1px solid transparent;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--muted);
+      padding: 5px 2px;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      text-align: center;
+    }
+    .step-tab.active {
+      background: var(--blue-800);
+      color: #fff;
+    }
+    .step-tab.done {
+      background: var(--blue-100);
+      color: var(--blue-950);
+    }
+    .step-tab-cnt {
+      display: inline-block;
+      margin-left: 2px;
+      padding: 0 4px;
+      border-radius: 999px;
+      background: var(--orange-500);
+      color: #fff;
+      font-size: 10.5px;
+    }
+
+    main {
+      min-width: 0;
+      padding: 14px 0 74px;
+    }
+
+    /* 桌機頂部單行操作條 */
+    .desktop-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 10px;
+      margin-bottom: 10px;
+      border-bottom: 2px solid var(--line);
+    }
+    .desktop-bar h1 {
+      margin: 0;
+      font-size: 20px;
+      color: var(--blue-950);
+      line-height: 1.25;
+    }
+    .desktop-bar small {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .bar-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    /* ==================== 按鈕與微標籤 ==================== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 6px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: var(--white);
+      color: var(--blue-950);
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      text-decoration: none;
+    }
+    .btn:hover:not(:disabled) { border-color: var(--blue-700); background: var(--blue-50); }
+    .btn:disabled { opacity: .45; cursor: not-allowed; }
+    .btn-primary { background: var(--blue-800); border-color: var(--blue-800); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: var(--blue-950); border-color: var(--blue-950); }
+    .btn-purple { background: var(--purple-700); border-color: var(--purple-700); color: #fff; }
+    .btn-purple:hover:not(:disabled) { background: #543d88; border-color: #543d88; }
+    .btn-orange { background: var(--orange-600); border-color: var(--orange-600); color: #fff; }
+    .btn-orange:hover:not(:disabled) { background: #c96220; }
+    .btn-xs { padding: 3px 7px; font-size: 11.5px; border-radius: 6px; }
+    .btn-danger-txt { color: var(--red-700); border-color: #ebc2bd; }
+
+    .mode-pill {
+      display: inline-flex;
+      background: var(--blue-100);
+      padding: 2px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+    }
+    .mode-pill button {
+      border: 0;
+      background: transparent;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--blue-950);
+      cursor: pointer;
+    }
+    .mode-pill button.active { background: var(--blue-800); color: #fff; }
+    .mode-pill button.active[data-mode="special"] { background: var(--purple-700); color: #fff; }
+
+    .badge {
+      display: inline-block;
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 800;
+      line-height: 1.35;
+      vertical-align: middle;
+    }
+    .b-pub { background: var(--blue-100); color: var(--blue-800); }
+    .b-pri { background: var(--orange-100); color: #9c4a14; }
+    .b-prac { color: var(--red-700); font-weight: 800; }
+    .b-spc { background: var(--purple-100); color: var(--purple-700); }
+    .b-ok { background: var(--green-100); color: var(--green-700); }
+    .b-err { background: var(--red-100); color: var(--red-700); }
+    .b-warn { background: var(--yellow-100); color: #855200; }
+    .b-g1 { background: var(--blue-800); color: #fff; }
+    .b-g2 { background: var(--orange-600); color: #fff; }
+    .b-g3 { background: var(--green-700); color: #fff; }
+    .b-gx { background: var(--purple-700); color: #fff; }
+
+    /* ==================== 緊湊區塊與條狀介面（無肥大卡片） ==================== */
+    .hero-strip {
+      background: linear-gradient(135deg, var(--blue-950), var(--blue-700));
+      color: #fff;
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .hero-strip h2 { margin: 0; font-size: 16px; line-height: 1.3; }
+    .hero-strip p { margin: 2px 0 0; font-size: 12.5px; color: rgba(255, 255, 255, .86); }
+    .hero-strip-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+
+    /* 3-3-10 精簡 3 欄條 */
+    .rule-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--white);
+      overflow: hidden;
+      margin-bottom: 8px;
+    }
+    .rule-cell {
+      padding: 8px 8px;
+      text-align: center;
+      border-right: 1px solid var(--line-soft);
+    }
+    .rule-cell:last-child { border-right: 0; }
+    .rule-cell strong { display: block; color: var(--blue-800); font-size: 16px; line-height: 1.2; }
+    .rule-cell span { display: block; font-size: 11.5px; color: var(--muted); margin-top: 2px; line-height: 1.3; }
+
+    .alert-strip {
+      padding: 7px 10px;
+      border-radius: 8px;
+      border-left: 4px solid var(--red-700);
+      background: var(--red-100);
+      color: #82261e;
+      font-size: 12.5px;
+      margin-bottom: 8px;
+    }
+    .info-strip {
+      padding: 7px 10px;
+      border-radius: 8px;
+      border-left: 4px solid var(--orange-500);
+      background: var(--orange-100);
+      color: #7c3f14;
+      font-size: 12.5px;
+      margin-bottom: 8px;
+    }
+    .ok-strip {
+      padding: 7px 10px;
+      border-radius: 8px;
+      border-left: 4px solid var(--green-700);
+      background: var(--green-100);
+      color: #1f5c45;
+      font-size: 12.5px;
+      margin-bottom: 8px;
+    }
+    .purple-strip {
+      padding: 7px 10px;
+      border-radius: 8px;
+      border-left: 4px solid var(--purple-700);
+      background: var(--purple-100);
+      color: #4b347a;
+      font-size: 12.5px;
+      margin-bottom: 8px;
+    }
+
+    /* 區塊小標 */
+    .sec-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 12px 0 6px;
+      padding-bottom: 4px;
+      border-bottom: 1.5px solid var(--line);
+    }
+    .sec-bar h3 {
+      margin: 0;
+      font-size: 14px;
+      color: var(--blue-950);
+    }
+
+    /* 折疊精簡列（教學用） */
+    details.compact-acc {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--white);
+      margin-bottom: 6px;
+      overflow: hidden;
+    }
+    details.compact-acc summary {
+      padding: 8px 10px;
+      font-weight: 800;
+      font-size: 13.5px;
+      color: var(--blue-950);
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #fafdff;
+    }
+    details.compact-acc summary::-webkit-details-marker { display: none; }
+    details.compact-acc summary::after { content: "＋"; color: var(--orange-600); font-weight: 900; }
+    details.compact-acc[open] summary::after { content: "－"; }
+    details.compact-acc[open] summary { border-bottom: 1px solid var(--line-soft); }
+    .acc-body { padding: 8px 10px; font-size: 13px; color: var(--ink); }
+    .acc-body ul, .acc-body ol { margin: 4px 0; padding-left: 1.25em; }
+    .acc-body li { margin-bottom: 3px; }
+
+    /* ==================== 高密度表格核心樣式（參考正式系統，乾淨易讀） ==================== */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--white);
+      margin-bottom: 8px;
+    }
+    table.dense {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      line-height: 1.38;
+    }
+    table.dense th {
+      background: #e9f1f7;
+      color: var(--blue-950);
+      font-weight: 800;
+      font-size: 12px;
+      padding: 6px 6px;
+      text-align: left;
+      border-bottom: 1.5px solid var(--line);
+      white-space: nowrap;
+    }
+    table.dense td {
+      padding: 6px 6px;
+      border-bottom: 1px solid var(--line-soft);
+      vertical-align: middle;
+    }
+    table.dense tbody tr:nth-child(even) { background: #f9fbfd; }
+    table.dense tbody tr:last-child td { border-bottom: 0; }
+    table.dense tbody tr.clickable { cursor: pointer; }
+    table.dense tbody tr.clickable:hover { background: var(--blue-50); }
+    table.dense tbody tr.row-picked { background: #e8f5f1; }
+    table.dense tbody tr.row-picked:hover { background: #dcf0ea; }
+    table.dense tbody tr.row-disabled { opacity: .45; cursor: not-allowed; }
+    table.dense tbody tr.group-divider td {
+      background: var(--blue-100);
+      color: var(--blue-950);
+      font-weight: 900;
+      font-size: 12.5px;
+      padding: 5px 8px;
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+    }
+    table.dense tbody tr.zone-sep td {
+      background: #f1f5f9;
+      color: var(--muted);
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 3px 8px;
+      text-align: center;
+      border-top: 1px dashed var(--line);
+      border-bottom: 1px dashed var(--line);
+    }
+    table.dense tbody tr.row-top3-ok td:first-child { box-shadow: inset 3px 0 0 var(--green-700); }
+    table.dense tbody tr.row-top3-err { background: var(--red-100); }
+    table.dense tbody tr.row-top3-err td:first-child { box-shadow: inset 3px 0 0 var(--red-700); }
+    table.dense tbody tr.dragging { opacity: .45; }
+    table.dense tbody tr.drag-over td { border-top: 2px solid var(--orange-600); }
+
+    .tc { text-align: center; }
+    .tr { text-align: right; }
+    .nowrap { white-space: nowrap; }
+    .sub-line { display: block; font-size: 11.5px; color: var(--muted); margin-top: 1px; }
+
+    /* 圈選標記（高辨識、好點擊） */
+    .pick-dot {
+      display: inline-grid;
+      place-items: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 1.5px solid #a7bac7;
+      background: #fff;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 900;
+      line-height: 1;
+    }
+    .row-picked .pick-dot {
+      border-color: var(--green-700);
+      background: var(--green-700);
+      color: #fff;
+    }
+    .rank-dot {
+      display: inline-grid;
+      place-items: center;
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 900;
+      color: #fff;
+      background: var(--blue-800);
+    }
+    .row-top3-err .rank-dot { background: var(--red-700); }
+
+    /* 步驟 1 已選職群精簡條 */
+    .picked-groups-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      padding: 7px 9px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--white);
+      margin-bottom: 8px;
+      font-size: 12.5px;
+    }
+    .pg-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 7px;
+      border-radius: 6px;
+      background: var(--blue-100);
+      color: var(--blue-950);
+      font-weight: 800;
+      font-size: 12px;
+    }
+    .pg-chip.first { background: var(--blue-800); color: #fff; }
+    .pg-chip button {
+      border: 0;
+      background: rgba(255, 255, 255, .25);
+      color: inherit;
+      border-radius: 4px;
+      padding: 1px 4px;
+      font-size: 10.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .pg-chip:not(.first) button { background: rgba(18, 52, 81, .1); }
+
+    /* 篩選工具條（單行緊湊） */
+    .filter-bar {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
+    .filter-bar input,
+    .filter-bar select {
+      height: 32px;
+      padding: 0 8px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: #fff;
+      color: var(--ink);
+      font-size: 12.5px;
+    }
+    .filter-bar input { flex: 1; min-width: 130px; }
+    .chip-scroller {
+      display: flex;
+      gap: 5px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-bottom: 6px;
+      scrollbar-width: none;
+    }
+    .chip-scroller::-webkit-scrollbar { display: none; }
+    .f-chip {
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 3px 9px;
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .f-chip.active { background: var(--blue-800); border-color: var(--blue-800); color: #fff; }
+
+    /* 步驟 3 仿正式網站摘要與排序列 */
+    .official-status-box {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--white);
+      padding: 8px 10px;
+      margin-bottom: 8px;
+      font-size: 12.5px;
+    }
+    .os-line1 {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 12px;
+      padding-bottom: 5px;
+      margin-bottom: 5px;
+      border-bottom: 1px dashed var(--line);
+      color: var(--ink);
+    }
+    .os-line1 b { color: var(--red-700); }
+    .os-line1 .cnt { color: var(--green-700); font-weight: 800; }
+    .os-checks {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px 8px;
+    }
+    .os-sort-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .os-sort-radios {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .os-sort-radios label {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      cursor: pointer;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    /* 排序控制欄（精巧好按） */
+    .order-cell {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      justify-content: flex-end;
+    }
+    .ord-input {
+      width: 38px;
+      height: 27px;
+      border: 1px solid #9bb6c9;
+      border-radius: 5px;
+      text-align: center;
+      font-weight: 800;
+      font-size: 12.5px;
+      color: var(--blue-950);
+      background: #fff;
+      padding: 0;
+    }
+    .ord-btn {
+      width: 26px;
+      height: 27px;
+      padding: 0;
+      border: 1px solid var(--line);
+      border-radius: 5px;
+      background: #fff;
+      color: var(--blue-950);
+      font-size: 12px;
+      font-weight: 900;
+      cursor: pointer;
+      display: inline-grid;
+      place-items: center;
+    }
+    .ord-btn:disabled { opacity: .3; cursor: not-allowed; }
+    .ord-btn.del { color: var(--red-700); border-color: #ecc3be; }
+    .drag-grip { cursor: grab; color: #94a3b8; font-size: 13px; padding: 0 2px; user-select: none; }
+
+    /* 精簡學生列印輸入列 */
+    .student-inline {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .student-inline input {
+      width: 100%;
+      height: 32px;
+      padding: 0 8px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: #fff;
+      font-size: 12.5px;
+    }
+
+    .action-strip {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-top: 8px;
+    }
+
+    /* 底部固定精簡操作列 */
+    .bottom-dock {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 45;
+      background: rgba(255, 255, 255, .97);
+      backdrop-filter: blur(8px);
+      border-top: 1.5px solid var(--line);
+      box-shadow: 0 -4px 14px rgba(18, 52, 81, .08);
+    }
+    .bottom-dock-inner {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 7px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .dock-stat {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--blue-950);
+      line-height: 1.3;
+    }
+    .dock-stat small {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    /* Toast */
+    .toast-box {
+      position: fixed;
+      top: 52px;
+      right: 12px;
+      z-index: 110;
+      display: grid;
+      gap: 4px;
+    }
+    .toast {
+      background: var(--blue-950);
+      color: #fff;
+      padding: 6px 11px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 700;
+      box-shadow: 0 6px 18px rgba(18, 52, 81, .22);
+    }
+    .toast.warn { background: var(--red-700); }
+    .toast.ok { background: var(--green-700); }
+
+    /* ==================== 手機響應式（核心目標：一眼看最多訊息） ==================== */
+    @media (max-width: 900px) {
+      .layout { width: 100%; display: block; }
+      .sidebar, .desktop-bar { display: none; }
+      .mobile-sticky { display: block; }
+      main { padding: 8px 8px 66px; }
+    }
+    @media (max-width: 600px) {
+      .hero-strip { padding: 10px 11px; }
+      .hero-strip h2 { font-size: 15px; }
+      .student-inline { grid-template-columns: 1fr 1fr; }
+      .student-inline input:last-child { grid-column: 1 / -1; }
+      table.dense { font-size: 12.5px; }
+      table.dense th, table.dense td { padding: 5px 4px; }
+      .hide-xs { display: none; }
+      .drag-grip { display: none; }
+    }
+
+    /* ==================== 正式列印版面 ==================== */
+    @media print {
+      body { background: #fff; color: #000; font-size: 10.5pt; }
+      .no-print { display: none !important; }
+      .print-only { display: block !important; }
+      .p-head { text-align: center; border-bottom: 2px solid #000; padding-bottom: 6px; margin-bottom: 8px; }
+      .p-head h1 { margin: 0 0 3px; font-size: 15pt; }
+      .p-meta { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px; font-size: 10pt; margin-bottom: 6px; }
+      .p-groups { border: 1px solid #333; padding: 5px 8px; margin-bottom: 8px; font-size: 9.5pt; }
+      .p-table { width: 100%; border-collapse: collapse; font-size: 9.5pt; margin-bottom: 12px; }
+      .p-table th, .p-table td { border: 1px solid #333; padding: 4px 6px; text-align: left; }
+      .p-table th { background: #eee; }
+      .p-table .c { text-align: center; }
+      .p-sign { display: flex; justify-content: space-between; margin-top: 14px; font-size: 11pt; font-weight: 700; }
+      .p-foot { margin-top: 10px; padding-top: 5px; border-top: 1px dashed #888; font-size: 8.5pt; color: #333; }
+    }
+  </style>
+</head>
+<body>
+  <!-- 手機固定極簡頂部列 + 步驟列 -->
+  <div class="mobile-sticky no-print">
+    <div class="mobile-top">
+      <a class="mobile-back" href="index.html">← 升學輔導</a>
+      <span class="mobile-title">臺南區志願選填</span>
+      <div class="mobile-right">
+        <div class="mode-pill" role="tablist" aria-label="管道切換">
+          <button type="button" class="active" data-mode="general">一般</button>
+          <button type="button" data-mode="special">職能科</button>
+        </div>
+        <button type="button" class="btn btn-xs" id="mobileResetBtn" title="清除重填">重填</button>
+      </div>
+    </div>
+    <nav class="step-tabs" id="mobileGeneralTabs" aria-label="一般高中職步驟">
+      <button type="button" class="step-tab active" data-step="0">教學</button>
+      <button type="button" class="step-tab" data-step="1">1.選科系</button>
+      <button type="button" class="step-tab" data-step="2">2.選學校</button>
+      <button type="button" class="step-tab" data-step="3">3.排順序<span class="step-tab-cnt" id="mBadge">0</span></button>
+    </nav>
+    <nav class="step-tabs hidden" id="mobileSpecialTabs" style="grid-template-columns:1fr 1fr;" aria-label="綜合職能科步驟">
+      <button type="button" class="step-tab active" data-special-step="0">升學教學</button>
+      <button type="button" class="step-tab" data-special-step="1">綜合職能科選校排序<span class="step-tab-cnt" id="mSpcBadge">0</span></button>
+    </nav>
+  </div>
+
+  <div class="layout no-print">
+    <!-- 桌機側邊欄（與 info 專區子頁一致） -->
+    <aside class="sidebar">
+      <a class="brand" href="index.html" aria-label="回到升學輔導工作區">
+        <img src="../assets/logo-round.png" alt="">
+        <span><strong>異想教室</strong><small>升學輔導</small></span>
+      </a>
+      <p class="nav-title">一般高中職（3-3-10）</p>
+      <nav class="side-nav" id="sideGeneralNav">
+        <button type="button" class="side-btn active" data-step="0"><span>00 志願選填教學</span></button>
+        <button type="button" class="side-btn" data-step="1"><span>01 先選職群與科系</span><span class="side-pill" id="sGrpPill">0</span></button>
+        <button type="button" class="side-btn" data-step="2"><span>02 再選學校打圈</span><span class="side-pill" id="sPickPill">0</span></button>
+        <button type="button" class="side-btn" data-step="3"><span>03 最後排順序</span><span class="side-pill" id="sRankPill">0</span></button>
+      </nav>
+      <p class="nav-title">集中式特教班</p>
+      <nav class="side-nav">
+        <button type="button" class="side-btn" id="sideSpecialBtn"><span>🧩 綜合職能科排序</span><span class="side-pill" id="sSpcPill">0</span></button>
+      </nav>
+      <p class="sidebar-note">開缺參考 114 學年臺南區列表、時程依 115 學年度簡章整理，實際名額與日程請以正式系統與學校通知為準。</p>
+    </aside>
+
+    <!-- 主要工作區 -->
+    <main id="main">
+      <!-- 桌機頂部單行標題列 -->
+      <header class="desktop-bar">
+        <div>
+          <h1>臺南區適性輔導安置・互動志願選填</h1>
+          <small>先看選填教學 → ① 先選職群與科系 → ② 再選學校打圈 → ③ 最後排順序與列印</small>
+        </div>
+        <div class="bar-actions">
+          <div class="mode-pill" role="tablist">
+            <button type="button" class="active" data-mode="general">🏫 一般高中職</button>
+            <button type="button" data-mode="special">🧩 綜合職能科</button>
+          </div>
+          <button type="button" class="btn btn-xs" id="desktopResetBtn">🔄 重新填寫</button>
+        </div>
+      </header>
+
+      <!-- ==================== 步驟 0：志願選填教學 ==================== -->
+      <section id="view-0">
+        <div class="hero-strip">
+          <div>
+            <h2>115學年度適性輔導安置：選填教學與模擬練習</h2>
+            <p>先掌握「3-3-10 法則」與重要時程，再直接於本頁模擬選填並核對順序。</p>
+          </div>
+          <div class="hero-strip-btns">
+            <button type="button" class="btn btn-orange" id="startGeneralBtn">開始選填（一般高中職）→</button>
+            <button type="button" class="btn btn-purple" id="startSpecialBtn">綜合職能科排序</button>
+          </div>
+        </div>
+
+        <!-- 3-3-10 精簡規則條 -->
+        <div class="rule-strip" aria-label="3-3-10 法則重點">
+          <div class="rule-cell">
+            <strong>前 3 同群</strong>
+            <span>第 1～3 志願須同屬第一職群</span>
+          </div>
+          <div class="rule-cell">
+            <strong>至多 3 群</strong>
+            <span>第 4 志願起可自由交叉選填</span>
+          </div>
+          <div class="rule-cell">
+            <strong>10～30 個</strong>
+            <span>最少 10 校科、最多 30 校科</span>
+          </div>
+        </div>
+
+        <div class="alert-strip">
+          <strong>🚫 核對基本資料警示：</strong>報到與安置通知單會寄到家中，請核對姓名、地址、家長姓名與電話。<strong>資料有誤請立刻聯繫國中老師於電腦系統修正，絕對禁止直接在紙本劃記或塗改！</strong>
+        </div>
+
+        <!-- 115 學年度雙軌時程精簡表（手機一屏全覽） -->
+        <div class="sec-bar">
+          <h3>📅 115 學年度重要時程一覽</h3>
+          <span class="badge b-warn">兩管道流程不同</span>
+        </div>
+        <div class="table-wrap">
+          <table class="dense">
+            <thead>
+              <tr>
+                <th style="width:68px;">階段</th>
+                <th>🏫 一般高中職</th>
+                <th>🧩 集中式特教班（綜合職能科）</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>模擬選填</strong></td>
+                <td>1/2 ～ 1/16 志願試探</td>
+                <td>—</td>
+              </tr>
+              <tr>
+                <td><strong>正式報名</strong></td>
+                <td>2/23 ～ 3/3 網路正式報名</td>
+                <td>依學校通知完成報名</td>
+              </tr>
+              <tr>
+                <td><strong>晤談／評估</strong></td>
+                <td>4/18 前晤談作業（若有需要）</td>
+                <td><strong>4/11（六）</strong>能力評估（臺南特教學校）</td>
+              </tr>
+              <tr>
+                <td><strong>唱名分發</strong></td>
+                <td>書面審查安置</td>
+                <td><strong>5/4 ～ 5/11</strong> 現場唱名撕榜（家長須到場或備委託書）</td>
+              </tr>
+              <tr>
+                <td><strong>放榜公告</strong></td>
+                <td>6/1 公告安置結果</td>
+                <td>6/1 公告安置結果</td>
+              </tr>
+              <tr>
+                <td><strong>錄取報到</strong></td>
+                <td><strong>7/8 ～ 7/9 中午 12 時前</strong></td>
+                <td><strong>6/10 ～ 6/15</strong></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- 其他教學重點（折疊保持精簡） -->
+        <details class="compact-acc">
+          <summary>🧭 多元升學管道 &amp; 放榜後報到三原則</summary>
+          <div class="acc-body">
+            <ul>
+              <li><strong>多元管道不衝突：</strong>參加適性輔導安置同時，仍可報名一般生管道——<strong>免試入學（超額比序總積分加分 25%）</strong>、<strong>特色招生（考試成績加分 25%）</strong>與<strong>實用技能學程</strong>。</li>
+              <li><strong>Rule 1 擇一報到：</strong>同時錄取多個管道時，最終只能選一所最喜歡的學校報到。</li>
+              <li><strong>Rule 2 審慎考慮：</strong>完成報到即視同接受該校錄取資格。</li>
+              <li><strong>Rule 3 先放棄才能選其他：</strong>若報到後想改去他校，須先向原報到學校辦理「放棄錄取資格」。</li>
+            </ul>
+          </div>
+        </details>
+
+        <details class="compact-acc">
+          <summary>📝 3-3-10 實戰範例 &amp; 稀有職群特殊情況 Q&amp;A</summary>
+          <div class="acc-body">
+            <strong>範例（第一群：商業與管理群、第二群：設計群）：</strong>
+            <ol>
+              <li>志願 1～3 皆為「商業與管理群」（臺南高商商經 → 曾文家商資處 → 新營高中電商）✅</li>
+              <li>志願 4 起可交叉選填「設計群」（臺南高商廣設）或其他已選職群 ✅</li>
+              <li>合計填滿至少 10 個、最多 30 個校科志願 ✅</li>
+            </ol>
+            <ul>
+              <li><strong>第一職群不足 3 個學校（如水產群、海事群、藝術群）？</strong>可用<strong>第二職群</strong>補足前 3 志願（本頁會自動判斷）。</li>
+              <li><strong>3 個職群全部加起來不到 10 個校科？</strong>系統會自動開放加選第 4 或第 5 個職群，直到滿 10 個為止。</li>
+              <li><strong>與興趣／性向測驗結果差異過大？</strong>可能需參加「晤談」作業，建議先參考測驗結果，並於生涯規劃意見表說明動機。</li>
+            </ul>
+          </div>
+        </details>
+
+        <details class="compact-acc">
+          <summary>✅ 行前準備檢查清單（可點擊勾選）</summary>
+          <div class="acc-body" id="preChecklist">
+            <label style="display:block;margin-bottom:4px;cursor:pointer;"><input type="checkbox" data-cid="c1"> 與國中老師確認系統中地址與電話無誤</label>
+            <label style="display:block;margin-bottom:4px;cursor:pointer;"><input type="checkbox" data-cid="c2"> 與孩子討論並參考興趣測驗、性向測驗結果</label>
+            <label style="display:block;margin-bottom:4px;cursor:pointer;"><input type="checkbox" data-cid="c3"> 了解 3-3-10 法則（前3同群、至多3群、至少10志願）</label>
+            <label style="display:block;cursor:pointer;"><input type="checkbox" data-cid="c4"> 在行事曆記下報名、評估／晤談、放榜與報到日期</label>
+          </div>
+        </details>
+
+        <div class="action-strip" style="justify-content:space-between;margin-top:10px;">
+          <a class="btn btn-xs" href="placement-application-guide.html">📖 看報名表填寫指南</a>
+          <button type="button" class="btn btn-primary" id="tutBottomStartBtn">開始步驟 1：先選職群與科系 →</button>
+        </div>
+      </section>
+
+      <!-- ==================== 步驟 1：先選職群與科系（密集表格） ==================== -->
+      <section id="view-1" class="hidden">
+        <!-- 已選職群精簡條 -->
+        <div class="picked-groups-bar" id="pickedGroupsBar"></div>
+        <div id="step1Notice" class="info-strip hidden"></div>
+
+        <!-- 職群表格 -->
+        <div class="sec-bar">
+          <h3>① 勾選職群（點整列加入／取消，最多 <span id="maxGrpNum">3</span> 群）</h3>
+          <span class="badge b-pub" id="totalAvailBadge">可選 0 校科</span>
+        </div>
+        <div class="filter-bar">
+          <input type="search" id="groupSearchInput" placeholder="🔍 篩選職群或科系關鍵字（如：烘焙、資訊、普通科）">
+        </div>
+        <div class="table-wrap">
+          <table class="dense">
+            <thead>
+              <tr>
+                <th class="tc" style="width:42px;">順</th>
+                <th>職群名稱（與主要科系方向）</th>
+                <th class="tr" style="width:40px;">科</th>
+                <th class="tr" style="width:48px;">校科</th>
+                <th class="tr" style="width:48px;">名額</th>
+              </tr>
+            </thead>
+            <tbody id="groupTableBody"></tbody>
+          </table>
+        </div>
+
+        <!-- 科系圈選表格 -->
+        <div class="sec-bar" id="deptSecBar">
+          <h3>② 圈選想讀的科系（<span id="deptPickedStat">0</span>）</h3>
+          <div style="display:flex;gap:4px;">
+            <button type="button" class="btn btn-xs" id="deptSelectAllBtn">全選</button>
+            <button type="button" class="btn btn-xs" id="deptClearAllBtn">全取消</button>
+          </div>
+        </div>
+        <div class="table-wrap" id="deptTableWrap">
+          <table class="dense">
+            <thead>
+              <tr>
+                <th class="tc" style="width:38px;">圈</th>
+                <th>科別名稱</th>
+                <th class="tr" style="width:42px;">校數</th>
+                <th class="tr" style="width:46px;">名額</th>
+              </tr>
+            </thead>
+            <tbody id="deptTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ==================== 步驟 2：再選學校打圈（高密度開缺表） ==================== -->
+      <section id="view-2" class="hidden">
+        <div class="filter-bar">
+          <input type="search" id="schoolSearchInput" placeholder="🔍 搜學校、科別或行政區">
+          <select id="districtFilter" aria-label="行政區篩選">
+            <option value="all">全部行政區</option>
+          </select>
+          <select id="schoolTypeFilter" aria-label="公私立篩選">
+            <option value="all">公私立</option>
+            <option value="公立">公立</option>
+            <option value="私立">私立</option>
+          </select>
+          <select id="programFilter" aria-label="學程篩選">
+            <option value="all">全學程</option>
+            <option value="regular">正規科</option>
+            <option value="practical">實用技能</option>
+          </select>
+          <select id="viewGroupBy" aria-label="分組方式">
+            <option value="group">依職群</option>
+            <option value="district">依行政區</option>
+            <option value="school">依學校</option>
+          </select>
+        </div>
+
+        <div class="chip-scroller" id="step2GroupChips"></div>
+
+        <div class="table-wrap">
+          <table class="dense">
+            <thead>
+              <tr>
+                <th class="tc" style="width:36px;">圈</th>
+                <th>學校名稱</th>
+                <th>科別名稱</th>
+                <th class="tr" style="width:40px;">名額</th>
+              </tr>
+            </thead>
+            <tbody id="schoolTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ==================== 步驟 3：最後排順序（仿正式系統高密度表格） ==================== -->
+      <section id="view-3" class="hidden">
+        <!-- 仿正式系統摘要 + 3-3-10 健檢條 -->
+        <div class="official-status-box" id="officialStatusBox"></div>
+
+        <!-- 列表排序條件（比照正式系統） -->
+        <div class="os-sort-bar">
+          <div class="os-sort-radios" id="sortConditionBar">
+            <span>排序視角：</span>
+            <label><input type="radio" name="rankViewSort" value="order" checked> 志願順序（可調序）</label>
+            <label><input type="radio" name="rankViewSort" value="group"> 群別</label>
+            <label><input type="radio" name="rankViewSort" value="school"> 學校</label>
+            <label><input type="radio" name="rankViewSort" value="district"> 行政區</label>
+          </div>
+          <div>總計 <strong style="color:var(--red-700);" id="rankTotalSpan">0</strong> 筆</div>
+        </div>
+
+        <!-- 排序主表 -->
+        <div class="table-wrap">
+          <table class="dense">
+            <thead>
+              <tr>
+                <th class="tc" style="width:34px;">序</th>
+                <th>學校（行政區）</th>
+                <th>群別 / 科系名稱</th>
+                <th class="tc hide-xs" style="width:44px;">名額</th>
+                <th class="tr" style="width:128px;">志願順序 / 調序</th>
+              </tr>
+            </thead>
+            <tbody id="rankTableBody"></tbody>
+          </table>
+        </div>
+
+        <!-- 學生資料（列印用，精簡 1 列） -->
+        <div class="sec-bar">
+          <h3>🖨️ 列印與匯出（姓名與班級選填，僅存本機）</h3>
+        </div>
+        <div class="student-inline">
+          <input type="text" id="studentNameInput" placeholder="學生姓名（選填）">
+          <input type="text" id="studentSchoolInput" placeholder="就讀國中與班級（選填）">
+          <input type="text" id="studentNoteInput" placeholder="備註／興趣測驗結果（選填）">
+        </div>
+        <div class="action-strip">
+          <button type="button" class="btn btn-primary" id="printGeneralBtn">🖨️ 列印簽章確認單</button>
+          <button type="button" class="btn" id="copyTextBtn">📋 複製文字清單</button>
+          <button type="button" class="btn btn-xs" id="exportJsonBtn">💾 匯出備份</button>
+          <label class="btn btn-xs" style="margin:0;">📂 匯入<input type="file" id="importJsonInput" accept=".json" hidden></label>
+        </div>
+      </section>
+
+      <!-- ==================== 綜合職能科專屬畫面（密集表格） ==================== -->
+      <section id="view-special" class="hidden">
+        <div class="purple-strip">
+          <strong>🧩 高中職集中式特教班（綜合職能科・服務群）：</strong>4/11 臺南特教學校「能力評估」→ 5/4～5/11「現場唱名撕榜分發」（家長須到場或提前填委託書）→ 6/1 放榜 → 6/10～6/15 報到。
+        </div>
+
+        <div class="sec-bar">
+          <h3>① 臺南區綜合職能科 6 校開缺（點整列打圈加入排序）</h3>
+          <button type="button" class="btn btn-xs btn-purple" id="spcSelectAllBtn">全選 6 校</button>
+        </div>
+        <div class="table-wrap">
+          <table class="dense">
+            <thead>
+              <tr>
+                <th class="tc" style="width:36px;">圈</th>
+                <th style="width:54px;">區域</th>
+                <th>學校名稱</th>
+                <th>開設技能組別</th>
+                <th class="tr" style="width:42px;">名額</th>
+              </tr>
+            </thead>
+            <tbody id="spcPickBody"></tbody>
+          </table>
+        </div>
+
+        <div class="sec-bar">
+          <h3>② 理想志願順序（現場撕榜備案，已排 <span id="spcCountSpan">0</span> / 6）</h3>
+          <button type="button" class="btn btn-xs btn-purple" id="printSpecialBtn">🖨️ 列印簽章表</button>
+        </div>
+        <div class="student-inline" style="grid-template-columns:1fr 1fr;">
+          <input type="text" id="spcStudentName" placeholder="學生姓名（列印用，選填）">
+          <input type="text" id="spcStudentSchool" placeholder="就讀國中與班級（選填）">
+        </div>
+        <div class="table-wrap">
+          <table class="dense">
+            <thead>
+              <tr>
+                <th class="tc" style="width:34px;">序</th>
+                <th>學校與技能組別</th>
+                <th class="tr" style="width:40px;">名額</th>
+                <th class="tr" style="width:94px;">調序</th>
+              </tr>
+            </thead>
+            <tbody id="spcRankBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- 底部固定精簡操作列（步驟 1、2、3 顯示） -->
+  <div class="bottom-dock no-print hidden" id="bottomDock">
+    <div class="bottom-dock-inner">
+      <div class="dock-stat" id="dockStatText"></div>
+      <div style="display:flex;gap:6px;" id="dockBtns"></div>
+    </div>
+  </div>
+
+  <!-- Toast 通知 -->
+  <div class="toast-box no-print" id="toastBox" aria-live="polite"></div>
+
+  <!-- 列印專用區 -->
+  <section id="printSheet" class="print-only"></section>
+
+  <script>
+  (() => {
+    "use strict";
+
+    // ==================== 學校行政區對照表（臺南市） ====================
+    const SCHOOL_DISTRICT = {
+      "國立北門農工": "佳里區",
+      "國立玉井工商": "玉井區",
+      "國立白河商工": "白河區",
+      "私立光華高中": "東區",
+      "國立曾文家商": "麻豆區",
+      "國立新化高工": "新化區",
+      "國立新營高中": "新營區",
+      "國立臺南海事": "安平區",
+      "國立臺南高商": "南區",
+      "私立長榮高中": "東區",
+      "國立後壁高中": "後壁區",
+      "私立陽明工商": "官田區",
+      "國立曾文農工": "麻豆區",
+      "國立新營高工": "新營區",
+      "私立育德工家": "新營區",
+      "私立長榮女中": "東區",
+      "國立家齊高中": "中西區",
+      "市立土城高中": "安南區",
+      "市立大灣高中": "永康區",
+      "私立中信國際高中": "新營區",
+      "國立北門高中": "佳里區",
+      "市立永仁高中": "永康區",
+      "市立沙崙國際高級中學": "歸仁區",
+      "私立明達高中": "鹽水區",
+      "私立南光高中": "新營區",
+      "國立南科國際實驗高中": "新市區",
+      "市立南寧高中": "南區",
+      "崑山國際學校崑山高中": "北區",
+      "私立港明高中": "西港區",
+      "國立善化高中": "善化區",
+      "私立慈濟高中": "安平區",
+      "國立新化高中": "新化區",
+      "國立新豐高中": "歸仁區",
+      "私立聖功女中": "北區",
+      "國立臺南一中": "東區",
+      "國立臺南二中": "北區",
+      "臺南大學附中": "永康區",
+      "國立臺南女中": "中西區",
+      "私立德光中學": "東區",
+      "私立黎明高中": "麻豆區",
+      "私立瀛海高中": "安南區",
+      "國立臺南大學附屬啟聰學校": "新化區",
+      "私立六信高中": "南區",
+      "私立亞洲餐旅": "南區",
+      "私立南英商工": "中西區",
+      "私立慈幼工商": "東區",
+      "國立成功大學附屬臺南高工": "永康區"
+    };
+
+    const GROUP_SHORT_DESC = {
+      "商業與管理群": "商經、資處、電商、國貿、會計",
+      "設計群": "廣設、多媒體、美工、室設、木工",
+      "商業群": "實用技能：多媒體技術、銷售事務",
+      "家政群": "幼保、流行服飾、美容、時尚造型",
+      "學術群": "普通科、綜合高中（含啟聰特教）",
+      "餐旅群": "餐飲管理、餐飲技術、觀光事業",
+      "食品群": "烘焙食品、食品加工、水產食品",
+      "電機與電子群": "電機、電子、資訊、水電、視聽修護",
+      "機械群": "機械、製圖、電繪、模具、板金、鑄造",
+      "化工群": "化工科（化學分析與實驗操作）",
+      "動力機械群": "汽車、汽車修護、機車修護、飛機修護",
+      "土木與建築群": "土木、建築、營造技術",
+      "藝術群": "電影電視、多媒體動畫（稀有）",
+      "海事群": "輪機科（稀有）",
+      "水產群": "水產養殖、養殖技術（稀有）",
+      "農業群": "寵物經營、造園、園藝、畜產保健",
+      "外語群": "應用英語、應用日語"
+    };
+
+    const GROUP_ORDER = Object.keys(GROUP_SHORT_DESC);
+
+    // 114學年臺南區一般高中職 180 筆完整開缺
+    const RAW_GENERAL = [
+      // 商業與管理群 (18)
+      ["商業與管理群", "電子商務科", "國立北門農工", 2],
+      ["商業與管理群", "資料處理科", "國立玉井工商", 2],
+      ["商業與管理群", "商業經營科", "國立白河商工", 2],
+      ["商業與管理群", "資料處理科", "國立白河商工", 2],
+      ["商業與管理群", "商業經營科", "私立光華高中", 2],
+      ["商業與管理群", "商業經營科", "國立曾文家商", 4],
+      ["商業與管理群", "資料處理科", "國立曾文家商", 2],
+      ["商業與管理群", "電子商務科", "國立曾文家商", 2],
+      ["商業與管理群", "資料處理科", "國立新化高工", 2],
+      ["商業與管理群", "商業經營科", "國立新營高中", 4],
+      ["商業與管理群", "資料處理科", "國立新營高中", 2],
+      ["商業與管理群", "電子商務科", "國立新營高中", 2],
+      ["商業與管理群", "商業經營科", "國立臺南海事", 2],
+      ["商業與管理群", "電子商務科", "國立臺南海事", 2],
+      ["商業與管理群", "商業經營科", "國立臺南高商", 6],
+      ["商業與管理群", "國際貿易科", "國立臺南高商", 6],
+      ["商業與管理群", "會計事務科", "國立臺南高商", 2],
+      ["商業與管理群", "資料處理科", "國立臺南高商", 4],
+      // 設計群 (13)
+      ["設計群", "廣告技術科 (實用技能學程)", "國立玉井工商", 2],
+      ["設計群", "廣告設計科", "國立玉井工商", 2],
+      ["設計群", "多媒體設計科", "私立光華高中", 2],
+      ["設計群", "廣告設計科", "私立長榮高中", 4],
+      ["設計群", "多媒體設計科", "私立長榮高中", 2],
+      ["設計群", "美工科", "國立後壁高中", 4],
+      ["設計群", "廣告設計科", "國立後壁高中", 2],
+      ["設計群", "多媒體設計科", "國立後壁高中", 2],
+      ["設計群", "室內空間設計科", "國立後壁高中", 2],
+      ["設計群", "廣告技術科 (實用技能學程)", "國立曾文家商", 2],
+      ["設計群", "廣告設計科", "國立曾文家商", 2],
+      ["設計群", "家具木工科", "私立陽明工商", 2],
+      ["設計群", "廣告設計科", "國立臺南高商", 2],
+      // 商業群 (4)
+      ["商業群", "多媒體技術科 (實用技能學程)", "國立白河商工", 2],
+      ["商業群", "銷售事務科 (實用技能學程)", "國立曾文家商", 2],
+      ["商業群", "多媒體技術科 (實用技能學程)", "國立曾文農工", 2],
+      ["商業群", "多媒體技術科 (實用技能學程)", "國立新營高工", 2],
+      // 家政群 (7)
+      ["家政群", "幼兒保育科", "私立光華高中", 2],
+      ["家政群", "流行服飾科", "私立光華高中", 2],
+      ["家政群", "時尚造型科", "私立育德工家", 2],
+      ["家政群", "美容科", "私立長榮女中", 4],
+      ["家政群", "時尚造型科", "私立長榮女中", 4],
+      ["家政群", "流行服飾科", "國立家齊高中", 2],
+      ["家政群", "幼兒保育科", "國立曾文家商", 2],
+      // 學術群 (34，含啟聰學校 1 筆)
+      ["學術群", "普通科", "市立土城高中", 2],
+      ["學術群", "普通科", "市立大灣高中", 6],
+      ["學術群", "普通科", "私立中信國際高中", 5],
+      ["學術群", "普通科", "國立北門高中", 9],
+      ["學術群", "普通科", "市立永仁高中", 4],
+      ["學術群", "普通科", "國立玉井工商", 1],
+      ["學術群", "普通科", "私立光華高中", 2],
+      ["學術群", "綜合高中", "私立光華高中", 5],
+      ["學術群", "普通科", "市立沙崙國際高級中學", 3],
+      ["學術群", "普通科", "私立明達高中", 2],
+      ["學術群", "普通科", "私立長榮高中", 7],
+      ["學術群", "普通科", "私立南光高中", 7],
+      ["學術群", "普通科", "國立南科國際實驗高中", 4],
+      ["學術群", "普通科", "市立南寧高中", 3],
+      ["學術群", "普通科", "國立後壁高中", 2],
+      ["學術群", "普通科", "國立家齊高中", 10],
+      ["學術群", "普通科", "崑山國際學校崑山高中", 1],
+      ["學術群", "普通科", "國立曾文農工", 1],
+      ["學術群", "普通科", "私立港明高中", 12],
+      ["學術群", "普通科", "國立善化高中", 9],
+      ["學術群", "普通科", "私立慈濟高中", 6],
+      ["學術群", "普通科", "國立新化高中", 12],
+      ["學術群", "普通科", "國立新營高中", 5],
+      ["學術群", "綜合高中", "國立新豐高中", 15],
+      ["學術群", "普通科", "私立聖功女中", 6],
+      ["學術群", "普通科", "國立臺南一中", 17],
+      ["學術群", "普通科", "國立臺南二中", 18],
+      ["學術群", "普通科", "臺南大學附中", 4],
+      ["學術群", "綜合高中", "臺南大學附中", 17],
+      ["學術群", "普通科", "國立臺南女中", 16],
+      ["學術群", "普通科", "私立德光中學", 8],
+      ["學術群", "普通科", "私立黎明高中", 7],
+      ["學術群", "普通科", "私立瀛海高中", 8],
+      ["學術群", "綜合高中 (專業群科)", "國立臺南大學附屬啟聰學校", 12, "學術群 (特教學校)"],
+      // 餐旅群 (16)
+      ["餐旅群", "餐飲技術科 (實用技能學程)", "私立六信高中", 2],
+      ["餐旅群", "餐飲技術科 (實用技能學程)", "國立玉井工商", 2],
+      ["餐旅群", "餐飲管理科", "國立玉井工商", 2],
+      ["餐旅群", "餐飲管理科", "私立光華高中", 2],
+      ["餐旅群", "餐飲管理科", "私立育德工家", 2],
+      ["餐旅群", "餐飲技術科 (實用技能學程)", "私立亞洲餐旅", 2],
+      ["餐旅群", "餐飲管理科", "私立亞洲餐旅", 4],
+      ["餐旅群", "餐飲管理科", "私立長榮女中", 4],
+      ["餐旅群", "觀光事業科", "私立長榮高中", 4],
+      ["餐旅群", "餐飲技術科 (實用技能學程)", "私立南英商工", 2],
+      ["餐旅群", "餐飲管理科", "私立南英商工", 4],
+      ["餐旅群", "餐飲管理科", "國立家齊高中", 2],
+      ["餐旅群", "餐飲管理科", "國立曾文家商", 2],
+      ["餐旅群", "餐飲技術科 (實用技能學程)", "國立新營高工", 2],
+      ["餐旅群", "餐飲管理科", "國立新營高工", 2],
+      ["餐旅群", "觀光事業科", "國立臺南高商", 2],
+      // 食品群 (9)
+      ["食品群", "烘焙食品科 (實用技能學程)", "私立六信高中", 2],
+      ["食品群", "食品加工科", "國立北門農工", 4],
+      ["食品群", "食品加工科", "國立玉井工商", 2],
+      ["食品群", "食品加工科", "國立曾文農工", 4],
+      ["食品群", "烘焙食品科 (實用技能學程)", "國立曾文農工", 2],
+      ["食品群", "烘焙科", "私立慈幼工商", 2],
+      ["食品群", "烘焙食品科 (實用技能學程)", "私立慈幼工商", 2],
+      ["食品群", "水產食品科", "國立臺南海事", 2],
+      ["食品群", "烘焙食品科 (實用技能學程)", "國立臺南海事", 2],
+      // 電機與電子群 (27)
+      ["電機與電子群", "電子科", "國立北門農工", 4],
+      ["電機與電子群", "電機科", "國立北門農工", 4],
+      ["電機與電子群", "電子科", "國立玉井工商", 2],
+      ["電機與電子群", "電機科", "國立玉井工商", 2],
+      ["電機與電子群", "視聽電子修護科 (實用技能學程)", "國立玉井工商", 2],
+      ["電機與電子群", "資訊科", "國立白河商工", 2],
+      ["電機與電子群", "電機科", "國立白河商工", 2],
+      ["電機與電子群", "水電技術科 (實用技能學程)", "國立白河商工", 2],
+      ["電機與電子群", "資訊科", "國立成功大學附屬臺南高工", 4],
+      ["電機與電子群", "電子科", "國立成功大學附屬臺南高工", 4],
+      ["電機與電子群", "電機科", "國立成功大學附屬臺南高工", 4],
+      ["電機與電子群", "電機科", "私立長榮高中", 4],
+      ["電機與電子群", "電機空調科", "私立南英商工", 2],
+      ["電機與電子群", "資訊科", "國立後壁高中", 2],
+      ["電機與電子群", "電機科", "國立後壁高中", 2],
+      ["電機與電子群", "電子科", "國立曾文農工", 2],
+      ["電機與電子群", "電機科", "國立曾文農工", 4],
+      ["電機與電子群", "水電技術科 (實用技能學程)", "私立陽明工商", 2],
+      ["電機與電子群", "電機與電子群(資訊科、電機科)", "私立慈幼工商", 4],
+      ["電機與電子群", "資訊科", "國立新化高工", 2],
+      ["電機與電子群", "電子科", "國立新化高工", 2],
+      ["電機與電子群", "電機科", "國立新化高工", 2],
+      ["電機與電子群", "水電技術科 (實用技能學程)", "國立新化高工", 2],
+      ["電機與電子群", "資訊科", "國立新營高工", 4],
+      ["電機與電子群", "電機科", "國立新營高工", 4],
+      ["電機與電子群", "電機修護科 (實用技能學程)", "國立新營高工", 2],
+      ["電機與電子群", "電子科", "國立臺南海事", 2],
+      // 機械群 (18)
+      ["機械群", "機械科", "國立北門農工", 4],
+      ["機械群", "電腦繪圖科 (實用技能學程)", "國立北門農工", 2],
+      ["機械群", "電腦機械製圖科", "國立北門農工", 2],
+      ["機械群", "機械科", "國立白河商工", 2],
+      ["機械群", "板金科", "國立成功大學附屬臺南高工", 4],
+      ["機械群", "製圖科", "國立成功大學附屬臺南高工", 4],
+      ["機械群", "機械科", "國立成功大學附屬臺南高工", 6],
+      ["機械群", "鑄造科", "國立成功大學附屬臺南高工", 2],
+      ["機械群", "電腦繪圖科 (實用技能學程)", "國立成功大學附屬臺南高工", 2],
+      ["機械群", "機械科", "國立曾文農工", 4],
+      ["機械群", "電腦機械製圖科", "國立曾文農工", 2],
+      ["機械群", "製圖科", "國立新化高工", 2],
+      ["機械群", "機械科", "國立新化高工", 2],
+      ["機械群", "電腦繪圖科 (實用技能學程)", "國立新化高工", 2],
+      ["機械群", "製圖科", "國立新營高工", 4],
+      ["機械群", "模具科", "國立新營高工", 4],
+      ["機械群", "機械科", "國立新營高工", 4],
+      ["機械群", "機電科", "國立臺南海事", 2],
+      // 化工群 (3)
+      ["化工群", "化工科", "國立成功大學附屬臺南高工", 4],
+      ["化工群", "化工科", "國立曾文農工", 2],
+      ["化工群", "化工科", "國立新化高工", 2],
+      // 動力機械群 (11)
+      ["動力機械群", "汽車科", "國立白河商工", 2],
+      ["動力機械群", "汽車修護科 (實用技能學程)", "國立白河商工", 2],
+      ["動力機械群", "汽車科", "國立成功大學附屬臺南高工", 2],
+      ["動力機械群", "飛機修護科", "國立成功大學附屬臺南高工", 2],
+      ["動力機械群", "汽車科", "私立育德工家", 2],
+      ["動力機械群", "汽車科", "私立南英商工", 2],
+      ["動力機械群", "機車修護科 (實用技能學程)", "私立南英商工", 2],
+      ["動力機械群", "汽車科", "國立曾文農工", 2],
+      ["動力機械群", "汽車修護科 (實用技能學程)", "國立曾文農工", 2],
+      ["動力機械群", "汽車科", "私立慈幼工商", 2],
+      ["動力機械群", "汽車修護科 (實用技能學程)", "私立慈幼工商", 2],
+      // 土木與建築群 (7)
+      ["土木與建築群", "土木科", "國立北門農工", 4],
+      ["土木與建築群", "土木科", "國立白河商工", 2],
+      ["土木與建築群", "土木科", "國立成功大學附屬臺南高工", 2],
+      ["土木與建築群", "建築科", "國立成功大學附屬臺南高工", 2],
+      ["土木與建築群", "建築科", "國立後壁高中", 2],
+      ["土木與建築群", "建築科", "國立新化高工", 2],
+      ["土木與建築群", "營造技術科 (實用技能學程)", "國立新化高工", 2],
+      // 藝術群 (2)
+      ["藝術群", "電影電視科", "私立南英商工", 2],
+      ["藝術群", "多媒體動畫科", "私立南英商工", 2],
+      // 海事群 (1)
+      ["海事群", "輪機科", "國立臺南海事", 2],
+      // 水產群 (2)
+      ["水產群", "水產養殖科", "國立臺南海事", 2],
+      ["水產群", "水產養殖技術科 (實用技能學程)", "國立臺南海事", 2],
+      // 農業群 (5)
+      ["農業群", "寵物經營科 (實用技能學程)", "私立六信高中", 2],
+      ["農業群", "造園科", "國立北門農工", 2],
+      ["農業群", "畜產保健科", "國立北門農工", 2],
+      ["農業群", "園藝科", "國立曾文農工", 2],
+      ["農業群", "畜產保健科", "國立曾文農工", 2],
+      // 外語群 (3)
+      ["外語群", "應用日語科", "私立南英商工", 2],
+      ["外語群", "應用英語科", "國立新營高中", 2],
+      ["外語群", "應用英語科", "國立臺南高商", 2]
+    ];
+
+    const GENERAL_DATA = RAW_GENERAL.map((r, i) => {
+      const [group, dept, school, quota, displayGroup] = r;
+      return {
+        id: `g${i + 1}`,
+        group,
+        displayGroup: displayGroup || group,
+        dept,
+        school,
+        district: SCHOOL_DISTRICT[school] || "臺南市",
+        quota,
+        isPractical: dept.includes("實用技能學程"),
+        isSpecialSchool: Boolean(displayGroup && displayGroup.includes("特教學校")),
+        schoolType: (school.includes("私立") || school.includes("崑山")) ? "私立" : "公立"
+      };
+    });
+
+    const SPECIAL_DATA = [
+      { id: "s1", district: "佳里區", school: "臺南市佳里區國立北門農工", shortSchool: "國立北門農工", skills: "車輛整理、餐飲製作", dept: "綜合職能科 (車輛整理技能、餐飲製作技能)", quota: 14 },
+      { id: "s2", district: "白河區", school: "臺南市白河區國立白河商工", shortSchool: "國立白河商工", skills: "車輛整理、餐飲製作", dept: "綜合職能科 (車輛整理技能、餐飲製作技能)", quota: 14 },
+      { id: "s3", district: "永康區", school: "臺南市永康區國立成功大學附屬臺南高工", shortSchool: "國立成功大學附屬臺南高工", skills: "車輛整理、餐飲製作", dept: "綜合職能科 (車輛整理技能、餐飲製作技能)", quota: 28 },
+      { id: "s4", district: "麻豆區", school: "臺南市麻豆區國立曾文農工", shortSchool: "國立曾文農工", skills: "門市、生活照護", dept: "綜合職能科 (門市技能、生活照護技能)", quota: 14 },
+      { id: "s5", district: "新化區", school: "臺南市新化區國立新化高工", shortSchool: "國立新化高工", skills: "車輛整理、餐飲製作", dept: "綜合職能科 (車輛整理技能、餐飲製作技能)", quota: 14 },
+      { id: "s6", district: "南區", school: "臺南市南區國立臺南高商", shortSchool: "國立臺南高商", skills: "車輛整理、餐飲製作", dept: "綜合職能科 (車輛整理技能、餐飲製作技能)", quota: 14 }
+    ];
+
+    const generalById = new Map(GENERAL_DATA.map(v => [v.id, v]));
+    const specialById = new Map(SPECIAL_DATA.map(v => [v.id, v]));
+
+    // 統計職群與行政區
+    const groupStats = {};
+    GROUP_ORDER.forEach(g => {
+      const rows = GENERAL_DATA.filter(v => v.group === g);
+      const dMap = new Map();
+      rows.forEach(v => {
+        if (!dMap.has(v.dept)) dMap.set(v.dept, { dept: v.dept, count: 0, quota: 0, isPractical: v.isPractical });
+        const d = dMap.get(v.dept);
+        d.count += 1;
+        d.quota += v.quota;
+      });
+      groupStats[g] = {
+        totalVacancies: rows.length,
+        totalQuota: rows.reduce((s, r) => s + r.quota, 0),
+        depts: Array.from(dMap.values())
+      };
+    });
+
+    // ==================== 狀態管理 ====================
+    const STORAGE_KEY = "spedu_tainan_selector_v2";
+    const defaultState = () => ({
+      mode: "general",
+      step: 0,
+      specialStep: 0,
+      checklist: { c1: false, c2: false, c3: false, c4: false },
+      selectedGroups: [],
+      selectedDepts: [],
+      rankedIds: [],
+      hasManuallyReordered: false,
+      s2Group: "all",
+      s2Search: "",
+      s2District: "all",
+      s2Type: "all",
+      s2Prog: "all",
+      s2View: "group",
+      s3Sort: "order",
+      specialRankedIds: [],
+      studentName: "",
+      studentSchool: "",
+      studentNote: ""
+    });
+
+    let state = loadState();
+    let groupSearch = "";
+    let dragIdx = null;
+    let dragKind = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        const p = JSON.parse(raw);
+        return { ...defaultState(), ...p, checklist: { ...defaultState().checklist, ...(p.checklist || {}) } };
+      } catch { return defaultState(); }
+    }
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+    }
+
+    const esc = s => String(s ?? "")
+      .replaceAll("&", "&amp;").replaceAll("<", "&lt;")
+      .replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&#039;");
+
+    // 將 (實用技能學程) 標記為紅字（對齊正式系統）
+    function formatDeptHtml(dept) {
+      const safe = esc(dept);
+      return safe.replace(/(\(實用技能學程\))/g, '<span class="b-prac">$1</span>');
+    }
+
+    function toast(msg, kind = "") {
+      const box = document.getElementById("toastBox");
+      const el = document.createElement("div");
+      el.className = `toast ${kind}`;
+      el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(() => { el.style.opacity = "0"; el.style.transition = "opacity .2s"; setTimeout(() => el.remove(), 220); }, 2300);
+    }
+
+    function getMaxGroups() {
+      const t3 = state.selectedGroups.slice(0, 3).reduce((s, g) => s + (groupStats[g]?.totalVacancies || 0), 0);
+      if (state.selectedGroups.length >= 3 && t3 < 10) {
+        const t4 = state.selectedGroups.slice(0, 4).reduce((s, g) => s + (groupStats[g]?.totalVacancies || 0), 0);
+        return (state.selectedGroups.length >= 4 && t4 < 10) ? 5 : 4;
+      }
+      return 3;
+    }
+
+    function grpBadgeClass(idx) {
+      return idx === 0 ? "b-g1" : idx === 1 ? "b-g2" : idx === 2 ? "b-g3" : "b-gx";
+    }
+
+    function getStep1Matched() {
+      const ds = new Set(state.selectedDepts);
+      return GENERAL_DATA.filter(v => state.selectedGroups.includes(v.group) && ds.has(`${v.group}::${v.dept}`));
+    }
+
+    // ==================== 3-3-10 規則驗證 ====================
+    function validateGeneral() {
+      const ranked = state.rankedIds.map(id => generalById.get(id)).filter(Boolean);
+      const total = ranked.length;
+      const countOk = total >= 10 && total <= 30;
+      const usedGroups = Array.from(new Set(ranked.map(v => v.group)));
+      const maxGrp = Math.max(3, getMaxGroups());
+      const groupOk = usedGroups.length >= 1 && usedGroups.length <= maxGrp;
+
+      const g1 = state.selectedGroups[0] || (ranked[0]?.group ?? null);
+      const g2 = state.selectedGroups[1] || null;
+      const g1TotalOpen = g1 ? (groupStats[g1]?.totalVacancies || 0) : 0;
+      const isRare = Boolean(g1 && g1TotalOpen < 3);
+
+      let top3Ok = false;
+      let top3Msg = "";
+      const top3Errs = new Set();
+
+      if (!g1 || total === 0) {
+        top3Msg = "尚未選填志願";
+      } else if (total < 3) {
+        top3Msg = `目前僅 ${total} 個志願，至少需 10 個`;
+        ranked.forEach((v, i) => { if (!isRare && v.group !== g1) top3Errs.add(i); });
+      } else if (!isRare) {
+        let ok = true;
+        for (let i = 0; i < 3; i++) {
+          if (ranked[i].group !== g1) { ok = false; top3Errs.add(i); }
+        }
+        top3Ok = ok;
+        top3Msg = ok ? `前 3 志願皆為「${g1}」` : `前 3 志願須皆屬第一群「${g1}」`;
+      } else {
+        const top3 = ranked.slice(0, 3);
+        const g1InTop3 = top3.filter(v => v.group === g1).length;
+        const g1Picked = ranked.filter(v => v.group === g1).length;
+        const needG1 = Math.min(g1TotalOpen, Math.max(1, g1Picked));
+        let ok = true;
+        top3.forEach((v, i) => {
+          if (v.group !== g1 && v.group !== g2) { ok = false; top3Errs.add(i); }
+        });
+        if (g1InTop3 < needG1) {
+          ok = false;
+          top3.forEach((v, i) => { if (v.group !== g1) top3Errs.add(i); });
+        }
+        top3Ok = ok && g1InTop3 >= 1;
+        top3Msg = top3Ok
+          ? `稀有群「${g1}」已由第二群「${g2 || "—"}」補足前 3 志願`
+          : `「${g1}」全區僅 ${g1TotalOpen} 校科，請排最前並以第二群「${g2 || "未選"}」補足前 3`;
+      }
+
+      return { ranked, total, countOk, usedGroups, maxGrp, groupOk, g1, g2, g1TotalOpen, isRare, top3Ok, top3Msg, top3Errs, allPass: countOk && groupOk && top3Ok };
+    }
+
+    // ==================== 導覽控制 ====================
+    function setMode(mode, targetStep) {
+      state.mode = mode;
+      if (typeof targetStep === "number") {
+        if (mode === "general") state.step = targetStep;
+        else state.specialStep = targetStep;
+      }
+      saveState();
+      renderAll();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function goGeneralStep(s) {
+      if (s === 2) {
+        if (state.selectedGroups.length === 0) { toast("請先在步驟 1 勾選至少 1 個職群！", "warn"); s = 1; }
+        else if (state.selectedDepts.length === 0) { toast("請至少勾選 1 個科系！", "warn"); s = 1; }
+      }
+      state.mode = "general";
+      state.step = s;
+      saveState();
+      renderAll();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    // ==================== 渲染主流程 ====================
+    function renderAll() {
+      renderNavs();
+      const showTut = (state.mode === "general" && state.step === 0) || (state.mode === "special" && state.specialStep === 0);
+      document.getElementById("view-0").classList.toggle("hidden", !showTut);
+      document.getElementById("view-1").classList.toggle("hidden", !(state.mode === "general" && state.step === 1));
+      document.getElementById("view-2").classList.toggle("hidden", !(state.mode === "general" && state.step === 2));
+      document.getElementById("view-3").classList.toggle("hidden", !(state.mode === "general" && state.step === 3));
+      document.getElementById("view-special").classList.toggle("hidden", !(state.mode === "special" && state.specialStep === 1));
+
+      if (showTut) renderChecklist();
+      if (state.mode === "general" && state.step === 1) renderStep1();
+      if (state.mode === "general" && state.step === 2) renderStep2();
+      if (state.mode === "general" && state.step === 3) renderStep3();
+      if (state.mode === "special" && state.specialStep === 1) renderSpecial();
+      renderBottomDock();
+    }
+
+    function renderNavs() {
+      document.querySelectorAll(".mode-pill button").forEach(b => b.classList.toggle("active", b.dataset.mode === state.mode));
+      document.getElementById("mobileGeneralTabs").classList.toggle("hidden", state.mode !== "general");
+      document.getElementById("mobileSpecialTabs").classList.toggle("hidden", state.mode !== "special");
+
+      document.querySelectorAll("#mobileGeneralTabs .step-tab").forEach(b => {
+        const s = Number(b.dataset.step);
+        b.classList.toggle("active", state.step === s);
+        b.classList.toggle("done", state.step > s);
+      });
+      document.querySelectorAll("#mobileSpecialTabs .step-tab").forEach(b => {
+        const s = Number(b.dataset.specialStep);
+        b.classList.toggle("active", state.specialStep === s);
+      });
+      document.querySelectorAll("#sideGeneralNav .side-btn").forEach(b => {
+        const s = Number(b.dataset.step);
+        b.classList.toggle("active", state.mode === "general" && state.step === s);
+      });
+      document.getElementById("sideSpecialBtn").classList.toggle("special-active", state.mode === "special" && state.specialStep === 1);
+
+      document.getElementById("mBadge").textContent = state.rankedIds.length;
+      document.getElementById("mSpcBadge").textContent = state.specialRankedIds.length;
+      document.getElementById("sGrpPill").textContent = state.selectedGroups.length;
+      document.getElementById("sPickPill").textContent = state.rankedIds.length;
+      document.getElementById("sRankPill").textContent = state.rankedIds.length;
+      document.getElementById("sSpcPill").textContent = state.specialRankedIds.length;
+    }
+
+    function renderChecklist() {
+      document.querySelectorAll("#preChecklist input[type='checkbox']").forEach(cb => {
+        cb.checked = Boolean(state.checklist[cb.dataset.cid]);
+      });
+    }
+
+    // ==================== 步驟 1：密集職群與科系表 ====================
+    function renderStep1() {
+      const maxG = getMaxGroups();
+      const totalAvail = state.selectedGroups.reduce((s, g) => s + (groupStats[g]?.totalVacancies || 0), 0);
+      document.getElementById("maxGrpNum").textContent = maxG;
+      document.getElementById("totalAvailBadge").textContent = `已選群共 ${totalAvail} 校科`;
+
+      // 已選職群精簡橫條
+      const bar = document.getElementById("pickedGroupsBar");
+      if (state.selectedGroups.length === 0) {
+        bar.innerHTML = `<span style="color:var(--muted);">尚未選擇職群：請點擊下方表格列（第 1 個選擇的將設為「第一職群」前 3 志願群）</span>`;
+      } else {
+        bar.innerHTML = `<strong style="color:var(--blue-950);">已選：</strong>` + state.selectedGroups.map((g, i) => `
+          <span class="pg-chip ${i === 0 ? "first" : ""}">
+            ${i + 1}. ${esc(g)}${i === 0 ? "★" : ""}
+            ${i > 0 ? `<button type="button" data-make-first="${esc(g)}" title="設為第一職群">設第1</button>` : ""}
+            <button type="button" data-remove-grp="${esc(g)}" title="移除">✕</button>
+          </span>
+        `).join("");
+      }
+
+      // 特殊規則提示條
+      const notice = document.getElementById("step1Notice");
+      const notes = [];
+      if (state.selectedGroups.length > 0) {
+        const g1 = state.selectedGroups[0];
+        if (groupStats[g1].totalVacancies < 3) {
+          notes.push(`第一職群「${g1}」全區僅 ${groupStats[g1].totalVacancies} 校科（不足 3 個），前 3 志願可用第二職群補足。`);
+        }
+        if (state.selectedGroups.length >= 3 && totalAvail < 10) {
+          notes.push(`已選職群合計僅 ${totalAvail} 校科（不足 10 個），系統已自動開放加選至第 ${maxG} 職群！`);
+        } else if (totalAvail < 10) {
+          notes.push(`目前共 ${totalAvail} 校科可選，至少需填滿 10 個志願，建議再多勾選 1～2 個職群。`);
+        }
+      }
+      notice.innerHTML = notes.join("<br>");
+      notice.classList.toggle("hidden", notes.length === 0);
+
+      // 渲染職群密集表
+      const q = groupSearch.trim().toLowerCase();
+      const rows = GROUP_ORDER.filter(g => {
+        if (!q) return true;
+        return g.toLowerCase().includes(q)
+          || GROUP_SHORT_DESC[g].toLowerCase().includes(q)
+          || groupStats[g].depts.some(d => d.dept.toLowerCase().includes(q));
+      });
+
+      const tbody = document.getElementById("groupTableBody");
+      if (!rows.length) {
+        tbody.innerHTML = `<tr><td colspan="5" class="tc" style="padding:14px;color:var(--muted);">找不到符合「${esc(groupSearch)}」的職群或科系</td></tr>`;
+      } else {
+        tbody.innerHTML = rows.map(g => {
+          const st = groupStats[g];
+          const selIdx = state.selectedGroups.indexOf(g);
+          const picked = selIdx !== -1;
+          const locked = !picked && state.selectedGroups.length >= maxG;
+          return `
+            <tr class="${locked ? "row-disabled" : "clickable"} ${picked ? "row-picked" : ""}" data-toggle-grp="${esc(g)}">
+              <td class="tc">
+                ${picked ? `<span class="badge ${grpBadgeClass(selIdx)}">${selIdx + 1}</span>` : `<span class="pick-dot">+</span>`}
+              </td>
+              <td>
+                <strong>${esc(g)}</strong>${st.totalVacancies < 3 ? ` <span class="badge b-warn">稀有</span>` : ""}
+                <span class="sub-line">${esc(GROUP_SHORT_DESC[g])}</span>
+              </td>
+              <td class="tr nowrap">${st.depts.length}</td>
+              <td class="tr nowrap"><strong>${st.totalVacancies}</strong></td>
+              <td class="tr nowrap">${st.totalQuota}</td>
+            </tr>
+          `;
+        }).join("");
+      }
+
+      // 渲染科系密集表
+      const deptBody = document.getElementById("deptTableBody");
+      const matchedTotal = getStep1Matched().length;
+      document.getElementById("deptPickedStat").textContent = `已勾 ${state.selectedDepts.length} 科・對應 ${matchedTotal} 校科`;
+
+      if (state.selectedGroups.length === 0) {
+        deptBody.innerHTML = `<tr><td colspan="4" class="tc" style="padding:14px;color:var(--muted);">👆 請先在上方表格勾選職群，這裡會立即展開所有科系</td></tr>`;
+      } else {
+        let html = "";
+        state.selectedGroups.forEach((g, gIdx) => {
+          html += `<tr class="group-divider"><td colspan="4"><span class="badge ${grpBadgeClass(gIdx)}">第${gIdx + 1}群</span> ${esc(g)}（${groupStats[g].depts.length} 科）</td></tr>`;
+          groupStats[g].depts.forEach(d => {
+            const key = `${g}::${d.dept}`;
+            const picked = state.selectedDepts.includes(key);
+            html += `
+              <tr class="clickable ${picked ? "row-picked" : ""}" data-toggle-dept="${esc(key)}">
+                <td class="tc"><span class="pick-dot">${picked ? "✓" : ""}</span></td>
+                <td>${formatDeptHtml(d.dept)}</td>
+                <td class="tr nowrap">${d.count}</td>
+                <td class="tr nowrap">${d.quota}</td>
+              </tr>
+            `;
+          });
+        });
+        deptBody.innerHTML = html;
+      }
+    }
+
+    // ==================== 步驟 2：高密度選校打圈表 ====================
+    function renderStep2() {
+      const baseList = getStep1Matched();
+
+      // 動態填充行政區選單
+      const distSel = document.getElementById("districtFilter");
+      const dists = Array.from(new Set(baseList.map(v => v.district))).sort((a, b) => a.localeCompare(b, "zh-Hant"));
+      if (state.s2District !== "all" && !dists.includes(state.s2District)) state.s2District = "all";
+      distSel.innerHTML = `<option value="all">全部行政區(${dists.length})</option>` + dists.map(d => `<option value="${esc(d)}">${esc(d)}</option>`).join("");
+      distSel.value = state.s2District;
+
+      document.getElementById("schoolSearchInput").value = state.s2Search;
+      document.getElementById("schoolTypeFilter").value = state.s2Type;
+      document.getElementById("programFilter").value = state.s2Prog;
+      document.getElementById("viewGroupBy").value = state.s2View;
+
+      // 職群快速切換膠囊
+      const chipsEl = document.getElementById("step2GroupChips");
+      chipsEl.innerHTML =
+        `<button type="button" class="f-chip ${state.s2Group === "all" ? "active" : ""}" data-s2-grp="all">全部(${baseList.length})</button>` +
+        state.selectedGroups.map((g, i) => {
+          const c = baseList.filter(v => v.group === g).length;
+          return `<button type="button" class="f-chip ${state.s2Group === g ? "active" : ""}" data-s2-grp="${esc(g)}">${i + 1}.${esc(g)}(${c})</button>`;
+        }).join("");
+
+      const q = state.s2Search.trim().toLowerCase();
+      const filtered = baseList.filter(v => {
+        if (state.s2Group !== "all" && v.group !== state.s2Group) return false;
+        if (state.s2District !== "all" && v.district !== state.s2District) return false;
+        if (state.s2Type !== "all" && v.schoolType !== state.s2Type) return false;
+        if (state.s2Prog === "practical" && !v.isPractical) return false;
+        if (state.s2Prog === "regular" && v.isPractical) return false;
+        if (q && !v.school.toLowerCase().includes(q) && !v.dept.toLowerCase().includes(q) && !v.district.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      const tbody = document.getElementById("schoolTableBody");
+      const pickedSet = new Set(state.rankedIds);
+
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="4" class="tc" style="padding:16px;color:var(--muted);">沒有符合篩選條件的校科，請調整上方搜尋條件。</td></tr>`;
+        return;
+      }
+
+      // 依檢視方式分組
+      const buckets = new Map();
+      if (state.s2View === "group") {
+        state.selectedGroups.forEach(g => {
+          const arr = filtered.filter(v => v.group === g);
+          if (arr.length) buckets.set(g, arr);
+        });
+      } else if (state.s2View === "district") {
+        filtered.slice().sort((a, b) => a.district.localeCompare(b.district, "zh-Hant") || a.school.localeCompare(b.school, "zh-Hant")).forEach(v => {
+          if (!buckets.has(v.district)) buckets.set(v.district, []);
+          buckets.get(v.district).push(v);
+        });
+      } else {
+        filtered.slice().sort((a, b) => a.school.localeCompare(b.school, "zh-Hant")).forEach(v => {
+          if (!buckets.has(v.school)) buckets.set(v.school, []);
+          buckets.get(v.school).push(v);
+        });
+      }
+
+      let html = "";
+      buckets.forEach((items, key) => {
+        const pickedIn = items.filter(v => pickedSet.has(v.id)).length;
+        let headLabel = esc(key);
+        if (state.s2View === "group") {
+          const gi = state.selectedGroups.indexOf(key);
+          headLabel = `<span class="badge ${grpBadgeClass(gi)}">第${gi + 1}群</span> ${esc(key)}${gi === 0 ? "（前3志願群）" : ""}`;
+        }
+        html += `<tr class="group-divider"><td colspan="4">${headLabel}　<span style="font-weight:700;color:var(--muted);">已圈 ${pickedIn} / ${items.length}</span></td></tr>`;
+
+        items.forEach(v => {
+          const picked = pickedSet.has(v.id);
+          const gi = state.selectedGroups.indexOf(v.group);
+          html += `
+            <tr class="clickable ${picked ? "row-picked" : ""}" data-toggle-vac="${v.id}">
+              <td class="tc"><span class="pick-dot">${picked ? "⭕" : ""}</span></td>
+              <td>
+                <strong>${esc(v.school)}</strong>
+                <span class="sub-line">
+                  <span class="badge ${v.schoolType === "公立" ? "b-pub" : "b-pri"}">${v.schoolType[0]}</span>
+                  ${esc(v.district)}
+                  ${v.isSpecialSchool ? `<span class="badge b-spc">特教</span>` : ""}
+                </span>
+              </td>
+              <td>
+                ${formatDeptHtml(v.dept)}
+                ${state.s2View !== "group" ? `<span class="sub-line"><span class="badge ${grpBadgeClass(gi)}">第${gi + 1}群</span> ${esc(v.group)}</span>` : ""}
+              </td>
+              <td class="tr nowrap"><strong>${v.quota}</strong></td>
+            </tr>
+          `;
+        });
+      });
+
+      tbody.innerHTML = html;
+    }
+
+    // ==================== 步驟 3：仿正式系統密集排序表 ====================
+    function renderStep3() {
+      const vRes = validateGeneral();
+      document.getElementById("studentNameInput").value = state.studentName;
+      document.getElementById("studentSchoolInput").value = state.studentSchool;
+      document.getElementById("studentNoteInput").value = state.studentNote;
+      document.getElementById("rankTotalSpan").textContent = vRes.total;
+
+      document.querySelectorAll("input[name='rankViewSort']").forEach(r => { r.checked = r.value === state.s3Sort; });
+
+      // 仿正式系統雙行摘要 + 規則狀態膠囊
+      const groupSummaries = state.selectedGroups.map((g, i) => {
+        const pickedCnt = vRes.ranked.filter(v => v.group === g).length;
+        const openCnt = groupStats[g]?.totalVacancies || 0;
+        return `<span>第 <b>${i + 1}</b> 志願群（${esc(g)}）<span class="cnt">(${pickedCnt}/${openCnt})</span></span>`;
+      }).join("");
+
+      const box = document.getElementById("officialStatusBox");
+      box.innerHTML = `
+        <div class="os-line1">
+          ${groupSummaries || `<span style="color:var(--muted);">尚未選擇職群</span>`}
+        </div>
+        <div class="os-checks">
+          <span class="badge ${vRes.top3Ok ? "b-ok" : "b-err"}">${vRes.top3Ok ? "✅" : "⚠️"} ${esc(vRes.top3Msg)}</span>
+          <span class="badge ${vRes.groupOk ? "b-ok" : "b-err"}">${vRes.groupOk ? "✅" : "⚠️"} 職群 ${vRes.usedGroups.length}/${vRes.maxGrp}</span>
+          <span class="badge ${vRes.countOk ? "b-ok" : "b-err"}">${vRes.countOk ? "✅" : "⚠️"} 志願 ${vRes.total}/10～30</span>
+          ${!vRes.top3Ok && vRes.total >= 1 ? `<button type="button" class="btn btn-xs btn-orange" id="autoFixTop3Btn">✨ 一鍵整理前 3 志願</button>` : ""}
+        </div>
+      `;
+
+      const tbody = document.getElementById("rankTableBody");
+      if (!vRes.ranked.length) {
+        tbody.innerHTML = `<tr><td colspan="5" class="tc" style="padding:18px;color:var(--muted);">目前尚未圈選任何校科，請先回到「2.選學校」打圈！</td></tr>`;
+        return;
+      }
+
+      // 依使用者選擇的視角排列（僅在「志願順序」模式啟用拖曳與上下調序，其他視角供快速核對仍可直接改志願序數字）
+      const indexed = vRes.ranked.map((item, idx) => ({ item, rankIdx: idx }));
+      if (state.s3Sort === "group") {
+        indexed.sort((a, b) => state.selectedGroups.indexOf(a.item.group) - state.selectedGroups.indexOf(b.item.group) || a.rankIdx - b.rankIdx);
+      } else if (state.s3Sort === "school") {
+        indexed.sort((a, b) => a.item.school.localeCompare(b.item.school, "zh-Hant") || a.rankIdx - b.rankIdx);
+      } else if (state.s3Sort === "district") {
+        indexed.sort((a, b) => a.item.district.localeCompare(b.item.district, "zh-Hant") || a.rankIdx - b.rankIdx);
+      }
+
+      const isOrderMode = state.s3Sort === "order";
+      let html = "";
+      indexed.forEach(({ item: v, rankIdx }, viewIdx) => {
+        if (isOrderMode && viewIdx === 3) {
+          html += `<tr class="zone-sep"><td colspan="5">▲ 前 3 志願（同屬第一職群）　｜　▼ 第 4 志願起自由交叉排序</td></tr>`;
+        }
+        const isTop3 = rankIdx < 3;
+        const hasErr = vRes.top3Errs.has(rankIdx);
+        const gi = state.selectedGroups.indexOf(v.group);
+        const rowCls = isTop3 ? (hasErr ? "row-top3-err" : "row-top3-ok") : "";
+
+        html += `
+          <tr class="${rowCls}" ${isOrderMode ? `draggable="true" data-drag-kind="general" data-drag-idx="${rankIdx}"` : ""}>
+            <td class="tc nowrap">
+              ${isOrderMode ? `<span class="drag-grip" title="拖曳調序">⋮⋮</span>` : ""}
+              <span class="rank-dot">${rankIdx + 1}</span>
+            </td>
+            <td>
+              <strong>${esc(v.school)}</strong>
+              <span class="sub-line">臺南市${esc(v.district)}・<span class="badge ${v.schoolType === "公立" ? "b-pub" : "b-pri"}">${v.schoolType[0]}</span></span>
+            </td>
+            <td>
+              <span class="badge ${grpBadgeClass(gi)}">${esc(v.group)}</span>
+              <span class="sub-line" style="color:var(--ink);font-weight:700;">${formatDeptHtml(v.dept)} <span style="color:var(--muted);font-weight:500;">(${v.quota}名)</span></span>
+            </td>
+            <td class="tc hide-xs nowrap">${v.quota}</td>
+            <td class="tr nowrap">
+              <div class="order-cell">
+                <input type="number" class="ord-input" min="1" max="${vRes.total}" value="${rankIdx + 1}" data-jump-kind="general" data-from="${rankIdx}" aria-label="志願順序">
+                ${isOrderMode ? `
+                  <button type="button" class="ord-btn" data-mv="general" data-dir="up" data-i="${rankIdx}" ${rankIdx === 0 ? "disabled" : ""} title="上移">↑</button>
+                  <button type="button" class="ord-btn" data-mv="general" data-dir="down" data-i="${rankIdx}" ${rankIdx === vRes.total - 1 ? "disabled" : ""} title="下移">↓</button>
+                ` : ""}
+                <button type="button" class="ord-btn del" data-del="general" data-i="${rankIdx}" title="移除">✕</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      });
+
+      tbody.innerHTML = html;
+      if (isOrderMode) bindDnD(tbody);
+    }
+
+    // ==================== 綜合職能科渲染 ====================
+    function renderSpecial() {
+      document.getElementById("spcStudentName").value = state.studentName;
+      document.getElementById("spcStudentSchool").value = state.studentSchool;
+      document.getElementById("spcCountSpan").textContent = state.specialRankedIds.length;
+
+      const pickedSet = new Set(state.specialRankedIds);
+      document.getElementById("spcPickBody").innerHTML = SPECIAL_DATA.map(v => {
+        const picked = pickedSet.has(v.id);
+        return `
+          <tr class="clickable ${picked ? "row-picked" : ""}" data-toggle-spc="${v.id}">
+            <td class="tc"><span class="pick-dot">${picked ? "⭕" : ""}</span></td>
+            <td class="nowrap">${esc(v.district)}</td>
+            <td><strong>${esc(v.shortSchool)}</strong></td>
+            <td>${esc(v.skills)}</td>
+            <td class="tr nowrap"><strong>${v.quota}</strong></td>
+          </tr>
+        `;
+      }).join("");
+
+      const rankBody = document.getElementById("spcRankBody");
+      const list = state.specialRankedIds.map(id => specialById.get(id)).filter(Boolean);
+      if (!list.length) {
+        rankBody.innerHTML = `<tr><td colspan="4" class="tc" style="padding:14px;color:var(--muted);">請點擊上方表格圈選學校，或按「全選 6 校」一次排列備案</td></tr>`;
+        return;
+      }
+      rankBody.innerHTML = list.map((v, i) => `
+        <tr class="row-top3-ok" draggable="true" data-drag-kind="special" data-drag-idx="${i}">
+          <td class="tc nowrap"><span class="drag-grip">⋮⋮</span><span class="rank-dot" style="background:var(--purple-700);">${i + 1}</span></td>
+          <td><strong>${esc(v.shortSchool)}</strong><span class="sub-line">${esc(v.district)}・${esc(v.skills)}</span></td>
+          <td class="tr nowrap">${v.quota}</td>
+          <td class="tr nowrap">
+            <div class="order-cell">
+              <button type="button" class="ord-btn" data-mv="special" data-dir="up" data-i="${i}" ${i === 0 ? "disabled" : ""}>↑</button>
+              <button type="button" class="ord-btn" data-mv="special" data-dir="down" data-i="${i}" ${i === list.length - 1 ? "disabled" : ""}>↓</button>
+              <button type="button" class="ord-btn del" data-del="special" data-i="${i}">✕</button>
+            </div>
+          </td>
+        </tr>
+      `).join("");
+      bindDnD(rankBody);
+    }
+
+    // ==================== 底部固定精簡操作列 ====================
+    function renderBottomDock() {
+      const dock = document.getElementById("bottomDock");
+      const stat = document.getElementById("dockStatText");
+      const btns = document.getElementById("dockBtns");
+
+      if (state.mode === "general" && state.step === 1) {
+        dock.classList.remove("hidden");
+        const mCnt = getStep1Matched().length;
+        stat.innerHTML = `已選 ${state.selectedGroups.length} 職群・${state.selectedDepts.length} 科系<small>對應 ${mCnt} 個學校開缺</small>`;
+        const ok = state.selectedGroups.length > 0 && state.selectedDepts.length > 0;
+        btns.innerHTML = `<button type="button" class="btn btn-primary" data-go-step="2" ${ok ? "" : "disabled"}>下一步：選學校 →</button>`;
+      } else if (state.mode === "general" && state.step === 2) {
+        dock.classList.remove("hidden");
+        const g1 = state.selectedGroups[0];
+        const g1Picked = g1 ? state.rankedIds.filter(id => generalById.get(id)?.group === g1).length : 0;
+        const g1Need = g1 ? Math.min(3, groupStats[g1].totalVacancies) : 3;
+        const cnt = state.rankedIds.length;
+        stat.innerHTML = `已圈 <span style="color:${cnt >= 10 && cnt <= 30 ? "var(--green-700)" : "var(--orange-600)"};">${cnt}</span> / 10～30 校科<small>第1群：${g1Picked}/${g1Need}${g1Picked >= g1Need ? " ✅" : "（建議至少選滿）"}</small>`;
+        btns.innerHTML = `
+          <button type="button" class="btn btn-xs" data-go-step="1">← 改科系</button>
+          <button type="button" class="btn btn-primary" data-go-step="3">下一步：排順序 →</button>
+        `;
+      } else if (state.mode === "general" && state.step === 3) {
+        dock.classList.remove("hidden");
+        const r = validateGeneral();
+        stat.innerHTML = r.allPass
+          ? `<span style="color:var(--green-700);">✅ 完全符合 3-3-10 法則</span><small>共 ${r.total} 個志願，可列印簽章</small>`
+          : `<span style="color:var(--red-700);">⚠️ 尚有規則待調整</span><small>目前已排 ${r.total} 個志願</small>`;
+        btns.innerHTML = `
+          <button type="button" class="btn btn-xs" data-go-step="2">＋ 補選學校</button>
+          <button type="button" class="btn btn-primary" id="dockPrintBtn">🖨️ 列印</button>
+        `;
+      } else {
+        dock.classList.add("hidden");
+      }
+    }
+
+    // ==================== 資料異動操作 ====================
+    function toggleGroup(g) {
+      const idx = state.selectedGroups.indexOf(g);
+      if (idx !== -1) {
+        state.selectedGroups.splice(idx, 1);
+        state.selectedDepts = state.selectedDepts.filter(k => !k.startsWith(`${g}::`));
+        const before = state.rankedIds.length;
+        state.rankedIds = state.rankedIds.filter(id => generalById.get(id)?.group !== g);
+        if (state.s2Group === g) state.s2Group = "all";
+        if (before > state.rankedIds.length) toast(`已移除「${g}」及該群 ${before - state.rankedIds.length} 筆已圈校科`, "warn");
+      } else {
+        const maxG = getMaxGroups();
+        if (state.selectedGroups.length >= maxG) {
+          toast(`目前上限 ${maxG} 個職群，請先取消其中一個`, "warn");
+          return;
+        }
+        state.selectedGroups.push(g);
+        groupStats[g].depts.forEach(d => {
+          const k = `${g}::${d.dept}`;
+          if (!state.selectedDepts.includes(k)) state.selectedDepts.push(k);
+        });
+        toast(`已加入第 ${state.selectedGroups.length} 職群：${g}`, "ok");
+      }
+      saveState();
+      renderAll();
+    }
+
+    function makeFirstGroup(g) {
+      const i = state.selectedGroups.indexOf(g);
+      if (i <= 0) return;
+      state.selectedGroups.splice(i, 1);
+      state.selectedGroups.unshift(g);
+      toast(`已設「${g}」為第一職群（前 3 志願群）`, "ok");
+      saveState();
+      renderAll();
+    }
+
+    function toggleDept(key) {
+      const i = state.selectedDepts.indexOf(key);
+      if (i !== -1) {
+        state.selectedDepts.splice(i, 1);
+        state.rankedIds = state.rankedIds.filter(id => {
+          const v = generalById.get(id);
+          return v && `${v.group}::${v.dept}` !== key;
+        });
+      } else {
+        state.selectedDepts.push(key);
+      }
+      saveState();
+      renderStep1();
+      renderNavs();
+      renderBottomDock();
+    }
+
+    function toggleVacancy(id) {
+      const i = state.rankedIds.indexOf(id);
+      if (i !== -1) {
+        state.rankedIds.splice(i, 1);
+      } else {
+        if (state.rankedIds.length >= 30) { toast("最多選填 30 個校科志願", "warn"); return; }
+        const v = generalById.get(id);
+        const g1 = state.selectedGroups[0];
+        if (!state.hasManuallyReordered && v && v.group === g1) {
+          let pos = 0;
+          while (pos < state.rankedIds.length && generalById.get(state.rankedIds[pos])?.group === g1) pos++;
+          state.rankedIds.splice(pos, 0, id);
+        } else {
+          state.rankedIds.push(id);
+        }
+      }
+      saveState();
+      renderStep2();
+      renderNavs();
+      renderBottomDock();
+    }
+
+    function toggleSpecial(id) {
+      const i = state.specialRankedIds.indexOf(id);
+      if (i !== -1) state.specialRankedIds.splice(i, 1);
+      else state.specialRankedIds.push(id);
+      saveState();
+      renderSpecial();
+      renderNavs();
+    }
+
+    function moveOrder(kind, from, to) {
+      const arr = kind === "general" ? state.rankedIds : state.specialRankedIds;
+      const clamped = Math.max(0, Math.min(arr.length - 1, to));
+      if (from < 0 || from >= arr.length || from === clamped) return;
+      const [m] = arr.splice(from, 1);
+      arr.splice(clamped, 0, m);
+      if (kind === "general") state.hasManuallyReordered = true;
+      saveState();
+      if (kind === "general") { renderStep3(); renderBottomDock(); }
+      else renderSpecial();
+    }
+
+    function deleteOrder(kind, idx) {
+      const arr = kind === "general" ? state.rankedIds : state.specialRankedIds;
+      arr.splice(idx, 1);
+      saveState();
+      renderNavs();
+      if (kind === "general") { renderStep3(); renderBottomDock(); }
+      else renderSpecial();
+    }
+
+    function autoFixTop3() {
+      const g1 = state.selectedGroups[0];
+      const g2 = state.selectedGroups[1];
+      if (!g1 || !state.rankedIds.length) return;
+      const isRare = (groupStats[g1]?.totalVacancies || 0) < 3;
+      const g1Ids = state.rankedIds.filter(id => generalById.get(id)?.group === g1);
+      const g2Ids = g2 ? state.rankedIds.filter(id => generalById.get(id)?.group === g2) : [];
+      let top3 = [];
+      if (!isRare) {
+        top3 = g1Ids.slice(0, 3);
+      } else {
+        top3 = [...g1Ids, ...g2Ids.slice(0, Math.max(0, 3 - g1Ids.length))];
+      }
+      const topSet = new Set(top3);
+      state.rankedIds = [...top3, ...state.rankedIds.filter(id => !topSet.has(id))];
+      state.hasManuallyReordered = true;
+      state.s3Sort = "order";
+      saveState();
+      renderStep3();
+      renderBottomDock();
+      toast("已將第一職群校科整理至前 3 志願！", "ok");
+    }
+
+    function bindDnD(tbody) {
+      tbody.querySelectorAll("tr[draggable='true']").forEach(tr => {
+        tr.addEventListener("dragstart", e => {
+          dragIdx = Number(tr.dataset.dragIdx);
+          dragKind = tr.dataset.dragKind;
+          tr.classList.add("dragging");
+          e.dataTransfer.effectAllowed = "move";
+        });
+        tr.addEventListener("dragend", () => {
+          tr.classList.remove("dragging");
+          tbody.querySelectorAll("tr").forEach(r => r.classList.remove("drag-over"));
+          dragIdx = null; dragKind = null;
+        });
+        tr.addEventListener("dragover", e => {
+          e.preventDefault();
+          if (dragKind === tr.dataset.dragKind) tr.classList.add("drag-over");
+        });
+        tr.addEventListener("dragleave", () => tr.classList.remove("drag-over"));
+        tr.addEventListener("drop", e => {
+          e.preventDefault();
+          tr.classList.remove("drag-over");
+          const targetIdx = Number(tr.dataset.dragIdx);
+          if (dragIdx !== null && dragKind === tr.dataset.dragKind && dragIdx !== targetIdx) {
+            moveOrder(dragKind, dragIdx, targetIdx);
+          }
+        });
+      });
+    }
+
+    // ==================== 列印與匯出 ====================
+    function printGeneral() {
+      const r = validateGeneral();
+      if (!r.total) { toast("尚未選填任何志願！", "warn"); return; }
+      const today = new Date().toLocaleDateString("zh-TW");
+      const extra = state.selectedGroups.slice(3);
+      document.getElementById("printSheet").innerHTML = `
+        <div class="p-head">
+          <h1>臺南區身心障礙學生適性輔導安置・高中職志願確認單</h1>
+          <div>（參考 114 學年開缺列表／115 學年度模擬選填草稿）</div>
+        </div>
+        <div class="p-meta">
+          <div><strong>學生姓名：</strong>${esc(state.studentName || "＿＿＿＿＿＿")}</div>
+          <div><strong>國中與班級：</strong>${esc(state.studentSchool || "＿＿＿＿＿＿＿＿")}</div>
+          <div><strong>日期：</strong>${esc(today)}</div>
+        </div>
+        <div class="p-groups">
+          <strong>第一職群：</strong>${esc(state.selectedGroups[0] || "＿＿＿＿")} ｜
+          <strong>第二職群：</strong>${esc(state.selectedGroups[1] || "＿＿＿＿")} ｜
+          <strong>第三職群：</strong>${esc(state.selectedGroups[2] || "＿＿＿＿")}
+          ${extra.length ? ` ｜ <strong>補足職群：</strong>${esc(extra.join("、"))}` : ""}
+          ${state.studentNote ? `<br><strong>備註：</strong>${esc(state.studentNote)}` : ""}
+        </div>
+        <table class="p-table">
+          <thead>
+            <tr><th class="c" style="width:50px;">志願序</th><th style="width:76px;">行政區</th><th>學校名稱</th><th style="width:120px;">群別名稱</th><th>科別名稱</th><th class="c" style="width:52px;">名額</th></tr>
+          </thead>
+          <tbody>
+            ${r.ranked.map((v, i) => `
+              <tr>
+                <td class="c"><strong>${i + 1}</strong></td>
+                <td>臺南市${esc(v.district)}</td>
+                <td>${esc(v.school)}</td>
+                <td>${esc(v.displayGroup)}</td>
+                <td>${esc(v.dept)}</td>
+                <td class="c">${v.quota}</td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+        <div class="p-sign">
+          <div>學生簽章：＿＿＿＿＿＿＿＿＿＿</div>
+          <div>家長／監護人簽章：＿＿＿＿＿＿＿＿＿＿</div>
+        </div>
+        <div class="p-foot">※ 總計 ${r.total} 筆（${r.allPass ? "符合 3-3-10 法則" : "部分規則待確認"}）。本單為模擬選填參考草稿，正式報名請於 2/23～3/3 於網路系統送出；若正式表件資料有誤請洽國中老師於系統修改，切勿在紙本塗改。</div>
+      `;
+      window.print();
+    }
+
+    function printSpecial() {
+      const list = state.specialRankedIds.map(id => specialById.get(id)).filter(Boolean);
+      if (!list.length) { toast("請先勾選至少 1 所綜合職能科學校！", "warn"); return; }
+      const today = new Date().toLocaleDateString("zh-TW");
+      document.getElementById("printSheet").innerHTML = `
+        <div class="p-head">
+          <h1>臺南區高中職集中式特教班（綜合職能科）志願排序表</h1>
+          <div>（服務群・現場唱名撕榜分發準備用）</div>
+        </div>
+        <div class="p-meta">
+          <div><strong>學生姓名：</strong>${esc(state.studentName || "＿＿＿＿＿＿")}</div>
+          <div><strong>國中與班級：</strong>${esc(state.studentSchool || "＿＿＿＿＿＿＿＿")}</div>
+          <div><strong>日期：</strong>${esc(today)}</div>
+        </div>
+        <table class="p-table">
+          <thead>
+            <tr><th class="c" style="width:54px;">志願序</th><th style="width:66px;">群別</th><th>學校名稱</th><th>科別與技能名稱</th><th class="c" style="width:56px;">名額</th></tr>
+          </thead>
+          <tbody>
+            ${list.map((v, i) => `
+              <tr>
+                <td class="c"><strong>${i + 1}</strong></td>
+                <td>服務群</td>
+                <td>${esc(v.school)}</td>
+                <td>${esc(v.dept)}</td>
+                <td class="c">${v.quota}</td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+        <div class="p-sign">
+          <div>學生簽名：＿＿＿＿＿＿＿＿＿＿</div>
+          <div>家長簽章：＿＿＿＿＿＿＿＿＿＿</div>
+        </div>
+        <div class="p-foot">※ 4/11（六）於臺南特教學校能力評估；5/4～5/11 現場唱名分發（家長須到場或備委託書）；6/1 放榜；6/10～6/15 報到。</div>
+      `;
+      window.print();
+    }
+
+    function copyText() {
+      const r = validateGeneral();
+      if (!r.total) { toast("尚未選填志願！", "warn"); return; }
+      const txt = [
+        "【臺南區適性輔導安置・志願選填草稿】",
+        state.studentName ? `學生：${state.studentName} ${state.studentSchool}` : "",
+        `職群：${state.selectedGroups.map((g, i) => `第${i + 1}群-${g}`).join(" / ")}`,
+        `合計 ${r.total} 志願（${r.allPass ? "符合 3-3-10" : "尚待調整"}）`,
+        "------------------",
+        ...r.ranked.map((v, i) => `${i + 1}. [${v.group}] ${v.school}（${v.district}）－${v.dept}（${v.quota}名）`)
+      ].filter(Boolean).join("\n");
+      if (navigator.clipboard?.writeText) {
+        navigator.clipboard.writeText(txt).then(() => toast("已複製文字清單，可直接貼 LINE 分享！", "ok"));
+      } else {
+        const ta = document.createElement("textarea");
+        ta.value = txt; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove();
+        toast("已複製文字清單！", "ok");
+      }
+    }
+
+    // ==================== 事件綁定 ====================
+    function resetAll() {
+      if (!confirm("確定清除所有職群、學校與志願排序紀錄，重新開始嗎？")) return;
+      state = defaultState();
+      groupSearch = "";
+      saveState();
+      renderAll();
+      toast("已清除紀錄");
+    }
+
+    document.getElementById("mobileResetBtn").addEventListener("click", resetAll);
+    document.getElementById("desktopResetBtn").addEventListener("click", resetAll);
+
+    document.querySelectorAll(".mode-pill button").forEach(b => {
+      b.addEventListener("click", () => {
+        if (b.dataset.mode === "special") setMode("special", 1);
+        else setMode("general", state.step);
+      });
+    });
+
+    document.querySelectorAll("[data-step]").forEach(b => b.addEventListener("click", () => goGeneralStep(Number(b.dataset.step))));
+    document.querySelectorAll("[data-special-step]").forEach(b => b.addEventListener("click", () => setMode("special", Number(b.dataset.specialStep))));
+    document.getElementById("sideSpecialBtn").addEventListener("click", () => setMode("special", 1));
+    document.getElementById("startGeneralBtn").addEventListener("click", () => goGeneralStep(1));
+    document.getElementById("tutBottomStartBtn").addEventListener("click", () => goGeneralStep(1));
+    document.getElementById("startSpecialBtn").addEventListener("click", () => setMode("special", 1));
+
+    // 行前清單
+    document.getElementById("preChecklist").addEventListener("change", e => {
+      if (e.target.matches("input[type='checkbox']")) {
+        state.checklist[e.target.dataset.cid] = e.target.checked;
+        saveState();
+      }
+    });
+
+    // 步驟 1 控制
+    document.getElementById("groupSearchInput").addEventListener("input", e => { groupSearch = e.target.value; renderStep1(); });
+    document.getElementById("deptSelectAllBtn").addEventListener("click", () => {
+      state.selectedDepts = [];
+      state.selectedGroups.forEach(g => groupStats[g].depts.forEach(d => state.selectedDepts.push(`${g}::${d.dept}`)));
+      saveState(); renderStep1(); renderBottomDock();
+    });
+    document.getElementById("deptClearAllBtn").addEventListener("click", () => {
+      state.selectedDepts = []; state.rankedIds = [];
+      saveState(); renderStep1(); renderNavs(); renderBottomDock();
+    });
+
+    // 步驟 2 篩選
+    const bindS2 = (id, key, ev = "change") => document.getElementById(id).addEventListener(ev, e => {
+      state[key] = e.target.value; saveState(); renderStep2();
+    });
+    bindS2("schoolSearchInput", "s2Search", "input");
+    bindS2("districtFilter", "s2District");
+    bindS2("schoolTypeFilter", "s2Type");
+    bindS2("programFilter", "s2Prog");
+    bindS2("viewGroupBy", "s2View");
+
+    // 步驟 3 控制
+    document.getElementById("sortConditionBar").addEventListener("change", e => {
+      if (e.target.name === "rankViewSort") { state.s3Sort = e.target.value; saveState(); renderStep3(); }
+    });
+    document.getElementById("printGeneralBtn").addEventListener("click", printGeneral);
+    document.getElementById("copyTextBtn").addEventListener("click", copyText);
+    document.getElementById("exportJsonBtn").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url; a.download = `臺南區志願選填備份_${state.studentName || "草稿"}.json`; a.click();
+      URL.revokeObjectURL(url);
+      toast("已下載 JSON 備份檔", "ok");
+    });
+    document.getElementById("importJsonInput").addEventListener("change", e => {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      const fr = new FileReader();
+      fr.onload = () => {
+        try {
+          const p = JSON.parse(String(fr.result));
+          if (!Array.isArray(p.selectedGroups) || !Array.isArray(p.rankedIds)) throw 0;
+          state = { ...defaultState(), ...p };
+          saveState(); renderAll(); toast("已匯入先前的志願備份！", "ok");
+        } catch { toast("匯入檔案格式不正確", "warn"); }
+      };
+      fr.readAsText(f);
+      e.target.value = "";
+    });
+
+    const bindStu = (id, key) => document.getElementById(id).addEventListener("input", e => { state[key] = e.target.value; saveState(); });
+    bindStu("studentNameInput", "studentName");
+    bindStu("studentSchoolInput", "studentSchool");
+    bindStu("studentNoteInput", "studentNote");
+    bindStu("spcStudentName", "studentName");
+    bindStu("spcStudentSchool", "studentSchool");
+
+    // 綜合職能科控制
+    document.getElementById("spcSelectAllBtn").addEventListener("click", () => {
+      SPECIAL_DATA.forEach(v => { if (!state.specialRankedIds.includes(v.id)) state.specialRankedIds.push(v.id); });
+      saveState(); renderSpecial(); renderNavs();
+      toast("已將全部 6 校加入排序", "ok");
+    });
+    document.getElementById("printSpecialBtn").addEventListener("click", printSpecial);
+
+    // 動態委派事件
+    document.body.addEventListener("click", e => {
+      if (e.target.closest("#autoFixTop3Btn")) { autoFixTop3(); return; }
+      if (e.target.closest("#dockPrintBtn")) { printGeneral(); return; }
+
+      const goBtn = e.target.closest("[data-go-step]");
+      if (goBtn && !goBtn.disabled) { goGeneralStep(Number(goBtn.dataset.goStep)); return; }
+
+      const mf = e.target.closest("[data-make-first]");
+      if (mf) { makeFirstGroup(mf.dataset.makeFirst); return; }
+
+      const rg = e.target.closest("[data-remove-grp]");
+      if (rg) { toggleGroup(rg.dataset.removeGrp); return; }
+
+      const tg = e.target.closest("[data-toggle-grp]");
+      if (tg) { toggleGroup(tg.dataset.toggleGrp); return; }
+
+      const td = e.target.closest("[data-toggle-dept]");
+      if (td) { toggleDept(td.dataset.toggleDept); return; }
+
+      const s2g = e.target.closest("[data-s2-grp]");
+      if (s2g) { state.s2Group = s2g.dataset.s2Grp; saveState(); renderStep2(); return; }
+
+      const tv = e.target.closest("[data-toggle-vac]");
+      if (tv) { toggleVacancy(tv.dataset.toggleVac); return; }
+
+      const ts = e.target.closest("[data-toggle-spc]");
+      if (ts) { toggleSpecial(ts.dataset.toggleSpc); return; }
+
+      const mv = e.target.closest("[data-mv]");
+      if (mv && !mv.disabled) {
+        const i = Number(mv.dataset.i);
+        moveOrder(mv.dataset.mv, i, mv.dataset.dir === "up" ? i - 1 : i + 1);
+        return;
+      }
+
+      const del = e.target.closest("[data-del]");
+      if (del) { deleteOrder(del.dataset.del, Number(del.dataset.i)); return; }
+    });
+
+    document.body.addEventListener("change", e => {
+      if (e.target.matches(".ord-input")) {
+        const from = Number(e.target.dataset.from);
+        const to = Number(e.target.value) - 1;
+        if (!Number.isNaN(to)) moveOrder(e.target.dataset.jumpKind, from, to);
+      }
+    });
+
+    renderAll();
+  })();
+  </script>
+  <script src="../shared/js/public-footer.js"></script>
+</body>
+</html>
