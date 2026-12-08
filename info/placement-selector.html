@@ -590,12 +590,12 @@
     /* 篩選工具條（單行緊湊） */
     .filter-bar {
       display: flex;
-      gap: 5px;
+      gap: 6px;
       flex-wrap: wrap;
+      align-items: center;
       margin-bottom: 6px;
     }
-    .filter-bar input,
-    .filter-bar select {
+    .filter-bar input {
       height: 36px;
       padding: 0 9px;
       border: 1px solid var(--line);
@@ -603,8 +603,58 @@
       background: #fff;
       color: var(--ink);
       font-size: 14px;
+      flex: 1;
+      min-width: 150px;
     }
-    .filter-bar input { flex: 1; min-width: 140px; }
+    .view-toggle-group {
+      display: inline-grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2px;
+      padding: 2px;
+      background: var(--blue-100);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      flex-shrink: 0;
+    }
+    .view-toggle-group button {
+      border: 0;
+      background: transparent;
+      color: var(--blue-950);
+      padding: 5px 11px;
+      border-radius: 6px;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .view-toggle-group button.active {
+      background: var(--blue-800);
+      color: #fff;
+    }
+    .os-grp-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 7px;
+      border-radius: 6px;
+      background: #f4f8fb;
+      border: 1px solid var(--line-soft);
+    }
+    .os-grp-item.is-first {
+      background: var(--blue-100);
+      border-color: #b7d2e2;
+    }
+    .os-first-btn {
+      padding: 2px 7px;
+      font-size: 12px;
+      border-color: var(--orange-500);
+      color: var(--orange-600);
+      background: #fff;
+    }
+    .os-first-btn:hover {
+      background: var(--orange-100);
+      border-color: var(--orange-600);
+    }
     .chip-scroller {
       display: flex;
       gap: 6px;
@@ -826,6 +876,7 @@
     @media (max-width: 600px) {
       .hero-strip { padding: 11px 12px; }
       .hero-strip h2 { font-size: 16.5px; }
+      .view-toggle-group { width: 100%; }
       .student-inline { grid-template-columns: 1fr 1fr; }
       .student-inline input:last-child { grid-column: 1 / -1; }
       table.dense { font-size: 14.5px; }
@@ -1111,28 +1162,15 @@
         </div>
       </section>
 
-      <!-- ==================== 步驟 2：再選學校打圈（高密度開缺表） ==================== -->
+      <!-- ==================== 步驟 2：再選學校（高密度開缺表） ==================== -->
       <section id="view-2" class="hidden">
         <div class="filter-bar">
           <input type="search" id="schoolSearchInput" placeholder="🔍 搜學校、科別或行政區">
-          <select id="districtFilter" aria-label="行政區篩選">
-            <option value="all">全部行政區</option>
-          </select>
-          <select id="schoolTypeFilter" aria-label="公私立篩選">
-            <option value="all">公私立</option>
-            <option value="公立">公立</option>
-            <option value="私立">私立</option>
-          </select>
-          <select id="programFilter" aria-label="學程篩選">
-            <option value="all">全學程</option>
-            <option value="regular">正規科</option>
-            <option value="practical">實用技能</option>
-          </select>
-          <select id="viewGroupBy" aria-label="分組方式">
-            <option value="group">依職群</option>
-            <option value="district">依行政區</option>
-            <option value="school">依學校</option>
-          </select>
+          <div class="view-toggle-group" id="step2ViewBtns" role="group" aria-label="排列方式">
+            <button type="button" class="active" data-s2-view="group">依職群</button>
+            <button type="button" data-s2-view="school">依學校</button>
+            <button type="button" data-s2-view="district">依行政區</button>
+          </div>
         </div>
 
         <div class="chip-scroller" id="step2GroupChips"></div>
@@ -1905,21 +1943,14 @@
       }
     }
 
-    // ==================== 步驟 2：高密度選校打圈表 ====================
+    // ==================== 步驟 2：高密度選校表 ====================
     function renderStep2() {
       const baseList = getStep1Matched();
 
-      // 動態填充行政區選單
-      const distSel = document.getElementById("districtFilter");
-      const dists = Array.from(new Set(baseList.map(v => v.district))).sort((a, b) => a.localeCompare(b, "zh-Hant"));
-      if (state.s2District !== "all" && !dists.includes(state.s2District)) state.s2District = "all";
-      distSel.innerHTML = `<option value="all">全部行政區(${dists.length})</option>` + dists.map(d => `<option value="${esc(d)}">${esc(d)}</option>`).join("");
-      distSel.value = state.s2District;
-
       document.getElementById("schoolSearchInput").value = state.s2Search;
-      document.getElementById("schoolTypeFilter").value = state.s2Type;
-      document.getElementById("programFilter").value = state.s2Prog;
-      document.getElementById("viewGroupBy").value = state.s2View;
+      document.querySelectorAll("#step2ViewBtns button").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.s2View === state.s2View);
+      });
 
       // 職群快速切換膠囊
       const chipsEl = document.getElementById("step2GroupChips");
@@ -1933,10 +1964,6 @@
       const q = state.s2Search.trim().toLowerCase();
       const filtered = baseList.filter(v => {
         if (state.s2Group !== "all" && v.group !== state.s2Group) return false;
-        if (state.s2District !== "all" && v.district !== state.s2District) return false;
-        if (state.s2Type !== "all" && v.schoolType !== state.s2Type) return false;
-        if (state.s2Prog === "practical" && !v.isPractical) return false;
-        if (state.s2Prog === "regular" && v.isPractical) return false;
         if (q && !v.school.toLowerCase().includes(q) && !v.dept.toLowerCase().includes(q) && !v.district.toLowerCase().includes(q)) return false;
         return true;
       });
@@ -2015,11 +2042,16 @@
 
       document.querySelectorAll("input[name='rankViewSort']").forEach(r => { r.checked = r.value === state.s3Sort; });
 
-      // 仿正式系統雙行摘要 + 規則狀態膠囊
+      // 仿正式系統雙行摘要 + 各職群可「設為第一」 + 規則狀態膠囊
       const groupSummaries = state.selectedGroups.map((g, i) => {
         const pickedCnt = vRes.ranked.filter(v => v.group === g).length;
         const openCnt = groupStats[g]?.totalVacancies || 0;
-        return `<span>第 <b>${i + 1}</b> 志願群（${esc(g)}）<span class="cnt">(${pickedCnt}/${openCnt})</span></span>`;
+        return `
+          <span class="os-grp-item ${i === 0 ? "is-first" : ""}">
+            <span>第 <b>${i + 1}</b> 群：<strong>${esc(g)}</strong> <span class="cnt">(${pickedCnt}/${openCnt})</span></span>
+            ${i === 0 ? `<span class="badge b-g1">前3群</span>` : `<button type="button" class="btn btn-xs os-first-btn" data-make-first="${esc(g)}">設為第一</button>`}
+          </span>
+        `;
       }).join("");
 
       const box = document.getElementById("officialStatusBox");
@@ -2557,15 +2589,17 @@
       saveState(); renderStep1(); renderNavs(); renderBottomDock();
     });
 
-    // 步驟 2 篩選
-    const bindS2 = (id, key, ev = "change") => document.getElementById(id).addEventListener(ev, e => {
-      state[key] = e.target.value; saveState(); renderStep2();
+    // 步驟 2 搜尋與排列按鍵
+    document.getElementById("schoolSearchInput").addEventListener("input", e => {
+      state.s2Search = e.target.value; saveState(); renderStep2();
     });
-    bindS2("schoolSearchInput", "s2Search", "input");
-    bindS2("districtFilter", "s2District");
-    bindS2("schoolTypeFilter", "s2Type");
-    bindS2("programFilter", "s2Prog");
-    bindS2("viewGroupBy", "s2View");
+    document.getElementById("step2ViewBtns").addEventListener("click", e => {
+      const btn = e.target.closest("[data-s2-view]");
+      if (!btn) return;
+      state.s2View = btn.dataset.s2View;
+      saveState();
+      renderStep2();
+    });
 
     // 步驟 3 控制
     document.getElementById("sortConditionBar").addEventListener("change", e => {
