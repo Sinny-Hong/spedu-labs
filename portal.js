@@ -6,7 +6,19 @@ const PORTAL_CONFIG = {
 
 const sidebar = document.getElementById("sidebar");
 const menuToggle = document.getElementById("menuToggle");
-const tabs = document.querySelectorAll(".tab");
+const contentPanel = document.getElementById("contentPanel");
+const tabStage = document.getElementById("tabStage");
+const viewSelect = document.getElementById("viewSelect");
+const viewSyncBadge = document.getElementById("viewSyncBadge");
+const viewSyncText = document.getElementById("viewSyncText");
+const whiteboardToggle = document.getElementById("whiteboardToggle");
+const fullscreenToggle = document.getElementById("fullscreenToggle");
+const whiteboardPanel = document.getElementById("whiteboardPanel");
+const whiteboardStage = document.getElementById("whiteboardStage");
+const whiteboardCanvas = document.getElementById("whiteboardCanvas");
+const wbUndo = document.getElementById("wbUndo");
+const wbClear = document.getElementById("wbClear");
+const wbClose = document.getElementById("wbClose");
 const pages = document.querySelectorAll(".tab-page");
 const sidebarOverlay = document.getElementById("sidebarOverlay");
 const qrModal = document.getElementById("qrModal");
@@ -349,12 +361,380 @@ sidebar.querySelectorAll("a").forEach(link => link.addEventListener("click", () 
   if (window.innerWidth <= 760) setMobileSidebar(false);
 }));
 
-tabs.forEach(tab => tab.addEventListener("click", () => {
-  tabs.forEach(item => item.classList.remove("active"));
-  pages.forEach(page => page.classList.remove("active"));
-  tab.classList.add("active");
-  document.getElementById(tab.dataset.tab).classList.add("active");
-}));
+let activeTab = viewSelect ? viewSelect.value : "contact";
+let whiteboardOpen = false;
+const syncState = { task: "loading", contact: "loading", missing: "loading" };
+const hasSynced = { task: false, contact: false, missing: false };
+
+function updateViewSyncBadge() {
+  if (!viewSyncBadge || !viewSyncText) return;
+  const state = syncState[activeTab] || "loading";
+  viewSyncBadge.classList.remove("loading", "error");
+  if (state === "loading") {
+    viewSyncBadge.classList.add("loading");
+    viewSyncText.textContent = "更新中";
+    viewSyncBadge.title = "資料更新中";
+  } else if (state === "error") {
+    viewSyncBadge.classList.add("error");
+    viewSyncText.textContent = "讀取失敗";
+    viewSyncBadge.title = "資料讀取失敗，保留上次成功資料";
+  } else {
+    viewSyncText.textContent = "已同步";
+    viewSyncBadge.title = "資料已同步";
+  }
+}
+
+function switchTab(tabId) {
+  if (!document.getElementById(tabId)) return;
+  activeTab = tabId;
+  if (viewSelect && viewSelect.value !== tabId) viewSelect.value = tabId;
+  pages.forEach(page => page.classList.toggle("active", page.id === tabId));
+  if (whiteboardOpen) setWhiteboardOpen(false);
+  updateViewSyncBadge();
+}
+
+if (viewSelect) {
+  viewSelect.addEventListener("change", () => switchTab(viewSelect.value));
+}
+
+let usedNativeFullscreen = false;
+let nativeFsEnteredAt = 0;
+
+function isContentFullscreen() {
+  const nativeEl = document.fullscreenElement || document.webkitFullscreenElement;
+  return nativeEl === contentPanel || contentPanel.classList.contains("is-fullscreen");
+}
+
+function syncFullscreenButton() {
+  if (!fullscreenToggle) return;
+  const active = isContentFullscreen();
+  fullscreenToggle.classList.toggle("active", active);
+  fullscreenToggle.setAttribute("aria-pressed", String(active));
+  fullscreenToggle.title = active ? "退出全螢幕" : "中央內容區全螢幕";
+  fullscreenToggle.innerHTML = `<i data-lucide="${active ? "minimize-2" : "maximize-2"}" aria-hidden="true"></i><span>${active ? "退出全螢幕" : "全螢幕"}</span>`;
+  if (window.lucide) lucide.createIcons();
+  if (whiteboardOpen) requestAnimationFrame(resizeWhiteboardCanvas);
+}
+
+function exitContentFullscreenState() {
+  usedNativeFullscreen = false;
+  contentPanel.classList.remove("is-fullscreen");
+  document.body.classList.remove("panel-fullscreen-open");
+  restoreModalHost(qrModal);
+  restoreModalHost(imageModal);
+  syncFullscreenButton();
+}
+
+async function toggleContentFullscreen() {
+  if (!contentPanel) return;
+  const nativeEl = document.fullscreenElement || document.webkitFullscreenElement;
+  if (nativeEl === contentPanel || contentPanel.classList.contains("is-fullscreen")) {
+    exitContentFullscreenState();
+    if (nativeEl === contentPanel) {
+      try {
+        await (document.exitFullscreen?.() || document.webkitExitFullscreen?.());
+      } catch (_) {}
+    }
+    return;
+  }
+  usedNativeFullscreen = false;
+  contentPanel.classList.add("is-fullscreen");
+  document.body.classList.add("panel-fullscreen-open");
+  syncFullscreenButton();
+
+  const requestFs = contentPanel.requestFullscreen || contentPanel.webkitRequestFullscreen;
+  const canUseNativeFs = Boolean(requestFs) && (document.fullscreenEnabled !== false) && (document.webkitFullscreenEnabled !== false);
+  if (canUseNativeFs) {
+    try {
+      const result = requestFs.call(contentPanel);
+      if (result && typeof result.catch === "function") result.catch(() => {});
+    } catch (_) {}
+  }
+}
+
+if (fullscreenToggle) {
+  fullscreenToggle.addEventListener("click", toggleContentFullscreen);
+}
+
+function handleNativeFullscreenChange() {
+  const nativeEl = document.fullscreenElement || document.webkitFullscreenElement;
+  if (nativeEl === contentPanel) {
+    usedNativeFullscreen = true;
+    nativeFsEnteredAt = Date.now();
+    contentPanel.classList.add("is-fullscreen");
+    syncFullscreenButton();
+    return;
+  }
+  if (usedNativeFullscreen) {
+    const elapsed = Date.now() - nativeFsEnteredAt;
+    usedNativeFullscreen = false;
+    if (elapsed >= 400) {
+      exitContentFullscreenState();
+    } else {
+      document.body.classList.add("panel-fullscreen-open");
+      syncFullscreenButton();
+    }
+  }
+}
+
+document.addEventListener("fullscreenchange", handleNativeFullscreenChange);
+document.addEventListener("webkitfullscreenchange", handleNativeFullscreenChange);
+document.addEventListener("keydown", event => {
+  if (event.key !== "Escape") return;
+  const nativeEl = document.fullscreenElement || document.webkitFullscreenElement;
+  if (!nativeEl && contentPanel.classList.contains("is-fullscreen") && qrModal.hidden && imageModal.hidden && fortuneModal.hidden && passwordModal.hidden) {
+    exitContentFullscreenState();
+  }
+});
+
+function mountModalForFullscreen(modal) {
+  const nativeEl = document.fullscreenElement || document.webkitFullscreenElement;
+  if (nativeEl === contentPanel && modal.parentElement !== contentPanel) {
+    contentPanel.appendChild(modal);
+  }
+}
+
+function restoreModalHost(modal) {
+  if (modal && modal.parentElement !== document.body) {
+    document.body.appendChild(modal);
+  }
+}
+
+/* ===== Classroom Whiteboard ===== */
+const wbCtx = whiteboardCanvas ? whiteboardCanvas.getContext("2d") : null;
+const wbStrokes = [];
+let wbTool = "pen";
+let wbColor = "#14213d";
+let wbSize = 6;
+let wbActiveStroke = null;
+let wbPointerId = null;
+
+function updateWhiteboardActionState() {
+  const empty = wbStrokes.length === 0;
+  if (wbUndo) wbUndo.disabled = empty;
+  if (wbClear) wbClear.disabled = empty;
+}
+
+function drawStrokeOnContext(ctx, stroke) {
+  const pts = stroke.points;
+  if (!pts.length) return;
+  ctx.save();
+  ctx.globalCompositeOperation = stroke.tool === "eraser" ? "destination-out" : "source-over";
+  ctx.strokeStyle = stroke.tool === "eraser" ? "rgba(0,0,0,1)" : stroke.color;
+  ctx.fillStyle = stroke.tool === "eraser" ? "rgba(0,0,0,1)" : stroke.color;
+  ctx.lineWidth = stroke.width;
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  if (pts.length === 1) {
+    ctx.beginPath();
+    ctx.arc(pts[0].x, pts[0].y, stroke.width / 2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+    return;
+  }
+  ctx.beginPath();
+  ctx.moveTo(pts[0].x, pts[0].y);
+  for (let i = 1; i < pts.length - 1; i++) {
+    const midX = (pts[i].x + pts[i + 1].x) / 2;
+    const midY = (pts[i].y + pts[i + 1].y) / 2;
+    ctx.quadraticCurveTo(pts[i].x, pts[i].y, midX, midY);
+  }
+  const last = pts[pts.length - 1];
+  ctx.lineTo(last.x, last.y);
+  ctx.stroke();
+  ctx.restore();
+}
+
+function redrawWhiteboard() {
+  if (!wbCtx || !whiteboardCanvas) return;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  wbCtx.save();
+  wbCtx.setTransform(1, 0, 0, 1, 0, 0);
+  wbCtx.clearRect(0, 0, whiteboardCanvas.width, whiteboardCanvas.height);
+  wbCtx.scale(dpr, dpr);
+  wbStrokes.forEach(stroke => drawStrokeOnContext(wbCtx, stroke));
+  if (wbActiveStroke) drawStrokeOnContext(wbCtx, wbActiveStroke);
+  wbCtx.restore();
+}
+
+function resizeWhiteboardCanvas() {
+  if (!whiteboardStage || !whiteboardCanvas || whiteboardPanel.hidden) return;
+  const rect = whiteboardStage.getBoundingClientRect();
+  if (!rect.width || !rect.height) return;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const nextWidth = Math.round(rect.width * dpr);
+  const nextHeight = Math.round(rect.height * dpr);
+  if (whiteboardCanvas.width !== nextWidth || whiteboardCanvas.height !== nextHeight) {
+    whiteboardCanvas.width = nextWidth;
+    whiteboardCanvas.height = nextHeight;
+  }
+  redrawWhiteboard();
+}
+
+function setWhiteboardTool(tool) {
+  wbTool = tool;
+  document.querySelectorAll("[data-wb-tool]").forEach(btn => {
+    const active = btn.dataset.wbTool === tool;
+    btn.classList.toggle("active", active);
+    btn.setAttribute("aria-pressed", String(active));
+  });
+  whiteboardStage?.classList.toggle("eraser-mode", tool === "eraser");
+}
+
+function setWhiteboardOpen(open) {
+  whiteboardOpen = Boolean(open);
+  if (whiteboardPanel) whiteboardPanel.hidden = !whiteboardOpen;
+  tabStage?.classList.toggle("whiteboard-open", whiteboardOpen);
+  if (whiteboardToggle) {
+    whiteboardToggle.classList.toggle("active", whiteboardOpen);
+    whiteboardToggle.setAttribute("aria-pressed", String(whiteboardOpen));
+    whiteboardToggle.title = whiteboardOpen ? "關閉手寫板" : "開啟手寫板";
+  }
+  if (whiteboardOpen) {
+    requestAnimationFrame(resizeWhiteboardCanvas);
+  }
+}
+
+if (whiteboardToggle) {
+  whiteboardToggle.addEventListener("click", () => setWhiteboardOpen(!whiteboardOpen));
+}
+if (wbClose) {
+  wbClose.addEventListener("click", () => setWhiteboardOpen(false));
+}
+document.querySelectorAll("[data-wb-tool]").forEach(btn => {
+  btn.addEventListener("click", () => setWhiteboardTool(btn.dataset.wbTool));
+});
+document.querySelectorAll("[data-wb-color]").forEach(btn => {
+  btn.addEventListener("click", () => {
+    wbColor = btn.dataset.wbColor;
+    document.querySelectorAll("[data-wb-color]").forEach(item => {
+      const active = item === btn;
+      item.classList.toggle("active", active);
+      item.setAttribute("aria-pressed", String(active));
+    });
+    if (wbTool === "eraser") setWhiteboardTool("pen");
+  });
+});
+document.querySelectorAll("[data-wb-size]").forEach(btn => {
+  btn.addEventListener("click", () => {
+    wbSize = Number(btn.dataset.wbSize) || 6;
+    document.querySelectorAll("[data-wb-size]").forEach(item => {
+      const active = item === btn;
+      item.classList.toggle("active", active);
+      item.setAttribute("aria-pressed", String(active));
+    });
+  });
+});
+if (wbUndo) {
+  wbUndo.addEventListener("click", () => {
+    if (!wbStrokes.length) return;
+    wbStrokes.pop();
+    updateWhiteboardActionState();
+    redrawWhiteboard();
+  });
+}
+if (wbClear) {
+  wbClear.addEventListener("click", () => {
+    if (!wbStrokes.length) return;
+    wbStrokes.length = 0;
+    wbActiveStroke = null;
+    updateWhiteboardActionState();
+    redrawWhiteboard();
+  });
+}
+
+if (whiteboardCanvas && wbCtx) {
+  const getCanvasPoint = event => {
+    const rect = whiteboardCanvas.getBoundingClientRect();
+    return { x: event.clientX - rect.left, y: event.clientY - rect.top };
+  };
+
+  whiteboardCanvas.addEventListener("pointerdown", event => {
+    if (event.pointerType === "mouse" && event.button !== 0) return;
+    if (wbPointerId !== null) return;
+    event.preventDefault();
+    wbPointerId = event.pointerId;
+    whiteboardCanvas.setPointerCapture?.(event.pointerId);
+    const point = getCanvasPoint(event);
+    wbActiveStroke = {
+      tool: wbTool,
+      color: wbColor,
+      width: wbTool === "eraser" ? wbSize * 3.2 : wbSize,
+      points: [point]
+    };
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    wbCtx.save();
+    wbCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    drawStrokeOnContext(wbCtx, wbActiveStroke);
+    wbCtx.restore();
+  });
+
+  whiteboardCanvas.addEventListener("pointermove", event => {
+    if (event.pointerId !== wbPointerId || !wbActiveStroke) return;
+    event.preventDefault();
+    const point = getCanvasPoint(event);
+    const pts = wbActiveStroke.points;
+    const prev = pts[pts.length - 1];
+    if (Math.hypot(point.x - prev.x, point.y - prev.y) < 0.8) return;
+    pts.push(point);
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    wbCtx.save();
+    wbCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    wbCtx.globalCompositeOperation = wbActiveStroke.tool === "eraser" ? "destination-out" : "source-over";
+    wbCtx.strokeStyle = wbActiveStroke.tool === "eraser" ? "rgba(0,0,0,1)" : wbActiveStroke.color;
+    wbCtx.lineWidth = wbActiveStroke.width;
+    wbCtx.lineCap = "round";
+    wbCtx.lineJoin = "round";
+    wbCtx.beginPath();
+    if (pts.length === 2) {
+      wbCtx.moveTo(pts[0].x, pts[0].y);
+      wbCtx.lineTo(pts[1].x, pts[1].y);
+    } else {
+      const p0 = pts[pts.length - 3];
+      const p1 = pts[pts.length - 2];
+      const p2 = pts[pts.length - 1];
+      const mid1X = (p0.x + p1.x) / 2;
+      const mid1Y = (p0.y + p1.y) / 2;
+      const mid2X = (p1.x + p2.x) / 2;
+      const mid2Y = (p1.y + p2.y) / 2;
+      wbCtx.moveTo(mid1X, mid1Y);
+      wbCtx.quadraticCurveTo(p1.x, p1.y, mid2X, mid2Y);
+    }
+    wbCtx.stroke();
+    wbCtx.restore();
+  });
+
+  const finishStroke = event => {
+    if (event.pointerId !== wbPointerId || !wbActiveStroke) return;
+    wbStrokes.push(wbActiveStroke);
+    wbActiveStroke = null;
+    wbPointerId = null;
+    updateWhiteboardActionState();
+  };
+
+  whiteboardCanvas.addEventListener("pointerup", finishStroke);
+  whiteboardCanvas.addEventListener("pointercancel", finishStroke);
+}
+
+if (typeof ResizeObserver !== "undefined" && whiteboardStage) {
+  new ResizeObserver(() => {
+    if (whiteboardOpen) resizeWhiteboardCanvas();
+  }).observe(whiteboardStage);
+}
+window.addEventListener("resize", () => {
+  if (whiteboardOpen) resizeWhiteboardCanvas();
+});
+document.addEventListener("keydown", event => {
+  if (!whiteboardOpen) return;
+  if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "z") {
+    event.preventDefault();
+    if (wbStrokes.length) {
+      wbStrokes.pop();
+      updateWhiteboardActionState();
+      redrawWhiteboard();
+    }
+  }
+});
 
 document.addEventListener("click", event => {
   const wordButton = event.target.closest(".word-button");
@@ -376,6 +756,7 @@ document.addEventListener("click", event => {
   const qrSize = Math.min(420, Math.max(180, Math.floor(window.innerWidth * 0.82) - 32));
   new QRCode(qrImage, { text: url, width: qrSize, height: qrSize, colorDark: "#0b2f5f", colorLight: "#ffffff", correctLevel: QRCode.CorrectLevel.Q });
   qrDirectLink.href = url;
+  mountModalForFullscreen(qrModal);
   qrModal.hidden = false;
   document.body.classList.add("modal-open");
   qrClose.focus();
@@ -384,6 +765,7 @@ document.addEventListener("click", event => {
 function closeQrModal() {
   qrModal.hidden = true;
   qrImage.innerHTML = "";
+  restoreModalHost(qrModal);
   document.body.classList.remove("modal-open");
 }
 
@@ -416,6 +798,7 @@ function openImageModal(url, title) {
   taskImage.alt = title ? `${title}的圖片` : "任務圖片";
   taskImage.src = displayUrl;
   imageDirectLink.href = originalUrl;
+  mountModalForFullscreen(imageModal);
   imageModal.hidden = false;
   document.body.classList.add("modal-open");
   imageClose.focus();
@@ -425,6 +808,7 @@ function closeImageModal() {
   imageModal.hidden = true;
   taskImage.removeAttribute("src");
   imageError.hidden = true;
+  restoreModalHost(imageModal);
   document.body.classList.remove("modal-open");
 }
 
@@ -443,8 +827,10 @@ function escapeHtml(value) {
 }
 
 function updateContactDate(now) {
-  const shortWeekdays = ["日","一","二","三","四","五","六"];
-  document.getElementById("contactDate").textContent = `${now.getMonth()+1}/${now.getDate()}（${shortWeekdays[now.getDay()]}）`;
+  const portalDate = document.getElementById("portalDate");
+  if (!portalDate) return;
+  const weekdays = ["星期日","星期一","星期二","星期三","星期四","星期五","星期六"];
+  portalDate.textContent = `${now.getFullYear()}年${now.getMonth()+1}月${now.getDate()}日（${weekdays[now.getDay()]}）`;
 }
 
 function updateClock() {
@@ -486,16 +872,9 @@ function setConnection(state, text) {
   label.textContent=text;
 }
 
-const syncState = { task: "loading", contact: "loading", missing: "loading" };
-
 function setTabSync(key, state) {
   syncState[key] = state;
-  const dot = document.querySelector(`[data-sync="${key}"]`);
-  if (dot) {
-    dot.classList.remove("loading", "error");
-    if (state !== "success") dot.classList.add(state);
-    dot.title = state === "success" ? "資料已同步" : state === "loading" ? "資料更新中" : "同步失敗，保留上次資料";
-  }
+  updateViewSyncBadge();
   const values = Object.values(syncState);
   if (values.every(value => value === "success")) setConnection("", "資料已同步");
   else if (values.some(value => value === "loading")) setConnection("loading", "部分資料更新中");
@@ -595,6 +974,11 @@ function renderContact(rows,vocabRows=[]) {
     });
   }
   if(!wordMap.size&&currentWeekLabel&&currentWords.length)wordMap.set(currentWeekLabel,currentWords);
+  const portalWeek=document.getElementById("portalWeek");
+  if(portalWeek){
+    portalWeek.textContent=currentWeekLabel;
+    portalWeek.hidden=!currentWeekLabel;
+  }
   const renderLines=items=>items.length?items.map(item=>`<p>✓ ${escapeHtml(item)}</p>`).join(""):"<p>-</p>";
   document.getElementById("classContent").innerHTML=renderLines(content);
   document.getElementById("homeworkContent").innerHTML=renderLines(homework);
@@ -609,7 +993,19 @@ function renderContact(rows,vocabRows=[]) {
   else{document.getElementById("contactWeek").textContent="";document.getElementById("wordList").innerHTML="";prevWordWeek.disabled=true;nextWordWeek.disabled=true;}
 }
 
+function renderMissingError() {
+  const countEl = document.getElementById("missingCount");
+  if (countEl) {
+    countEl.textContent = "讀取失敗";
+    countEl.classList.add("is-error");
+  }
+  document.querySelectorAll(".grade-column .grade-list").forEach(list => {
+    list.innerHTML = '<p class="missing-error">資料讀取失敗</p>';
+  });
+}
+
 function renderMissing(rows) {
+  if (!Array.isArray(rows) || rows.length < 2) throw new Error("未繳作業欄位不完整");
   const groups=rows[0]||[], names=rows[1]||[], students=[];
   for(let col=1;col<Math.max(groups.length,names.length);col++){
     const group=String(groups[col]||"").trim(), name=String(names[col]||"").trim();
@@ -622,7 +1018,11 @@ function renderMissing(rows) {
     if(missing.length)students.push({grade:group.charAt(0),group,name,missing});
   }
   const gradeNames={"一":"七年級","二":"八年級","三":"九年級"};
-  document.getElementById("missingCount").textContent=`${students.length} 人待補交`;
+  const countEl=document.getElementById("missingCount");
+  if(countEl){
+    countEl.textContent=`${students.length} 人待補交`;
+    countEl.classList.remove("is-error");
+  }
   document.querySelectorAll(".grade-column").forEach(column=>{
     const grade=column.dataset.grade, gradeStudents=students.filter(item=>item.grade===grade), list=column.querySelector(".grade-list");
     column.querySelector("h3").textContent=gradeNames[grade];
@@ -637,9 +1037,11 @@ async function syncOneSheet(key, renderer) {
   try {
     const rows = await fetchSheet(PORTAL_CONFIG.sheets[key]);
     renderer(rows);
+    hasSynced[key] = true;
     setTabSync(key, "success");
   } catch(error) {
     console.warn(`${key} 分頁同步失敗：`, error);
+    if (key === "missing" && !hasSynced.missing) renderMissingError();
     setTabSync(key, "error");
   }
 }
@@ -656,8 +1058,14 @@ async function syncContactSheets() {
     return;
   }
   if(vocabResult.status!=="fulfilled")console.warn("單字週次資料同步失敗，改用聯絡簿目前單字：",vocabResult.reason);
-  renderContact(contactResult.value,vocabResult.status==="fulfilled"?vocabResult.value:[]);
-  setTabSync("contact","success");
+  try {
+    renderContact(contactResult.value,vocabResult.status==="fulfilled"?vocabResult.value:[]);
+    hasSynced.contact = true;
+    setTabSync("contact","success");
+  } catch(error) {
+    console.warn("contact 分頁資料解析失敗：",error);
+    setTabSync("contact","error");
+  }
 }
 
 function loadAllSheets() {
