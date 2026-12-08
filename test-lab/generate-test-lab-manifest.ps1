@@ -7,7 +7,7 @@ $outputPath = Join-Path $labDirectory 'test-lab-manifest.js'
 
 function Get-HtmlTitle {
     param(
-        [Parameter(Mandatory)] [string]$Html,
+        [AllowEmptyString()] [string]$Html,
         [Parameter(Mandatory)] [string]$FileName
     )
 
@@ -27,11 +27,12 @@ function Get-NaturalSortKey {
 }
 
 $excludedPattern = '(?i)(^index\.html$|library|backup|bak|copy|temp|tmp|備份)'
-$items = Get-ChildItem -LiteralPath $labDirectory -Filter '*.html' -File |
-    Where-Object { $_.Name -notmatch $excludedPattern -and $_.Name -notmatch '^[._~]' } |
+$items = Get-ChildItem -LiteralPath $labDirectory -File |
+    Where-Object { $_.Extension -match '(?i)^\.(html|pdf|png|jpe?g|gif|webp|svg)$' } |
+    Where-Object { $_.Name -notmatch '(?i)^index' -and $_.Name -notmatch $excludedPattern -and $_.Name -notmatch '^[._~]' } |
     Sort-Object { Get-NaturalSortKey $_.Name } |
     ForEach-Object {
-        $html = Get-Content -LiteralPath $_.FullName -Raw
+        $html = if ($_.Extension -ieq '.html') { Get-Content -LiteralPath $_.FullName -Raw -Encoding UTF8 } else { '' }
         [ordered]@{
             file = $_.Name
             title = Get-HtmlTitle -Html $html -FileName $_.Name

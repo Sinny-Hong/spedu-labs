@@ -198,11 +198,14 @@
       let hasLoadedPage = false;
 
       const naturalSort = (left, right) => left.file.localeCompare(right.file, undefined, { numeric: true, sensitivity: "base" });
-      const isTestHtml = (name) => /\.html$/i.test(name) && !/^(index|library)/i.test(name) && !/^[._~]/.test(name);
+      const isTestFile = (name) => /\.(html|pdf|png|jpe?g|gif|webp|svg)$/i.test(name) && !/^(index|library)/i.test(name) && !/^[._~]/.test(name);
+      const isImage = (name) => /\.(png|jpe?g|gif|webp|svg)$/i.test(name);
+      const viewUrl = (file) => isImage(file) ? `index-view.html?file=${encodeURIComponent(file)}` : encodeURIComponent(file);
 
       async function readTitle(file) {
+        if (!/\.html$/i.test(file)) return file.replace(/\.[^.]+$/, "");
         try {
-          const response = await fetch(file, { cache: "no-store" });
+          const response = await fetch(encodeURIComponent(file), { cache: "no-store" });
           if (!response.ok) throw new Error(String(response.status));
           const html = await response.text();
           const title = new DOMParser().parseFromString(html, "text/html").title.trim();
@@ -221,7 +224,7 @@
           });
           if (!response.ok) throw new Error(String(response.status));
           const entries = await response.json();
-          const files = entries.filter((entry) => entry.type === "file" && isTestHtml(entry.name)).map((entry) => entry.name);
+          const files = entries.filter((entry) => entry.type === "file" && isTestFile(entry.name)).map((entry) => entry.name);
           const discovered = await Promise.all(files.map(async (file) => ({ file, title: await readTitle(file) })));
           return discovered.sort(naturalSort);
         } catch (error) {
@@ -246,9 +249,9 @@
         currentTitle.textContent = item.title;
         picker.value = item.file;
         frame.title = item.title;
-        if (hasLoadedPage) frame.contentWindow.location.replace(item.file);
+        if (hasLoadedPage) frame.contentWindow.location.replace(viewUrl(item.file));
         else {
-          frame.src = item.file;
+          frame.src = viewUrl(item.file);
           hasLoadedPage = true;
         }
       }
@@ -278,7 +281,7 @@
       });
       document.querySelector('[data-action="open"]').addEventListener("click", () => {
         const item = currentItem();
-        if (item) window.open(item.file, "_blank", "noopener");
+        if (item) window.open(viewUrl(item.file), "_blank", "noopener");
       });
 
       void init();
