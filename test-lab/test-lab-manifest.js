@@ -7,6 +7,7 @@ window.TEST_LAB_MANIFEST = [
   {"file":"sinny-test.html","title":"Sinny 角色庫｜測試頁"},
   {"file":"ssjhs-58.html","title":"臺南市立新市國中 第58屆校慶運動會｜班級＆檢錄雙模式查詢系統"},
   {"file":"where_is_the_cat_index.html","title":"Where's the Cat?｜貓咪樂園"},
+  {"file":"where_is_the_cat_v2.html","title":"Where's the Cat? v2｜單箱側視圖"},
   {"file":"聖誕-1-禮物驚喜活動海報.png","title":"聖誕-1-禮物驚喜活動海報"},
   {"file":"聖誕-2-祝福小卡與範例.jpg","title":"聖誕-2-祝福小卡與範例"},
   {"file":"聖誕-3-文具圖卡.jpg","title":"聖誕-3-文具圖卡"}

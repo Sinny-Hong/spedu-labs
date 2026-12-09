@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Where's the Cat? v2｜單箱側視圖</title>
+  <style>
+    :root {
+      --cream: #fff9f0;
+      --warm-brown: #5c3d2e;
+      --caramel: #d9822b;
+      --soft-orange: #ffae52;
+      --mint: #4caf7d;
+      --coral: #e85d5d;
+      --shadow: 0 6px 18px rgba(92, 61, 46, 0.22);
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: #2b211c;
+      overflow: hidden;
+      font-family: "Nunito", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* 固定 16:9 等比例縮放舞台 (1280 x 720) */
+    #stage-wrapper {
+      width: 1280px;
+      height: 720px;
+      flex-shrink: 0;
+      position: relative;
+      transform-origin: center center;
+      overflow: hidden;
+      border-radius: 16px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+      background: linear-gradient(#fbeedc, #f1dcc0);
+    }
+
+    .top-bar {
+      position: absolute;
+      top: 14px;
+      left: 20px;
+      right: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      z-index: 30;
+      pointer-events: none;
+    }
+
+    .title-group {
+      pointer-events: auto;
+      background: rgba(255, 249, 240, 0.92);
+      border: 3px solid var(--warm-brown);
+      border-radius: 18px;
+      padding: 8px 18px 10px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .title-row { display: flex; align-items: baseline; gap: 10px; }
+
+    .title-main {
+      font-size: 26px;
+      font-weight: 900;
+      color: var(--warm-brown);
+      margin: 0;
+      letter-spacing: 0.5px;
+    }
+
+    .title-sub {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--caramel);
+      background: #ffefd6;
+      padding: 2px 10px;
+      border-radius: 99px;
+    }
+
+    .mode-tabs { display: flex; gap: 8px; }
+
+    .tab-btn {
+      border: 2px solid var(--warm-brown);
+      background: #fff;
+      color: var(--warm-brown);
+      font-size: 15px;
+      font-weight: 800;
+      padding: 5px 14px;
+      border-radius: 99px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .tab-btn:hover { background: #ffefd6; }
+    .tab-btn.active {
+      background: var(--caramel);
+      color: #fff;
+      box-shadow: 0 3px 0 var(--warm-brown);
+      transform: translateY(-1px);
+    }
+
+    .right-tools {
+      pointer-events: auto;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .tool-btn {
+      background: rgba(255, 249, 240, 0.95);
+      border: 3px solid var(--warm-brown);
+      color: var(--warm-brown);
+      font-size: 17px;
+      font-weight: 800;
+      padding: 10px 18px;
+      border-radius: 16px;
+      cursor: pointer;
+      box-shadow: 0 4px 0 var(--warm-brown);
+      transition: all 0.15s ease;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .tool-btn:hover { background: #ffefd6; transform: translateY(-2px); }
+    .tool-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--warm-brown); }
+    .tool-btn.primary { background: var(--soft-orange); color: #4a2c1a; }
+
+    /* 模式一：四選一圖片 */
+    .pic-grid {
+      position: absolute;
+      left: 213px;
+      top: 122px;
+      width: 854px;
+      display: none;
+      grid-template-columns: repeat(2, 420px);
+      grid-auto-rows: 233px;
+      gap: 14px;
+      z-index: 10;
+    }
+    .pic-grid.show { display: grid; }
+
+    .pic-card {
+      border: 4px solid var(--warm-brown);
+      border-radius: 18px;
+      overflow: hidden;
+      background: #fbeedc;
+      cursor: pointer;
+      box-shadow: 0 5px 0 var(--warm-brown);
+      padding: 0;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .pic-card:hover { transform: translateY(-2px); }
+    .pic-card:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--warm-brown); }
+    .pic-card svg { display: block; width: 100%; height: 100%; }
+    .pic-card.correct {
+      border-color: #2c6e49;
+      box-shadow: 0 0 0 5px rgba(76, 175, 125, 0.55), 0 5px 0 #2c6e49;
+    }
+    .pic-card.dim { opacity: 0.45; pointer-events: none; }
+    .pic-card.wrong {
+      border-color: var(--coral);
+      animation: shakeCard 0.35s ease;
+    }
+
+    /* 模式二：看大圖選英文 */
+    .big-scene {
+      position: absolute;
+      left: 240px;
+      top: 122px;
+      width: 800px;
+      height: 444px;
+      display: none;
+      border: 4px solid var(--warm-brown);
+      border-radius: 20px;
+      overflow: hidden;
+      background: #fbeedc;
+      box-shadow: var(--shadow);
+      z-index: 10;
+    }
+    .big-scene.show { display: block; }
+    .big-scene svg { display: block; width: 100%; height: 100%; }
+
+    .sparkle {
+      position: absolute;
+      font-size: 28px;
+      pointer-events: none;
+      z-index: 25;
+      animation: floatUp 0.9s ease-out forwards;
+    }
+    @keyframes floatUp {
+      0% { opacity: 1; transform: translate(-50%, 0) scale(0.7); }
+      100% { opacity: 0; transform: translate(-50%, -65px) scale(1.3); }
+    }
+
+    .bottom-panel {
+      position: absolute;
+      bottom: 14px;
+      left: 24px;
+      right: 24px;
+      background: rgba(255, 249, 240, 0.95);
+      border: 3px solid var(--warm-brown);
+      border-radius: 22px;
+      padding: 12px 22px;
+      box-shadow: var(--shadow);
+      z-index: 30;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .sentence-box {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      cursor: pointer;
+      padding: 6px 18px;
+      border-radius: 14px;
+      transition: background 0.15s ease;
+    }
+    .sentence-box:hover { background: #ffefd6; }
+    .sentence-box.speaking { background: #ffe3b8; box-shadow: 0 0 0 3px var(--soft-orange); }
+
+    .speaker-icon { font-size: 24px; }
+    .sentence-box.speaking .speaker-icon { animation: pulse 0.5s infinite alternate; }
+    @keyframes pulse { from { transform: scale(1); } to { transform: scale(1.25); } }
+
+    .sentence-text {
+      font-size: 28px;
+      font-weight: 900;
+      color: var(--warm-brown);
+      letter-spacing: 0.4px;
+      white-space: nowrap;
+    }
+
+    .prep-highlight {
+      color: #d64545;
+      background: #ffe5e5;
+      padding: 2px 10px;
+      border-radius: 10px;
+      border-bottom: 3px solid #d64545;
+    }
+    .prep-blank {
+      display: inline-block;
+      min-width: 130px;
+      text-align: center;
+      color: var(--caramel);
+      border-bottom: 4px dashed var(--caramel);
+      margin: 0 6px;
+      padding: 0 8px;
+    }
+    .prep-filled {
+      color: #2e7d52;
+      background: #e2f7eb;
+      padding: 2px 12px;
+      border-radius: 10px;
+      border-bottom: 3px solid #2e7d52;
+    }
+
+    .zh-hint {
+      font-size: 16px;
+      font-weight: 700;
+      color: #7d5a46;
+      background: #f5e6d3;
+      padding: 3px 12px;
+      border-radius: 99px;
+      white-space: nowrap;
+    }
+
+    .word-cards {
+      display: none;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+    }
+    .word-cards.show { display: flex; }
+
+    .word-card {
+      background: #fff;
+      border: 2.5px solid var(--warm-brown);
+      color: var(--warm-brown);
+      font-size: 19px;
+      font-weight: 800;
+      padding: 7px 18px;
+      border-radius: 14px;
+      cursor: pointer;
+      box-shadow: 0 4px 0 var(--warm-brown);
+      transition: all 0.15s ease;
+    }
+    .word-card:hover { background: #ffefd6; transform: translateY(-2px); }
+    .word-card:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--warm-brown); }
+    .word-card.correct {
+      background: var(--mint);
+      color: #fff;
+      border-color: #2c6e49;
+      box-shadow: 0 3px 0 #2c6e49;
+    }
+    .word-card.wrong {
+      background: #ffe0e0;
+      color: var(--coral);
+      border-color: var(--coral);
+      animation: shakeCard 0.35s ease;
+    }
+
+    @keyframes shakeCard {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+
+    .feedback-badge {
+      position: absolute;
+      top: -18px;
+      right: 24px;
+      background: var(--mint);
+      color: #fff;
+      font-size: 16px;
+      font-weight: 900;
+      padding: 4px 16px;
+      border-radius: 99px;
+      border: 2px solid #fff;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+      opacity: 0;
+      transform: translateY(8px);
+      transition: all 0.25s ease;
+      pointer-events: none;
+    }
+    .feedback-badge.show { opacity: 1; transform: translateY(0); }
+
+    /* 位置小幫手 Modal */
+    .modal-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(43, 33, 28, 0.72);
+      z-index: 50;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(3px);
+    }
+    .modal-overlay.open { display: flex; }
+
+    .modal-card {
+      width: 1000px;
+      max-height: 660px;
+      background: var(--cream);
+      border: 4px solid var(--warm-brown);
+      border-radius: 24px;
+      padding: 18px 24px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px dashed #dec3a8;
+      padding-bottom: 10px;
+    }
+    .modal-title { font-size: 24px; font-weight: 900; color: var(--warm-brown); margin: 0; }
+    .close-btn {
+      background: var(--coral);
+      color: #fff;
+      border: 2px solid var(--warm-brown);
+      font-size: 18px;
+      font-weight: 900;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      cursor: pointer;
+    }
+
+    .helper-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      overflow-y: auto;
+    }
+    .helper-item {
+      background: #fff;
+      border: 2px solid #e3cbb3;
+      border-radius: 16px;
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .helper-thumb {
+      width: 160px;
+      height: 89px;
+      flex-shrink: 0;
+      border: 2px solid var(--warm-brown);
+      border-radius: 10px;
+      overflow: hidden;
+      background: #fbeedc;
+    }
+    .helper-thumb svg { display: block; width: 100%; height: 100%; }
+    .helper-content { display: flex; flex-direction: column; gap: 4px; flex: 1; }
+    .helper-top { display: flex; align-items: center; gap: 8px; }
+    .helper-zh { font-size: 16px; font-weight: 800; color: #7d5a46; }
+    .helper-en {
+      font-size: 18px;
+      font-weight: 900;
+      color: #d64545;
+      cursor: pointer;
+      padding: 1px 8px;
+      border-radius: 8px;
+      background: #fff0f0;
+    }
+    .helper-en:hover { background: #ffd9d9; }
+    .helper-sent {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--warm-brown);
+      cursor: pointer;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+    .helper-sent:hover { background: #ffefd6; }
+  </style>
+</head>
+<body>
+  <div id="stage-wrapper">
+    <!-- 模式一：四張圖片選一張 -->
+    <div class="pic-grid show" id="pic-grid"></div>
+
+    <!-- 模式二：一張大圖 -->
+    <div class="big-scene" id="big-scene"></div>
+
+    <!-- 頂部標題與工具列 -->
+    <div class="top-bar">
+      <div class="title-group">
+        <div class="title-row">
+          <h1 class="title-main">Where's the Cat?</h1>
+          <span class="title-sub">貓咪樂園 v2</span>
+        </div>
+        <div class="mode-tabs">
+          <button class="tab-btn active" id="tab-mode1" onclick="switchMode('mode1')">
+            🖼️ 模式一：看英文・選圖片
+          </button>
+          <button class="tab-btn" id="tab-mode2" onclick="switchMode('mode2')">
+            🐱 模式二：看圖片・選英文
+          </button>
+        </div>
+      </div>
+
+      <div class="right-tools">
+        <button class="tool-btn primary" onclick="nextQuestion()">🎲 下一題</button>
+        <button class="tool-btn" onclick="openHelper()">🔍 位置小幫手</button>
+      </div>
+    </div>
+
+    <!-- 底部句子與字卡區 -->
+    <div class="bottom-panel">
+      <div class="feedback-badge" id="feedback-badge">✨ 答對了！喵～</div>
+
+      <div class="sentence-box" id="sentence-box" onclick="speakCurrentSentence()" title="點擊朗讀英文">
+        <span class="speaker-icon">🔊</span>
+        <span class="sentence-text" id="sentence-text"></span>
+        <span class="zh-hint" id="zh-hint"></span>
+      </div>
+
+      <div class="word-cards" id="word-cards"></div>
+    </div>
+
+    <!-- 位置小幫手彈窗 -->
+    <div class="modal-overlay" id="helper-modal" onclick="closeHelper(event)">
+      <div class="modal-card" onclick="event.stopPropagation()">
+        <div class="modal-header">
+          <h2 class="modal-title">🔍 位置小幫手（點擊英文或句子可發音）</h2>
+          <button class="close-btn" onclick="closeHelper()">✕</button>
+        </div>
+        <div class="helper-grid" id="helper-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ---------- 題目資料 ---------- */
+    const LOCATIONS = [
+      { id: 'behind',      prep: 'behind',      zh: '在……後面', sentence: 'The cat is behind the box.',      nounPart: 'the box.' },
+      { id: 'in_front_of', prep: 'in front of', zh: '在……前面', sentence: 'The cat is in front of the box.', nounPart: 'the box.' },
+      { id: 'on',          prep: 'on',          zh: '在……上面', sentence: 'The cat is on the box.',          nounPart: 'the box.' },
+      { id: 'in',          prep: 'in',          zh: '在……裡面', sentence: 'The cat is in the box.',          nounPart: 'the box.' },
+      { id: 'under',       prep: 'under',       zh: '在……下面', sentence: 'The cat is under the box.',       nounPart: 'the box.' },
+      { id: 'between',     prep: 'between',     zh: '在……之間', sentence: 'The cat is between the boxes.',   nounPart: 'the boxes.' },
+      { id: 'next_to',     prep: 'next to',     zh: '在……旁邊', sentence: 'The cat is next to the box.',     nounPart: 'the box.' },
+      { id: 'near',        prep: 'near',        zh: '在……附近', sentence: 'The cat is near the box.',        nounPart: 'the box.' }
+    ];
+
+    // 模式一的干擾選項：挑最容易混淆的三個
+    const CONFUSION = {
+      behind:      ['in_front_of', 'in', 'next_to'],
+      in_front_of: ['behind', 'near', 'on'],
+      on:          ['in', 'under', 'behind'],
+      in:          ['on', 'behind', 'under'],
+      under:       ['in', 'on', 'in_front_of'],
+      between:     ['next_to', 'near', 'in_front_of'],
+      next_to:     ['near', 'between', 'in_front_of'],
+      near:        ['next_to', 'between', 'behind']
+    };
+
+    /* ---------- 場景資料（座標以 720 x 400 為準） ----------
+       boxes：箱子前面中心 x；cat：[腳底 x, 腳底 y, 貓高度]；
+       catPos：before＝貓在箱子後面先畫、after＝貓在箱子前面後畫、in＝貓夾在箱子內側與前板之間 */
+    const SCENES = {
+      behind:      { boxes: [270],      cat: [322, 172, 100], catPos: 'before' },
+      in_front_of: { boxes: [270],      cat: [270, 214, 100], catPos: 'after' },
+      on:          { boxes: [270],      cat: [278, 110, 85],  catPos: 'after', noShadow: true },
+      in:          { boxes: [270],      cat: [275, 168, 92],  catPos: 'in', open: true, noShadow: true },
+      under:       { boxes: [270],      cat: [270, 352, 95],  catPos: 'after', floorShadow: true },
+      between:     { boxes: [190, 410], cat: [300, 198, 88],  catPos: 'after' },
+      next_to:     { boxes: [270],      cat: [395, 198, 88],  catPos: 'after' },
+      near:        { boxes: [270],      cat: [500, 198, 88],  catPos: 'after', dash: [350, 456, 206] }
+    };
+
+    // cat.png 的實際內容範圍（x 219–644, y 78–737，圖寬高 800）
+    const CAT = { cx: 431.5, bottom: 737, h: 659, size: 800 };
+    const STROKE = '#7a4e24';
+
+    function catImg(x, y, H) {
+      const s = H / CAT.h;
+      const w = CAT.size * s;
+      return `<image href="./cat.png" x="${(x - CAT.cx * s).toFixed(1)}" y="${(y - CAT.bottom * s).toFixed(1)}" width="${w.toFixed(1)}" height="${w.toFixed(1)}" />`;
+    }
+
+    function shadow(x, y, rx, ry) {
+      return `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="rgba(60,40,20,0.22)" />`;
+    }
+
+    // 箱子：前板＋右側板；上蓋或開口另外畫
+    function boxFrontParts(cx, uid) {
+      const x0 = cx - 55, x1 = cx + 55;
+      return `<g filter="url(#glow-${uid})">
+        <rect x="${x0}" y="120" width="110" height="80" fill="#dcae6c" stroke="${STROKE}" stroke-width="2.5" stroke-linejoin="round" />
+        <path d="M${x1} 120 L${x1 + 15} 100 L${x1 + 15} 180 L${x1} 200 Z" fill="#b98a4c" stroke="${STROKE}" stroke-width="2.5" stroke-linejoin="round" />
+      </g>`;
+    }
+
+    function boxLid(cx, uid) {
+      const x0 = cx - 55, x1 = cx + 55;
+      return `<g filter="url(#glow-${uid})">
+        <path d="M${x0} 120 L${x1} 120 L${x1 + 15} 100 L${x0 + 15} 100 Z" fill="#efc88c" stroke="${STROKE}" stroke-width="2.5" stroke-linejoin="round" />
+        <path d="M${cx - 8} 120 L${cx + 8} 120 L${cx + 23} 100 L${cx + 7} 100 Z" fill="#c9a064" opacity="0.9" />
+        <rect x="${cx - 8}" y="120" width="16" height="22" fill="#c9a064" opacity="0.9" />
+      </g>`;
+    }
+
+    // 開口的箱子（內側＋兩片外翻的蓋子）
+    function boxOpenBack(cx, uid) {
+      const x0 = cx - 55, x1 = cx + 55;
+      return `<g filter="url(#glow-${uid})">
+        <path d="M${x0} 120 L${x0 + 15} 100 L${x0 - 12} 84 L${x0 - 30} 106 Z" fill="#e4b877" stroke="${STROKE}" stroke-width="2.5" stroke-linejoin="round" />
+        <path d="M${x1} 120 L${x1 + 15} 100 L${x1 + 44} 86 L${x1 + 30} 110 Z" fill="#e4b877" stroke="${STROKE}" stroke-width="2.5" stroke-linejoin="round" />
+        <path d="M${x0} 120 L${x1} 120 L${x1 + 15} 100 L${x0 + 15} 100 Z" fill="#8a5a2b" stroke="${STROKE}" stroke-width="2.5" stroke-linejoin="round" />
+      </g>`;
+    }
+
+    function sceneSVG(id, uid) {
+      const c = SCENES[id];
+      const [cx, cy, ch] = c.cat;
+      let s = `<svg viewBox="0 0 720 400" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet">
+        <defs>
+          <filter id="glow-${uid}" x="-25%" y="-25%" width="150%" height="150%">
+            <feDropShadow dx="0" dy="0" stdDeviation="3.5" flood-color="#ffb81f" flood-opacity="0.95" />
+          </filter>
+        </defs>
+        <rect width="720" height="400" fill="#fbeedc" />
+        <rect y="300" width="720" height="100" fill="#ecd0a5" />
+        <rect y="294" width="720" height="8" fill="#d9b88c" />
+        <g stroke="rgba(120,80,40,0.14)" stroke-width="2">
+          <line x1="0" y1="332" x2="720" y2="332" /><line x1="0" y1="366" x2="720" y2="366" />
+        </g>
+        ${shadow(360, 346, 262, 26).replace('0.22', '0.12')}
+        <rect x="208" y="164" width="12" height="166" fill="#a9713a" stroke="${STROKE}" stroke-width="2" />
+        <rect x="500" y="164" width="12" height="166" fill="#a9713a" stroke="${STROKE}" stroke-width="2" />
+        <path d="M170 160 L550 160 L610 220 L110 220 Z" fill="#d9a066" stroke="${STROKE}" stroke-width="2.5" stroke-linejoin="round" />
+        <rect x="110" y="220" width="500" height="16" fill="#b57a3e" stroke="${STROKE}" stroke-width="2.5" />
+        <rect x="118" y="236" width="16" height="136" fill="#a9713a" stroke="${STROKE}" stroke-width="2.5" />
+        <rect x="586" y="236" width="16" height="136" fill="#a9713a" stroke="${STROKE}" stroke-width="2.5" />`;
+
+      c.boxes.forEach(b => { s += shadow(b + 7, 194, 68, 9); });
+
+      const catShadow = c.noShadow ? '' :
+        (c.floorShadow ? shadow(cx, cy + 2, 34, 6) : shadow(cx, cy, 30, 5));
+
+      if (c.catPos === 'before') {
+        s += catShadow + catImg(cx, cy, ch);
+      }
+
+      if (c.open) {
+        c.boxes.forEach(b => { s += boxOpenBack(b, uid); });
+        s += catImg(cx, cy, ch);
+        c.boxes.forEach(b => { s += boxFrontParts(b, uid); });
+      } else {
+        c.boxes.forEach(b => { s += boxFrontParts(b, uid) + boxLid(b, uid); });
+      }
+
+      if (c.catPos === 'after') {
+        s += catShadow + catImg(cx, cy, ch);
+      }
+
+      if (c.dash) {
+        const [x1, x2, y] = c.dash;
+        s += `<g stroke="#d64545" stroke-width="3" stroke-linecap="round" fill="none">
+          <line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke-dasharray="2 8" />
+          <line x1="${x1}" y1="${y - 8}" x2="${x1}" y2="${y + 8}" />
+          <line x1="${x2}" y1="${y - 8}" x2="${x2}" y2="${y + 8}" />
+        </g>`;
+      }
+
+      return s + '</svg>';
+    }
+
+    /* ---------- 狀態 ---------- */
+    let currentMode = 'mode1';
+    let deck = [];
+    let currentTarget = null;
+    let isAnswered = false;
+
+    const byId = id => LOCATIONS.find(l => l.id === id);
+
+    function shuffle(arr) {
+      return [...arr].sort(() => Math.random() - 0.5);
+    }
+    function shuffleDeck() { deck = shuffle(LOCATIONS); }
+    function drawQuestion() {
+      if (deck.length === 0) shuffleDeck();
+      return deck.pop();
+    }
+
+    function resizeStage() {
+      const stage = document.getElementById('stage-wrapper');
+      const scale = Math.min(window.innerWidth / 1280, window.innerHeight / 720);
+      stage.style.transform = `scale(${scale})`;
+    }
+    window.addEventListener('resize', resizeStage);
+    resizeStage();
+
+    /* ---------- 聲音 ---------- */
+    function speakText(text, highlightEl = null) {
+      if (!text) return;
+      if (highlightEl) {
+        highlightEl.classList.add('speaking');
+        setTimeout(() => highlightEl.classList.remove('speaking'), 1100);
+      }
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = 'en-US';
+        utter.rate = 0.88;
+        utter.pitch = 1.05;
+        window.speechSynthesis.speak(utter);
+      }
+    }
+
+    function playMeow() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        const now = ctx.currentTime;
+        osc.frequency.setValueAtTime(620, now);
+        osc.frequency.exponentialRampToValueAtTime(980, now + 0.12);
+        osc.frequency.exponentialRampToValueAtTime(520, now + 0.35);
+        gain.gain.setValueAtTime(0.01, now);
+        gain.gain.linearRampToValueAtTime(0.22, now + 0.08);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.4);
+      } catch (e) {}
+    }
+
+    function speakCurrentSentence() {
+      if (!currentTarget) return;
+      if (currentMode === 'mode2' && !isAnswered) {
+        speakText('Where is the cat?', document.getElementById('sentence-box'));
+      } else {
+        speakText(currentTarget.sentence, document.getElementById('sentence-box'));
+      }
+    }
+
+    /* ---------- 回饋 ---------- */
+    function spawnSparklesAt(el) {
+      const stage = document.getElementById('stage-wrapper');
+      const sRect = stage.getBoundingClientRect();
+      const k = sRect.width / 1280;
+      const r = el.getBoundingClientRect();
+      const x = (r.left + r.width / 2 - sRect.left) / k;
+      const y = (r.top + r.height / 2 - sRect.top) / k;
+      ['✨', '🐾', '💛'].forEach((icon, idx) => {
+        const d = document.createElement('div');
+        d.className = 'sparkle';
+        d.textContent = icon;
+        d.style.left = (x + (idx - 1) * 36) + 'px';
+        d.style.top = (y - 20) + 'px';
+        stage.appendChild(d);
+        setTimeout(() => d.remove(), 950);
+      });
+    }
+
+    function showFeedback(text) {
+      const badge = document.getElementById('feedback-badge');
+      badge.textContent = text;
+      badge.classList.add('show');
+    }
+    function hideFeedback() {
+      document.getElementById('feedback-badge').classList.remove('show');
+    }
+
+    /* ---------- 模式與題目 ---------- */
+    function switchMode(mode) {
+      currentMode = mode;
+      document.getElementById('tab-mode1').classList.toggle('active', mode === 'mode1');
+      document.getElementById('tab-mode2').classList.toggle('active', mode === 'mode2');
+      shuffleDeck();
+      nextQuestion();
+    }
+
+    function nextQuestion(silent) {
+      isAnswered = false;
+      hideFeedback();
+      currentTarget = drawQuestion();
+
+      const sentenceText = document.getElementById('sentence-text');
+      const zhHint = document.getElementById('zh-hint');
+      const wordCards = document.getElementById('word-cards');
+      const grid = document.getElementById('pic-grid');
+      const big = document.getElementById('big-scene');
+
+      if (currentMode === 'mode1') {
+        big.classList.remove('show');
+        wordCards.classList.remove('show');
+        grid.classList.add('show');
+        renderPictureChoices();
+        sentenceText.innerHTML = `The cat is <span class="prep-highlight">${currentTarget.prep}</span> ${currentTarget.nounPart}`;
+        zhHint.textContent = '請點出正確的圖片！';
+        if (!silent) speakText(currentTarget.sentence, document.getElementById('sentence-box'));
+      } else {
+        grid.classList.remove('show');
+        big.classList.add('show');
+        big.innerHTML = sceneSVG(currentTarget.id, 'big');
+        wordCards.classList.add('show');
+        renderWordCards();
+        sentenceText.innerHTML = `The cat is <span class="prep-blank">______</span> ${currentTarget.nounPart}`;
+        zhHint.textContent = '選出正確的介系詞！';
+        if (!silent) speakText('Where is the cat?', document.getElementById('sentence-box'));
+      }
+    }
+
+    /* 模式一 */
+    function renderPictureChoices() {
+      const grid = document.getElementById('pic-grid');
+      grid.innerHTML = '';
+      const ids = shuffle([currentTarget.id, ...CONFUSION[currentTarget.id]]);
+      ids.forEach((id, i) => {
+        const loc = byId(id);
+        const btn = document.createElement('button');
+        btn.className = 'pic-card';
+        btn.setAttribute('aria-label', `圖片 ${i + 1}`);
+        btn.innerHTML = sceneSVG(id, 'p' + i);
+        btn.onclick = () => handlePictureClick(loc, btn);
+        grid.appendChild(btn);
+      });
+    }
+
+    function handlePictureClick(loc, btnEl) {
+      if (isAnswered) return;
+      if (loc.id === currentTarget.id) {
+        isAnswered = true;
+        btnEl.classList.add('correct');
+        document.querySelectorAll('.pic-card').forEach(el => {
+          if (el !== btnEl) el.classList.add('dim');
+        });
+        playMeow();
+        spawnSparklesAt(btnEl);
+        document.getElementById('zh-hint').textContent = `✅ ${loc.zh}`;
+        showFeedback('✨ 答對了！喵～');
+        speakText(loc.sentence, document.getElementById('sentence-box'));
+      } else {
+        btnEl.classList.remove('wrong');
+        void btnEl.offsetWidth;
+        btnEl.classList.add('wrong');
+        document.getElementById('zh-hint').textContent = `那張是 ${loc.prep}（${loc.zh}），再找找看！`;
+        speakText(loc.prep);
+      }
+    }
+
+    /* 模式二 */
+    function renderWordCards() {
+      const container = document.getElementById('word-cards');
+      container.innerHTML = '';
+      LOCATIONS.forEach(loc => {
+        const btn = document.createElement('button');
+        btn.className = 'word-card';
+        btn.textContent = loc.prep;
+        btn.onclick = () => handleWordCardClick(loc, btn);
+        container.appendChild(btn);
+      });
+    }
+
+    function handleWordCardClick(loc, btnEl) {
+      if (isAnswered) return;
+      if (loc.id === currentTarget.id) {
+        isAnswered = true;
+        btnEl.classList.add('correct');
+        playMeow();
+        spawnSparklesAt(document.getElementById('big-scene'));
+        document.getElementById('sentence-text').innerHTML =
+          `The cat is <span class="prep-filled">${loc.prep}</span> ${loc.nounPart}`;
+        document.getElementById('zh-hint').textContent = `✅ ${loc.zh}`;
+        showFeedback('✨ 太棒了！喵～');
+        speakText(currentTarget.sentence, document.getElementById('sentence-box'));
+      } else {
+        btnEl.classList.remove('wrong');
+        void btnEl.offsetWidth;
+        btnEl.classList.add('wrong');
+        document.getElementById('zh-hint').textContent = '再看看貓咪在哪裡！';
+        speakText(loc.prep);
+      }
+    }
+
+    /* ---------- 位置小幫手 ---------- */
+    function buildHelperModal() {
+      const grid = document.getElementById('helper-grid');
+      grid.innerHTML = '';
+      LOCATIONS.forEach(loc => {
+        const item = document.createElement('div');
+        item.className = 'helper-item';
+        item.innerHTML = `
+          <div class="helper-thumb">${sceneSVG(loc.id, 'h' + loc.id)}</div>
+          <div class="helper-content">
+            <div class="helper-top">
+              <span class="helper-zh">${loc.zh}</span>
+              <span class="helper-en" onclick="speakText('${loc.prep}')">🔊 ${loc.prep}</span>
+            </div>
+            <div class="helper-sent" onclick="speakText('${loc.sentence}')">
+              🗣️ ${loc.sentence}
+            </div>
+          </div>
+        `;
+        grid.appendChild(item);
+      });
+    }
+
+    function openHelper() {
+      document.getElementById('helper-modal').classList.add('open');
+    }
+
+    function closeHelper(e) {
+      if (!e || e.target.id === 'helper-modal') {
+        document.getElementById('helper-modal').classList.remove('open');
+      }
+    }
+
+    function init() {
+      buildHelperModal();
+      shuffleDeck();
+      nextQuestion(true);
+    }
+
+    init();
+  </script>
+</body>
+</html>
