@@ -108,7 +108,7 @@
       </div>
       <div class="input-box">
         <label>學生姓名（選填）</label>
-        <input type="text" id="stuName" placeholder="輸入姓名自動帶入報告" oninput="recalc()">
+        <input type="text" id="stuName">
       </div>
     </div>
   </div>
@@ -117,7 +117,10 @@
   <div id="genCard" class="card" style="padding: 10px 8px;">
     <div class="header-bar" style="padding: 0 4px;">
       <h1>📘 一般學生組常模總結頁（12分量表斜梯換算）</h1>
-      <button class="btn btn-primary" onclick="copyReport()">複製摘要</button>
+      <div style="display:flex; gap:5px;">
+        <button class="btn btn-copy-table" onclick="copyTable()">複製表格</button>
+        <button class="btn btn-primary" onclick="copyReport()">複製摘要</button>
+      </div>
     </div>
 
     <div class="scroll-wrap">
@@ -187,7 +190,10 @@
   <div id="idCard" class="card hidden" style="padding: 10px 8px;">
     <div class="header-bar" style="padding: 0 4px;">
       <h1>📗 智能障礙學生組常模總結頁（12–14歲）</h1>
-      <button class="btn btn-id" onclick="copyReport()">複製摘要</button>
+      <div style="display:flex; gap:5px;">
+        <button class="btn btn-copy-table" onclick="copyTable()">複製表格</button>
+        <button class="btn btn-id" onclick="copyReport()">複製摘要</button>
+      </div>
     </div>
 
     <div class="scroll-wrap">
@@ -258,6 +264,7 @@
 
 </div>
 
+<script src="assess-kit.js?v=2"></script>
 <script>
 const SUBS = [
   { name: "飲食", domIdx: 0, domName: "生活自理", span: 3 },
@@ -503,7 +510,7 @@ function renderMatrices() {
     return `
       <tr>
         <td class="sub-lbl">${s.name}</td>
-        <td><input id="g_in_${idx}" class="raw-in" type="number" inputmode="numeric" min="0" max="150" value="${rawVals[s.name]}" oninput="onInput(${idx}, this.value)"></td>
+        <td><select id="g_in_${idx}" class="num-sel" onchange="onInput(${idx}, this.value)">${AssessKit.opts(150, rawVals[s.name])}</select></td>
         ${diagCells}
       </tr>
     `;
@@ -517,7 +524,7 @@ function renderMatrices() {
       <tr>
         ${domTd}
         <td class="sub-lbl">${s.name}</td>
-        <td><input id="i_in_${idx}" class="raw-in" type="number" inputmode="numeric" min="0" max="150" value="${rawVals[s.name]}" oninput="onInput(${idx}, this.value)"></td>
+        <td><select id="i_in_${idx}" class="num-sel" onchange="onInput(${idx}, this.value)">${AssessKit.opts(150, rawVals[s.name])}</select></td>
         <td class="ss-cell id-ss" id="i_ss_${idx}">1</td>
       </tr>
     `;
@@ -591,7 +598,7 @@ function getQualCat(avg) {
 
 function recalc() {
   const age = document.getElementById("ageSelect").value;
-  const name = document.getElementById("stuName").value.trim() || "該生";
+  const name = "個案";
 
   let rawTable = RAW_GEN_14, compTable = COMP_14;
   if (curMode === "id") {
@@ -656,6 +663,11 @@ function recalc() {
   }
 }
 
+function copyTable() {
+  const card = document.getElementById(curMode === "id" ? "idCard" : "genCard");
+  AssessKit.copyTables([...card.querySelectorAll("table")]);
+}
+
 function copyReport() {
   const ta = document.getElementById("reportBox");
   ta.select();
@@ -664,6 +676,7 @@ function copyReport() {
 }
 
 renderMatrices();
+AssessKit.bindName(document.getElementById("stuName"));
 recalc();
 </script>
 </body>

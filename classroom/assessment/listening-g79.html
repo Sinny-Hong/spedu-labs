@@ -79,6 +79,24 @@
 <body>
 <div class="container">
 
+  <!-- 0. 常模設定（置頂） -->
+  <div class="card">
+    <div class="score-panel">
+      <div class="input-box">
+        <label>受試年級（常模）</label>
+        <select id="gradeSelect" onchange="recalculate()">
+          <option value="7">七年級（國一）</option>
+          <option value="8" selected>八年級（國二）</option>
+          <option value="9">九年級（國三）</option>
+        </select>
+      </div>
+      <div class="input-box">
+        <label>學生姓名（選填）</label>
+        <input type="text" id="studentName">
+      </div>
+    </div>
+  </div>
+
   <!-- 1. 指導語與雲端音檔 -->
   <div class="card">
     <div class="header-bar">
@@ -141,25 +159,16 @@
   <div class="card">
     <div class="header-bar">
       <h1>📊 輸入總分查常模（PR20切截）</h1>
-      <button class="btn btn-primary" onclick="copySummary()">複製摘要</button>
+      <div style="display:flex; gap:5px;">
+        <button class="btn btn-copy-table" onclick="copyTable()">複製表格</button>
+        <button class="btn btn-primary" onclick="copySummary()">複製摘要</button>
+      </div>
     </div>
     <div class="score-panel">
       <div class="input-box">
-        <label>受試年級</label>
-        <select id="gradeSelect" onchange="recalculate()">
-          <option value="7">七年級（國一）</option>
-          <option value="8" selected>八年級（國二）</option>
-          <option value="9">九年級（國三）</option>
-        </select>
-      </div>
-      <div class="input-box">
         <label>答對總題數（0～30）</label>
-        <input type="number" inputmode="numeric" id="rawInput" min="0" max="30" value="18" oninput="recalculate()">
+        <select id="rawInput" class="num-sel" onchange="recalculate()"></select>
       </div>
-    </div>
-    <div class="input-box" style="margin-top:6px;">
-      <label>學生姓名（選填）</label>
-      <input type="text" id="studentName" placeholder="輸入姓名自動帶入報告" oninput="recalculate()">
     </div>
     <div class="result-strip">
       <div class="res-cell"><span>原始得分</span><strong id="dispRaw">18 分</strong></div>
@@ -172,6 +181,7 @@
 
 </div>
 
+<script src="assess-kit.js?v=2"></script>
 <script>
 const G79_NORM = {
   0:[1,1,1,20,17,15], 1:[1,1,1,25,22,20], 2:[1,1,1,31,27,25], 3:[1,1,1,36,33,30], 4:[1,1,1,41,38,35],
@@ -194,7 +204,7 @@ function recalculate() {
   let raw = parseInt(document.getElementById("rawInput").value, 10);
   if (isNaN(raw)) raw = 0;
   raw = Math.max(0, Math.min(30, raw));
-  const name = document.getElementById("studentName").value.trim() || "該生";
+  const name = "個案";
   const row = G79_NORM[raw];
   const gIdx = grade === "7" ? 0 : (grade === "8" ? 1 : 2);
   const pr = row[gIdx], ss = row[gIdx + 3];
@@ -217,6 +227,18 @@ function stopSpeech() { window.speechSynthesis.cancel(); }
 function copySummary() {
   const ta = document.getElementById("summaryBox"); ta.select(); document.execCommand("copy"); alert("已複製判讀摘要！");
 }
+function copyTable() {
+  const grade = document.getElementById("gradeSelect");
+  AssessKit.copyTables([[
+    ["測驗名稱", "常模年級", "原始得分", "百分等級", "量表分數", "困難打○"],
+    ["聽覺理解測驗（G79）", grade.options[grade.selectedIndex].text, document.getElementById("dispRaw").textContent,
+     document.getElementById("dispPR").textContent.replace("PR ", ""), document.getElementById("dispSS").textContent,
+     document.getElementById("cutoffBadge").textContent.includes("低於") ? "○" : ""]
+  ]]);
+}
+document.getElementById("rawInput").innerHTML = AssessKit.opts(30, 18);
+AssessKit.bindName(document.getElementById("studentName"));
+AssessKit.bindGrade(document.getElementById("gradeSelect"), { "7": "7", "8": "8", "9": "9" }, recalculate);
 recalculate();
 </script>
 </body>

@@ -32,6 +32,16 @@
     body.is-pdf{grid-template-rows:var(--bar-height) auto minmax(0,1fr)}
     body.is-pdf .pdf-help{display:block}
     @media print{.pdf-help{display:none!important}}
+    /* 全套施測：年級與個案一次設定 */
+    body{grid-template-rows:var(--bar-height) auto minmax(0,1fr)}
+    body.is-pdf{grid-template-rows:var(--bar-height) auto auto minmax(0,1fr)}
+    .case-bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:6px 12px;background:#e8f0f6;border-bottom:1px solid var(--line);font-size:13px;font-weight:800;color:var(--navy)}
+    .case-bar label{display:flex;align-items:center;gap:6px}
+    .case-bar select,.case-bar input{height:32px;padding:0 8px;border:1px solid #8fb1c8;border-radius:8px;background:#fff;color:var(--navy);font:800 14px/1 inherit}
+    .case-bar input{width:150px}
+    .case-bar small{color:#607386;font-weight:700}
+    @media(max-width:520px){.case-bar small{display:none}.case-bar input{width:130px}}
+    @media print{.case-bar{display:none!important}}
   </style>
 </head>
 <body data-library-folder="assessment" data-library-scan-folder="classroom/assessment">
@@ -45,12 +55,45 @@
       <button class="shell-action" type="button" data-action="open" title="在新視窗開啟原始教材" aria-label="在新視窗開啟原始教材">另開／列印</button>
     </nav>
   </header>
+  <div class="case-bar" aria-label="全套施測設定">
+    <label>年級常模
+      <select id="caseGrade">
+        <option value="7">國一</option>
+        <option value="8" selected>國二</option>
+        <option value="9">國三</option>
+      </select>
+    </label>
+    <label>個案 <input id="caseName" type="text" placeholder="僅供辨識，不寫入摘要"></label>
+    <small>識字量、聽覺理解、閱讀推理的常模會一起換</small>
+  </div>
   <p class="pdf-help">PDF 可使用預覽工具列列印；若預覽空白，請按「另開／列印」或「下載」開啟檔案。</p>
   <main class="viewer">
     <div class="notice" id="notice">正在建立教材目錄……</div>
     <iframe id="topic-frame" title="教材內容"></iframe>
   </main>
-  <script src="assessment/library-manifest.js?v=2"></script>
+  <script>
+    (() => {
+      const grade = document.getElementById("caseGrade");
+      const name = document.getElementById("caseName");
+      const get = k => { try { return localStorage.getItem(k); } catch { return null; } };
+      const set = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
+      if (get("spedu-assess-grade")) grade.value = get("spedu-assess-grade");
+      name.value = get("spedu-assess-name") || "";
+      // 同頁的 iframe 收不到本頁 localStorage 事件時，直接通知
+      const notify = (key, value) => {
+        const win = document.getElementById("topic-frame").contentWindow;
+        try { win.dispatchEvent(new StorageEvent("storage", { key, newValue: value })); } catch {}
+      };
+      grade.addEventListener("change", () => { set("spedu-assess-grade", grade.value); notify("spedu-assess-grade", grade.value); });
+      name.addEventListener("input", () => { set("spedu-assess-name", name.value); notify("spedu-assess-name", name.value); });
+      window.addEventListener("storage", e => {
+        if (e.key === "spedu-assess-grade" && e.newValue) grade.value = e.newValue;
+        if (e.key === "spedu-assess-name") name.value = e.newValue || "";
+      });
+      set("spedu-assess-grade", grade.value);
+    })();
+  </script>
+  <script src="assessment/library-manifest.js?v=3"></script>
   <script src="../eng-grammar/library-viewer.js?v=2"></script>
 </body>
 </html>

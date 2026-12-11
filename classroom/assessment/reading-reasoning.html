@@ -96,6 +96,24 @@
 <body>
 <div class="container">
 
+  <!-- 0. 常模設定（置頂） -->
+  <div class="card">
+    <div class="score-grid">
+      <div class="input-box">
+        <label>國中常模年級</label>
+        <select id="gradeSelect" onchange="recalc()">
+          <option value="國一">國一（切截 11 分）</option>
+          <option value="國二" selected>國二（切截 10 分）</option>
+          <option value="國三">國三（切截 13 分）</option>
+        </select>
+      </div>
+      <div class="input-box">
+        <label>學生姓名（選填）</label>
+        <input type="text" id="reportStuName">
+      </div>
+    </div>
+  </div>
+
   <!-- 1. 指導語 -->
   <div class="card">
     <div class="header-bar" style="margin-bottom:0;">
@@ -169,38 +187,22 @@
       </thead>
       <tbody id="timerBody"></tbody>
     </table>
-    <div class="copy-strip">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
-        <strong>📋 5人作答時間總表：</strong>
-        <button class="btn btn-outline" style="padding:2px 8px; font-size:0.75rem;" onclick="copyTimes()">複製時間</button>
-      </div>
-      <div id="timeSummaryList" style="font-weight:600; line-height:1.5;"></div>
-    </div>
   </div>
 
   <!-- 4. PR25 切截判讀與表6 -->
   <div class="card">
     <div class="header-bar">
       <h1>📊 PR25 切截判讀與《表6》</h1>
-      <button class="btn btn-primary" onclick="copyReport()">複製摘要</button>
+      <div style="display:flex; gap:5px;">
+        <button class="btn btn-copy-table" onclick="copyTable()">複製表格</button>
+        <button class="btn btn-primary" onclick="copyReport()">複製摘要</button>
+      </div>
     </div>
     <div class="score-grid">
       <div class="input-box">
-        <label>國中常模年級</label>
-        <select id="gradeSelect" onchange="recalc()">
-          <option value="國一">國一（切截 11 分）</option>
-          <option value="國二" selected>國二（切截 10 分）</option>
-          <option value="國三">國三（切截 13 分）</option>
-        </select>
-      </div>
-      <div class="input-box">
         <label>答對題數（0～18）</label>
-        <input type="number" inputmode="numeric" id="rawScoreInput" min="0" max="18" value="9" oninput="recalc()">
+        <select id="rawScoreInput" class="num-sel" onchange="recalc()"></select>
       </div>
-    </div>
-    <div class="input-box" style="margin-top:6px;">
-      <label>學生姓名（選填）</label>
-      <input type="text" id="reportStuName" placeholder="輸入姓名自動帶入摘要" oninput="recalc()">
     </div>
     <div class="res-strip">
       <div class="res-cell"><span>原始分數</span><strong id="outRaw">9 / 18</strong></div>
@@ -213,6 +215,7 @@
 
 </div>
 
+<script src="assess-kit.js?v=2"></script>
 <script>
 const CUTOFFS = { "國一": 11, "國二": 10, "國三": 13 };
 const MAX_SECONDS = 20 * 60;
@@ -242,7 +245,6 @@ function renderTimers() {
       </td>`;
     tb.appendChild(tr);
   });
-  document.getElementById("timeSummaryList").innerHTML = timers.map(t => `${t.name}：${fmtTime(t.seconds)}（${Math.floor(t.seconds / 60)}分${t.seconds % 60}秒）`).join("<br>");
 }
 function updateTimerName(idx, val) { timers[idx].name = val.trim() || `學生${idx + 1}`; renderTimers(); }
 function startTimer(idx) {
@@ -267,9 +269,6 @@ function resetTimer(idx) {
 }
 function startAllTimers() { timers.forEach((_, i) => startTimer(i)); }
 function resetAllTimers() { timers.forEach((_, i) => resetTimer(i)); }
-function copyTimes() {
-  navigator.clipboard.writeText(timers.map(t => `${t.name}：${fmtTime(t.seconds)}`).join("｜")).then(() => alert("已複製 5 位學生作答時間！"));
-}
 function toggleAns() {
   const el = document.getElementById("ansBody");
   const btn = document.getElementById("ansBtn");
@@ -282,7 +281,7 @@ function recalc() {
   let raw = parseInt(document.getElementById("rawScoreInput").value, 10);
   if (isNaN(raw)) raw = 0;
   raw = Math.max(0, Math.min(18, raw));
-  const name = document.getElementById("reportStuName").value.trim() || "該生";
+  const name = "個案";
   const cut = CUTOFFS[grade];
   const isLow = raw < cut;
   document.getElementById("outRaw").textContent = `${raw} / 18`;
@@ -303,6 +302,17 @@ function stopSpeech() { window.speechSynthesis.cancel(); }
 function copyReport() {
   const ta = document.getElementById("reportBox"); ta.select(); document.execCommand("copy"); alert("已複製閱讀推理判讀摘要！");
 }
+function copyTable() {
+  const grade = document.getElementById("gradeSelect").value;
+  const flag = document.getElementById("outFlag").textContent;
+  AssessKit.copyTables([[
+    ["測驗名稱", "常模年級", "原始分數", "PR25 切截值", "困難打○"],
+    ["國中閱讀推理測驗", grade, document.getElementById("outRaw").textContent, document.getElementById("outCut").textContent, flag === "○" ? "○" : ""]
+  ]]);
+}
+document.getElementById("rawScoreInput").innerHTML = AssessKit.opts(18, 9);
+AssessKit.bindName(document.getElementById("reportStuName"));
+AssessKit.bindGrade(document.getElementById("gradeSelect"), { "7": "國一", "8": "國二", "9": "國三" }, recalc);
 renderTimers(); recalc();
 </script>
 </body>

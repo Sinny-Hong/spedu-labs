@@ -168,7 +168,10 @@
   <div class="card" style="padding: 10px 8px;">
     <div class="header-bar" style="padding: 0 4px;">
       <h1>📊 成績換算與切截檢核（雙向檢視）</h1>
-      <button class="btn btn-primary" onclick="copyReport()">複製心評摘要</button>
+      <div style="display:flex; gap:5px;">
+        <button class="btn btn-copy-table" onclick="copyTable()">複製表格</button>
+        <button class="btn btn-primary" onclick="copyReport()">複製心評摘要</button>
+      </div>
     </div>
 
     <div class="formula-note">
@@ -223,13 +226,14 @@
 
     <div class="input-box" style="margin-top:8px; padding: 0 4px;">
       <label>學生姓名（選填）</label>
-      <input type="text" id="stuName" placeholder="輸入姓名自動帶入心評摘要" oninput="recalc()">
+      <input type="text" id="stuName">
     </div>
     <textarea id="reportBox" readonly></textarea>
   </div>
 
 </div>
 
+<script src="assess-kit.js?v=2"></script>
 <script>
 // 完整流程步驟（封面 → 練習題 → B2~C3 → 結束）
 const FLOW_STEPS = [
@@ -481,8 +485,8 @@ function renderBothTables() {
     <tr>
       <td class="left-hdr">${p.name} (${p.id})<span style="display:block; font-size:0.7rem; color:#64748b; font-weight:normal;">共 ${p.total} 題｜限 ${p.timeLabel}</span></td>
       <td id="v_time_${idx}" style="font-size:0.76rem; color:#2563eb; font-weight:700;">${p.timeLabel}</td>
-      <td><input id="v_att_${idx}" class="num-in done-in" type="number" inputmode="numeric" min="0" max="${p.total}" value="${attemptedCounts[idx]}" oninput="onInputSync(${idx}, 'att', this.value)"></td>
-      <td><input id="v_cor_${idx}" class="num-in" type="number" inputmode="numeric" min="0" max="${p.total}" value="${correctCounts[idx]}" oninput="onInputSync(${idx}, 'cor', this.value)"></td>
+      <td><select id="v_att_${idx}" class="num-sel" style="background:#eff6ff;" onchange="onInputSync(${idx}, 'att', this.value)">${AssessKit.opts(p.total, attemptedCounts[idx])}</select></td>
+      <td><select id="v_cor_${idx}" class="num-sel" onchange="onInputSync(${idx}, 'cor', this.value)">${AssessKit.opts(p.total, correctCounts[idx])}</select></td>
       <td><strong>${p.cutNum}</strong></td>
       <td id="v_fnum_${idx}">-</td>
       <td id="v_acc_${idx}" style="font-weight:900; color:#0f172a;">-</td>
@@ -497,11 +501,11 @@ function renderBothTables() {
   htb.innerHTML = `
     <tr>
       <td class="left-hdr">作答題數</td>
-      ${PARTS.map((p, idx) => `<td><input id="h_att_${idx}" class="num-in done-in" type="number" inputmode="numeric" min="0" max="${p.total}" value="${attemptedCounts[idx]}" oninput="onInputSync(${idx}, 'att', this.value)"></td>`).join("")}
+      ${PARTS.map((p, idx) => `<td><select id="h_att_${idx}" class="num-sel" style="background:#eff6ff;" onchange="onInputSync(${idx}, 'att', this.value)">${AssessKit.opts(p.total, attemptedCounts[idx])}</select></td>`).join("")}
     </tr>
     <tr>
       <td class="left-hdr">答對題數</td>
-      ${PARTS.map((p, idx) => `<td><input id="h_cor_${idx}" class="num-in" type="number" inputmode="numeric" min="0" max="${p.total}" value="${correctCounts[idx]}" oninput="onInputSync(${idx}, 'cor', this.value)"></td>`).join("")}
+      ${PARTS.map((p, idx) => `<td><select id="h_cor_${idx}" class="num-sel" onchange="onInputSync(${idx}, 'cor', this.value)">${AssessKit.opts(p.total, correctCounts[idx])}</select></td>`).join("")}
     </tr>
     <tr>
       <td class="left-hdr">切截值(題數)</td>
@@ -553,7 +557,7 @@ function onInputSync(idx, field, val) {
 }
 
 function recalc() {
-  const name = document.getElementById("stuName").value.trim() || "該生";
+  const name = "個案";
   const difficultList = [];
   const detailList = [];
 
@@ -641,6 +645,11 @@ function stopAllAudio() {
   window.speechSynthesis.cancel();
 }
 
+function copyTable() {
+  const horiz = !document.getElementById("horizView").classList.contains("hidden");
+  AssessKit.copyTables([document.querySelector(horiz ? "#horizView table" : "#vertView table")]);
+}
+
 function copyReport() {
   const ta = document.getElementById("reportBox");
   ta.select();
@@ -651,6 +660,7 @@ function copyReport() {
 renderFlowTable();
 renderAnswers();
 renderBothTables();
+AssessKit.bindName(document.getElementById("stuName"));
 recalc();
 </script>
 </body>

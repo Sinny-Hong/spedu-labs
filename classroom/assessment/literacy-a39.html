@@ -116,7 +116,10 @@
   <div class="card">
     <div class="header-bar">
       <h1 style="font-size:1.05rem;">📊 換算結果與《表6》欄位</h1>
-      <button class="btn btn-primary" onclick="copyReport()">複製摘要</button>
+      <div style="display:flex; gap:5px;">
+        <button class="btn btn-copy-table" onclick="copyTable()">複製表格</button>
+        <button class="btn btn-primary" onclick="copyReport()">複製摘要</button>
+      </div>
     </div>
     <div class="res-grid">
       <div class="res-box"><span>識字量總計</span><strong id="outTotal">0 字</strong></div>
@@ -133,7 +136,7 @@
 
     <div class="input-box" style="margin-bottom:6px;">
       <label>學生姓名（選填）</label>
-      <input type="text" id="stuName" placeholder="輸入姓名自動帶入報告" oninput="recalc()">
+      <input type="text" id="stuName">
     </div>
     <div style="display:flex; justify-content:space-between; align-items:center;">
       <span style="font-size:0.78rem; font-weight:700; color:var(--muted);">錯誤組型觀察（點選展開）：</span>
@@ -158,6 +161,7 @@
 
 </div>
 
+<script src="assess-kit.js?v=2"></script>
 <script>
 const A39_ROWS = [
   { lv: "一", it: "01-02", sc: [0, 100, 200] },
@@ -279,7 +283,7 @@ function getPR(grade, total) {
 
 function recalc() {
   const grade = document.getElementById("gradeSelect").value;
-  const name = document.getElementById("stuName").value.trim() || "該生";
+  const name = "個案";
   let total = parseInt(document.getElementById("manualTotalInput").value, 10);
   if (isNaN(total) || total < 0) total = 0;
 
@@ -314,6 +318,14 @@ function recalc() {
   document.getElementById("reportBox").value = `【識字量評估測驗（A39國中版）】${name}對照${grade}全國常模，識字量總計 ${total} 字，百分等級 PR ${prStr}，90%信賴區間 ${l90}–${h90} 字（95%信賴區間 ${l95}–${h95} 字）。${isLow ? `低於 PR25 切截標準（${pr25}字），具明顯識字困難。` : `達 PR25 切截標準（${pr25}字）以上。`}${obsTxt}`;
 }
 
+function copyTable() {
+  const t = id => document.getElementById(id).textContent;
+  AssessKit.copyTables([[
+    ["測驗名稱", "常模年級", "識字量總計", "百分等級", "90% 信賴區間", "95% 信賴區間", "困難打○"],
+    ["識字量評估測驗（A39）", document.getElementById("gradeSelect").value, t("t6Total"), t("t6PR"), t("outCI90"), t("outCI95"), t("t6Flag") === "○" ? "○" : ""]
+  ]]);
+}
+
 function copyReport() {
   const ta = document.getElementById("reportBox");
   ta.select();
@@ -322,6 +334,8 @@ function copyReport() {
 }
 
 render();
+AssessKit.bindName(document.getElementById("stuName"));
+AssessKit.bindGrade(document.getElementById("gradeSelect"), { "7": "國一", "8": "國二", "9": "國三" }, recalc);
 recalc();
 </script>
 </body>
