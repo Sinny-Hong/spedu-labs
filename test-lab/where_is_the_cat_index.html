@@ -1,0 +1,1016 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Where's the Cat?｜貓咪樂園</title>
+  <style>
+    :root {
+      --cream: #fff9f0;
+      --warm-brown: #5c3d2e;
+      --caramel: #d9822b;
+      --soft-orange: #ffae52;
+      --mint: #4caf7d;
+      --coral: #e85d5d;
+      --shadow: 0 6px 18px rgba(92, 61, 46, 0.22);
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: #2b211c;
+      overflow: hidden;
+      font-family: "Nunito", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* 固定 16:9 等比例縮放舞台 (1280 x 720) */
+    #stage-wrapper {
+      width: 1280px;
+      height: 720px;
+      flex-shrink: 0;
+      position: relative;
+      transform-origin: center center;
+      overflow: hidden;
+      border-radius: 16px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+      background: #f4e4d4;
+    }
+
+    /* 背景底圖 */
+    #bg-image {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      pointer-events: none;
+    }
+
+    /* 頂部標題與模式切換列 */
+    .top-bar {
+      position: absolute;
+      top: 14px;
+      left: 20px;
+      right: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      z-index: 30;
+      pointer-events: none;
+    }
+
+    .title-group {
+      pointer-events: auto;
+      background: rgba(255, 249, 240, 0.92);
+      border: 3px solid var(--warm-brown);
+      border-radius: 18px;
+      padding: 8px 18px 10px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .title-row {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+    }
+
+    .title-main {
+      font-size: 26px;
+      font-weight: 900;
+      color: var(--warm-brown);
+      margin: 0;
+      letter-spacing: 0.5px;
+    }
+
+    .title-sub {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--caramel);
+      background: #ffefd6;
+      padding: 2px 10px;
+      border-radius: 99px;
+    }
+
+    /* 雙模式頁籤 */
+    .mode-tabs {
+      display: flex;
+      gap: 8px;
+    }
+
+    .tab-btn {
+      border: 2px solid var(--warm-brown);
+      background: #fff;
+      color: var(--warm-brown);
+      font-size: 15px;
+      font-weight: 800;
+      padding: 5px 14px;
+      border-radius: 99px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .tab-btn:hover {
+      background: #ffefd6;
+    }
+
+    .tab-btn.active {
+      background: var(--caramel);
+      color: #fff;
+      border-color: var(--warm-brown);
+      box-shadow: 0 3px 0 var(--warm-brown);
+      transform: translateY(-1px);
+    }
+
+    /* 右上角工具列（位置小幫手 🔍 + 下一題 🎲） */
+    .right-tools {
+      pointer-events: auto;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .tool-btn {
+      background: rgba(255, 249, 240, 0.95);
+      border: 3px solid var(--warm-brown);
+      color: var(--warm-brown);
+      font-size: 17px;
+      font-weight: 800;
+      padding: 10px 18px;
+      border-radius: 16px;
+      cursor: pointer;
+      box-shadow: 0 4px 0 var(--warm-brown);
+      transition: all 0.15s ease;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .tool-btn:hover {
+      background: #ffefd6;
+      transform: translateY(-2px);
+    }
+
+    .tool-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 var(--warm-brown);
+    }
+
+    .tool-btn.primary {
+      background: var(--soft-orange);
+      color: #4a2c1a;
+    }
+
+    /* 毛線球互動按鈕（直接覆蓋在底圖毛球上） */
+    .yarn-hotspot {
+      position: absolute;
+      width: 76px;
+      height: 76px;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      cursor: pointer;
+      z-index: 15;
+      background: transparent;
+      border: 4px solid transparent;
+      transition: all 0.2s ease;
+    }
+
+    .yarn-hotspot:hover {
+      border-color: rgba(255, 255, 255, 0.95);
+      box-shadow: 0 0 18px rgba(255, 230, 120, 0.95), inset 0 0 12px rgba(255, 255, 255, 0.6);
+      transform: translate(-50%, -50%) scale(1.08);
+    }
+
+    .yarn-hotspot.correct-ring {
+      border-color: #4caf7d;
+      box-shadow: 0 0 24px rgba(76, 175, 125, 0.9);
+    }
+
+    .yarn-hotspot.wrong-shake {
+      border-color: var(--coral);
+      box-shadow: 0 0 18px rgba(232, 93, 93, 0.85);
+      animation: shake 0.4s ease;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translate(-50%, -50%) translateX(0); }
+      25% { transform: translate(-50%, -50%) translateX(-8px); }
+      75% { transform: translate(-50%, -50%) translateX(8px); }
+    }
+
+    /* 主角貓咪圖層（平時隱藏，需要時顯示） */
+    #cat-layer {
+      position: absolute;
+      width: 170px;
+      height: 170px;
+      transform: translate(-50%, -68%);
+      z-index: 12;
+      pointer-events: none;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #cat-layer.visible {
+      display: flex;
+      animation: catPop 0.38s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    #cat-img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      filter: drop-shadow(0 6px 8px rgba(60, 40, 20, 0.35));
+    }
+
+    @keyframes catPop {
+      0% { opacity: 0; transform: translate(-50%, -50%) scale(0.4); }
+      100% { opacity: 1; transform: translate(-50%, -68%) scale(var(--cat-scale, 1)); }
+    }
+
+    /* 答對星星愛心特效 */
+    .sparkle {
+      position: absolute;
+      font-size: 28px;
+      pointer-events: none;
+      z-index: 25;
+      animation: floatUp 0.9s ease-out forwards;
+    }
+
+    @keyframes floatUp {
+      0% { opacity: 1; transform: translate(-50%, 0) scale(0.7); }
+      100% { opacity: 0; transform: translate(-50%, -65px) scale(1.3); }
+    }
+
+    /* 底部句子與字卡互動區 */
+    .bottom-panel {
+      position: absolute;
+      bottom: 14px;
+      left: 24px;
+      right: 24px;
+      background: rgba(255, 249, 240, 0.95);
+      border: 3px solid var(--warm-brown);
+      border-radius: 22px;
+      padding: 12px 22px;
+      box-shadow: var(--shadow);
+      z-index: 30;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .sentence-box {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      cursor: pointer;
+      padding: 6px 18px;
+      border-radius: 14px;
+      transition: background 0.15s ease;
+    }
+
+    .sentence-box:hover {
+      background: #ffefd6;
+    }
+
+    .sentence-box.speaking {
+      background: #ffe3b8;
+      box-shadow: 0 0 0 3px var(--soft-orange);
+    }
+
+    .speaker-icon {
+      font-size: 24px;
+      transition: transform 0.15s;
+    }
+
+    .sentence-box.speaking .speaker-icon {
+      animation: pulse 0.5s infinite alternate;
+    }
+
+    @keyframes pulse {
+      from { transform: scale(1); }
+      to { transform: scale(1.25); }
+    }
+
+    .sentence-text {
+      font-size: 28px;
+      font-weight: 900;
+      color: var(--warm-brown);
+      letter-spacing: 0.4px;
+    }
+
+    .prep-highlight {
+      color: #d64545;
+      background: #ffe5e5;
+      padding: 2px 10px;
+      border-radius: 10px;
+      border-bottom: 3px solid #d64545;
+    }
+
+    .prep-blank {
+      display: inline-block;
+      min-width: 130px;
+      text-align: center;
+      color: var(--caramel);
+      border-bottom: 4px dashed var(--caramel);
+      margin: 0 6px;
+      padding: 0 8px;
+    }
+
+    .prep-filled {
+      color: #2e7d52;
+      background: #e2f7eb;
+      padding: 2px 12px;
+      border-radius: 10px;
+      border-bottom: 3px solid #2e7d52;
+    }
+
+    .zh-hint {
+      font-size: 16px;
+      font-weight: 700;
+      color: #7d5a46;
+      background: #f5e6d3;
+      padding: 3px 12px;
+      border-radius: 99px;
+    }
+
+    /* 模式二：介系詞字卡列 */
+    .word-cards {
+      display: none;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .word-cards.show {
+      display: flex;
+    }
+
+    .word-card {
+      background: #fff;
+      border: 2.5px solid var(--warm-brown);
+      color: var(--warm-brown);
+      font-size: 19px;
+      font-weight: 800;
+      padding: 7px 18px;
+      border-radius: 14px;
+      cursor: pointer;
+      box-shadow: 0 4px 0 var(--warm-brown);
+      transition: all 0.15s ease;
+    }
+
+    .word-card:hover {
+      background: #ffefd6;
+      transform: translateY(-2px);
+    }
+
+    .word-card:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 var(--warm-brown);
+    }
+
+    .word-card.correct {
+      background: var(--mint);
+      color: #fff;
+      border-color: #2c6e49;
+      box-shadow: 0 3px 0 #2c6e49;
+    }
+
+    .word-card.wrong {
+      background: #ffe0e0;
+      color: var(--coral);
+      border-color: var(--coral);
+      animation: shakeCard 0.35s ease;
+    }
+
+    @keyframes shakeCard {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+
+    /* 狀態回饋標籤（無聲也清楚） */
+    .feedback-badge {
+      position: absolute;
+      top: -18px;
+      right: 24px;
+      background: var(--mint);
+      color: #fff;
+      font-size: 16px;
+      font-weight: 900;
+      padding: 4px 16px;
+      border-radius: 99px;
+      border: 2px solid #fff;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+      opacity: 0;
+      transform: translateY(8px);
+      transition: all 0.25s ease;
+      pointer-events: none;
+    }
+
+    .feedback-badge.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* 位置小幫手 Modal */
+    .modal-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(43, 33, 28, 0.72);
+      z-index: 50;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(3px);
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 920px;
+      max-height: 620px;
+      background: var(--cream);
+      border: 4px solid var(--warm-brown);
+      border-radius: 24px;
+      padding: 20px 26px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px dashed #dec3a8;
+      padding-bottom: 10px;
+    }
+
+    .modal-title {
+      font-size: 24px;
+      font-weight: 900;
+      color: var(--warm-brown);
+      margin: 0;
+    }
+
+    .close-btn {
+      background: var(--coral);
+      color: #fff;
+      border: 2px solid var(--warm-brown);
+      font-size: 18px;
+      font-weight: 900;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      cursor: pointer;
+    }
+
+    .helper-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      overflow-y: auto;
+    }
+
+    .helper-item {
+      background: #fff;
+      border: 2px solid #e3cbb3;
+      border-radius: 16px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .color-dot {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 2px solid var(--warm-brown);
+      flex-shrink: 0;
+    }
+
+    .helper-content {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex: 1;
+    }
+
+    .helper-top {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .helper-zh {
+      font-size: 16px;
+      font-weight: 800;
+      color: #7d5a46;
+    }
+
+    .helper-en {
+      font-size: 18px;
+      font-weight: 900;
+      color: #d64545;
+      cursor: pointer;
+      padding: 1px 8px;
+      border-radius: 8px;
+      background: #fff0f0;
+    }
+
+    .helper-en:hover {
+      background: #ffd9d9;
+    }
+
+    .helper-sent {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--warm-brown);
+      cursor: pointer;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+
+    .helper-sent:hover {
+      background: #ffefd6;
+    }
+  </style>
+</head>
+<body>
+  <div id="stage-wrapper">
+    <!-- 背景底圖 -->
+    <img id="bg-image" src="./bg.jpg" alt="貓咪樂園背景" />
+
+    <!-- 主角貓咪圖層 -->
+    <div id="cat-layer">
+      <img id="cat-img" src="./cat.png" alt="小貓" />
+    </div>
+
+    <!-- 8 顆毛球互動熱區（由 JS 動態產生） -->
+    <div id="hotspots-container"></div>
+
+    <!-- 頂部標題與工具列 -->
+    <div class="top-bar">
+      <div class="title-group">
+        <div class="title-row">
+          <h1 class="title-main">Where's the Cat?</h1>
+          <span class="title-sub">貓咪樂園</span>
+        </div>
+        <div class="mode-tabs">
+          <button class="tab-btn active" id="tab-mode1" onclick="switchMode('mode1')">
+            🔍 模式一：看英文・找貓咪
+          </button>
+          <button class="tab-btn" id="tab-mode2" onclick="switchMode('mode2')">
+            🐱 模式二：看貓咪・找英文
+          </button>
+        </div>
+      </div>
+
+      <div class="right-tools">
+        <button class="tool-btn primary" onclick="nextQuestion()">🎲 下一題</button>
+        <button class="tool-btn" onclick="openHelper()">🔍 位置小幫手</button>
+      </div>
+    </div>
+
+    <!-- 底部句子與字卡區 -->
+    <div class="bottom-panel">
+      <div class="feedback-badge" id="feedback-badge">✨ 答對了！喵～</div>
+
+      <div class="sentence-box" id="sentence-box" onclick="speakCurrentSentence()" title="點擊朗讀英文">
+        <span class="speaker-icon">🔊</span>
+        <span class="sentence-text" id="sentence-text">紅色毛球在哪裡？點點看毛球！</span>
+        <span class="zh-hint" id="zh-hint">自由探索</span>
+      </div>
+
+      <div class="word-cards" id="word-cards"></div>
+    </div>
+
+    <!-- 位置小幫手彈窗 -->
+    <div class="modal-overlay" id="helper-modal" onclick="closeHelper(event)">
+      <div class="modal-card" onclick="event.stopPropagation()">
+        <div class="modal-header">
+          <h2 class="modal-title">🔍 位置小幫手（點擊英文或句子可發音）</h2>
+          <button class="close-btn" onclick="closeHelper()">✕</button>
+        </div>
+        <div class="helper-grid" id="helper-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const LOCATIONS = [
+      {
+        id: 'behind',
+        prep: 'behind',
+        zh: '在……後面',
+        colorName: '紅色毛球',
+        colorHex: '#d93b3b',
+        sentence: 'The cat is behind the box.',
+        nounPart: 'the box.',
+        ballX: 14.2, ballY: 38.5,
+        catX: 14.2, catY: 35.5, catScale: 0.72,
+        catClip: 'inset(0 0 26% 0)'
+      },
+      {
+        id: 'in_front_of',
+        prep: 'in front of',
+        zh: '在……前面',
+        colorName: '黃色毛球',
+        colorHex: '#f0b429',
+        sentence: 'The cat is in front of the box.',
+        nounPart: 'the box.',
+        ballX: 14.5, ballY: 66.0,
+        catX: 14.5, catY: 63.0, catScale: 0.95,
+        catClip: 'none'
+      },
+      {
+        id: 'on',
+        prep: 'on',
+        zh: '在……上面',
+        colorName: '綠色毛球',
+        colorHex: '#3fa34d',
+        sentence: 'The cat is on the box.',
+        nounPart: 'the box.',
+        ballX: 48.2, ballY: 23.5,
+        catX: 48.2, catY: 20.0, catScale: 0.80,
+        catClip: 'none'
+      },
+      {
+        id: 'in',
+        prep: 'in',
+        zh: '在……裡面',
+        colorName: '白色毛球',
+        colorHex: '#f5f5f5',
+        sentence: 'The cat is in the box.',
+        nounPart: 'the box.',
+        ballX: 53.3, ballY: 40.5,
+        catX: 51.8, catY: 40.0, catScale: 0.76,
+        catClip: 'none'
+      },
+      {
+        id: 'under',
+        prep: 'under',
+        zh: '在……下面',
+        colorName: '藍色毛球',
+        colorHex: '#2f80ed',
+        sentence: 'The cat is under the box.',
+        nounPart: 'the box.',
+        ballX: 40.8, ballY: 60.8,
+        catX: 41.2, catY: 59.5, catScale: 0.78,
+        catClip: 'polygon(0 12%, 100% 24%, 100% 100%, 0 100%)'
+      },
+      {
+        id: 'between',
+        prep: 'between',
+        zh: '在……之間',
+        colorName: '紫色毛球',
+        colorHex: '#8e44ad',
+        sentence: 'The cat is between the boxes.',
+        nounPart: 'the boxes.',
+        ballX: 65.5, ballY: 59.2,
+        catX: 65.5, catY: 56.5, catScale: 0.82,
+        catClip: 'none'
+      },
+      {
+        id: 'next_to',
+        prep: 'next to',
+        zh: '在……旁邊',
+        colorName: '橘色毛球',
+        colorHex: '#f28522',
+        sentence: 'The cat is next to the box.',
+        nounPart: 'the box.',
+        ballX: 93.6, ballY: 59.2,
+        catX: 93.2, catY: 56.5, catScale: 0.88,
+        catClip: 'none'
+      },
+      {
+        id: 'near',
+        prep: 'near',
+        zh: '在……附近',
+        colorName: '粉紅毛球',
+        colorHex: '#eb6b9c',
+        sentence: 'The cat is near the box.',
+        nounPart: 'the box.',
+        ballX: 82.5, ballY: 82.8,
+        catX: 82.5, catY: 70.5, catScale: 0.95,
+        catClip: 'none'
+      }
+    ];
+
+    let currentMode = 'free';
+    let deck = [];
+    let currentTarget = null;
+    let isAnswered = false;
+
+    function shuffleDeck() {
+      deck = [...LOCATIONS].sort(() => Math.random() - 0.5);
+    }
+
+    function drawQuestion() {
+      if (deck.length === 0) shuffleDeck();
+      return deck.pop();
+    }
+
+    function resizeStage() {
+      const stage = document.getElementById('stage-wrapper');
+      const scale = Math.min(window.innerWidth / 1280, window.innerHeight / 720);
+      stage.style.transform = `scale(${scale})`;
+    }
+    window.addEventListener('resize', resizeStage);
+    resizeStage();
+
+    function removeWhiteBackground(imgElement) {
+      const tempImg = new Image();
+      tempImg.crossOrigin = 'anonymous';
+      tempImg.onload = () => {
+        try {
+          const canvas = document.createElement('canvas');
+          canvas.width = tempImg.naturalWidth;
+          canvas.height = tempImg.naturalHeight;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(tempImg, 0, 0);
+          const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+          const data = imgData.data;
+          for (let i = 0; i < data.length; i += 4) {
+            if (data[i] > 240 && data[i + 1] > 240 && data[i + 2] > 240) {
+              data[i + 3] = 0;
+            }
+          }
+          ctx.putImageData(imgData, 0, 0);
+          imgElement.src = canvas.toDataURL('image/png');
+        } catch (e) {}
+      };
+      tempImg.src = imgElement.src;
+    }
+
+    function speakText(text, highlightEl = null) {
+      if (!text) return;
+      if (highlightEl) {
+        highlightEl.classList.add('speaking');
+        setTimeout(() => highlightEl.classList.remove('speaking'), 1100);
+      }
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = 'en-US';
+        utter.rate = 0.88;
+        utter.pitch = 1.05;
+        window.speechSynthesis.speak(utter);
+      }
+    }
+
+    function playMeow() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        const now = ctx.currentTime;
+        osc.frequency.setValueAtTime(620, now);
+        osc.frequency.exponentialRampToValueAtTime(980, now + 0.12);
+        osc.frequency.exponentialRampToValueAtTime(520, now + 0.35);
+        gain.gain.setValueAtTime(0.01, now);
+        gain.gain.linearRampToValueAtTime(0.22, now + 0.08);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.4);
+      } catch (e) {}
+    }
+
+    function speakCurrentSentence() {
+      if (!currentTarget) return;
+      if (currentMode === 'mode2' && !isAnswered) {
+        speakText("Where is the cat?", document.getElementById('sentence-box'));
+      } else {
+        speakText(currentTarget.sentence, document.getElementById('sentence-box'));
+      }
+    }
+
+    function showCatAt(loc) {
+      const catLayer = document.getElementById('cat-layer');
+      const catImg = document.getElementById('cat-img');
+      catLayer.classList.remove('visible');
+      void catLayer.offsetWidth;
+      catLayer.style.left = loc.catX + '%';
+      catLayer.style.top = loc.catY + '%';
+      catLayer.style.setProperty('--cat-scale', loc.catScale);
+      catLayer.style.transform = `translate(-50%, -68%) scale(${loc.catScale})`;
+      catImg.style.clipPath = loc.catClip;
+      catLayer.classList.add('visible');
+    }
+
+    function hideCat() {
+      document.getElementById('cat-layer').classList.remove('visible');
+    }
+
+    function spawnSparkles(xPercent, yPercent) {
+      const stage = document.getElementById('stage-wrapper');
+      const icons = ['✨', '🐾', '💛'];
+      icons.forEach((icon, idx) => {
+        const el = document.createElement('div');
+        el.className = 'sparkle';
+        el.textContent = icon;
+        el.style.left = (xPercent + (idx - 1) * 3) + '%';
+        el.style.top = (yPercent - 4) + '%';
+        stage.appendChild(el);
+        setTimeout(() => el.remove(), 950);
+      });
+    }
+
+    function showFeedback(text) {
+      const badge = document.getElementById('feedback-badge');
+      badge.textContent = text;
+      badge.classList.add('show');
+    }
+
+    function hideFeedback() {
+      document.getElementById('feedback-badge').classList.remove('show');
+    }
+
+    function switchMode(mode) {
+      currentMode = mode;
+      document.getElementById('tab-mode1').classList.toggle('active', mode === 'mode1');
+      document.getElementById('tab-mode2').classList.toggle('active', mode === 'mode2');
+      shuffleDeck();
+      nextQuestion();
+    }
+
+    function nextQuestion() {
+      if (currentMode === 'free') {
+        currentMode = 'mode1';
+        document.getElementById('tab-mode1').classList.add('active');
+        document.getElementById('tab-mode2').classList.remove('active');
+      }
+      isAnswered = false;
+      hideFeedback();
+      clearHotspotStates();
+      currentTarget = drawQuestion();
+
+      const sentenceText = document.getElementById('sentence-text');
+      const zhHint = document.getElementById('zh-hint');
+      const wordCards = document.getElementById('word-cards');
+
+      if (currentMode === 'mode1') {
+        hideCat();
+        wordCards.classList.remove('show');
+        sentenceText.innerHTML = `The cat is <span class="prep-highlight">${currentTarget.prep}</span> ${currentTarget.nounPart}`;
+        zhHint.textContent = `請點擊正確的毛球！`;
+        speakText(currentTarget.sentence, document.getElementById('sentence-box'));
+      } else if (currentMode === 'mode2') {
+        showCatAt(currentTarget);
+        wordCards.classList.add('show');
+        renderWordCards();
+        sentenceText.innerHTML = `The cat is <span class="prep-blank">______</span> ${currentTarget.nounPart}`;
+        zhHint.textContent = `Where's the cat? 選出正確的介系詞！`;
+        speakText("Where is the cat?", document.getElementById('sentence-box'));
+      }
+    }
+
+    function clearHotspotStates() {
+      document.querySelectorAll('.yarn-hotspot').forEach(el => {
+        el.classList.remove('correct-ring', 'wrong-shake');
+      });
+    }
+
+    function handleBallClick(loc, btnEl) {
+      if (currentMode === 'free') {
+        currentTarget = loc;
+        showCatAt(loc);
+        playMeow();
+        spawnSparkles(loc.ballX, loc.ballY);
+        document.getElementById('sentence-text').innerHTML =
+          `The cat is <span class="prep-highlight">${loc.prep}</span> ${loc.nounPart}`;
+        document.getElementById('zh-hint').textContent = `${loc.colorName}｜${loc.zh}`;
+        speakText(loc.sentence, document.getElementById('sentence-box'));
+        return;
+      }
+
+      if (currentMode === 'mode1') {
+        if (isAnswered) return;
+        if (loc.id === currentTarget.id) {
+          isAnswered = true;
+          btnEl.classList.add('correct-ring');
+          showCatAt(loc);
+          playMeow();
+          spawnSparkles(loc.ballX, loc.ballY);
+          document.getElementById('zh-hint').textContent = `✅ ${loc.zh}（${loc.colorName}）`;
+          showFeedback('✨ 答對了！喵～');
+          speakText(loc.sentence, document.getElementById('sentence-box'));
+        } else {
+          btnEl.classList.remove('wrong-shake');
+          void btnEl.offsetWidth;
+          btnEl.classList.add('wrong-shake');
+          document.getElementById('zh-hint').textContent = `再試試看喔！那是「${loc.colorName}」`;
+        }
+      }
+    }
+
+    function renderWordCards() {
+      const container = document.getElementById('word-cards');
+      container.innerHTML = '';
+      LOCATIONS.forEach(loc => {
+        const btn = document.createElement('button');
+        btn.className = 'word-card';
+        btn.textContent = loc.prep;
+        btn.onclick = () => handleWordCardClick(loc, btn);
+        container.appendChild(btn);
+      });
+    }
+
+    function handleWordCardClick(loc, btnEl) {
+      if (isAnswered) return;
+      if (loc.id === currentTarget.id) {
+        isAnswered = true;
+        btnEl.classList.add('correct');
+        playMeow();
+        spawnSparkles(currentTarget.ballX, currentTarget.ballY);
+        document.getElementById('sentence-text').innerHTML =
+          `The cat is <span class="prep-filled">${loc.prep}</span> ${loc.nounPart}`;
+        document.getElementById('zh-hint').textContent = `✅ ${loc.zh}`;
+        showFeedback('✨ 太棒了！喵～');
+        speakText(currentTarget.sentence, document.getElementById('sentence-box'));
+      } else {
+        btnEl.classList.remove('wrong');
+        void btnEl.offsetWidth;
+        btnEl.classList.add('wrong');
+      }
+    }
+
+    function buildHelperModal() {
+      const grid = document.getElementById('helper-grid');
+      grid.innerHTML = '';
+      LOCATIONS.forEach(loc => {
+        const item = document.createElement('div');
+        item.className = 'helper-item';
+        item.innerHTML = `
+          <div class="color-dot" style="background:${loc.colorHex};" title="${loc.colorName}"></div>
+          <div class="helper-content">
+            <div class="helper-top">
+              <span class="helper-zh">${loc.zh}</span>
+              <span class="helper-en" onclick="speakText('${loc.prep}')">🔊 ${loc.prep}</span>
+            </div>
+            <div class="helper-sent" onclick="speakText('${loc.sentence}')">
+              🗣️ ${loc.sentence}
+            </div>
+          </div>
+        `;
+        grid.appendChild(item);
+      });
+    }
+
+    function openHelper() {
+      document.getElementById('helper-modal').classList.add('open');
+    }
+
+    function closeHelper(e) {
+      if (!e || e.target.id === 'helper-modal') {
+        document.getElementById('helper-modal').classList.remove('open');
+      }
+    }
+
+    function init() {
+      const container = document.getElementById('hotspots-container');
+      LOCATIONS.forEach(loc => {
+        const btn = document.createElement('button');
+        btn.className = 'yarn-hotspot';
+        btn.style.left = loc.ballX + '%';
+        btn.style.top = loc.ballY + '%';
+        btn.setAttribute('aria-label', `${loc.colorName} ${loc.prep}`);
+        btn.onclick = () => handleBallClick(loc, btn);
+        container.appendChild(btn);
+      });
+
+      buildHelperModal();
+      shuffleDeck();
+      removeWhiteBackground(document.getElementById('cat-img'));
+    }
+
+    init();
+  </script>
+</body>
+</html>
