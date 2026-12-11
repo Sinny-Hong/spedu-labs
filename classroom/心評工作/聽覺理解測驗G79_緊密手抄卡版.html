@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>聽覺理解測驗（G79）緊密手抄卡版</title>
+<style>
+  :root {
+    --primary: #0f766e;
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --text: #0f172a;
+    --muted: #64748b;
+  }
+  * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft JhengHei", sans-serif; }
+  body { margin: 0; padding: 10px; background: var(--bg); color: var(--text); line-height: 1.4; }
+  .container { max-width: 640px; margin: 0 auto; }
+  .card { background: var(--card); border-radius: 12px; border: 1px solid #e2e8f0; padding: 12px; margin-bottom: 10px; }
+  .header-bar { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 8px; flex-wrap: wrap; }
+  .header-bar h1 { margin: 0; font-size: 1.05rem; }
+  .btn { padding: 6px 10px; border: none; border-radius: 8px; font-size: 0.82rem; font-weight: 700; cursor: pointer; }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-amber { background: #f59e0b; color: #fff; }
+  .btn-danger { background: #ef4444; color: #fff; }
+  .btn-outline { background: #fff; border: 1px solid #cbd5e1; color: var(--text); }
+  .hidden { display: none; }
+  .script-box { background: #f0fdfa; border-left: 3px solid var(--primary); padding: 10px; border-radius: 6px; font-size: 0.85rem; margin-top: 6px; }
+
+  /* 緊密三欄手抄解答卡：①(1-5組) | ⑥(6-10組) | ⑪(11-15組)，每行左1右2 */
+  .compact-ans-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    border: 2px solid #334155;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #fff;
+    text-align: center;
+  }
+  .ans-col {
+    padding: 8px 4px;
+    border-right: 2px solid #334155;
+  }
+  .ans-col:last-child { border-right: none; }
+  .ans-col-header {
+    font-weight: 900;
+    font-size: 1rem;
+    padding-bottom: 5px;
+    margin-bottom: 5px;
+    border-bottom: 2px solid #334155;
+    color: #0f766e;
+  }
+  .ans-pair-row {
+    font-size: 1.32rem;
+    font-weight: 900;
+    line-height: 1.5;
+    letter-spacing: 6px;
+    padding-left: 6px;
+    color: #0f172a;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+
+  .score-panel { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .input-box { display: flex; flex-direction: column; gap: 3px; }
+  .input-box label { font-size: 0.75rem; font-weight: 700; color: var(--muted); }
+  select, input[type="number"], input[type="text"] { padding: 7px 9px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.95rem; width: 100%; }
+  .result-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; text-align: center; }
+  .res-cell { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 7px 4px; }
+  .res-cell span { display: block; font-size: 0.72rem; color: var(--muted); }
+  .res-cell strong { font-size: 1.08rem; }
+  .badge { display: block; text-align: center; padding: 6px 8px; border-radius: 8px; font-size: 0.84rem; font-weight: 700; margin-top: 8px; }
+  .badge-danger { background: #fef2f2; color: #dc2626; }
+  .badge-safe { background: #f0fdf4; color: #16a34a; }
+  textarea { width: 100%; margin-top: 8px; padding: 8px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.84rem; min-height: 66px; }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- 1. 指導語與雲端音檔 -->
+  <div class="card">
+    <div class="header-bar">
+      <h1>🎧 聽覺理解測驗（G79）</h1>
+      <div style="display:flex; gap:5px;">
+        <button class="btn btn-primary" onclick="speakInstruction()">▶️ 唸指導語</button>
+        <button class="btn btn-danger" onclick="stopSpeech()">⏹️</button>
+        <button class="btn btn-outline" onclick="toggleBlock('scriptPanel')">文字</button>
+      </div>
+    </div>
+    <div id="scriptPanel" class="script-box hidden">
+      大家好，今天要請大家進行一項作業，我先發答案卷，請大家填寫校名、班級、座號和姓名。今天這個測驗的目的在測量你專心的聽完一段錄音後，對內容瞭解的程度如何，大家先把答案卷準備好。等一下老師要播放錄音，錄音中會有一些對話，大家要很仔細的聽，每段對話播放完了以後，會問你兩個問題，你要根據剛聽過的對話回答，分別選出一個正確的答案，填在答案紙後面的空格裡。（※ 每題僅播放一次）
+    </div>
+    <div style="border-radius:8px; overflow:hidden; border:1px solid #cbd5e1; background:#f8fafc; margin-top:6px;">
+      <iframe src="https://drive.google.com/file/d/1-Tt7OPFdHeT2KzD09FQqTTi59eD4WdY9/preview" width="100%" height="68" allow="autoplay" frameborder="0" style="display:block;"></iframe>
+    </div>
+    <div style="margin-top:6px; display:flex; justify-content:space-between; align-items:center;">
+      <a href="https://drive.google.com/file/d/1-Tt7OPFdHeT2KzD09FQqTTi59eD4WdY9/view?usp=drive_link" target="_blank" style="font-size:0.8rem; color:var(--primary); font-weight:700; text-decoration:none;">🔗 另開 Google 雲端音檔</a>
+      <span style="font-size:0.75rem; color:var(--muted);">全國切截：PR20</span>
+    </div>
+  </div>
+
+  <!-- 2. 緊密三欄手抄解答卡（① 1-5組 ｜ ⑥ 6-10組 ｜ ⑪ 11-15組） -->
+  <div class="card">
+    <div class="header-bar">
+      <h1>✅ 緊密解答卡（左第1題／右第2題）</h1>
+      <button id="ansToggleBtn" class="btn btn-amber" onclick="toggleAnswers()">👁️ 顯示解答</button>
+    </div>
+    <div id="ansCardBody" class="hidden">
+      <div class="compact-ans-grid">
+        <div class="ans-col">
+          <div class="ans-col-header">①</div>
+          <div class="ans-pair-row">1 2</div>
+          <div class="ans-pair-row">1 3</div>
+          <div class="ans-pair-row">1 3</div>
+          <div class="ans-pair-row">3 1</div>
+          <div class="ans-pair-row">1 3</div>
+        </div>
+        <div class="ans-col">
+          <div class="ans-col-header">⑥</div>
+          <div class="ans-pair-row">2 1</div>
+          <div class="ans-pair-row">3 2</div>
+          <div class="ans-pair-row">2 1</div>
+          <div class="ans-pair-row">2 2</div>
+          <div class="ans-pair-row">2 1</div>
+        </div>
+        <div class="ans-col">
+          <div class="ans-col-header">⑪</div>
+          <div class="ans-pair-row">2 2</div>
+          <div class="ans-pair-row">3 1</div>
+          <div class="ans-pair-row">1 1</div>
+          <div class="ans-pair-row">2 3</div>
+          <div class="ans-pair-row">3 2</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. 輸入答對題數查常模 -->
+  <div class="card">
+    <div class="header-bar">
+      <h1>📊 輸入總分查常模（PR20切截）</h1>
+      <button class="btn btn-primary" onclick="copySummary()">複製摘要</button>
+    </div>
+    <div class="score-panel">
+      <div class="input-box">
+        <label>受試年級</label>
+        <select id="gradeSelect" onchange="recalculate()">
+          <option value="7">七年級（國一）</option>
+          <option value="8" selected>八年級（國二）</option>
+          <option value="9">九年級（國三）</option>
+        </select>
+      </div>
+      <div class="input-box">
+        <label>答對總題數（0～30）</label>
+        <input type="number" id="rawInput" min="0" max="30" value="18" oninput="recalculate()">
+      </div>
+    </div>
+    <div class="input-box" style="margin-top:6px;">
+      <label>學生姓名（選填）</label>
+      <input type="text" id="studentName" placeholder="輸入姓名自動帶入報告" oninput="recalculate()">
+    </div>
+    <div class="result-strip">
+      <div class="res-cell"><span>原始得分</span><strong id="dispRaw">18 分</strong></div>
+      <div class="res-cell"><span>全國百分等級</span><strong id="dispPR">PR 11</strong></div>
+      <div class="res-cell"><span>量表分數</span><strong id="dispSS">101</strong></div>
+    </div>
+    <div id="cutoffBadge"></div>
+    <textarea id="summaryBox" readonly></textarea>
+  </div>
+
+</div>
+
+<script>
+const G79_NORM = {
+  0:[1,1,1,20,17,15], 1:[1,1,1,25,22,20], 2:[1,1,1,31,27,25], 3:[1,1,1,36,33,30], 4:[1,1,1,41,38,35],
+  5:[1,1,1,45,43,40], 6:[1,1,1,50,48,45], 7:[1,1,1,55,52,49], 8:[1,1,1,59,57,53], 9:[2,1,1,64,62,57],
+  10:[2,1,1,69,66,61], 11:[2,2,1,73,70,66], 12:[3,2,1,78,74,70], 13:[5,2,2,82,79,74], 14:[6,3,2,87,83,78],
+  15:[8,3,3,92,87,82], 16:[11,5,4,96,92,86], 17:[16,7,7,101,96,91], 18:[21,11,9,106,101,96], 19:[29,18,14,110,106,100],
+  20:[29,22,22,115,110,105], 21:[46,33,30,120,114,109], 22:[64,46,42,124,118,114], 23:[83,62,56,128,121,118],
+  24:[91,77,71,130,125,121], 25:[97,87,83,130,128,125], 26:[98,94,90,130,130,128], 27:[99,98,96,130,130,130],
+  28:[99,99,98,130,130,130], 29:[99,99,99,130,130,130], 30:[99,99,99,130,130,130]
+};
+function toggleAnswers() {
+  const el = document.getElementById("ansCardBody");
+  const btn = document.getElementById("ansToggleBtn");
+  el.classList.toggle("hidden");
+  btn.textContent = el.classList.contains("hidden") ? "👁️ 顯示解答" : "🙈 隱藏解答";
+}
+function toggleBlock(id) { document.getElementById(id).classList.toggle("hidden"); }
+function recalculate() {
+  const grade = document.getElementById("gradeSelect").value;
+  let raw = parseInt(document.getElementById("rawInput").value, 10);
+  if (isNaN(raw)) raw = 0;
+  raw = Math.max(0, Math.min(30, raw));
+  const name = document.getElementById("studentName").value.trim() || "該生";
+  const row = G79_NORM[raw];
+  const gIdx = grade === "7" ? 0 : (grade === "8" ? 1 : 2);
+  const pr = row[gIdx], ss = row[gIdx + 3];
+  document.getElementById("dispRaw").textContent = `${raw} 分`;
+  document.getElementById("dispPR").textContent = `PR ${pr}`;
+  document.getElementById("dispSS").textContent = `${ss}`;
+  const isLow = pr < 20;
+  document.getElementById("cutoffBadge").innerHTML = isLow
+    ? `<span class="badge badge-danger">低於全國 PR20 切截標準（PR ${pr} < PR 20）→ 聽覺理解困難</span>`
+    : `<span class="badge badge-safe">達全國 PR20 切截標準以上（PR ${pr} ≥ PR 20）</span>`;
+  const gradeName = grade === "7" ? "七年級" : (grade === "8" ? "八年級" : "九年級");
+  document.getElementById("summaryBox").value = `【聽覺理解測驗（G79版）】${name}原始得分 ${raw} 分（滿分30分），對照${gradeName}常模為 PR ${pr}（量表分數 ${ss}），${isLow ? "低於全國 PR20 切截標準，顯示聽覺理解具明顯困難。" : "達全國 PR20 切截標準以上。"}`;
+}
+function speakInstruction() {
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance("大家好，今天要請大家進行一項作業，我先發答案卷，請大家填寫校名、班級、座號和姓名。今天這個測驗的目的在測量你專心的聽完一段錄音後，對內容瞭解的程度如何，大家先把答案卷準備好。等一下老師要播放錄音，錄音中會有一些對話，大家要很仔細的聽，每段對話播放完了以後，會問你兩個問題，你要根據剛聽過的對話回答，分別選出一個正確的答案，填在答案紙後面的空格裡。");
+  u.lang = "zh-TW"; u.rate = 0.95; window.speechSynthesis.speak(u);
+}
+function stopSpeech() { window.speechSynthesis.cancel(); }
+function copySummary() {
+  const ta = document.getElementById("summaryBox"); ta.select(); document.execCommand("copy"); alert("已複製判讀摘要！");
+}
+recalculate();
+</script>
+</body>
+</html>
