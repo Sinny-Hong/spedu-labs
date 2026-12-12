@@ -1,0 +1,3125 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="description" content="臺南市立新市國民中學 3D 互動校園導覽圖（等角建築紙雕模型風）— 對照 115 學年度教室配置與校區平面配置，支援樓層切換、分類篩選與處室導覽。">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23123f77'/><text x='16' y='21' text-anchor='middle' font-size='14' font-weight='bold' fill='white' font-family='sans-serif'>新市</text></svg>">
+<title>臺南市立新市國民中學｜3D 互動校園導覽圖</title>
+<style>
+  :root {
+    --navy: #123f77;
+    --navy-deep: #0b2f5f;
+    --orange: #f59e0b;
+    --orange-deep: #d97706;
+    --forest: #2d8659;
+    --ink: #17243c;
+    --muted: #5b6b82;
+    --line: #d6e1ee;
+    --glass: rgba(255, 255, 255, 0.92);
+    --glass-solid: #ffffff;
+    --bg: #eef4fa;
+    --shadow: 0 12px 30px rgba(18, 63, 119, 0.12);
+    --shadow-sm: 0 4px 14px rgba(18, 63, 119, 0.10);
+    --cat-admin: #2563eb;
+    --cat-general: #0d9488;
+    --cat-special: #ea580c;
+    --cat-outdoor: #16a34a;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    touch-action: none;
+    user-select: none;
+  }
+
+  #stage-wrap {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+  }
+
+  #webgl-container, #label-container {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  #label-container {
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 5;
+  }
+
+  /* ===== Top HUD Bar ===== */
+  .hud-top {
+    position: fixed;
+    top: max(10px, env(safe-area-inset-top));
+    left: max(12px, env(safe-area-inset-left));
+    right: max(12px, env(safe-area-inset-right));
+    max-width: calc(100vw - 24px);
+    z-index: 40;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    pointer-events: none;
+  }
+
+  .brand-pill {
+    pointer-events: auto;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--glass);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 8px 14px;
+    box-shadow: var(--shadow-sm);
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .brand-emblem {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, var(--navy), #1e5aa8);
+    color: #fff;
+    display: grid;
+    place-items: center;
+    font-weight: 900;
+    font-size: 14px;
+    letter-spacing: 0.04em;
+    flex: none;
+    box-shadow: 0 3px 8px rgba(18, 63, 119, 0.22);
+  }
+
+  .brand-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .brand-text h1 {
+    margin: 0;
+    font-size: clamp(14px, 1.45vw, 18px);
+    font-weight: 800;
+    color: var(--navy);
+    line-height: 1.2;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .brand-sub {
+    font-size: 11px;
+    color: var(--muted);
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 1px;
+  }
+
+  .brand-tag {
+    background: #fff2d9;
+    color: #a75200;
+    padding: 1px 6px;
+    border-radius: 99px;
+    font-weight: 700;
+    font-size: 10px;
+  }
+
+  .top-controls {
+    pointer-events: auto;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 1 1 auto;
+    justify-content: flex-end;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .cat-bar {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    background: var(--glass);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid var(--line);
+    border-radius: 99px;
+    padding: 5px;
+    box-shadow: var(--shadow-sm);
+    overflow-x: auto;
+    max-width: 100%;
+    min-width: 0;
+    scrollbar-width: none;
+  }
+  .cat-bar::-webkit-scrollbar { display: none; }
+
+  .cat-btn {
+    border: 0;
+    background: transparent;
+    color: var(--ink);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 6px 12px;
+    border-radius: 99px;
+    cursor: pointer;
+    white-space: nowrap;
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: background 0.18s ease, color 0.18s ease, transform 0.12s ease;
+  }
+  .cat-btn:hover { background: #eef4fc; }
+  .cat-btn:active { transform: scale(0.97); }
+  .cat-btn.active {
+    background: var(--navy);
+    color: #fff;
+    box-shadow: 0 3px 10px rgba(18, 63, 119, 0.25);
+  }
+
+  .cat-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex: none;
+  }
+  .cat-btn.active .cat-dot {
+    box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.75);
+  }
+
+  /* Quick Search Box */
+  .search-wrap {
+    position: relative;
+    flex: 0 1 240px;
+    min-width: 210px;
+    max-width: 100%;
+  }
+
+  .search-input {
+    width: 100%;
+    height: 38px;
+    border-radius: 99px;
+    border: 1px solid var(--line);
+    background: var(--glass);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    padding: 0 34px 0 34px;
+    font: inherit;
+    font-size: 13px;
+    color: var(--ink);
+    box-shadow: var(--shadow-sm);
+    outline: none;
+    transition: border-color 0.18s ease, box-shadow 0.18s ease;
+  }
+  .search-input::-webkit-search-cancel-button {
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  .search-input:focus {
+    border-color: var(--navy);
+    box-shadow: 0 0 0 3px rgba(18, 63, 119, 0.14);
+    background: #fff;
+  }
+  .search-input::placeholder { color: #7a899e; }
+
+  .search-icon {
+    position: absolute;
+    left: 11px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 15px;
+    height: 15px;
+    color: var(--muted);
+    pointer-events: none;
+  }
+
+  .search-clear {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    border: 0;
+    background: #e6eef7;
+    color: var(--navy);
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    font-size: 12px;
+    line-height: 1;
+    cursor: pointer;
+    display: none;
+    align-items: center;
+    justify-content: center;
+  }
+  .search-clear.show { display: flex; }
+
+  .search-results {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    right: 0;
+    min-width: 240px;
+    max-height: 300px;
+    overflow-y: auto;
+    background: var(--glass-solid);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    box-shadow: var(--shadow);
+    padding: 6px;
+    display: none;
+    z-index: 60;
+  }
+  .search-results.open { display: block; }
+
+  .search-item {
+    width: 100%;
+    border: 0;
+    background: transparent;
+    text-align: left;
+    padding: 8px 10px;
+    border-radius: 10px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font: inherit;
+    color: var(--ink);
+  }
+  .search-item:hover { background: #f1f6fc; }
+  .search-item strong {
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .search-item span {
+    font-size: 11px;
+    color: var(--muted);
+    background: #eef3f9;
+    padding: 2px 7px;
+    border-radius: 99px;
+    flex: none;
+  }
+
+  /* ===== Bottom-Left Floor Switcher & Compass ===== */
+  .hud-bottom-left {
+    position: fixed;
+    left: max(12px, env(safe-area-inset-left));
+    bottom: max(14px, env(safe-area-inset-bottom));
+    z-index: 20;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+  }
+
+  .floor-dock {
+    pointer-events: auto;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    background: var(--glass);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 6px;
+    box-shadow: var(--shadow);
+  }
+
+  .floor-btn {
+    border: 0;
+    background: transparent;
+    color: var(--ink);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 800;
+    padding: 8px 13px;
+    border-radius: 11px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.18s ease;
+  }
+  .floor-btn:hover { background: #eef4fc; }
+  .floor-btn.active {
+    background: linear-gradient(135deg, #ffb52b, #f59e0b);
+    color: #fff;
+    box-shadow: 0 4px 12px rgba(245, 158, 11, 0.34);
+  }
+
+  .utility-row {
+    pointer-events: auto;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .util-btn {
+    border: 1px solid var(--line);
+    background: var(--glass);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    color: var(--navy);
+    font: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 7px 12px;
+    border-radius: 12px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    box-shadow: var(--shadow-sm);
+    transition: transform 0.14s ease, background 0.16s ease;
+  }
+  .util-btn:hover { background: #fff; }
+  .util-btn:active { transform: scale(0.96); }
+  .util-btn.spedu-highlight {
+    border-color: #f4c882;
+    background: #fff8ec;
+    color: #b45309;
+  }
+
+  .compass-pill {
+    pointer-events: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    background: var(--glass);
+    backdrop-filter: blur(8px);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 6px 10px;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+    box-shadow: var(--shadow-sm);
+  }
+  .compass-n {
+    display: inline-grid;
+    place-items: center;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #dc2626;
+    color: #fff;
+    font-size: 10px;
+    font-weight: 900;
+  }
+
+  /* ===== Info Card (Desktop Side Panel / Mobile Bottom Sheet) ===== */
+  .info-card {
+    position: fixed;
+    right: max(14px, env(safe-area-inset-right));
+    top: 72px;
+    width: 348px;
+    max-height: calc(100dvh - 100px);
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    box-shadow: 0 18px 42px rgba(11, 47, 95, 0.18);
+    z-index: 30;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    transform: translateX(calc(100% + 28px));
+    opacity: 0;
+    pointer-events: none;
+    transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease;
+  }
+  .info-card.open {
+    transform: translateX(0);
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .info-accent {
+    height: 5px;
+    width: 100%;
+    background: var(--navy);
+    flex: none;
+  }
+
+  .info-body {
+    padding: 16px 18px 18px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .info-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .info-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 6px;
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 3px 9px;
+    border-radius: 99px;
+  }
+  .badge-floor { background: #e8f0fb; color: var(--navy); }
+  .badge-building { background: #f1f5f9; color: #334155; }
+  .badge-cat-admin { background: #dbeafe; color: #1d4ed8; }
+  .badge-cat-general { background: #ccfbf1; color: #0f766e; }
+  .badge-cat-special { background: #ffedd5; color: #c2410c; }
+  .badge-cat-outdoor { background: #dcfce7; color: #15803d; }
+
+  .info-title {
+    margin: 0;
+    font-size: 21px;
+    font-weight: 900;
+    color: var(--navy-deep);
+    line-height: 1.25;
+  }
+
+  .info-en {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  .info-close {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 1px solid var(--line);
+    background: #f8fafc;
+    color: var(--muted);
+    font-size: 18px;
+    line-height: 1;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    flex: none;
+  }
+  .info-close:hover { background: #eef3f9; color: var(--navy); }
+
+  .info-desc {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.62;
+    color: #27384f;
+  }
+
+  .info-route {
+    background: #f4f8fd;
+    border: 1px solid #d9e6f6;
+    border-radius: 12px;
+    padding: 10px 12px;
+    font-size: 13px;
+    line-height: 1.5;
+    color: #1e3a5f;
+  }
+  .info-route strong {
+    display: block;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--navy);
+    margin-bottom: 3px;
+  }
+
+  .info-neighbors-title {
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+
+  .info-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .chip-btn {
+    border: 1px solid var(--line);
+    background: #fff;
+    color: var(--ink);
+    font: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 5px 10px;
+    border-radius: 99px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .chip-btn:hover {
+    border-color: var(--navy);
+    background: #eef5ff;
+    color: var(--navy);
+  }
+
+  /* ===== CSS2DRenderer Capsule Labels ===== */
+  .campus-label {
+    pointer-events: auto;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: 99px;
+    background: rgba(255, 255, 255, 0.94);
+    border: 1.5px solid rgba(18, 63, 119, 0.18);
+    box-shadow: 0 3px 10px rgba(18, 63, 119, 0.15);
+    color: var(--ink);
+    font-size: 12px;
+    font-weight: 800;
+    line-height: 1.15;
+    white-space: nowrap;
+    transition: opacity 0.18s ease, transform 0.18s ease, background 0.15s ease, border-color 0.15s ease;
+    transform: translate(-50%, -50%);
+    will-change: transform, opacity;
+  }
+  .campus-label:hover {
+    background: #ffffff;
+    border-color: var(--navy);
+    z-index: 40;
+  }
+  .campus-label .lbl-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    flex: none;
+  }
+  .campus-label .lbl-fl {
+    font-size: 10px;
+    font-weight: 800;
+    padding: 1px 5px;
+    border-radius: 99px;
+    background: #edf2f8;
+    color: var(--navy);
+  }
+  .campus-label.is-spedu {
+    background: linear-gradient(135deg, #fff5e6, #fffbf2);
+    border: 2px solid #f29325;
+    color: #8f3f00;
+    box-shadow: 0 5px 16px rgba(242, 147, 37, 0.28);
+  }
+  .campus-label.is-spedu-green {
+    background: linear-gradient(135deg, #edf9f2, #f7fcf9);
+    border: 2px solid #2d8659;
+    color: #165536;
+    box-shadow: 0 5px 16px rgba(45, 134, 89, 0.24);
+  }
+  .campus-label.is-selected {
+    background: var(--navy);
+    border-color: #ffffff;
+    color: #ffffff;
+    box-shadow: 0 8px 22px rgba(18, 63, 119, 0.36);
+  }
+  .campus-label.is-selected .lbl-fl {
+    background: rgba(255, 255, 255, 0.22);
+    color: #fff;
+  }
+  .campus-label.is-culled {
+    opacity: 0 !important;
+    pointer-events: none !important;
+  }
+
+  /* Gesture hint toast */
+  .hint-pill {
+    position: fixed;
+    right: max(14px, env(safe-area-inset-right));
+    bottom: max(14px, env(safe-area-inset-bottom));
+    z-index: 15;
+    background: rgba(255, 255, 255, 0.85);
+    backdrop-filter: blur(8px);
+    border: 1px solid var(--line);
+    border-radius: 99px;
+    padding: 6px 12px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted);
+    pointer-events: none;
+    box-shadow: var(--shadow-sm);
+  }
+
+  /* ===== Responsive Mobile Layout (< 768px) ===== */
+  @media (max-width: 767px) {
+    .hud-top {
+      left: 10px;
+      right: 10px;
+      max-width: calc(100vw - 20px);
+      flex-direction: column;
+      align-items: stretch;
+      gap: 6px;
+    }
+    .brand-pill {
+      padding: 6px 11px;
+      border-radius: 13px;
+      width: 100%;
+    }
+    .brand-emblem {
+      width: 28px;
+      height: 28px;
+      font-size: 12px;
+    }
+    .brand-sub { display: none; }
+    .top-controls {
+      flex: none;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 6px;
+      width: 100%;
+      min-width: 0;
+    }
+    .cat-bar {
+      width: 100%;
+      min-width: 0;
+      padding: 4px;
+    }
+    .search-wrap {
+      flex: none;
+      width: 100%;
+      min-width: 0;
+    }
+    .search-input {
+      height: 35px;
+      font-size: 12px;
+    }
+    .cat-btn {
+      font-size: 12px;
+      padding: 5px 10px;
+    }
+    .hud-bottom-left {
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: max(10px, env(safe-area-inset-bottom));
+      align-items: center;
+      width: calc(100vw - 20px);
+    }
+    body.has-selection .hud-bottom-left {
+      opacity: 0;
+      pointer-events: none;
+      transform: translate(-50%, 14px);
+    }
+    .floor-dock {
+      padding: 4px;
+      border-radius: 14px;
+    }
+    .floor-btn {
+      font-size: 12px;
+      padding: 7px 11px;
+    }
+    .utility-row {
+      justify-content: center;
+    }
+    .compass-pill, .hint-pill { display: none; }
+
+    /* Bottom Sheet Card */
+    .info-card {
+      top: auto;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      width: 100%;
+      max-height: 44dvh;
+      border-radius: 22px 22px 0 0;
+      border-bottom: 0;
+      transform: translateY(105%);
+    }
+    .info-card.open {
+      transform: translateY(0);
+    }
+    .info-title { font-size: 18px; }
+    .info-desc { font-size: 13px; }
+    .campus-label {
+      font-size: 11px;
+      padding: 3px 8px;
+    }
+  }
+
+  /* Large Classroom TV (>= 1500px) */
+  @media (min-width: 1500px) {
+    .cat-btn { font-size: 15px; padding: 8px 16px; }
+    .floor-btn { font-size: 15px; padding: 10px 17px; }
+    .info-card { width: 390px; top: 82px; }
+    .info-title { font-size: 24px; }
+    .info-desc { font-size: 15px; }
+    .campus-label { font-size: 13px; padding: 5px 12px; }
+  }
+</style>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<div id="stage-wrap">
+  <div id="webgl-container" aria-label="新市國中 3D 互動校園模型畫布"></div>
+  <div id="label-container" aria-hidden="false"></div>
+</div>
+
+<!-- Top HUD -->
+<header class="hud-top">
+  <div class="brand-pill">
+    <div class="brand-emblem">新市</div>
+    <div class="brand-text">
+      <h1>臺南市立新市國中 3D 校園導覽</h1>
+      <div class="brand-sub">
+        <span>建築紙雕微縮模型</span>
+        <span class="brand-tag">115學年度配置</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="top-controls">
+    <nav class="cat-bar" id="cat-bar" aria-label="空間分類篩選">
+      <button class="cat-btn active" data-cat="all">全部</button>
+      <button class="cat-btn" data-cat="admin"><span class="cat-dot" style="background:var(--cat-admin)"></span>行政處室</button>
+      <button class="cat-btn" data-cat="general"><span class="cat-dot" style="background:var(--cat-general)"></span>一般教室</button>
+      <button class="cat-btn" data-cat="special"><span class="cat-dot" style="background:var(--cat-special)"></span>專科與異想教室</button>
+      <button class="cat-btn" data-cat="outdoor"><span class="cat-dot" style="background:var(--cat-outdoor)"></span>運動與花園</button>
+    </nav>
+
+    <div class="search-wrap">
+      <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      <input id="search-input" class="search-input" type="text" inputmode="search" placeholder="搜尋教室／處室（如 204）" autocomplete="off">
+      <button id="search-clear" class="search-clear" type="button" aria-label="清除搜尋">×</button>
+      <div id="search-results" class="search-results" role="listbox"></div>
+    </div>
+  </div>
+</header>
+
+<!-- Bottom-Left Floor Switcher & Utilities -->
+<div class="hud-bottom-left">
+  <div class="utility-row">
+    <button id="btn-reset" class="util-btn" type="button">↺ 重置視角</button>
+    <button id="btn-spedu" class="util-btn spedu-highlight" type="button">★ 飛往異想教室 3F</button>
+    <div class="compass-pill" title="操場為北側，民族路校門為南側">
+      <span class="compass-n">N</span>
+      <span>北↑操場 ｜ 南↓民族路校門</span>
+    </div>
+  </div>
+  <div class="floor-dock" id="floor-dock" role="group" aria-label="樓層切換">
+    <button class="floor-btn active" data-floor="all" type="button">全校總覽</button>
+    <button class="floor-btn" data-floor="1" type="button">1F</button>
+    <button class="floor-btn" data-floor="2" type="button">2F</button>
+    <button class="floor-btn" data-floor="3" type="button">3F</button>
+  </div>
+</div>
+
+<div class="hint-pill">單指／左鍵旋轉 · 雙指／滾輪縮放 · 點選建築或標籤查看導覽</div>
+
+<!-- Responsive Info Card -->
+<aside class="info-card" id="info-card" aria-live="polite">
+  <div class="info-accent" id="info-accent"></div>
+  <div class="info-body">
+    <div class="info-head">
+      <div>
+        <div class="info-badges" id="info-badges"></div>
+        <h2 class="info-title" id="info-title"></h2>
+        <div class="info-en" id="info-en"></div>
+      </div>
+      <button class="info-close" id="info-close" type="button" aria-label="關閉資訊卡">×</button>
+    </div>
+    <p class="info-desc" id="info-desc"></p>
+    <div class="info-route" id="info-route"></div>
+    <div id="info-neighbors-wrap">
+      <div class="info-neighbors-title">鄰近同棟／同區空間</div>
+      <div class="info-chips" id="info-chips"></div>
+    </div>
+  </div>
+</aside>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
+
+// ============================================================
+// 1. Constants & Palette (Architectural Maquette Style)
+// ============================================================
+const FLOOR_BASE_Y = 0.30;
+const FLOOR_H = 2.95;
+const FLOOR_GAP = 0.07;
+const FLOOR_STEP = FLOOR_H + FLOOR_GAP; // 3.02
+const ROOF_H = 0.30;
+
+function getFloorY(floorNum) {
+  return FLOOR_BASE_Y + (floorNum - 1) * FLOOR_STEP;
+}
+
+const CAT_META = {
+  admin:   { label: '行政處室',     color: '#2563eb', badgeClass: 'badge-cat-admin' },
+  general: { label: '一般教室',     color: '#0d9488', badgeClass: 'badge-cat-general' },
+  special: { label: '專科與異想教室', color: '#ea580c', badgeClass: 'badge-cat-special' },
+  outdoor: { label: '運動與花園',   color: '#16a34a', badgeClass: 'badge-cat-outdoor' }
+};
+
+const PALETTE = {
+  wallCream:     0xf7f3e9,
+  wallCore:      0xede8dc,
+  wallMuted:     0xe7e5de,
+  corridorWood:  0xdfc5a2,
+  roofStone:     0xe8e0d2,
+  roofOrange:    0xf29325,
+  roofGreen:     0x2d8659,
+  wallOrangeTint:0xfff1dc,
+  wallGreenTint: 0xeaf7ef,
+  grass:         0x9fd392,
+  grassInfield:  0x77bf76,
+  trackRed:      0xcb5b46,
+  courtTan:      0xdeb98a,
+  courtBlueFrame:0x274c77,
+  poolBlue:      0x56c2e8,
+  poolDeck:      0xf2f6fa,
+  roadSlate:     0xcbd5e1,
+  carportRoof:   0xd8e2ec,
+  gateRed:       0xc94a4a,
+  gateNavy:      0x123f77,
+  edgeLine:      0x8596a8,
+  highlightEdge: 0xf59e0b
+};
+
+// ============================================================
+// 2. Campus Data Model (Reconciled 115 Layout & Campus Map)
+// ============================================================
+// Coordinates: X (- West to + East), Z (- North/Track to + South/Minzu Rd)
+const SPACES = [];
+const SPACE_MAP = new Map();
+
+function addSpace(item) {
+  const cx = (item.x1 + item.x2) / 2;
+  const cz = (item.z1 + item.z2) / 2;
+  const full = {
+    floor: 1,
+    priority: 50,
+    overviewLabel: false,
+    ...item,
+    cx,
+    cz,
+    w: item.x2 - item.x1,
+    d: item.z2 - item.z1
+  };
+  SPACES.push(full);
+  SPACE_MAP.set(full.id, full);
+  return full;
+}
+
+// --- A. 校門前庭（民族路側） ---
+addSpace({
+  id: 'main-gate', name: '民族路校門口', en: 'Main School Gate',
+  building: '民族路前庭', floor: 1, category: 'outdoor',
+  x1: -11, x2: 1, z1: 54.0, z2: 57.0, height: 2.8,
+  priority: 82, overviewLabel: true,
+  desc: '新市國中正門入口，緊鄰民族路。正對迎賓大道直通前棟中廊（川堂），左右兩側分別為歐洲公園與亞洲公園。',
+  route: '位於校區正南側民族路中央，進入校門直行即可抵達中廊（川堂）。'
+});
+addSpace({
+  id: 'guard-house', name: '警衛室', en: 'Security Guard House',
+  building: '民族路前庭', floor: 1, category: 'admin',
+  x1: -16.5, x2: -11.5, z1: 50.5, z2: 55.5, height: 2.7,
+  priority: 72, overviewLabel: true,
+  desc: '校門口西側守衛室，負責校園門禁安全管制、訪客登記與指引，大門旁設有行動不便服務鈴。',
+  route: '從民族路大門進入後左手邊第一棟建築。'
+});
+addSpace({
+  id: 'west-gate', name: '西側門', en: 'West Gate',
+  building: '民族路前庭', floor: 1, category: 'outdoor',
+  x1: -53.5, x2: -48.5, z1: 54.0, z2: 57.0, height: 2.4,
+  priority: 55, overviewLabel: false,
+  desc: '校區西南側出入口，鄰近新市區游泳池、西前來賓停車格與前棟西側教學區。',
+  route: '沿民族路往西側游泳池旁即可抵達。'
+});
+addSpace({
+  id: 'east-gate', name: '東側門', en: 'East Gate',
+  building: '民族路前庭', floor: 1, category: 'outdoor',
+  x1: 34.5, x2: 39.5, z1: 54.0, z2: 57.0, height: 2.4,
+  priority: 55, overviewLabel: false,
+  desc: '校區東南側出入口，鄰近東前家長接送／來賓停車格、車棚與育樂堂無障礙出入口。',
+  route: '沿民族路往東側育樂堂方向即可抵達。'
+});
+addSpace({
+  id: 'pickup-west', name: '家長接送／來賓停車格（西）', en: 'Reserved Parking (West)',
+  building: '民族路前庭', floor: 1, category: 'outdoor',
+  x1: -47.0, x2: -19.0, z1: 50.5, z2: 54.5, height: 2.2,
+  priority: 45, overviewLabel: false,
+  desc: '位於西側門與警衛室之間的停車空間及車棚，供家長接送與校外來賓臨停使用。',
+  route: '民族路校門口西側、歐洲公園南面。'
+});
+addSpace({
+  id: 'pickup-east', name: '家長接送／來賓停車格（東）', en: 'Reserved Parking (East)',
+  building: '民族路前庭', floor: 1, category: 'outdoor',
+  x1: 4.0, x2: 32.0, z1: 50.5, z2: 54.5, height: 2.2,
+  priority: 48, overviewLabel: false,
+  desc: '位於大門右側與東側門之間的來賓與家長接送車位，緊鄰亞洲公園南側步道。',
+  route: '民族路校門口東側、亞洲公園正前方。'
+});
+addSpace({
+  id: 'carport-east-front', name: '東側車棚與無障礙車位', en: 'East Carport & Accessible Parking',
+  building: '民族路前庭', floor: 1, category: 'outdoor',
+  x1: 42.0, x2: 73.0, z1: 50.5, z2: 54.5, height: 2.3,
+  priority: 40, overviewLabel: false,
+  desc: '東側門旁教職員車棚與無障礙來賓停車格，連結東側牆邊車棚與育樂堂。',
+  route: '從東側門進入右側即可抵達。'
+});
+addSpace({
+  id: 'europe-park', name: '歐洲公園', en: 'Europe Park',
+  building: '五洲花園', floor: 1, category: 'outdoor',
+  x1: -46.0, x2: -16.0, z1: 36.0, z2: 48.0, height: 2.0,
+  priority: 76, overviewLabel: true,
+  desc: '校門西側草綠庭園「五洲花園」之一，濃密樹蔭與休憩步道陪伴師生迎向晨光。',
+  route: '進入民族路校門後左手邊（西側前庭）。'
+});
+addSpace({
+  id: 'asia-park', name: '亞洲公園', en: 'Asia Park',
+  building: '五洲花園', floor: 1, category: 'outdoor',
+  x1: 6.0, x2: 38.0, z1: 36.0, z2: 48.0, height: 2.0,
+  priority: 76, overviewLabel: true,
+  desc: '校門東側草綠庭園「五洲花園」之一，與歐洲公園左右呼應，構成開闊友善的前庭迎賓綠帶。',
+  route: '進入民族路校門後右手邊（東側前庭）。'
+});
+
+// --- B. 前棟行政與教學大樓（3F E-W Building, X:-53..46, Z:23.5..32.0） ---
+// Bay 1: -45..-33
+addSpace({
+  id: 'volunteer-center', name: '掃具間／志工中心', en: 'Cleaning Tool Room & Volunteer Center',
+  building: '前棟大樓', floor: 1, category: 'admin',
+  x1: -45, x2: -33, z1: 23.5, z2: 32.0,
+  desc: '前棟西側一樓空間，兼具校園整潔工具室與家長愛心志工中心功能。',
+  route: '中廊（川堂）往西走至盡頭左側即達。'
+});
+addSpace({
+  id: 'smart-classroom', name: '創新智慧教室', en: 'Smart Classroom',
+  building: '前棟大樓', floor: 2, category: 'special',
+  x1: -45, x2: -33, z1: 23.5, z2: 32.0,
+  priority: 62,
+  desc: '配備數位互動教學與智慧載具的創新學習空間，支援分組協作與科技融入課程。',
+  route: '前棟西側樓梯上 2F，走廊最西端教室。'
+});
+addSpace({
+  id: 'bilingual-room', name: '雙語教室（學習扶助二）', en: 'Bilingual Classroom',
+  building: '前棟大樓', floor: 3, category: 'special',
+  x1: -45, x2: -33, z1: 23.5, z2: 32.0,
+  priority: 64,
+  desc: '前棟 3F 雙語情境教室（115 課表亦作綜合輔導活動與學習扶助二空間），營造沉浸式英語互動學習。',
+  route: '前棟西側樓梯上 3F，走廊最西端教室。'
+});
+
+// Bay 2: -33..-22
+addSpace({
+  id: 'health-center', name: '健康中心', en: 'Health Center',
+  building: '前棟大樓', floor: 1, category: 'admin',
+  x1: -33, x2: -22, z1: 23.5, z2: 32.0,
+  priority: 68,
+  desc: '提供傷病緊急照護、身高視力體適能健檢與衛生保健諮詢的校園守護站。',
+  route: '從中廊往西經學務處即達前棟 1F 健康中心。'
+});
+addSpace({
+  id: 'hr-accounting', name: '人事室・會計室', en: 'Personnel & Accounting Office',
+  building: '前棟大樓', floor: 2, category: 'admin',
+  x1: -33, x2: -22, z1: 23.5, z2: 32.0,
+  priority: 62,
+  desc: '辦理教職員工任免考核與學校歲計會計業務之行政辦公室，緊鄰校長室西側。',
+  route: '中廊旁樓梯上 2F，經過校長室往西一間。'
+});
+addSpace({
+  id: 'remedial-1', name: '學習扶助教室(一)', en: 'Remedial Instruction Classroom 1',
+  building: '前棟大樓', floor: 3, category: 'general',
+  x1: -33, x2: -22, z1: 23.5, z2: 32.0,
+  desc: '提供小班差異化教學與學習扶助課程之專用教室。',
+  route: '前棟樓梯上 3F，檔案室西側相鄰教室。'
+});
+
+// Bay 3: -22..-11
+addSpace({
+  id: 'student-affairs', name: '學務處（訓導室）', en: 'Student Affairs Office',
+  building: '前棟大樓', floor: 1, category: 'admin',
+  x1: -22, x2: -11, z1: 23.5, z2: 32.0,
+  priority: 72,
+  desc: '負責學生生活教育、社團活動、體育競賽、衛生環保與品德輔導等業務。',
+  route: '中廊（川堂）1F 立即往西左手邊第一間處室。'
+});
+addSpace({
+  id: 'principal-office', name: '校長室', en: "Principal's Office",
+  building: '前棟大樓', floor: 2, category: 'admin',
+  x1: -22, x2: -11, z1: 23.5, z2: 32.0,
+  priority: 76, overviewLabel: true,
+  desc: '位於前棟 2F 學務處正上方，居中統籌校務發展與校園接待。',
+  route: '從中廊旁中央樓梯上 2F，面向西側走廊第一間即為校長室。'
+});
+addSpace({
+  id: 'archive-room', name: '檔案室', en: 'Archive / File Room',
+  building: '前棟大樓', floor: 3, category: 'admin',
+  x1: -22, x2: -11, z1: 23.5, z2: 32.0,
+  priority: 56,
+  desc: '典藏校史文物與行政重要公文檔案之空間，位於前棟 3F 校長室正上方。',
+  route: '從中廊旁中央樓梯上 3F 往西第一間。'
+});
+
+// Bay 4: -11..1 (川堂)
+addSpace({
+  id: 'main-hallway', name: '中廊（川堂）', en: 'Main Hallway',
+  building: '前棟大樓', floor: 1, category: 'admin',
+  x1: -11, x2: 1, z1: 23.5, z2: 32.0,
+  priority: 80, overviewLabel: true,
+  desc: '校園南北中軸門戶！穿過開放挑高柱廊即可望見勤毅樓與中庭綠意，也是全校重要公告與師生交會處。',
+  route: '從民族路校門口直行即進入一樓中廊（川堂）。'
+});
+
+// Bay 5: 1..11
+addSpace({
+  id: 'general-affairs', name: '總務處', en: 'General Affairs Office',
+  building: '前棟大樓', floor: 1, category: 'admin',
+  x1: 1, x2: 11, z1: 23.5, z2: 32.0,
+  priority: 72,
+  desc: '掌理校園硬體修繕、採購招標、出納及場地設施維護等行政事務。',
+  route: '中廊（川堂）1F 往東第一間處室。'
+});
+addSpace({
+  id: 'room-307', name: '307 教室', en: 'Classroom 307',
+  building: '前棟大樓', floor: 2, category: 'general',
+  x1: 1, x2: 11, z1: 23.5, z2: 32.0,
+  desc: '九年級 307 班教室，位於前棟 2F 總務處上方，採光通風佳。',
+  route: '中廊旁樓梯上 2F 往東第一間教室。'
+});
+addSpace({
+  id: 'room-305', name: '305 教室', en: 'Classroom 305',
+  building: '前棟大樓', floor: 3, category: 'general',
+  x1: 1, x2: 11, z1: 23.5, z2: 32.0,
+  desc: '九年級 305 班教室，位於前棟 3F 中廊東側第一間。',
+  route: '中廊旁樓梯上 3F 往東第一間教室。'
+});
+
+// Bay 6: 11..21
+addSpace({
+  id: 'academic-affairs', name: '教務處', en: 'Academic Affairs Office',
+  building: '前棟大樓', floor: 1, category: 'admin',
+  x1: 11, x2: 21, z1: 23.5, z2: 32.0,
+  priority: 72,
+  desc: '辦理課程編排、註冊成績、段考測驗、教學設備與升學進路等核心教務。',
+  route: '中廊 1F 往東經過總務處即為教務處。'
+});
+addSpace({
+  id: 'room-308', name: '308 教室', en: 'Classroom 308',
+  building: '前棟大樓', floor: 2, category: 'general',
+  x1: 11, x2: 21, z1: 23.5, z2: 32.0,
+  desc: '九年級 308 班教室，位於前棟 2F 教務處正上方。',
+  route: '前棟 2F 中廊往東第二間教室。'
+});
+addSpace({
+  id: 'room-304', name: '304 教室', en: 'Classroom 304',
+  building: '前棟大樓', floor: 3, category: 'general',
+  x1: 11, x2: 21, z1: 23.5, z2: 32.0,
+  desc: '九年級 304 班教室，位於前棟 3F 305 班與 302 班之間。',
+  route: '前棟 3F 中廊往東第二間教室。'
+});
+
+// Bay 7: 21..31
+addSpace({
+  id: 'parents-assoc', name: '家長會辦公室', en: 'Parents Association Office',
+  building: '前棟大樓', floor: 1, category: 'admin',
+  x1: 21, x2: 31, z1: 23.5, z2: 32.0,
+  priority: 58,
+  desc: '家長委員會與校方溝通協調、支援校慶與教育活動之辦公基地。',
+  route: '前棟 1F 教務處東側相鄰空間。'
+});
+addSpace({
+  id: 'room-309', name: '309 教室', en: 'Classroom 309',
+  building: '前棟大樓', floor: 2, category: 'general',
+  x1: 21, x2: 31, z1: 23.5, z2: 32.0,
+  desc: '九年級 309 班教室，鄰近前棟東側樓梯。',
+  route: '前棟東側樓梯上 2F 往西第一間。'
+});
+addSpace({
+  id: 'room-302', name: '302 教室', en: 'Classroom 302',
+  building: '前棟大樓', floor: 3, category: 'general',
+  x1: 21, x2: 31, z1: 23.5, z2: 32.0,
+  desc: '九年級 302 班教室，鄰近前棟東側樓梯。',
+  route: '前棟東側樓梯上 3F 往西第一間。'
+});
+
+// Bay 9: 37..46 (East of stairs/WC)
+addSpace({
+  id: 'coop-store', name: '合作社', en: 'School Store',
+  building: '前棟大樓', floor: 1, category: 'admin',
+  x1: 37, x2: 46, z1: 23.5, z2: 32.0,
+  priority: 66,
+  desc: '員生消費合作社，提供文具、校服與輕食飲品服務，東側設有無障礙坡道。',
+  route: '前棟 1F 最東端，由亞洲公園北側走道可直達。'
+});
+addSpace({
+  id: 'tech-room', name: '科技教室', en: 'Science & Technology Classroom',
+  building: '前棟大樓', floor: 2, category: 'special',
+  x1: 37, x2: 46, z1: 23.5, z2: 32.0,
+  priority: 60,
+  desc: '資訊與新興科技教學教室，進行運算思維、機電整合與程式實作。',
+  route: '前棟東側樓梯上 2F 往東即達。'
+});
+addSpace({
+  id: 'living-tech-laser', name: '生科教室（雷雕）', en: 'Living Tech Lab (Laser Cutting)',
+  building: '前棟大樓', floor: 3, category: 'special',
+  x1: 37, x2: 46, z1: 23.5, z2: 32.0,
+  priority: 65,
+  desc: '生活科技創客工坊，配置雷射切割機與木工設計工具，培養動手實作能力。',
+  route: '前棟東側樓梯上 3F 往東即達。'
+});
+
+// --- C. 西側輔導與電腦資訊棟（2F N-S Building, X:-46..-37.5, Z:-7.0..21.0） ---
+addSpace({
+  id: 'counseling-room', name: '諮商室', en: 'Individual Counseling Room',
+  building: '西側資訊輔導棟', floor: 1, category: 'admin',
+  x1: -46, x2: -37.5, z1: 14.2, z2: 18.5,
+  priority: 52,
+  desc: '安靜隱密的個別心理諮商室，提供學生安心傾訴與情緒支持空間。',
+  route: '前棟西側北行轉入西側棟 1F 南端。'
+});
+addSpace({
+  id: 'counselors-office', name: '輔導室（專輔辦公室）', en: 'Counseling Office',
+  building: '西側資訊輔導棟', floor: 1, category: 'admin',
+  x1: -46, x2: -37.5, z1: 8.5, z2: 14.2,
+  priority: 66,
+  desc: '辦理生涯發展、心理輔導、特教業務與親師溝通之輔導行政中樞。',
+  route: '西側棟 1F 面對美洲花園西側。'
+});
+addSpace({
+  id: 'group-counseling', name: '團輔室', en: 'Group Counseling Room',
+  building: '西側資訊輔導棟', floor: 1, category: 'admin',
+  x1: -46, x2: -37.5, z1: 3.5, z2: 8.5,
+  priority: 54,
+  desc: '團體輔導活動與班級人際成長課程專用教室。',
+  route: '西側棟 1F 輔導室北側相鄰。'
+});
+addSpace({
+  id: 'book-stack', name: '書庫', en: 'Book Storage',
+  building: '西側資訊輔導棟', floor: 1, category: 'special',
+  x1: -46, x2: -37.5, z1: -1.5, z2: 3.5,
+  priority: 45,
+  desc: '典藏班級共讀書箱與教材教具的圖書典藏室，緊鄰圖書室。',
+  route: '西側棟 1F 北段，圖書室南側。'
+});
+addSpace({
+  id: 'library-room', name: '圖書室', en: 'School Library',
+  building: '西側資訊輔導棟', floor: 1, category: 'special',
+  x1: -46, x2: -37.5, z1: -7.0, z2: -1.5,
+  priority: 64,
+  desc: '提供多元館藏借閱與閱讀推廣活動，與西北棟靜思書軒及閱覽室共同組成閱讀聚落。',
+  route: '西側棟 1F 最北端，轉角即連接靜思書軒。'
+});
+addSpace({
+  id: 'computer-room-1', name: '電腦教室 1', en: 'Computer Classroom 1',
+  building: '西側資訊輔導棟', floor: 2, category: 'special',
+  x1: -46, x2: -37.5, z1: 8.5, z2: 18.5,
+  priority: 64,
+  desc: '資訊科技教學與線上評量使用之電腦教室（一），位於西側棟 2F 南段。',
+  route: '西側棟南側樓梯上 2F 即達。'
+});
+addSpace({
+  id: 'server-room', name: '電腦機房', en: 'Computer Server Room',
+  building: '西側資訊輔導棟', floor: 2, category: 'special',
+  x1: -46, x2: -37.5, z1: 3.5, z2: 8.5,
+  priority: 44,
+  desc: '全校網路核心與資訊主機機房，夾於兩間電腦教室之間。',
+  route: '西側棟 2F 中段。'
+});
+addSpace({
+  id: 'computer-room-2', name: '電腦教室 2', en: 'Computer Classroom 2',
+  building: '西側資訊輔導棟', floor: 2, category: 'special',
+  x1: -46, x2: -37.5, z1: -7.0, z2: 3.5,
+  priority: 64,
+  desc: '第二間教學電腦教室（二），支援資訊課程、數位創作與檢定測驗。',
+  route: '西側棟 2F 北段。'
+});
+
+// --- D. 西北靜思閱覽棟（3F E-W Building, X:-46..-16, Z:-17.0..-9.5） ---
+addSpace({
+  id: 'jingsi-library', name: '靜思書軒', en: 'Jing Si Library',
+  building: '西北靜思閱覽棟', floor: 1, category: 'special',
+  x1: -38, x2: -27, z1: -17.0, z2: -9.5,
+  priority: 66,
+  desc: '溫馨沉靜的人文閱讀書軒，鋪設木質溫潤氛圍，提供師生課間閱讀與心靈沈澱。',
+  route: '美洲花園北側花架下走廊進入，1F 西側空間。'
+});
+addSpace({
+  id: 'reading-room', name: '閱覽室（瑞興書房）', en: 'Reading Room',
+  building: '西北靜思閱覽棟', floor: 1, category: 'special',
+  x1: -27, x2: -16, z1: -17.0, z2: -9.5,
+  priority: 62,
+  desc: '寬敞自習與班級閱讀教學空間（瑞興書房），鄰近勤毅樓與花架。',
+  route: '美洲花園北側 1F 東側空間。'
+});
+addSpace({
+  id: 'room-209', name: '209 教室', en: 'Classroom 209',
+  building: '西北靜思閱覽棟', floor: 2, category: 'general',
+  x1: -38, x2: -27, z1: -17.0, z2: -9.5,
+  desc: '八年級 209 班教室，位於靜思書軒正上方 2F，窗外即是花架與操場綠意。',
+  route: '西北棟西側樓梯上 2F 第一間教室。'
+});
+addSpace({
+  id: 'room-109', name: '109 教室', en: 'Classroom 109',
+  building: '西北靜思閱覽棟', floor: 2, category: 'general',
+  x1: -27, x2: -16, z1: -17.0, z2: -9.5,
+  desc: '七年級 109 班教室，位於閱覽室正上方 2F。',
+  route: '西北棟 2F 經過 209 班即達。'
+});
+addSpace({
+  id: 'art-multipurpose', name: '美術多功能教室', en: 'Multi-purpose Art Classroom',
+  building: '西北靜思閱覽棟', floor: 3, category: 'special',
+  x1: -38, x2: -27, z1: -17.0, z2: -9.5,
+  priority: 58,
+  desc: '複合式藝術創作與多媒體展覽教室，北側面向花架與操場跑道。',
+  route: '西北棟樓梯上 3F 第一間教室。'
+});
+addSpace({
+  id: 'room-207', name: '207 教室', en: 'Classroom 207',
+  building: '西北靜思閱覽棟', floor: 3, category: 'general',
+  x1: -27, x2: -16, z1: -17.0, z2: -9.5,
+  desc: '八年級 207 班教室，位於西北棟 3F 東側。',
+  route: '西北棟 3F 經過美術多功能教室即達。'
+});
+addSpace({
+  id: 'reserve-room', name: '預備教室', en: 'Reserve Classroom',
+  building: '美洲花園北側', floor: 1, category: 'general',
+  x1: -25.0, x2: -16.5, z1: -7.0, z2: -3.2,
+  priority: 44,
+  desc: '位於美洲花園北側之單層預備機動教室，供分組教學或備用調度。',
+  route: '美洲花園北端草坪旁獨立小屋。'
+});
+
+// --- E. 中軸勤毅樓（3F N-S Building, X:-10.5..-1.5, Z:-17.0..21.5） ---
+// 1F Homeroom Teachers' Office spans Z: 10.5..21.5
+addSpace({
+  id: 'homeroom-teachers', name: '導師室（大導師室）', en: "Homeroom Teachers' Office",
+  building: '勤毅樓', floor: 1, category: 'admin',
+  x1: -10.5, x2: -1.5, z1: 10.5, z2: 21.5,
+  priority: 74,
+  desc: '位於勤毅樓 1F 中軸核心的大導師室，各班導師辦公、批改作業與關懷學生的溫暖據點。',
+  route: '通過川堂往北直走，右手邊即是勤毅樓 1F 大導師室。'
+});
+addSpace({
+  id: 'room-301', name: '301 教室', en: 'Classroom 301',
+  building: '勤毅樓', floor: 1, category: 'general',
+  x1: -10.5, x2: -1.5, z1: 4.8, z2: 10.5,
+  desc: '九年級 301 班教室，位於勤毅樓 1F 中段，進出操場與川堂都十分便利。',
+  route: '沿勤毅樓 1F 走廊經導師室往北第一間。'
+});
+addSpace({
+  id: 'room-303', name: '303 教室', en: 'Classroom 303',
+  building: '勤毅樓', floor: 1, category: 'general',
+  x1: -10.5, x2: -1.5, z1: -1.0, z2: 4.8,
+  desc: '九年級 303 班教室，東臨非洲花園綠景。',
+  route: '勤毅樓 1F 走廊中北段。'
+});
+addSpace({
+  id: 'room-306', name: '306 教室', en: 'Classroom 306',
+  building: '勤毅樓', floor: 1, category: 'general',
+  x1: -10.5, x2: -1.5, z1: -6.8, z2: -1.0,
+  desc: '九年級 306 班教室，緊鄰勤毅樓北側電梯與樓梯間。',
+  route: '勤毅樓 1F 走廊北段樓梯旁。'
+});
+addSpace({
+  id: 'art-room-1', name: '美術專科教室 1', en: 'Art Classroom 1',
+  building: '勤毅樓', floor: 1, category: 'special',
+  x1: -10.5, x2: -1.5, z1: -17.0, z2: -10.2,
+  priority: 56,
+  desc: '美術教學與水彩素描創作空間，位於勤毅樓 1F 最北端，面向司令台。',
+  route: '勤毅樓 1F 通過北側樓梯後最北間。'
+});
+
+// 勤毅樓 2F
+addSpace({
+  id: 'room-201', name: '201 教室', en: 'Classroom 201',
+  building: '勤毅樓', floor: 2, category: 'general',
+  x1: -10.5, x2: -1.5, z1: 16.0, z2: 21.5,
+  desc: '八年級 201 班教室，位於勤毅樓 2F 最南端（異想教室 C 正下方）。',
+  route: '川堂樓梯上 2F 轉入勤毅樓第一間。'
+});
+addSpace({
+  id: 'room-202', name: '202 教室', en: 'Classroom 202',
+  building: '勤毅樓', floor: 2, category: 'general',
+  x1: -10.5, x2: -1.5, z1: 10.5, z2: 16.0,
+  desc: '八年級 202 班教室，位於勤毅樓 2F 南段。',
+  route: '勤毅樓 2F 由南往北第二間。'
+});
+addSpace({
+  id: 'room-203', name: '203 教室', en: 'Classroom 203',
+  building: '勤毅樓', floor: 2, category: 'general',
+  x1: -10.5, x2: -1.5, z1: 4.8, z2: 10.5,
+  desc: '八年級 203 班教室，位於勤毅樓 2F 中段。',
+  route: '勤毅樓 2F 由南往北第三間。'
+});
+addSpace({
+  id: 'room-204', name: '204 教室', en: 'Classroom 204',
+  building: '勤毅樓', floor: 2, category: 'general',
+  x1: -10.5, x2: -1.5, z1: -1.0, z2: 4.8,
+  desc: '八年級 204 班教室，夾於美洲與非洲花園中軸上空。',
+  route: '勤毅樓 2F 中北段。'
+});
+addSpace({
+  id: 'room-311', name: '311 教室', en: 'Classroom 311',
+  building: '勤毅樓', floor: 2, category: 'general',
+  x1: -10.5, x2: -1.5, z1: -6.8, z2: -1.0,
+  desc: '九年級 311 班教室，緊鄰勤毅樓 2F 北側電梯與樓梯。',
+  route: '勤毅樓 2F 北側樓梯旁。'
+});
+addSpace({
+  id: 'art-room-2', name: '美術專科教室 2', en: 'Art Classroom 2',
+  building: '勤毅樓', floor: 2, category: 'special',
+  x1: -10.5, x2: -1.5, z1: -17.0, z2: -10.2,
+  priority: 56,
+  desc: '立體造型與平面設計美術專科教室，位於勤毅樓 2F 北端。',
+  route: '勤毅樓北側樓梯上 2F 往北即達。'
+});
+
+// 勤毅樓 3F (特教亮點：異想教室 C / M / E / L)
+addSpace({
+  id: 'spedu-c', name: '異想教室 C', en: 'Enchanted Learning Classroom C',
+  building: '勤毅樓', floor: 3, category: 'special',
+  x1: -10.5, x2: -1.5, z1: 16.0, z2: 21.5,
+  priority: 95, spedu: 'orange',
+  desc: 'Sinny Spedu Labs 特教核心教室（C 室，84.55 m²）：以暖橘屋頂標誌突顯，配備 75 吋觸控大螢幕與互動學習站，專注個別化教學與生活實作。',
+  route: '從中廊（川堂）旁樓梯或勤毅樓無障礙電梯上 3F，最南端第一間即為異想教室 C。'
+});
+addSpace({
+  id: 'spedu-m', name: '異想教室 M', en: 'Enchanted Learning Classroom M',
+  building: '勤毅樓', floor: 3, category: 'special',
+  x1: -10.5, x2: -1.5, z1: 13.25, z2: 16.0,
+  priority: 93, spedu: 'green',
+  desc: 'Sinny Spedu Labs 特教分組空間（M 室，44 m²）：以森林綠屋頂突顯，主打小組合作學習、英語與生活情境對話演練。',
+  route: '勤毅樓 3F 由南往北緊接在異想教室 C 北側。'
+});
+addSpace({
+  id: 'spedu-l', name: '異想教室 L', en: 'Enchanted Learning Classroom L',
+  building: '勤毅樓', floor: 3, category: 'special',
+  x1: -10.5, x2: -1.5, z1: 10.5, z2: 13.25,
+  priority: 93, spedu: 'green',
+  desc: 'Sinny Spedu Labs 特教分組空間（L 室，40.55 m²）：森林綠屋頂系列，支援個別化評量、閱讀策略與心評晤談。',
+  route: '勤毅樓 3F 緊鄰異想教室 M 北側。'
+});
+addSpace({
+  id: 'spedu-e', name: '異想教室 E', en: 'Enchanted Learning Classroom E',
+  building: '勤毅樓', floor: 3, category: 'special',
+  x1: -10.5, x2: -1.5, z1: 4.8, z2: 10.5,
+  priority: 94, spedu: 'orange',
+  desc: 'Sinny Spedu Labs 數位互動教室（E 室）：暖橘屋頂系列，結合 E-City 實境互動教材、觸控大電視與多元適性課程。',
+  route: '勤毅樓 3F 中段，位於異想教室 L 北側相鄰。'
+});
+addSpace({
+  id: 'scout-remedial', name: '學習扶助／童軍教室', en: 'Remedial & Scout Training Classroom',
+  building: '勤毅樓', floor: 3, category: 'special',
+  x1: -10.5, x2: -1.5, z1: -1.0, z2: 4.8,
+  priority: 58,
+  desc: '兼作學習扶助與童軍綜合技能訓練教室，空間彈性寬敞。',
+  route: '勤毅樓 3F 中北段，異想教室 E 往北一間。'
+});
+addSpace({
+  id: 'calligraphy-reading', name: '書法閱覽室', en: 'Calligraphy & Reading Room',
+  building: '勤毅樓', floor: 3, category: 'special',
+  x1: -10.5, x2: -1.5, z1: -6.8, z2: -1.0,
+  priority: 62,
+  desc: '結合傳統書法美學與靜心閱讀的專科教室，緊鄰勤毅樓 3F 電梯口。',
+  route: '搭勤毅樓無障礙電梯至 3F 出門南側第一間。'
+});
+addSpace({
+  id: 'art-room-3', name: '美術專科教室 3', en: 'Art Classroom 3',
+  building: '勤毅樓', floor: 3, category: 'special',
+  x1: -10.5, x2: -1.5, z1: -17.0, z2: -10.2,
+  priority: 56,
+  desc: '勤毅樓 3F 北端美術專科教室，窗景直面司令台與紅色跑道操場。',
+  route: '勤毅樓北側樓梯或電梯上 3F 往北即達。'
+});
+
+// --- F. 中北專任與小導師室棟（3F E-W Building, X:2.5..27.5, Z:-17.0..-9.5） ---
+addSpace({
+  id: 'subject-teachers', name: '專任室', en: "Subject Teachers' Office",
+  building: '中北教學棟', floor: 1, category: 'admin',
+  x1: 2.5, x2: 13.5, z1: -17.0, z2: -9.5,
+  priority: 62,
+  desc: '各領域專任教師備課與研討辦公空間，面對非洲花園北側。',
+  route: '沿非洲花園西側北上至中北棟 1F 西室。'
+});
+addSpace({
+  id: 'small-homeroom', name: '小導師室', en: "Homeroom Teachers' Office (North)",
+  building: '中北教學棟', floor: 1, category: 'admin',
+  x1: 16.5, x2: 27.5, z1: -17.0, z2: -9.5,
+  priority: 60,
+  desc: '鄰近一年級大樓之導師辦公空間，便於就近照看學生生活常規。',
+  route: '中北棟 1F 過中央樓梯東側。'
+});
+addSpace({
+  id: 'room-108', name: '108 教室', en: 'Classroom 108',
+  building: '中北教學棟', floor: 2, category: 'general',
+  x1: 2.5, x2: 13.5, z1: -17.0, z2: -9.5,
+  desc: '七年級 108 班教室，位於專任室正上方 2F，面向非洲花園。',
+  route: '中北棟中央樓梯上 2F 西側。'
+});
+addSpace({
+  id: 'room-310', name: '310 教室', en: 'Classroom 310',
+  building: '中北教學棟', floor: 2, category: 'general',
+  x1: 16.5, x2: 27.5, z1: -17.0, z2: -9.5,
+  desc: '九年級 310 班教室，位於小導師室正上方 2F。',
+  route: '中北棟中央樓梯上 2F 東側。'
+});
+addSpace({
+  id: 'room-208', name: '208 教室', en: 'Classroom 208',
+  building: '中北教學棟', floor: 3, category: 'general',
+  x1: 2.5, x2: 13.5, z1: -17.0, z2: -9.5,
+  desc: '八年級 208 班教室，位於中北棟 3F 西側，視野開闊望見操場。',
+  route: '中北棟中央樓梯上 3F 西側。'
+});
+addSpace({
+  id: 'room-206', name: '206 教室', en: 'Classroom 206',
+  building: '中北教學棟', floor: 3, category: 'general',
+  x1: 16.5, x2: 27.5, z1: -17.0, z2: -9.5,
+  desc: '八年級 206 班教室，位於中北棟 3F 東側。',
+  route: '中北棟中央樓梯上 3F 東側。'
+});
+
+// --- G. 東側實驗室與一年級棟（3F N-S Building, X:30.5..39.5, Z:-17.0..21.5） ---
+// 1F Biology Lab spans Z: 8.0..21.5 (2 bays)
+addSpace({
+  id: 'biology-lab', name: '生物實驗室', en: 'Biology Lab',
+  building: '東側教學實驗棟', floor: 1, category: 'special',
+  x1: 30.5, x2: 39.5, z1: 8.0, z2: 21.5,
+  priority: 68,
+  desc: '雙開間寬敞生物實驗室，配備顯微鏡與生命科學實驗台，東臨大洋洲公園與魚菜共生農場。',
+  route: '前棟 1F 往東至家長會辦公室後轉北即達。'
+});
+addSpace({
+  id: 'english-broadcast', name: '英聽直播教室', en: 'English Listening Broadcast Room',
+  building: '東側教學實驗棟', floor: 1, category: 'special',
+  x1: 30.5, x2: 39.5, z1: 4.4, z2: 8.0,
+  priority: 62,
+  desc: '全校英語聽力廣播與數位直播教學控制室，位於東側棟 1F 中段。',
+  route: '東側棟 1F 生物實驗室北側相鄰。'
+});
+addSpace({
+  id: 'video-conf', name: '視訊交流教室', en: 'Video Conference Classroom',
+  building: '東側教學實驗棟', floor: 1, category: 'special',
+  x1: 30.5, x2: 39.5, z1: 0.8, z2: 4.4,
+  priority: 62,
+  desc: '跨校共學與國際視訊交流專用教室，配置遠距視訊與麥克風系統。',
+  route: '東側棟 1F 英聽直播教室北側、廁所樓梯南側。'
+});
+addSpace({
+  id: 'room-101', name: '101 教室', en: 'Classroom 101',
+  building: '東側教學實驗棟', floor: 1, category: 'general',
+  x1: 30.5, x2: 39.5, z1: -11.0, z2: -4.8,
+  desc: '七年級 101 班教室，位於東側棟 1F 北段，一樓進出超方便。',
+  route: '東側棟 1F 過樓梯往北第一間教室。'
+});
+addSpace({
+  id: 'storage-east', name: '儲藏室', en: 'Storage Room',
+  building: '東側教學實驗棟', floor: 1, category: 'admin',
+  x1: 30.5, x2: 39.5, z1: -17.0, z2: -11.0,
+  priority: 40,
+  desc: '器材與活動用品儲藏室，位於東側棟 1F 最北端。',
+  route: '東側棟 1F 101 班教室北側。'
+});
+
+// East N-S 2F (102, 103, 104, 105, 106)
+addSpace({
+  id: 'room-102', name: '102 教室', en: 'Classroom 102',
+  building: '東側教學實驗棟', floor: 2, category: 'general',
+  x1: 30.5, x2: 39.5, z1: 14.5, z2: 21.5,
+  desc: '七年級 102 班教室，位於東側棟 2F 最南端，鄰近前棟 2F 轉角。',
+  route: '前棟東側樓梯上 2F 轉北第一間教室。'
+});
+addSpace({
+  id: 'room-103', name: '103 教室', en: 'Classroom 103',
+  building: '東側教學實驗棟', floor: 2, category: 'general',
+  x1: 30.5, x2: 39.5, z1: 8.0, z2: 14.5,
+  desc: '七年級 103 班教室，面對非洲花園東側。',
+  route: '東側棟 2F 由南往北第二間。'
+});
+addSpace({
+  id: 'room-104', name: '104 教室', en: 'Classroom 104',
+  building: '東側教學實驗棟', floor: 2, category: 'general',
+  x1: 30.5, x2: 39.5, z1: 0.8, z2: 8.0,
+  desc: '七年級 104 班教室，位於東側棟 2F 中段樓梯旁。',
+  route: '東側棟中央樓梯上 2F 南側第一間。'
+});
+addSpace({
+  id: 'room-105', name: '105 教室', en: 'Classroom 105',
+  building: '東側教學實驗棟', floor: 2, category: 'general',
+  x1: 30.5, x2: 39.5, z1: -11.0, z2: -4.8,
+  desc: '七年級 105 班教室，位於東側棟 2F 樓梯北側。',
+  route: '東側棟中央樓梯上 2F 北側第一間。'
+});
+addSpace({
+  id: 'room-106', name: '106 教室', en: 'Classroom 106',
+  building: '東側教學實驗棟', floor: 2, category: 'general',
+  x1: 30.5, x2: 39.5, z1: -17.0, z2: -11.0,
+  desc: '七年級 106 班教室，位於東側棟 2F 最北端。',
+  route: '東側棟 2F 北段最北間。'
+});
+
+// East N-S 3F (Physics/Chem Lab, Earth Science, 107, 205)
+addSpace({
+  id: 'physics-chem-lab', name: '理化實驗室', en: 'Physics & Chemistry Lab',
+  building: '東側教學實驗棟', floor: 3, category: 'special',
+  x1: 30.5, x2: 39.5, z1: 8.0, z2: 21.5,
+  priority: 68,
+  desc: '雙開間物理與化學實驗室，備有實驗水槽、通風與科學探究器材。',
+  route: '前棟東側樓梯上 3F 轉北即達。'
+});
+addSpace({
+  id: 'earth-science-lab', name: '地科實驗室', en: 'Earth Science Classroom',
+  building: '東側教學實驗棟', floor: 3, category: 'special',
+  x1: 30.5, x2: 39.5, z1: 0.8, z2: 8.0,
+  priority: 62,
+  desc: '地球科學專科教室，展示岩石礦物標本、天文儀器與氣象教學模型。',
+  route: '東側棟 3F 樓梯南側第一間。'
+});
+addSpace({
+  id: 'room-107', name: '107 教室', en: 'Classroom 107',
+  building: '東側教學實驗棟', floor: 3, category: 'general',
+  x1: 30.5, x2: 39.5, z1: -11.0, z2: -4.8,
+  desc: '七年級 107 班教室，位於東側棟 3F 北段。',
+  route: '東側棟中央樓梯上 3F 北側第一間。'
+});
+addSpace({
+  id: 'room-205', name: '205 教室', en: 'Classroom 205',
+  building: '東側教學實驗棟', floor: 3, category: 'general',
+  x1: 30.5, x2: 39.5, z1: -17.0, z2: -11.0,
+  desc: '八年級 205 班教室，位於東側棟 3F 最北端，可遠眺童軍野炊區與操場。',
+  route: '東側棟 3F 北段最北間。'
+});
+
+// --- H. 五洲花園內庭與東側藝能／育樂堂區 ---
+addSpace({
+  id: 'america-garden', name: '美洲花園', en: 'America Garden',
+  building: '五洲花園', floor: 1, category: 'outdoor',
+  x1: -33.5, x2: -14.0, z1: -1.5, z2: 19.5, height: 2.0,
+  priority: 76, overviewLabel: true,
+  desc: '西側內庭「美洲花園」，草坪與幾何樹叢環抱，串聯前棟、輔導電腦棟與勤毅樓的生態綠洲。',
+  route: '由中廊往西走或勤毅樓西側走廊即可走入。'
+});
+addSpace({
+  id: 'africa-garden', name: '非洲花園', en: 'Africa Garden',
+  building: '五洲花園', floor: 1, category: 'outdoor',
+  x1: 3.0, x2: 27.0, z1: -5.0, z2: 19.5, height: 2.0,
+  priority: 76, overviewLabel: true,
+  desc: '東側內庭「非洲花園」，十字幾何花園步道優雅對稱，是勤毅樓與東側一年級棟之間的課間休憩中庭。',
+  route: '由中廊（川堂）直行右側即可進入非洲花園。'
+});
+addSpace({
+  id: 'oceania-park', name: '大洋洲公園（魚菜共生）', en: 'Oceania Park & Aquaponics Farm',
+  building: '五洲花園', floor: 1, category: 'outdoor',
+  x1: 42.5, x2: 50.0, z1: 5.5, z2: 21.5, height: 2.0,
+  priority: 74, overviewLabel: true,
+  desc: '校園東側「大洋洲公園」，內設生態魚菜共生農場，結合食農教育與綠色生態景觀。',
+  route: '由合作社旁通道往北，或育樂堂西側椰林步道即可看見。'
+});
+
+// 東北藝能與音樂專科大樓（4F E-W Building, X:53..79, Z:-16.0..-7.5）
+addSpace({
+  id: 'crafts-room', name: '工藝教室（生活科技二）', en: 'Crafts / Living Tech Classroom 2',
+  building: '東北藝能大樓', floor: 1, category: 'special',
+  x1: 53.0, x2: 64.5, z1: -16.0, z2: -7.5,
+  priority: 58,
+  desc: '1F 工藝與生活科技(二)手作教室，配備實作工作桌與安全機具。',
+  route: '育樂堂北側經過廚房即達藝能大樓 1F 西室。'
+});
+addSpace({
+  id: 'pe-weight-room', name: '體育組・重訓室', en: 'PE Section & Weight Training Room',
+  building: '東北藝能大樓', floor: 1, category: 'admin',
+  x1: 67.5, x2: 79.0, z1: -16.0, z2: -7.5,
+  priority: 56,
+  desc: '體育組辦公室與體能重量訓練室，就近支援操場與體育團隊訓練。',
+  route: '藝能大樓 1F 東側空間。'
+});
+addSpace({
+  id: 'music-room-2f', name: '音樂教室（2F）', en: 'Music Classroom 2F',
+  building: '東北藝能大樓', floor: 2, category: 'special',
+  x1: 53.0, x2: 64.5, z1: -16.0, z2: -7.5,
+  priority: 56,
+  desc: '聲學隔音完善之音樂專科教室，供直笛、合唱與音樂欣賞課程使用。',
+  route: '藝能大樓樓梯上 2F 西側。'
+});
+addSpace({
+  id: 'home-econ-room', name: '家政教室', en: 'Home Economics Classroom',
+  building: '東北藝能大樓', floor: 2, category: 'special',
+  x1: 67.5, x2: 79.0, z1: -16.0, z2: -7.5,
+  priority: 62,
+  desc: '配備烹飪灶台與縫紉設備的家政實習教室，培養生活自理與料理美感。',
+  route: '藝能大樓樓梯上 2F 東側。'
+});
+addSpace({
+  id: 'performing-arts', name: '表演教室', en: 'Performing Arts Classroom',
+  building: '東北藝能大樓', floor: 3, category: 'special',
+  x1: 53.0, x2: 64.5, z1: -16.0, z2: -7.5,
+  priority: 60,
+  desc: '木質彈性地板與鏡面牆設計之表演藝術教室，支援戲劇與肢體開發課程。',
+  route: '藝能大樓樓梯上 3F 西側。'
+});
+addSpace({
+  id: 'taekwondo-room', name: '跆拳道教室', en: 'Taekwondo Classroom',
+  building: '東北藝能大樓', floor: 3, category: 'special',
+  x1: 67.5, x2: 79.0, z1: -16.0, z2: -7.5,
+  priority: 60,
+  desc: '鋪設專業軟墊的跆拳道校隊與武術訓練專用教室。',
+  route: '藝能大樓樓梯上 3F 東側。'
+});
+addSpace({
+  id: 'music-room-4w', name: '音樂教室（4F西）', en: 'Music Classroom 4F (West)',
+  building: '東北藝能大樓', floor: 4, category: 'special',
+  x1: 53.0, x2: 64.5, z1: -16.0, z2: -7.5,
+  priority: 55,
+  desc: '藝能大樓 4F 音樂團練教室，採光與隔音兼具，不受一般教室干擾。',
+  route: '藝能大樓樓梯上 4F 西側。'
+});
+addSpace({
+  id: 'music-room-4e', name: '音樂教室（4F東）', en: 'Music Classroom 4F (East)',
+  building: '東北藝能大樓', floor: 4, category: 'special',
+  x1: 67.5, x2: 79.0, z1: -16.0, z2: -7.5,
+  priority: 55,
+  desc: '藝能大樓 4F 東側音樂專科與樂器合奏練習室。',
+  route: '藝能大樓樓梯上 4F 東側。'
+});
+
+addSpace({
+  id: 'kitchen', name: '廚房', en: 'School Kitchen',
+  building: '東北校區', floor: 1, category: 'admin',
+  x1: 63.0, x2: 77.0, z1: -3.5, z2: 4.0, height: 3.1,
+  priority: 52,
+  desc: '自立營養午餐中央廚房，每日為全校師生烹調新鮮健康的校園餐點。',
+  route: '位於育樂堂北側與藝能大樓南側之間。'
+});
+
+addSpace({
+  id: 'auditorium', name: '育樂堂', en: 'Auditorium',
+  building: '大型場館', floor: 1, category: 'outdoor',
+  x1: 54.0, x2: 79.0, z1: 8.0, z2: 32.0, height: 10.0,
+  priority: 86, overviewLabel: true,
+  desc: '新市國中大型集會與藝文展演廳（育樂堂），舉辦開學典禮、畢業典禮、校慶及室內球類賽事，南側設有無障礙坡道。',
+  route: '從東側門直入即抵育樂堂南側正門，或沿大洋洲公園東行抵達。'
+});
+
+// --- I. 西側泳池球場與北側操場區 ---
+addSpace({
+  id: 'swimming-pool', name: '新市區游泳池', en: 'Sinshih Swimming Pool',
+  building: '運動場館', floor: 1, category: 'outdoor',
+  x1: -83.0, x2: -57.0, z1: 30.0, z2: 56.0, height: 2.6,
+  priority: 86, overviewLabel: true,
+  desc: '標準教學游泳池，水藍清澈水道與完善更衣設施，提供水上安全教育與游泳體育課程。',
+  route: '位於校園最西南角，從西側門即可輕鬆抵達。'
+});
+addSpace({
+  id: 'bike-parking', name: '腳踏車停車場', en: 'Bicycle Parking Lot',
+  building: '西側運動區', floor: 1, category: 'outdoor',
+  x1: -83.0, x2: -69.5, z1: 6.0, z2: 20.0, height: 2.2,
+  priority: 62, overviewLabel: false,
+  desc: '通學學生專用自行車停車區，整齊規劃車架並鄰近綜合球場與西側車棚。',
+  route: '游泳池北側經過回收站與西中車棚即達。'
+});
+addSpace({
+  id: 'multi-courts', name: '綜合球場（3座）', en: 'Multi-purpose Courts',
+  building: '西側運動區', floor: 1, category: 'outdoor',
+  x1: -83.0, x2: -69.5, z1: -52.5, z2: 4.0, height: 2.0,
+  priority: 78, overviewLabel: true,
+  desc: '沿校園西緣南北排開的三座綜合球場（籃球／排球複合場），周邊點綴光電綠能棚架邊框。',
+  route: '從腳踏車停車場往北延伸，或由操場西側直達。'
+});
+addSpace({
+  id: 'solar-court', name: '光電球場', en: 'Solar Roof Basketball Court',
+  building: '西側運動區', floor: 1, category: 'outdoor',
+  x1: -67.5, x2: -51.5, z1: -13.5, z2: 18.0, height: 5.5,
+  priority: 82, overviewLabel: true,
+  desc: '結合屋頂太陽能光電棚架的遮陽避雨籃球場，無論晴雨都能盡情運動同時發電減碳。',
+  route: '位於西側輔導電腦棟再往西側，緊鄰腳踏車停車場東側。'
+});
+addSpace({
+  id: 'pergola', name: '花架', en: 'Pergola',
+  building: '北側庭院', floor: 1, category: 'outdoor',
+  x1: -44.0, x2: -19.0, z1: -24.0, z2: -19.5, height: 3.0,
+  priority: 55, overviewLabel: false,
+  desc: '木質格柵攀藤花架長廊，連接西北靜思閱覽棟與操場南緣綠蔭步道。',
+  route: '從西北棟北側走出即達，與司令台東西相望。'
+});
+addSpace({
+  id: 'platform', name: '司令台', en: 'Platform',
+  building: '操場設施', floor: 1, category: 'outdoor',
+  x1: -9.5, x2: 6.5, z1: -24.8, z2: -19.5, height: 4.2,
+  priority: 80, overviewLabel: true,
+  desc: '朝會升旗與運動會典禮台，居中面向紅色 PU 操場與綠色中央草坪。',
+  route: '穿過勤毅樓或非洲花園北行通道，直接面向操場南側。'
+});
+addSpace({
+  id: 'scout-site', name: '童軍野炊區', en: 'Scout Picnicking Site',
+  building: '東北營地', floor: 1, category: 'outdoor',
+  x1: 52.0, x2: 78.0, z1: -25.0, z2: -18.0, height: 2.2,
+  priority: 72, overviewLabel: true,
+  desc: '綠樹圍繞的童軍戶外炊事與露營教學營地，位於東北藝能大樓北側、操場東端旁。',
+  route: '沿操場南側樹蔭大道東行到底即可抵達。'
+});
+addSpace({
+  id: 'track-field', name: '紅色 PU 跑道操場', en: 'Track & Field Stadium',
+  building: '運動場館', floor: 1, category: 'outdoor',
+  x1: -58.5, x2: 66.5, z1: -61.5, z2: -28.5, height: 2.0,
+  priority: 88, overviewLabel: true,
+  desc: '標準紅土色 PU 田徑跑道與西南百米衝刺直道，中央綠草地設有三對三／全場籃球場與東側跳遠沙坑，是全校運動會與體育課的主場。',
+  route: '位於校區最北端，經司令台或花架即可步入操場。'
+});
+
+// ============================================================
+// 3. Three.js Scene, Renderer & Lights
+// ============================================================
+const webglContainer = document.getElementById('webgl-container');
+const labelContainer = document.getElementById('label-container');
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xeef4fa);
+scene.fog = new THREE.Fog(0xeef4fa, 220, 420);
+
+const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.5, 650);
+function getHomeCamPos() {
+  return window.innerWidth < 768
+    ? new THREE.Vector3(0, 114, 146)
+    : new THREE.Vector3(0, 92, 118);
+}
+const INITIAL_TARGET = new THREE.Vector3(0, 2, 4);
+camera.position.copy(getHomeCamPos());
+
+const renderer = new THREE.WebGLRenderer({
+  antialias: true,
+  powerPreference: 'high-performance',
+  alpha: false
+});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.shadowMap.enabled = false;
+webglContainer.appendChild(renderer.domElement);
+
+const labelRenderer = new CSS2DRenderer();
+labelRenderer.setSize(window.innerWidth, window.innerHeight);
+labelContainer.appendChild(labelRenderer.domElement);
+
+// Lights: soft ambient hemisphere + single crisp directional light (no shadow map overhead)
+const hemiLight = new THREE.HemisphereLight(0xffffff, 0xd4e0ee, 1.18);
+hemiLight.position.set(0, 80, 0);
+scene.add(hemiLight);
+
+const dirLight = new THREE.DirectionalLight(0xfff6e8, 0.92);
+dirLight.position.set(72, 110, 66);
+scene.add(dirLight);
+
+// Anti-lost OrbitControls
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.copy(INITIAL_TARGET);
+controls.enableDamping = true;
+controls.dampingFactor = 0.08;
+controls.minPolarAngle = 0.22;
+controls.maxPolarAngle = Math.PI * 0.44; // prevents dipping underground
+controls.minDistance = 24;
+controls.maxDistance = 195;
+controls.panSpeed = 0.85;
+controls.rotateSpeed = 0.72;
+controls.zoomSpeed = 0.95;
+controls.touches = { ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_PAN };
+
+// ============================================================
+// 4. Shared Materials & Maquette Geometry Helpers
+// ============================================================
+const matCache = new Map();
+function getMat(hex, opts = {}) {
+  const key = `${hex}_${opts.opacity ?? 1}_${opts.transparent ? 1 : 0}`;
+  if (!matCache.has(key)) {
+    matCache.set(key, new THREE.MeshLambertMaterial({
+      color: hex,
+      transparent: !!opts.transparent,
+      opacity: opts.opacity ?? 1
+    }));
+  }
+  return matCache.get(key);
+}
+
+const edgeLineMat = new THREE.LineBasicMaterial({
+  color: PALETTE.edgeLine,
+  transparent: true,
+  opacity: 0.48
+});
+const speduEdgeOrangeMat = new THREE.LineBasicMaterial({ color: 0xb45309, transparent: true, opacity: 0.85 });
+const speduEdgeGreenMat = new THREE.LineBasicMaterial({ color: 0x166534, transparent: true, opacity: 0.85 });
+
+function addEdges(mesh, mat = edgeLineMat) {
+  const edges = new THREE.EdgesGeometry(mesh.geometry, 18);
+  const lines = new THREE.LineSegments(edges, mat);
+  mesh.add(lines);
+  return lines;
+}
+
+function makeBox(w, h, d, hex, x, yBottom, z, withEdges = true, edgeMat = edgeLineMat) {
+  const geo = new THREE.BoxGeometry(w, h, d);
+  const mesh = new THREE.Mesh(geo, getMat(hex));
+  mesh.position.set(x, yBottom + h / 2, z);
+  if (withEdges) addEdges(mesh, edgeMat);
+  return mesh;
+}
+
+// ============================================================
+// 5. Baseboard, Minzu Road, Pathways & Ground Features
+// ============================================================
+const worldGroup = new THREE.Group();
+scene.add(worldGroup);
+
+// Architectural paper maquette board + wood plinth
+const baseTop = makeBox(182, 0.35, 138, 0xf7f4ec, -1, -0.35, 0, true);
+const basePlinth = makeBox(184.4, 0.85, 140.4, 0xdfd0b8, -1, -1.20, 0, true);
+worldGroup.add(baseTop, basePlinth);
+
+// Campus perimeter curb / green belt strip
+const curbSouth = makeBox(172, 0.08, 1.0, 0xe8d99a, -1, 0.0, 56.3, false);
+const curbNorth = makeBox(170, 0.08, 1.4, 0xf2e38d, -1, 0.0, -65.2, false);
+const curbWest = makeBox(1.2, 0.08, 121.5, 0xc7e0a8, -86.2, 0.0, -4.5, false);
+const curbEast = makeBox(1.2, 0.08, 121.5, 0xc7e0a8, 84.2, 0.0, -4.5, false);
+worldGroup.add(curbSouth, curbNorth, curbWest, curbEast);
+
+// 民族路 (South Roadway)
+const roadMesh = makeBox(178, 0.06, 7.2, PALETTE.roadSlate, -1, 0.0, 61.1, false);
+worldGroup.add(roadMesh);
+for (let rx = -82; rx <= 80; rx += 9) {
+  worldGroup.add(makeBox(4.8, 0.02, 0.32, 0xf8fafc, rx, 0.06, 61.1, false));
+}
+// Central Entrance Zebra Crossing & Axis Plaza
+for (let sx = -9.5; sx <= -0.5; sx += 1.8) {
+  worldGroup.add(makeBox(0.95, 0.02, 3.6, 0xffffff, sx, 0.06, 57.3, false));
+}
+worldGroup.add(makeBox(12.2, 0.05, 24.5, 0xe9e4d7, -5, 0.0, 44.5, false)); // Central entrance avenue
+worldGroup.add(makeBox(12.2, 0.05, 2.0, 0xe9e4d7, -5, 0.0, 22.5, false));  // Connector behind Chuan Tang
+
+// Gates (School Gate, West Gate, East Gate)
+function buildGate(x1, x2, z, isMain = false) {
+  const g = new THREE.Group();
+  const cx = (x1 + x2) / 2;
+  const span = x2 - x1;
+  if (isMain) {
+    g.add(makeBox(1.2, 2.6, 1.2, PALETTE.gateRed, x1 + 0.6, 0.05, z, true));
+    g.add(makeBox(1.2, 2.6, 1.2, PALETTE.gateRed, x2 - 0.6, 0.05, z, true));
+    g.add(makeBox(span - 2.0, 0.45, 0.45, PALETTE.gateNavy, cx, 2.25, z, true));
+    // Side decorative flower arches
+    g.add(makeBox(0.9, 1.4, 2.2, 0xf5c451, x1 - 1.5, 0.05, z - 2.5, true));
+    g.add(makeBox(0.9, 1.4, 2.2, 0xf5c451, x2 + 1.5, 0.05, z - 2.5, true));
+  } else {
+    g.add(makeBox(0.7, 2.0, 0.7, PALETTE.gateNavy, x1 + 0.5, 0.05, z, true));
+    g.add(makeBox(0.7, 2.0, 0.7, PALETTE.gateNavy, x2 - 0.5, 0.05, z, true));
+    g.add(makeBox(span - 1.0, 0.3, 0.3, 0x3b82f6, cx, 1.8, z, true));
+  }
+  worldGroup.add(g);
+}
+buildGate(-11, 1, 55.6, true);
+buildGate(-53.5, -48.5, 55.6, false);
+buildGate(34.5, 39.5, 55.6, false);
+
+// Carports (車棚) & Parking stalls (來賓停車格)
+function buildCarport(x1, x2, z1, z2) {
+  const g = new THREE.Group();
+  const w = x2 - x1, d = z2 - z1;
+  const cx = (x1 + x2) / 2, cz = (z1 + z2) / 2;
+  g.add(makeBox(w, 0.05, d, 0xe2e8f0, cx, 0.03, cz, true));
+  // Thin roof + 4 corner posts
+  g.add(makeBox(w - 0.3, 0.16, d - 0.3, PALETTE.carportRoof, cx, 2.15, cz, true));
+  const px = w / 2 - 0.45, pz = d / 2 - 0.45;
+  for (const sx of [-1, 1]) {
+    for (const sz of [-1, 1]) {
+      g.add(makeBox(0.22, 2.15, 0.22, 0x94a3b8, cx + sx * px, 0.05, cz + sz * pz, false));
+    }
+  }
+  worldGroup.add(g);
+}
+function buildParkingBays(x1, x2, z1, z2) {
+  const w = x2 - x1, d = z2 - z1;
+  const cx = (x1 + x2) / 2, cz = (z1 + z2) / 2;
+  worldGroup.add(makeBox(w, 0.05, d, 0xdbe3ec, cx, 0.02, cz, true));
+  const count = Math.floor(w / 3.4);
+  for (let i = 1; i < count; i++) {
+    worldGroup.add(makeBox(0.14, 0.02, d - 0.6, 0xffffff, x1 + i * (w / count), 0.07, cz, false));
+  }
+}
+buildParkingBays(-47, -19, 50.5, 54.5);
+buildParkingBays(4, 32, 50.5, 54.5);
+buildCarport(42, 73, 50.5, 54.5);
+buildCarport(77.5, 82.0, 35.0, 49.0);
+buildCarport(-73, -61, 22, 28); // West-mid carport
+buildCarport(42.5, 48.5, -16, -5); // East-mid carport
+
+// 回收站 & 電力間
+worldGroup.add(makeBox(8.5, 2.1, 6.0, 0xa8d5ba, -78.75, 0.05, 25.0, true)); // 回收站
+worldGroup.add(makeBox(6.0, 2.6, 7.0, 0xbfd7ea, 45.5, 0.05, 0.5, true));     // 電力間
+
+// ============================================================
+// 6. Five-Continent Gardens & Geometric Low-Poly Trees
+// ============================================================
+const trunkGeo = new THREE.CylinderGeometry(0.16, 0.24, 1.05, 6);
+const crownGeoA = new THREE.DodecahedronGeometry(0.88, 0);
+const crownGeoB = new THREE.ConeGeometry(0.85, 1.75, 6);
+const trunkMat = getMat(0x9c7a56);
+const foliageMats = [getMat(0x65b867), getMat(0x53a655), getMat(0x7ec977)];
+
+function addTree(x, z, scale = 1, type = 0) {
+  const g = new THREE.Group();
+  const trunk = new THREE.Mesh(trunkGeo, trunkMat);
+  trunk.position.y = 0.52;
+  g.add(trunk);
+
+  const fMat = foliageMats[(Math.abs(Math.round(x + z))) % foliageMats.length];
+  const crown = new THREE.Mesh(type % 2 === 0 ? crownGeoA : crownGeoB, fMat);
+  crown.position.y = type % 2 === 0 ? 1.48 : 1.75;
+  addEdges(crown, new THREE.LineBasicMaterial({ color: 0x3b7d42, transparent: true, opacity: 0.25 }));
+  g.add(crown);
+  g.position.set(x, 0.05, z);
+  g.scale.setScalar(scale);
+  worldGroup.add(g);
+}
+
+// Five-continent parks ground pads
+function addGardenPad(x1, x2, z1, z2, parterre = false) {
+  const w = x2 - x1, d = z2 - z1;
+  const cx = (x1 + x2) / 2, cz = (z1 + z2) / 2;
+  worldGroup.add(makeBox(w, 0.08, d, 0xf2efe6, cx, 0.0, cz, true));
+  if (parterre) {
+    // 4-quadrant green parterre (like 非洲花園 in PDF)
+    const qw = (w - 3.0) / 2, qd = (d - 3.0) / 2;
+    for (const sx of [-1, 1]) {
+      for (const sz of [-1, 1]) {
+        worldGroup.add(makeBox(qw, 0.11, qd, PALETTE.grass, cx + sx * (qw / 2 + 0.7), 0.04, cz + sz * (qd / 2 + 0.7), true));
+      }
+    }
+  } else {
+    worldGroup.add(makeBox(w - 1.2, 0.11, d - 1.2, PALETTE.grass, cx, 0.04, cz, true));
+  }
+}
+
+addGardenPad(-46, -16, 36, 48, false); // 歐洲公園
+addGardenPad(6, 38, 36, 48, false);    // 亞洲公園
+addGardenPad(-33.5, -14.0, -1.5, 19.5, false); // 美洲花園
+addGardenPad(3.0, 27.0, -5.0, 19.5, true);     // 非洲花園
+addGardenPad(42.5, 50.0, 5.5, 21.5, false);    // 大洋洲公園 (with fish-veg aquaponics tray)
+// Aquaponics feature inside 大洋洲公園
+worldGroup.add(makeBox(4.8, 0.45, 5.5, 0x7bd3ea, 46.25, 0.15, 13.5, true));
+worldGroup.add(makeBox(3.4, 0.3, 4.0, 0x6ec077, 46.25, 0.45, 13.5, true));
+
+// Geometric trees along front gates, track perimeter, parks & avenues
+const treeCoords = [
+  [-51, 46], [-47, 36], [-26, 35.5], [-16.5, 38], [-15, 47],
+  [5, 45], [14, 35.5], [29, 35.5], [39, 44], [43, 46],
+  [-55, 36], [-55, 44], [-55, 51],
+  [-48, 12], [-48, 2], [-48, -6],
+  [50.5, 25], [50.5, 17], [50.5, 9], [50.5, 1], [50.5, -7],
+  // North boundary trees behind track
+  [-74, -63], [-64, -63], [-54, -63], [-44, -63], [-34, -63], [-24, -63],
+  [-14, -63], [-4, -63], [6, -63], [16, -63], [26, -63], [36, -63], [46, -63], [56, -63], [66, -63], [75, -60],
+  [80, -49], [80, -37], [80, -25],
+  // Track south edge trees
+  [-46, -26.5], [-34, -26.5], [-21, -26.5], [12, -26.5], [24, -26.5], [36, -26.5], [47, -26.5], [64, -26.5],
+  // Parks inside accents
+  [-38, 42], [-23, 42], [14, 42], [30, 42], [-24, 9], [15, 7],
+  // Scout area trees
+  [54, -23.5], [76, -23.5]
+];
+treeCoords.forEach(([tx, tz], idx) => addTree(tx, tz, 0.95 + (idx % 3) * 0.16, idx));
+
+// ============================================================
+// 7. Sports Facilities: Track, Courts, Swimming Pool, Pergola, Platform
+// ============================================================
+// 7A. Red PU Track & Infield (centered at X = +4.0, Z = -45.0)
+(function buildTrack() {
+  const cx = 4.0, cz = -45.0;
+  const L = 46.0; // straight half-length -> straight X from -42 to +50
+  const R_OUT = 16.5, R_IN = 10.5;
+
+  function makeStadiumShape(halfLen, r) {
+    const s = new THREE.Shape();
+    s.moveTo(-halfLen, -r);
+    s.lineTo(halfLen, -r);
+    s.absarc(halfLen, 0, r, -Math.PI / 2, Math.PI / 2, false);
+    s.lineTo(-halfLen, r);
+    s.absarc(-halfLen, 0, r, Math.PI / 2, Math.PI * 1.5, false);
+    return s;
+  }
+
+  const outerShape = makeStadiumShape(L, R_OUT);
+  const innerHole = makeStadiumShape(L, R_IN);
+  outerShape.holes.push(innerHole);
+
+  const trackGeo = new THREE.ExtrudeGeometry(outerShape, { depth: 0.12, bevelEnabled: false, curveSegments: 24 });
+  trackGeo.rotateX(Math.PI / 2);
+  const trackMesh = new THREE.Mesh(trackGeo, getMat(PALETTE.trackRed));
+  trackMesh.position.set(cx, 0.14, cz);
+  worldGroup.add(trackMesh);
+
+  // Subtle concentric white lane lines on track
+  for (const lr of [11.8, 13.4, 15.0]) {
+    const pts = [];
+    const segs = 20;
+    pts.push(new THREE.Vector3(-L, 0, -lr), new THREE.Vector3(L, 0, -lr));
+    for (let i = 0; i <= segs; i++) {
+      const a = -Math.PI / 2 + (Math.PI * i) / segs;
+      pts.push(new THREE.Vector3(L + Math.cos(a) * lr, 0, Math.sin(a) * lr));
+    }
+    pts.push(new THREE.Vector3(L, 0, lr), new THREE.Vector3(-L, 0, lr));
+    for (let i = 0; i <= segs; i++) {
+      const a = Math.PI / 2 + (Math.PI * i) / segs;
+      pts.push(new THREE.Vector3(-L + Math.cos(a) * lr, 0, Math.sin(a) * lr));
+    }
+    const lineGeo = new THREE.BufferGeometry().setFromPoints(pts);
+    const lane = new THREE.Line(lineGeo, new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.55 }));
+    lane.position.set(cx, 0.16, cz);
+    worldGroup.add(lane);
+  }
+
+  // Green Turf Infield
+  const infieldShape = makeStadiumShape(L, R_IN);
+  const infieldGeo = new THREE.ExtrudeGeometry(infieldShape, { depth: 0.10, bevelEnabled: false, curveSegments: 24 });
+  infieldGeo.rotateX(Math.PI / 2);
+  const infieldMesh = new THREE.Mesh(infieldGeo, getMat(PALETTE.grassInfield));
+  infieldMesh.position.set(cx, 0.11, cz);
+  worldGroup.add(infieldMesh);
+
+  // Southwest 100m sprint chute (X: -66.5 to -42, Z: -34.5 to -28.5)
+  worldGroup.add(makeBox(24.5, 0.12, 6.0, PALETTE.trackRed, -54.25, 0.02, -31.5, false));
+  for (let dz = -2.2; dz <= 2.2; dz += 1.1) {
+    worldGroup.add(makeBox(24.0, 0.02, 0.08, 0xffffff, -54.25, 0.15, -31.5 + dz, false));
+  }
+
+  // Infield West Basketball Court
+  worldGroup.add(makeBox(8.0, 0.05, 14.0, PALETTE.courtTan, -39.0, 0.12, cz, true));
+  worldGroup.add(makeBox(7.2, 0.02, 0.12, 0xffffff, -39.0, 0.17, cz, false));
+
+  // Infield East Long-Jump Sand Pit & Runway
+  worldGroup.add(makeBox(2.2, 0.05, 11.5, 0xd8624b, 43.5, 0.12, cz + 1.5, false));
+  worldGroup.add(makeBox(4.2, 0.06, 4.0, 0xe8d7b0, 43.5, 0.12, cz - 6.2, true));
+})();
+
+// 7B. West Courts (綜合球場 x3 & 光電球場 & 腳踏車停車場)
+function buildBasketballCourt(x1, x2, z1, z2, solarCanopy = false) {
+  const w = x2 - x1, d = z2 - z1;
+  const cx = (x1 + x2) / 2, cz = (z1 + z2) / 2;
+  // Blue solar border frame around courts as shown on official map
+  worldGroup.add(makeBox(w, 0.07, d, PALETTE.courtBlueFrame, cx, 0.02, cz, true));
+  worldGroup.add(makeBox(w - 2.0, 0.08, d - 2.0, PALETTE.courtTan, cx, 0.05, cz, true));
+  // Center court line & hoops
+  worldGroup.add(makeBox(w - 2.6, 0.02, 0.14, 0xffffff, cx, 0.13, cz, false));
+  worldGroup.add(makeBox(0.25, 2.2, 0.25, 0x475569, cx, 0.13, z1 + 1.5, false));
+  worldGroup.add(makeBox(0.25, 2.2, 0.25, 0x475569, cx, 0.13, z2 - 1.5, false));
+
+  if (solarCanopy) {
+    // Architectural open-frame PV roof so court markings remain visible underneath
+    const roofH = 5.4;
+    for (const sx of [-1, 1]) {
+      for (const sz of [-0.85, 0, 0.85]) {
+        worldGroup.add(makeBox(0.32, roofH, 0.32, 0x475569, cx + sx * (w / 2 - 0.5), 0.1, cz + sz * (d / 2 - 1.2), false));
+      }
+    }
+    // Solar panel slats (angled/framed grid)
+    const slats = 7;
+    const slatD = (d - 2.6) / slats;
+    for (let i = 0; i < slats; i++) {
+      const sz = z1 + 1.8 + i * slatD + slatD * 0.4;
+      worldGroup.add(makeBox(w - 0.6, 0.18, slatD * 0.72, 0x1e406d, cx, roofH, sz, true));
+    }
+  }
+}
+
+buildBasketballCourt(-83.0, -69.5, -52.5, -35.0, false);
+buildBasketballCourt(-83.0, -69.5, -33.0, -15.5, false);
+buildBasketballCourt(-83.0, -69.5, -13.5, 4.0, false);
+buildBasketballCourt(-67.5, -51.5, -13.5, 18.0, true); // 光電球場
+
+// 腳踏車停車場
+(function buildBikeLot() {
+  const cx = -76.25, cz = 13.0;
+  worldGroup.add(makeBox(13.5, 0.08, 14.0, PALETTE.courtBlueFrame, cx, 0.02, cz, true));
+  worldGroup.add(makeBox(11.5, 0.09, 12.0, 0xe8edf3, cx, 0.05, cz, true));
+  for (let bz = 8.5; bz <= 17.5; bz += 3.0) {
+    worldGroup.add(makeBox(9.0, 0.25, 0.45, 0x94a3b8, cx, 0.14, bz, false));
+  }
+})();
+
+// 7C. 新市區游泳池
+(function buildPool() {
+  const cx = -70.0, cz = 43.0;
+  worldGroup.add(makeBox(26.0, 0.18, 26.0, PALETTE.poolDeck, cx, 0.02, cz, true));
+  worldGroup.add(makeBox(22.0, 0.12, 22.0, PALETTE.poolBlue, cx, 0.13, cz, true));
+  for (let lx = -78.0; lx <= -62.0; lx += 3.2) {
+    worldGroup.add(makeBox(0.14, 0.04, 21.2, 0xe0f7ff, lx, 0.24, cz, false));
+  }
+  // Poolside entry shelter
+  worldGroup.add(makeBox(8.0, 2.5, 3.2, PALETTE.wallCream, cx + 6.5, 0.2, 31.8, true));
+})();
+
+// 7D. 花架 (Pergola) & 司令台 (Platform) & 童軍野炊區
+(function buildPergolaAndPlatform() {
+  // Pergola
+  const px1 = -44.0, px2 = -19.0, pz1 = -24.0, pz2 = -19.5;
+  const pcx = (px1 + px2) / 2, pcz = (pz1 + pz2) / 2;
+  worldGroup.add(makeBox(px2 - px1, 0.12, pz2 - pz1, 0xeadfce, pcx, 0.02, pcz, true));
+  for (let x = px1 + 1.2; x <= px2 - 1.2; x += 3.8) {
+    worldGroup.add(makeBox(0.32, 2.7, 0.32, 0x9c7a56, x, 0.14, pz1 + 0.5, false));
+    worldGroup.add(makeBox(0.32, 2.7, 0.32, 0x9c7a56, x, 0.14, pz2 - 0.5, false));
+    worldGroup.add(makeBox(0.30, 0.25, pz2 - pz1, 0xb89068, x, 2.75, pcz, false));
+  }
+  worldGroup.add(makeBox(px2 - px1 - 0.6, 0.18, 0.25, 0xb89068, pcx, 2.75, pz1 + 0.8, false));
+  worldGroup.add(makeBox(px2 - px1 - 0.6, 0.18, 0.25, 0xb89068, pcx, 2.75, pz2 - 0.8, false));
+
+  // 司令台 (Platform)
+  const scx = -1.5, scz = -22.15;
+  worldGroup.add(makeBox(16.0, 0.65, 5.3, 0xe8e0d2, scx, 0.02, scz, true));
+  worldGroup.add(makeBox(15.2, 2.8, 4.2, PALETTE.wallCream, scx, 0.67, scz + 0.3, true));
+  worldGroup.add(makeBox(16.2, 0.45, 5.4, 0xd4654e, scx, 3.47, scz, true));
+  // Flagpole
+  worldGroup.add(makeBox(0.2, 6.2, 0.2, 0xcbd5e1, scx - 9.2, 0.02, scz - 1.2, false));
+
+  // 童軍野炊區
+  worldGroup.add(makeBox(26.0, 0.10, 7.0, 0xb7dfa8, 65.0, 0.02, -21.5, true));
+  for (let bx = 56; bx <= 74; bx += 6) {
+    worldGroup.add(makeBox(2.2, 0.55, 1.4, 0xd4b48c, bx, 0.12, -21.5, true));
+  }
+})();
+
+// 7E. 育樂堂 (Auditorium - double-height architectural hall)
+(function buildAuditorium() {
+  const cx = 66.5, cz = 20.0;
+  worldGroup.add(makeBox(26.0, 0.35, 25.0, 0xe6dfd0, cx, 0.0, cz, true));
+  worldGroup.add(makeBox(24.6, 8.2, 23.6, PALETTE.wallCream, cx, 0.35, cz, true));
+  // Architectural sloped/stepped cap
+  worldGroup.add(makeBox(25.4, 0.55, 24.4, PALETTE.roofStone, cx, 8.55, cz, true));
+  worldGroup.add(makeBox(18.0, 0.90, 17.0, 0xd4654e, cx, 9.10, cz, true));
+  // Entrance canopy & wheelchair ramp on south-west
+  worldGroup.add(makeBox(10.0, 0.35, 3.2, PALETTE.corridorWood, cx, 3.5, cz + 12.2, true));
+  worldGroup.add(makeBox(4.8, 0.25, 2.2, 0x60a5fa, cx - 8.5, 0.1, cz + 12.2, true));
+})();
+
+// ============================================================
+// 8. Multi-Story Architectural Blocks, Corridors & Roofs
+// ============================================================
+const floorGroups = {
+  1: new THREE.Group(),
+  2: new THREE.Group(),
+  3: new THREE.Group(),
+  4: new THREE.Group()
+};
+Object.values(floorGroups).forEach((g) => worldGroup.add(g));
+
+const roofCapsByTopFloor = {
+  1: [],
+  2: [],
+  3: [],
+  4: []
+};
+
+const roomMeshes = [];       // Raycastable space meshes
+const spaceMeshMap = new Map(); // space.id -> mesh
+
+// Selection outline box
+const selectionOutline = new THREE.LineSegments(
+  new THREE.EdgesGeometry(new THREE.BoxGeometry(1, 1, 1)),
+  new THREE.LineBasicMaterial({ color: PALETTE.highlightEdge, transparent: true, opacity: 1 })
+);
+selectionOutline.visible = false;
+scene.add(selectionOutline);
+
+// Build solid multi-floor architectural cores (stairs, restrooms, corridors)
+function addBuildingCore(x1, x2, z1, z2, maxFloor, hex = PALETTE.wallCore) {
+  const w = x2 - x1, d = z2 - z1;
+  const cx = (x1 + x2) / 2, cz = (z1 + z2) / 2;
+  for (let f = 1; f <= maxFloor; f++) {
+    const m = makeBox(w, FLOOR_H, d, hex, cx, getFloorY(f), cz, true);
+    floorGroups[f].add(m);
+  }
+}
+
+function addCorridor(x1, x2, z1, z2, maxFloor) {
+  const w = x2 - x1, d = z2 - z1;
+  const cx = (x1 + x2) / 2, cz = (z1 + z2) / 2;
+  for (let f = 1; f <= maxFloor; f++) {
+    const y = getFloorY(f);
+    // Floor slab + low railing parapet
+    floorGroups[f].add(makeBox(w, 0.22, d, PALETTE.corridorWood, cx, y, cz, true));
+    if (f > 1) {
+      // Subtle parapet rail on outer side
+      const rail = w > d
+        ? makeBox(w, 0.72, 0.18, 0xead7b9, cx, y + 0.22, z1 + 0.1, false)
+        : makeBox(0.18, 0.72, d, 0xead7b9, x1 + 0.1, y + 0.22, cz, false);
+      floorGroups[f].add(rail);
+    }
+  }
+}
+
+function addBuildingRoof(x1, x2, z1, z2, topFloor) {
+  const w = (x2 - x1) + 0.4, d = (z2 - z1) + 0.4;
+  const cx = (x1 + x2) / 2, cz = (z1 + z2) / 2;
+  const y = getFloorY(topFloor) + FLOOR_H + 0.04;
+  const roof = makeBox(w, ROOF_H, d, PALETTE.roofStone, cx, y, cz, true);
+  worldGroup.add(roof);
+  roofCapsByTopFloor[topFloor].push(roof);
+  return roof;
+}
+
+// Building Plinths
+const plinthRects = [
+  [-53.4, 46.4, 21.8, 32.4],    // 前棟
+  [-46.4, -35.8, -7.2, 21.2],   // 西側輔導電腦棟
+  [-46.4, -15.8, -17.2, -8.0],  // 西北靜思閱覽棟
+  [-12.2, -1.3, -17.2, 21.7],   // 中軸勤毅樓
+  [2.3, 27.7, -17.2, -8.0],     // 中北專任棟
+  [28.8, 39.7, -17.2, 21.7],    // 東側實驗一年級棟
+  [52.8, 79.2, -16.2, -6.0]     // 東北藝能音樂棟
+];
+plinthRects.forEach(([x1, x2, z1, z2]) => {
+  worldGroup.add(makeBox(x2 - x1, 0.30, z2 - z1, 0xe8e1d2, (x1 + x2) / 2, 0.0, (z1 + z2) / 2, true));
+});
+
+// Stair/WC cores & Corridors
+// 1. 前棟 (3F)
+addBuildingCore(-53, -45, 23.5, 32.0, 3);
+addBuildingCore(31, 37, 23.5, 32.0, 3);
+addCorridor(-53, 46, 22.0, 23.5, 3);
+// Special open-colonnade treatment for 川堂 (2F & 3F bridge above open 1F breezeway)
+for (const px of [-10.2, -6.5, -3.5, 0.2]) {
+  floorGroups[1].add(makeBox(0.55, FLOOR_H, 0.55, PALETTE.wallCream, px, getFloorY(1), 24.0, true));
+  floorGroups[1].add(makeBox(0.55, FLOOR_H, 0.55, PALETTE.wallCream, px, getFloorY(1), 31.5, true));
+}
+floorGroups[2].add(makeBox(12.0, FLOOR_H, 8.5, PALETTE.wallCore, -5, getFloorY(2), 27.75, true));
+floorGroups[3].add(makeBox(12.0, FLOOR_H, 8.5, PALETTE.wallCore, -5, getFloorY(3), 27.75, true));
+addBuildingRoof(-53, 46, 22.0, 32.0, 3);
+
+// 2. 西側輔導與電腦棟 (2F)
+addBuildingCore(-46, -37.5, 18.5, 21.0, 2);
+addCorridor(-37.5, -36.0, -7.0, 21.0, 2);
+addBuildingRoof(-46, -36.0, -7.0, 21.0, 2);
+
+// 3. 西北靜思閱覽棟 (3F)
+addBuildingCore(-46, -38, -17.0, -9.5, 3);
+addCorridor(-46, -16, -9.5, -8.2, 3);
+addBuildingRoof(-46, -16, -17.0, -8.2, 3);
+
+// 4. 勤毅樓 (3F) — split roof around 異想教室 C/M/E/L so custom pitched orange/green roofs shine!
+addBuildingCore(-10.5, -1.5, -10.2, -6.8, 3); // Elevator & north stairs
+addCorridor(-12.0, -10.5, -17.0, 21.5, 3);
+addBuildingRoof(-12.0, -1.5, -17.0, 4.8, 3); // North section roof (art3, calligraphy, scout)
+// 勤毅樓 corridor south roof strip (west of 異想教室 C/M/L/E, inset slightly to avoid touching pitched caps)
+const qySouthStrip = makeBox(1.4, ROOF_H, 16.5, PALETTE.roofStone, -11.35, getFloorY(3) + FLOOR_H + 0.04, 13.25, true);
+worldGroup.add(qySouthStrip);
+roofCapsByTopFloor[3].push(qySouthStrip);
+
+// 5. 中北專任棟 (3F)
+addBuildingCore(13.5, 16.5, -17.0, -9.5, 3);
+addCorridor(2.5, 27.5, -9.5, -8.2, 3);
+addBuildingRoof(2.5, 27.5, -17.0, -8.2, 3);
+
+// 6. 東側實驗與一年級棟 (3F)
+addBuildingCore(30.5, 39.5, -4.8, 0.8, 3);
+addCorridor(29.0, 30.5, -17.0, 21.5, 3);
+addBuildingRoof(29.0, 39.5, -17.0, 21.5, 3);
+
+// 7. 東北藝能音樂大樓 (4F)
+addBuildingCore(64.5, 67.5, -16.0, -7.5, 4);
+addCorridor(53.0, 79.0, -7.5, -6.2, 4);
+addBuildingRoof(53.0, 79.0, -16.0, -6.2, 4);
+
+// Build clickable architectural meshes for every space in SPACES
+SPACES.forEach((sp) => {
+  const isOutdoor = sp.category === 'outdoor' || sp.id === 'guard-house' || sp.id === 'reserve-room' || sp.id === 'kitchen';
+  const yBase = isOutdoor ? 0.05 : getFloorY(sp.floor);
+
+  if (sp.id === 'main-hallway') {
+    // Transparent/pickable hit volume inside open 川堂 colonnade
+    const hitGeo = new THREE.BoxGeometry(sp.w - 0.2, FLOOR_H, sp.d - 0.2);
+    const hitMesh = new THREE.Mesh(hitGeo, new THREE.MeshBasicMaterial({ visible: false }));
+    hitMesh.position.set(sp.cx, yBase + FLOOR_H / 2, sp.cz);
+    hitMesh.userData = { space: sp, isBuildingBlock: false };
+    floorGroups[1].add(hitMesh);
+    roomMeshes.push(hitMesh);
+    spaceMeshMap.set(sp.id, hitMesh);
+    return;
+  }
+
+  if (isOutdoor && sp.id !== 'guard-house' && sp.id !== 'reserve-room' && sp.id !== 'kitchen' && sp.id !== 'auditorium') {
+    // Invisible pickable bounding box over outdoor parks/courts/track/pool/gates
+    const h = sp.height || 2.2;
+    const hitGeo = new THREE.BoxGeometry(sp.w, h, sp.d);
+    const hitMesh = new THREE.Mesh(hitGeo, new THREE.MeshBasicMaterial({ visible: false }));
+    hitMesh.position.set(sp.cx, h / 2, sp.cz);
+    hitMesh.userData = { space: sp, isBuildingBlock: false };
+    floorGroups[1].add(hitMesh);
+    roomMeshes.push(hitMesh);
+    spaceMeshMap.set(sp.id, hitMesh);
+    return;
+  }
+
+  // Solid architectural volume for enclosed rooms & standalone pavilions
+  let fillHex = PALETTE.wallCream;
+  let edgeM = edgeLineMat;
+  if (sp.spedu === 'orange') {
+    fillHex = PALETTE.wallOrangeTint;
+    edgeM = speduEdgeOrangeMat;
+  } else if (sp.spedu === 'green') {
+    fillHex = PALETTE.wallGreenTint;
+    edgeM = speduEdgeGreenMat;
+  }
+
+  const h = isOutdoor ? (sp.height || 2.7) : FLOOR_H;
+  const geo = new THREE.BoxGeometry(sp.w - 0.08, h, sp.d - 0.08);
+  const mat = new THREE.MeshLambertMaterial({ color: fillHex, transparent: false, opacity: 1 });
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.position.set(sp.cx, yBase + h / 2, sp.cz);
+  addEdges(mesh, edgeM);
+
+  // If 異想教室 C/M/E/L, add top trim rim + signature pitched maquette roof cap (cleanly separated along Z)
+  if (sp.spedu) {
+    const roofHex = sp.spedu === 'orange' ? PALETTE.roofOrange : PALETTE.roofGreen;
+    // Permanent top colored band visible even in 3F open-top mode!
+    const rim = makeBox(sp.w - 0.04, 0.24, sp.d - 0.04, roofHex, 0, h / 2 - 0.24, 0, false);
+    mesh.add(rim);
+
+    // Pitched/bevelled architectural roof cap (shown in overview, hidden in 3F open-top mode)
+    const capGroup = new THREE.Group();
+    const baseCap = makeBox(sp.w + 0.16, 0.34, Math.max(1.8, sp.d - 0.16), roofHex, sp.cx, yBase + h + 0.04, sp.cz, true, edgeM);
+    const topCap = makeBox(sp.w - 1.5, 0.56, Math.max(1.1, sp.d - 0.9), roofHex, sp.cx, yBase + h + 0.38, sp.cz, true, edgeM);
+    capGroup.add(baseCap, topCap);
+    worldGroup.add(capGroup);
+    roofCapsByTopFloor[3].push(capGroup);
+  }
+
+  // If standalone 1F pavilion (guard-house, reserve-room, kitchen), add crisp stone roof cap
+  if (sp.id === 'guard-house' || sp.id === 'reserve-room' || sp.id === 'kitchen') {
+    const cap = makeBox(sp.w + 0.35, 0.24, sp.d + 0.35, PALETTE.roofStone, sp.cx, yBase + h, sp.cz, true);
+    worldGroup.add(cap);
+  }
+
+  // Auditorium hit volume matches the rendered auditorium
+  if (sp.id === 'auditorium') {
+    mat.transparent = true;
+    mat.opacity = 0;
+  }
+
+  mesh.userData = {
+    space: sp,
+    baseColor: fillHex,
+    isBuildingBlock: !(sp.category === 'outdoor' && sp.id !== 'auditorium')
+  };
+
+  const targetFloor = isOutdoor ? 1 : sp.floor;
+  floorGroups[targetFloor].add(mesh);
+  roomMeshes.push(mesh);
+  spaceMeshMap.set(sp.id, mesh);
+});
+
+// ============================================================
+// 9. CSS2DRenderer Capsule Labels + Screen-Space Collision Culling
+// ============================================================
+const labelItems = [];
+
+function createLabelItem(opts) {
+  const el = document.createElement('button');
+  el.type = 'button';
+  el.className = 'campus-label';
+  if (opts.spedu === 'orange') el.classList.add('is-spedu');
+  if (opts.spedu === 'green') el.classList.add('is-spedu-green');
+
+  const dot = document.createElement('span');
+  dot.className = 'lbl-dot';
+  dot.style.background = CAT_META[opts.category]?.color || '#123f77';
+  el.appendChild(dot);
+
+  const txt = document.createElement('span');
+  txt.textContent = opts.text;
+  el.appendChild(txt);
+
+  if (opts.floorTag) {
+    const fl = document.createElement('span');
+    fl.className = 'lbl-fl';
+    fl.textContent = opts.floorTag;
+    el.appendChild(fl);
+  }
+
+  el.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const targetSpace = SPACE_MAP.get(opts.targetId);
+    if (targetSpace) selectSpace(targetSpace, true);
+  });
+
+  const obj = new CSS2DObject(el);
+  obj.position.set(opts.x, opts.y, opts.z);
+  scene.add(obj);
+
+  const item = {
+    ...opts,
+    el,
+    obj,
+    w: opts.text.length * 12 + (opts.floorTag ? 46 : 26),
+    h: 26
+  };
+  labelItems.push(item);
+  return item;
+}
+
+// Combined overview landmark badge for 異想教室 C/M/E/L (shows in zoomed-out overview)
+createLabelItem({
+  id: 'overview-spedu-cluster',
+  targetId: 'spedu-c',
+  text: '★ 異想教室 C·M·E·L',
+  floorTag: '3F',
+  category: 'special',
+  spedu: 'orange',
+  x: -6.0,
+  y: getFloorY(3) + FLOOR_H + 1.8,
+  z: 13.5,
+  priority: 98,
+  isOverviewCluster: true,
+  floor: 3
+});
+
+// Room/Landmark labels
+SPACES.forEach((sp) => {
+  const isOutdoor = sp.category === 'outdoor' || sp.id === 'guard-house' || sp.id === 'reserve-room' || sp.id === 'kitchen';
+  const yAnchor = isOutdoor
+    ? (sp.id === 'auditorium' ? 10.6 : sp.id === 'solar-court' ? 6.1 : 2.3)
+    : getFloorY(sp.floor) + FLOOR_H + 0.65;
+
+  const showFloorTag = !isOutdoor && sp.floor >= 1;
+  createLabelItem({
+    id: `lbl-${sp.id}`,
+    targetId: sp.id,
+    text: sp.name,
+    floorTag: showFloorTag ? `${sp.floor}F` : '',
+    category: sp.category,
+    spedu: sp.spedu || null,
+    x: sp.cx,
+    y: yAnchor,
+    z: sp.cz,
+    priority: sp.priority,
+    overviewLabel: !!sp.overviewLabel,
+    isOutdoor,
+    floor: sp.floor,
+    building: sp.building
+  });
+});
+
+// Measure real pill widths once after DOM mount
+requestAnimationFrame(() => {
+  labelItems.forEach((it) => {
+    const r = it.el.getBoundingClientRect();
+    if (r.width > 10) {
+      it.w = r.width;
+      it.h = r.height;
+    }
+  });
+  layoutLabelsDirty = true;
+});
+
+// ============================================================
+// 10. Application State, Filtering, Floor Switching & Tweening
+// ============================================================
+let activeFloor = 'all';      // 'all' | '1' | '2' | '3'
+let activeCategory = 'all';   // 'all' | 'admin' | 'general' | 'special' | 'outdoor'
+let selectedSpaceId = null;
+let layoutLabelsDirty = true;
+
+// Camera Tween State
+let tweenState = null;
+function startCameraTween(toCamPos, toTarget, duration = 650) {
+  tweenState = {
+    fromPos: camera.position.clone(),
+    toPos: toCamPos.clone(),
+    fromTarget: controls.target.clone(),
+    toTarget: toTarget.clone(),
+    start: performance.now(),
+    duration
+  };
+}
+
+// Cancel tween if user drags/zooms manually
+controls.addEventListener('start', () => {
+  tweenState = null;
+});
+
+function setFloor(floorKey) {
+  activeFloor = String(floorKey);
+  document.querySelectorAll('.floor-btn').forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.floor === activeFloor);
+  });
+
+  if (activeFloor === 'all') {
+    floorGroups[1].visible = true;
+    floorGroups[2].visible = true;
+    floorGroups[3].visible = true;
+    floorGroups[4].visible = true;
+    Object.values(roofCapsByTopFloor).forEach((arr) => arr.forEach((m) => { m.visible = true; }));
+  } else {
+    const fNum = Number(activeFloor);
+    floorGroups[1].visible = fNum >= 1;
+    floorGroups[2].visible = fNum >= 2;
+    floorGroups[3].visible = fNum >= 3;
+    floorGroups[4].visible = false; // 1F/2F/3F single-floor focus hides 4F above
+
+    // Hide building roofs at or above active floor so rooms are open-top readable!
+    Object.entries(roofCapsByTopFloor).forEach(([topF, arr]) => {
+      const topNum = Number(topF);
+      const showRoof = topNum < fNum; // e.g., in 3F mode, 2F West building keeps its roof
+      arr.forEach((m) => { m.visible = showRoof; });
+    });
+  }
+
+  applyMaterialStyling();
+  layoutLabelsDirty = true;
+}
+
+function setCategory(catKey) {
+  activeCategory = catKey;
+  document.querySelectorAll('.cat-btn').forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.cat === activeCategory);
+  });
+  applyMaterialStyling();
+  layoutLabelsDirty = true;
+}
+
+function applyMaterialStyling() {
+  const fNum = activeFloor === 'all' ? null : Number(activeFloor);
+
+  roomMeshes.forEach((mesh) => {
+    const sp = mesh.userData.space;
+    if (!mesh.userData.isBuildingBlock || !mesh.material) return;
+
+    const matchesCat = activeCategory === 'all' || sp.category === activeCategory;
+    const isLowerContext = fNum !== null && sp.floor < fNum;
+
+    let colorHex = mesh.userData.baseColor;
+    let opacity = 1;
+    let transparent = false;
+
+    if (isLowerContext) {
+      colorHex = PALETTE.wallMuted;
+      opacity = 0.72;
+      transparent = true;
+    } else if (!matchesCat) {
+      colorHex = PALETTE.wallMuted;
+      opacity = 0.36;
+      transparent = true;
+    }
+
+    if (selectedSpaceId === sp.id) {
+      colorHex = sp.spedu === 'green' ? 0xd9f5e3 : sp.spedu === 'orange' ? 0xffe4bd : 0xe3efff;
+      opacity = 1;
+      transparent = false;
+    }
+
+    mesh.material.color.setHex(colorHex);
+    mesh.material.opacity = opacity;
+    mesh.material.transparent = transparent;
+    mesh.material.needsUpdate = true;
+  });
+}
+
+// ============================================================
+// 11. Selection, Info Card & Camera Focus
+// ============================================================
+const infoCard = document.getElementById('info-card');
+const infoAccent = document.getElementById('info-accent');
+const infoBadges = document.getElementById('info-badges');
+const infoTitle = document.getElementById('info-title');
+const infoEn = document.getElementById('info-en');
+const infoDesc = document.getElementById('info-desc');
+const infoRoute = document.getElementById('info-route');
+const infoChips = document.getElementById('info-chips');
+const infoNeighborsWrap = document.getElementById('info-neighbors-wrap');
+
+function selectSpace(sp, flyTo = true) {
+  selectedSpaceId = sp.id;
+
+  // If user selects a lower-floor room (1F or 2F) while in 'all' overview via search/filter,
+  // auto-switch to that floor so it isn't hidden under upper slabs!
+  if (activeFloor === 'all' && sp.floor < 3 && sp.category !== 'outdoor' && sp.id !== 'main-hallway' && sp.id !== 'guard-house' && sp.id !== 'reserve-room' && sp.id !== 'kitchen') {
+    setFloor(String(sp.floor));
+  }
+
+  // Update selection outline mesh
+  const mesh = spaceMeshMap.get(sp.id);
+  if (mesh) {
+    const isOutdoor = sp.category === 'outdoor' && sp.id !== 'auditorium';
+    const h = isOutdoor ? 0.6 : (sp.height || FLOOR_H);
+    const yCenter = isOutdoor ? 0.35 : (getFloorY(sp.floor) + h / 2);
+    selectionOutline.scale.set(sp.w + 0.35, h + 0.25, sp.d + 0.35);
+    selectionOutline.position.set(sp.cx, yCenter, sp.cz);
+    selectionOutline.visible = true;
+  }
+
+  // Update CSS2D selected classes
+  labelItems.forEach((it) => {
+    it.el.classList.toggle('is-selected', it.targetId === sp.id);
+  });
+
+  // Render Info Card
+  const cat = CAT_META[sp.category];
+  infoAccent.style.background = sp.spedu === 'orange' ? '#f29325' : sp.spedu === 'green' ? '#2d8659' : cat.color;
+
+  const isOutdoor = sp.category === 'outdoor';
+  infoBadges.innerHTML = `
+    <span class="badge ${cat.badgeClass}">${cat.label}</span>
+    <span class="badge badge-building">${sp.building}</span>
+    ${isOutdoor ? '' : `<span class="badge badge-floor">${sp.floor}F</span>`}
+  `;
+  infoTitle.textContent = sp.name;
+  infoEn.textContent = sp.en || '';
+  infoDesc.textContent = sp.desc;
+  infoRoute.innerHTML = `<strong>導覽路線</strong>${sp.route}`;
+
+  // Nearby same-building / same-floor quick chips
+  const neighbors = SPACES.filter((o) =>
+    o.id !== sp.id && (
+      (o.building === sp.building && o.floor === sp.floor) ||
+      (o.building === sp.building && Math.hypot(o.cx - sp.cx, o.cz - sp.cz) < 20)
+    )
+  ).slice(0, 6);
+
+  infoChips.innerHTML = '';
+  if (neighbors.length > 0) {
+    infoNeighborsWrap.style.display = 'block';
+    neighbors.forEach((nb) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'chip-btn';
+      btn.textContent = `${nb.name}${nb.category === 'outdoor' ? '' : ` (${nb.floor}F)`}`;
+      btn.addEventListener('click', () => selectSpace(nb, true));
+      infoChips.appendChild(btn);
+    });
+  } else {
+    infoNeighborsWrap.style.display = 'none';
+  }
+
+  infoCard.classList.add('open');
+  document.body.classList.add('has-selection');
+  applyMaterialStyling();
+  layoutLabelsDirty = true;
+
+  if (flyTo) {
+    const focusY = isOutdoor ? 1.5 : getFloorY(sp.floor) + 1.5;
+    const targetVec = new THREE.Vector3(sp.cx, focusY, sp.cz);
+    const camDist = sp.id === 'track-field' ? 78 : Math.max(36, Math.min(54, Math.max(sp.w, sp.d) * 2.2));
+    const offset = new THREE.Vector3(camDist * 0.42, camDist * 0.72, camDist * 0.85);
+    const camVec = targetVec.clone().add(offset);
+    // Keep camera inside reasonable bounds
+    camVec.y = Math.max(22, Math.min(115, camVec.y));
+    startCameraTween(camVec, targetVec, 650);
+  }
+}
+
+function clearSelection() {
+  selectedSpaceId = null;
+  selectionOutline.visible = false;
+  infoCard.classList.remove('open');
+  document.body.classList.remove('has-selection');
+  labelItems.forEach((it) => it.el.classList.remove('is-selected'));
+  applyMaterialStyling();
+  layoutLabelsDirty = true;
+}
+
+document.getElementById('info-close').addEventListener('click', clearSelection);
+
+// ============================================================
+// 12. Raycasting (Click vs Drag Detection)
+// ============================================================
+const raycaster = new THREE.Raycaster();
+const pointerDownPos = { x: 0, y: 0 };
+const ndc = new THREE.Vector2();
+
+renderer.domElement.addEventListener('pointerdown', (e) => {
+  pointerDownPos.x = e.clientX;
+  pointerDownPos.y = e.clientY;
+});
+
+renderer.domElement.addEventListener('pointerup', (e) => {
+  const distMoved = Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y);
+  if (distMoved > 6) return; // Dragging camera, not a click
+
+  const rect = renderer.domElement.getBoundingClientRect();
+  ndc.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+  ndc.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+
+  raycaster.setFromCamera(ndc, camera);
+  // Only test visible meshes on visible floors
+  const activeMeshes = roomMeshes.filter((m) => {
+    const sp = m.userData.space;
+    const floorGroup = floorGroups[sp.category === 'outdoor' ? 1 : sp.floor];
+    return floorGroup && floorGroup.visible;
+  });
+
+  const hits = raycaster.intersectObjects(activeMeshes, false);
+  if (hits.length > 0) {
+    // Prefer active floor mesh over lower floor context if multiple hit
+    const fNum = activeFloor === 'all' ? null : Number(activeFloor);
+    let chosen = hits[0];
+    if (fNum !== null) {
+      const exactFloorHit = hits.find((h) => h.object.userData.space.floor === fNum);
+      if (exactFloorHit) chosen = exactFloorHit;
+    }
+    selectSpace(chosen.object.userData.space, true);
+  }
+});
+
+// ============================================================
+// 13. Non-Overlapping CSS2D Collision Culling Engine
+// ============================================================
+const projVec = new THREE.Vector3();
+
+function updateLabelCollisions() {
+  const W = window.innerWidth;
+  const H = window.innerHeight;
+  const camDist = camera.position.distanceTo(controls.target);
+  const fNum = activeFloor === 'all' ? null : Number(activeFloor);
+
+  // Determine right/bottom exclusion areas so labels never hide behind HUD bars or open card
+  const isMobile = W < 768;
+  const topSafe = isMobile ? 152 : 76;
+  const rightSafe = !isMobile && infoCard.classList.contains('open') ? W - 372 : W - 12;
+  const bottomSafe = isMobile
+    ? (infoCard.classList.contains('open') ? H * 0.52 : H - 118)
+    : H - 72;
+
+  const candidates = [];
+
+  for (const it of labelItems) {
+    // 1. Visibility eligibility
+    if (it.isOverviewCluster) {
+      const showCluster = activeFloor === 'all' && (activeCategory === 'all' || activeCategory === 'special') && camDist > 72;
+      if (!showCluster) {
+        it.el.classList.add('is-culled');
+        continue;
+      }
+    } else {
+      const isSelected = it.targetId === selectedSpaceId;
+      const matchesCat = activeCategory === 'all' || it.category === activeCategory;
+
+      if (!isSelected) {
+        if (!matchesCat) {
+          it.el.classList.add('is-culled');
+          continue;
+        }
+        if (fNum !== null) {
+          // Single-floor mode: focus on that floor's rooms + key ground landmarks at lower priority
+          if (!it.isOutdoor && it.floor !== fNum) {
+            it.el.classList.add('is-culled');
+            continue;
+          }
+        } else {
+          // Overview mode: hide individual 1F/2F rooms unless zoomed close or filtering by category
+          if (activeCategory === 'all') {
+            if (camDist > 76 && !it.overviewLabel) {
+              it.el.classList.add('is-culled');
+              continue;
+            }
+            if (camDist <= 76 && !it.isOutdoor && it.floor < 3 && !it.overviewLabel) {
+              // Keep top floor + major 1F/2F landmarks cleanly readable without buried duplicates
+              it.el.classList.add('is-culled');
+              continue;
+            }
+          }
+          // When overview cluster is showing, suppress individual C/M/E/L pills until zoomed in or 3F selected
+          if (it.spedu && camDist > 72) {
+            it.el.classList.add('is-culled');
+            continue;
+          }
+        }
+      }
+    }
+
+    // 2. Project to 2D screen coordinates
+    projVec.copy(it.obj.position).project(camera);
+    if (projVec.z < -1 || projVec.z > 1) {
+      it.el.classList.add('is-culled');
+      continue;
+    }
+
+    const sx = (projVec.x * 0.5 + 0.5) * W;
+    const sy = (-projVec.y * 0.5 + 0.5) * H;
+    const hw = it.w / 2 + 5;
+    const hh = it.h / 2 + 4;
+
+    if (sx - hw < 10 || sx + hw > rightSafe || sy - hh < topSafe || sy + hh > bottomSafe) {
+      it.el.classList.add('is-culled');
+      continue;
+    }
+
+    const distToCam = camera.position.distanceTo(it.obj.position);
+    let score = it.priority;
+    if (it.targetId === selectedSpaceId) score += 1000;
+    else if (fNum !== null && !it.isOutdoor && it.floor === fNum) score += 35;
+    else if (activeCategory !== 'all' && it.category === activeCategory) score += 25;
+
+    candidates.push({
+      it,
+      score,
+      distToCam,
+      x1: sx - hw,
+      x2: sx + hw,
+      y1: sy - hh,
+      y2: sy + hh
+    });
+  }
+
+  // Sort highest priority first, then closest to camera
+  candidates.sort((a, b) => (b.score - a.score) || (a.distToCam - b.distToCam));
+
+  const accepted = [];
+  const maxVisible = W < 768 ? 14 : 26;
+
+  for (const c of candidates) {
+    if (accepted.length >= maxVisible && c.it.targetId !== selectedSpaceId) {
+      c.it.el.classList.add('is-culled');
+      continue;
+    }
+    let overlaps = false;
+    for (const a of accepted) {
+      if (c.x1 < a.x2 && c.x2 > a.x1 && c.y1 < a.y2 && c.y2 > a.y1) {
+        overlaps = true;
+        break;
+      }
+    }
+    if (overlaps) {
+      c.it.el.classList.add('is-culled');
+    } else {
+      c.it.el.classList.remove('is-culled');
+      accepted.push(c);
+    }
+  }
+}
+
+// ============================================================
+// 14. UI Event Wiring (Floor, Category, Search, Shortcuts)
+// ============================================================
+document.getElementById('floor-dock').addEventListener('click', (e) => {
+  const btn = e.target.closest('.floor-btn');
+  if (btn) setFloor(btn.dataset.floor);
+});
+
+document.getElementById('cat-bar').addEventListener('click', (e) => {
+  const btn = e.target.closest('.cat-btn');
+  if (btn) setCategory(btn.dataset.cat);
+});
+
+document.getElementById('btn-reset').addEventListener('click', () => {
+  clearSelection();
+  setCategory('all');
+  setFloor('all');
+  startCameraTween(getHomeCamPos(), INITIAL_TARGET, 700);
+});
+
+document.getElementById('btn-spedu').addEventListener('click', () => {
+  setCategory('all');
+  setFloor('3');
+  const speduC = SPACE_MAP.get('spedu-c');
+  if (speduC) selectSpace(speduC, true);
+});
+
+// Quick Room Search
+const searchInput = document.getElementById('search-input');
+const searchClear = document.getElementById('search-clear');
+const searchResults = document.getElementById('search-results');
+
+function renderSearchResults(q) {
+  const query = q.trim().toLowerCase();
+  searchClear.classList.toggle('show', query.length > 0);
+  if (!query) {
+    searchResults.classList.remove('open');
+    searchResults.innerHTML = '';
+    return;
+  }
+  const matches = SPACES.filter((s) =>
+    s.name.toLowerCase().includes(query) ||
+    (s.en && s.en.toLowerCase().includes(query)) ||
+    s.building.toLowerCase().includes(query)
+  ).slice(0, 12);
+
+  searchResults.innerHTML = '';
+  if (matches.length === 0) {
+    const empty = document.createElement('div');
+    empty.style.cssText = 'padding:10px;font-size:12px;color:#64748b;text-align:center;';
+    empty.textContent = '找不到相符教室或處室';
+    searchResults.appendChild(empty);
+  } else {
+    matches.forEach((m) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'search-item';
+      const flTxt = m.category === 'outdoor' ? m.building : `${m.building} · ${m.floor}F`;
+      btn.innerHTML = `<strong>${m.name}</strong><span>${flTxt}</span>`;
+      btn.addEventListener('click', () => {
+        searchResults.classList.remove('open');
+        searchInput.blur();
+        if (m.category !== 'outdoor') setFloor(String(m.floor));
+        selectSpace(m, true);
+      });
+      searchResults.appendChild(btn);
+    });
+  }
+  searchResults.classList.add('open');
+}
+
+searchInput.addEventListener('input', (e) => renderSearchResults(e.target.value));
+searchInput.addEventListener('focus', (e) => {
+  if (e.target.value.trim()) renderSearchResults(e.target.value);
+});
+searchClear.addEventListener('click', () => {
+  searchInput.value = '';
+  renderSearchResults('');
+  searchInput.focus();
+});
+document.addEventListener('click', (e) => {
+  if (!e.target.closest('.search-wrap')) searchResults.classList.remove('open');
+});
+
+// ============================================================
+// 15. Resize & High-FPS Animation Loop
+// ============================================================
+window.addEventListener('resize', () => {
+  const w = window.innerWidth;
+  const h = window.innerHeight;
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+  renderer.setSize(w, h);
+  labelRenderer.setSize(w, h);
+  layoutLabelsDirty = true;
+});
+
+const prevCamPos = new THREE.Vector3();
+const prevTargetPos = new THREE.Vector3();
+let frameCount = 0;
+
+function animate(now) {
+  requestAnimationFrame(animate);
+
+  if (tweenState) {
+    const t = Math.min(1, (now - tweenState.start) / tweenState.duration);
+    const ease = 1 - Math.pow(1 - t, 3); // Cubic ease-out
+    camera.position.lerpVectors(tweenState.fromPos, tweenState.toPos, ease);
+    controls.target.lerpVectors(tweenState.fromTarget, tweenState.toTarget, ease);
+    if (t >= 1) tweenState = null;
+  }
+
+  controls.update();
+
+  // Clamp pan target inside campus bounds so user never gets lost
+  controls.target.x = Math.max(-75, Math.min(75, controls.target.x));
+  controls.target.y = Math.max(0, Math.min(14, controls.target.y));
+  controls.target.z = Math.max(-58, Math.min(58, controls.target.z));
+
+  renderer.render(scene, camera);
+  labelRenderer.render(scene, camera);
+
+  const camChanged =
+    prevCamPos.distanceToSquared(camera.position) > 0.002 ||
+    prevTargetPos.distanceToSquared(controls.target) > 0.002;
+
+  if (camChanged) {
+    prevCamPos.copy(camera.position);
+    prevTargetPos.copy(controls.target);
+    layoutLabelsDirty = true;
+  }
+
+  frameCount++;
+  if (layoutLabelsDirty && frameCount % 2 === 0) {
+    updateLabelCollisions();
+    layoutLabelsDirty = false;
+  }
+}
+requestAnimationFrame(animate);
+
+// ============================================================
+// 16. Automated Self-Check Utility (Spatial Overlap Verification)
+// ============================================================
+window.__verifyCampusLayout = function () {
+  const eps = 0.05;
+  const overlaps = [];
+  const indoorByFloor = { 1: [], 2: [], 3: [], 4: [] };
+
+  SPACES.forEach((s) => {
+    const isOutdoor = s.category === 'outdoor' && s.id !== 'auditorium';
+    if (!isOutdoor) {
+      indoorByFloor[s.floor].push(s);
+    }
+  });
+
+  Object.entries(indoorByFloor).forEach(([fl, list]) => {
+    for (let i = 0; i < list.length; i++) {
+      for (let j = i + 1; j < list.length; j++) {
+        const a = list[i], b = list[j];
+        const ox = (a.x1 + eps < b.x2) && (a.x2 - eps > b.x1);
+        const oz = (a.z1 + eps < b.z2) && (a.z2 - eps > b.z1);
+        if (ox && oz) overlaps.push({ floor: fl, a: a.id, b: b.id });
+      }
+    }
+  });
+
+  // Also check visible label collisions currently rendered
+  const visibleRects = [];
+  let labelOverlapCount = 0;
+  labelItems.forEach((it) => {
+    if (!it.el.classList.contains('is-culled')) {
+      const r = it.el.getBoundingClientRect();
+      if (r.width > 0) {
+        for (const prev of visibleRects) {
+          if (r.left < prev.right && r.right > prev.left && r.top < prev.bottom && r.bottom > prev.top) {
+            labelOverlapCount++;
+          }
+        }
+        visibleRects.push(r);
+      }
+    }
+  });
+
+  return {
+    totalSpaces: SPACES.length,
+    buildingOverlaps: overlaps,
+    buildingOverlapCount: overlaps.length,
+    visibleLabelsCount: visibleRects.length,
+    labelOverlapCount
+  };
+};
+</script>
+</body>
+</html>
