@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SBASC 社會行為評量｜輸入與 4 頁報表</title>
+<style>
+  :root { --navy:#1e3a8a; --line:#94a3b8; --thick:#1e293b; --muted:#475569; --bg:#f1f5f9;
+          --t-bg:#e6f5e2; --t-hd:#b9e3b0; --p-bg:#eef0f3; --p-hd:#cfd5de; --s-bg:#fff7cf; --s-hd:#f4de80; --star:#dc2626; }
+  * { box-sizing:border-box; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft JhengHei",sans-serif; }
+  body { margin:0; padding:10px; background:var(--bg); color:#0f172a; line-height:1.45; }
+  .container { max-width:1120px; margin:0 auto; }
+  .card { background:#fff; border:1px solid #e2e8f0; border-radius:12px; padding:14px; margin-bottom:10px; }
+  h1 { margin:0 0 2px; font-size:1.2rem; color:var(--navy); }
+  h2 { margin:0 0 6px; font-size:1rem; }
+  .sub { font-size:.82rem; color:var(--muted); margin:0; }
+  .credit { font-size:.76rem; color:#64748b; margin-top:6px; }
+  .credit a { color:#2563eb; }
+  .btn { padding:7px 12px; border:none; border-radius:8px; font-size:.84rem; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; gap:5px; text-decoration:none; color:#fff; background:var(--navy); }
+  .btn.teal { background:#0f766e; } .btn.amber { background:#d97706; } .btn.gray { background:#fff; color:#0f172a; border:1px solid #cbd5e1; }
+  .btn:disabled { opacity:.45; cursor:not-allowed; }
+  .steps { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:10px; }
+  @media (max-width:760px) { .steps { grid-template-columns:1fr; } }
+  .step { border:2px solid #cbd5e1; border-radius:10px; padding:10px; background:#f8fafc; display:flex; flex-direction:column; gap:6px; }
+  .step.a { border-color:#bfdbfe; background:#eff6ff; } .step.b { border-color:#99f6e4; background:#f0fdfa; } .step.c { border-color:#fde68a; background:#fffbeb; }
+  .step .ttl { font-weight:800; font-size:.95rem; } .step .desc { font-size:.78rem; color:var(--muted); }
+  .row { display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+  input[type=text], select, textarea { padding:7px 9px; border:1px solid #cbd5e1; border-radius:8px; font-size:.88rem; }
+  textarea { width:100%; font-family:ui-monospace,Menlo,monospace; }
+  .drawer { margin-top:8px; padding:10px; border:1px dashed #64748b; border-radius:10px; background:#f8fafc; }
+  .hidden { display:none !important; }
+  .quick { font-family:ui-monospace,Menlo,monospace; font-size:1.25rem; letter-spacing:.18em; width:100%; min-height:64px; }
+  .count { font-weight:800; } .count.full { color:#16a34a; } .count.over { color:var(--star); }
+  .msg { font-size:.8rem; margin-top:6px; } .msg.err { color:var(--star); } .msg.ok { color:#15803d; }
+  .tabs { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin:10px 0; }
+  @media (max-width:680px) { .tabs { grid-template-columns:repeat(2,1fr); } }
+  .tab { padding:9px 6px; border-radius:10px; border:1px solid #cbd5e1; background:#fff; font-weight:800; font-size:.84rem; cursor:pointer; color:#475569; }
+  .tab.active { background:var(--navy); color:#fff; border-color:var(--navy); }
+  .tab small { display:block; font-weight:400; font-size:.7rem; opacity:.85; }
+  .page { background:#fff; border:1px solid #cbd5e1; border-radius:12px; padding:14px; margin-bottom:12px; }
+  .page.off { display:none; }
+  .banner { display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:6px; border-bottom:2px solid var(--thick); padding-bottom:6px; margin-bottom:8px; }
+  .banner h3 { margin:0; font-size:1.05rem; } .banner span { font-size:.76rem; color:var(--muted); }
+  .meta { display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; font-size:.84rem; margin-bottom:8px; }
+  .sec { font-size:.9rem; font-weight:800; margin:12px 0 5px; padding-left:6px; border-left:4px solid var(--navy); }
+  .scroll { overflow-x:auto; }
+
+  table.rt { width:100%; border-collapse:collapse; font-size:.8rem; text-align:center; }
+  table.rt th, table.rt td { border:1px solid var(--line); padding:3px 4px; }
+  table.rt th { background:#e2e8f0; font-weight:800; }
+  .T { background:var(--t-bg); } .P { background:var(--p-bg); } .S { background:var(--s-bg); }
+  th.T { background:var(--t-hd); } th.P { background:var(--p-hd); } th.S { background:var(--s-hd); }
+  .tk { border-left:2px solid var(--thick) !important; }          /* 粗線：來源或分組之間 */
+  .tt { border-top:2px solid var(--thick) !important; }
+  .tr { border-right:2px solid var(--thick) !important; }
+  .tb { border-bottom:2px solid var(--thick) !important; }
+  td.lbl { text-align:left; font-weight:800; background:#f8fafc; white-space:nowrap; }
+  td.cat { font-weight:800; background:#e2e8f0; }
+  td.star { color:var(--star); font-weight:900; }
+  td.empty { background:repeating-linear-gradient(45deg,#f8fafc,#f8fafc 4px,#e2e8f0 4px,#e2e8f0 5px); }
+  td.sc { font-size:1rem; font-weight:800; height:24px; }
+  td.no { min-width:40px; white-space:nowrap; color:#64748b; font-size:.72rem; background:#f8fafc; }
+  td.sum { font-weight:900; font-size:1.02rem; border-top:2px solid var(--thick); }
+  .two { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  @media (max-width:760px) { .two { grid-template-columns:1fr; } }
+  .foot { font-size:.72rem; color:#64748b; margin-top:8px; }
+
+  @page p1 { size:A4 portrait; margin:8mm; }
+  @page p2 { size:A4 landscape; margin:8mm; }
+  @media print {
+    body { background:#fff; padding:0; }
+    .container { max-width:none; }
+    .noprint { display:none !important; }
+    .page { display:block !important; border:none; border-radius:0; padding:0; margin:0; break-after:page; }
+    .page:last-child { break-after:auto; }
+    .page.pp1 { page:p1; } .page.pp2 { page:p2; }
+    table.rt { font-size:8.5pt; } table.rt th, table.rt td { padding:2px 3px; }
+    td.sc { font-size:10.5pt; height:6.2mm; } td.sum { font-size:10.5pt; }
+    * { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div class="card noprint">
+    <h1>🧭 SBASC 社會行為評量｜輸入與 4 頁報表</h1>
+    <p class="sub">先在試算表輸入逐題分數（常模與換算全部由試算表完成），再回到這裡貼上試算表連結，產出固定 4 頁的報表。</p>
+
+    <div class="steps">
+      <div class="step a">
+        <div class="ttl">1. 輸入成績</div>
+        <div class="desc">建立一份您自己的空白試算表副本，看著紙本逐題輸入。副本不會覆蓋別人的資料。</div>
+        <a class="btn" href="https://docs.google.com/spreadsheets/d/1gvZXLN3_po4o7DSP-_RqWtuzTFH0t1DQEDZZgZsulvE/copy" target="_blank" rel="noopener">📊 建立試算表副本</a>
+      </div>
+      <div class="step b">
+        <div class="ttl">2. AI 技能（拍照）</div>
+        <div class="desc">拍紙本問卷，請 AI 辨識分數、填進試算表、再依換算結果寫輔導建議。</div>
+        <button class="btn teal" onclick="toggle('skillBox')">🤖 查看技能指令</button>
+      </div>
+      <div class="step c">
+        <div class="ttl">3. 產出報表</div>
+        <div class="desc">貼上試算表連結（共用需設為「知道連結的任何人都能檢視」）。</div>
+        <button class="btn amber" onclick="toggle('loadBox')">📥 貼連結產出 4 頁</button>
+      </div>
+    </div>
+
+    <div id="skillBox" class="drawer hidden">
+      <div class="row" style="justify-content:space-between;margin-bottom:6px;">
+        <strong>SBASC 計分與輔導建議技能指令</strong>
+        <button class="btn teal" onclick="copyText('skillText')">📋 複製指令</button>
+      </div>
+      <textarea id="skillText" rows="11" readonly>你是特殊教育心理評量助理，協助填寫《國中小學生社會行為評量系統（SBASC）》計分試算表。常模與換算一律由試算表計算，你不要自己查或推算百分等級與 T 分數。
+
+步驟：
+1. 請使用者提供空白試算表副本（網頁「建立試算表副本」），並確認性別與年齡常模。
+2. 讀取紙本問卷照片（教師綠、家長白、學生黃），逐題列出辨識出的頻率分數（0～4），先交給使用者核對，不確定的題目標示出來詢問。
+3. 核對後，分別填入「社會能力」「問題行為」分頁的教師、家長、學生欄（題號 1～46、1～66）。協助必要性填入「協助必要性」分頁。
+4. 讀回「SBASC摘要表」的原始分數、百分等級、T 分數。社會能力 PR≤7、問題行為 PR≥93 標記為顯著（＊）。
+5. 針對所有標＊的指標，用教師（學校）、家長（家庭）、學生（自我調控）三個面向，各寫 10～30 字的具體輔導建議，整理成表格。
+6. 輸出整份 Word 報表：摘要表、社會能力抄寫頁、問題行為抄寫頁、協助必要性與輔導建議。</textarea>
+      <p class="sub" style="margin-top:6px;">提醒：不同 AI 能否直接寫入 Google 試算表不一定。若不能，請讓 AI 把分數整理成「一題一列」的一欄，再複製貼到試算表的 B2（教師）、C2（家長）、D2（學生）。</p>
+    </div>
+
+    <div id="loadBox" class="drawer hidden">
+      <div class="row">
+        <input type="text" id="sheetUrl" placeholder="貼上試算表連結（…/spreadsheets/d/…）" style="flex:1;min-width:220px;">
+        <button class="btn" onclick="loadFromSheet()">產出報表</button>
+        <button class="btn gray" onclick="loadDemo()">載入虛構範例</button>
+      </div>
+      <div id="loadMsg" class="msg"></div>
+      <p class="sub" style="margin-top:6px;">連結只用來讀取，不會被儲存。報表含學生資料，用完建議把試算表共用改回「限制」。</p>
+    </div>
+  </div>
+
+  <div class="card noprint">
+    <h2>⌨️ 快速輸入框（看紙本連續打數字，不用按 Enter）</h2>
+    <div class="row" style="margin-bottom:6px;">
+      <label>量表 <select id="qScale" onchange="qRefresh()"><option value="soc">社會能力（46 題）</option><option value="prob">問題行為（66 題）</option></select></label>
+      <label>評量者 <select id="qSrc" onchange="qRefresh()"><option value="t">教師（綠）→ B 欄</option><option value="p">家長（白）→ C 欄</option><option value="s">學生（黃）→ D 欄</option></select></label>
+      <span>已輸入 <span id="qCount" class="count">0</span>／<span id="qMax">46</span> 題</span>
+    </div>
+    <textarea id="qBox" class="quick" rows="2" inputmode="numeric" placeholder="例如 2231014… （只接受 0～4）" oninput="qInput()"></textarea>
+    <div class="row" style="margin-top:6px;">
+      <button class="btn teal" id="qCopy" onclick="qCopy()">📋 複製（貼到試算表第 1 題格子）</button>
+      <button class="btn gray" id="qLock" onclick="qToggleLock()">🔒 鎖定</button>
+      <button class="btn gray" onclick="qClear()">清除</button>
+    </div>
+    <div id="qMsg" class="msg"></div>
+    <div id="qPreview" class="sub" style="margin-top:4px;"></div>
+  </div>
+
+  <div class="tabs noprint">
+    <button class="tab active" data-t="1" onclick="showTab(1)">第 1 頁｜摘要表<small>直式・可複製到教育局摘要表</small></button>
+    <button class="tab" data-t="2" onclick="showTab(2)">第 2 頁｜社會能力抄寫<small>橫式</small></button>
+    <button class="tab" data-t="3" onclick="showTab(3)">第 3 頁｜問題行為抄寫<small>橫式</small></button>
+    <button class="tab" data-t="4" onclick="showTab(4)">第 4 頁｜協助必要性<small>直式</small></button>
+  </div>
+  <div class="row noprint" style="margin-bottom:10px;">
+    <button class="btn" onclick="copyPage1()">📋 複製第 1 頁表格</button>
+    <button class="btn teal" onclick="exportWord()">📄 匯出 Word（.doc）</button>
+    <button class="btn gray" onclick="window.print()">🖨️ 列印全部 4 頁</button>
+    <span id="dataTag" class="sub"></span>
+  </div>
+
+  <div id="page1" class="page pp1"></div>
+  <div id="page2" class="page pp2 off"></div>
+  <div id="page3" class="page pp2 off"></div>
+  <div id="page4" class="page pp1 off"></div>
+
+  <p class="credit noprint">計分程式與常模來源：蔡明富教授《國中小學生社會行為評量系統（SBASC）》，計分檔案由
+    <a href="http://spe.idv.tw/Teaching.aspx?PN=18&PClass=F" target="_blank" rel="noopener">蔡明富特教資源網</a>
+    開放下載；計分程式由台南奇美醫院精神科林健禾醫師協助設計提供。本頁僅負責輸入輔助與報表排版，不含測驗題目。</p>
+</div>
+
+<script src="assess-kit.js?v=2"></script>
+<script>
+const SOC_ROWS = ["1.自主行為","2.情緒管理","3.人際關係","4.溝通表達","5.合作同理","6.學習習慣","7.學習表現","自我控制","人際互動","學習行為","整體適應","處己技巧","處人技巧","處環境技巧","同儕接納","學習能力"];
+const PROB_ROWS = ["1.不專注","2.過動衝動","3.憤怒反抗","4.焦慮害怕","5.身心不適","6.退縮悲觀","7.內隱違規","8.混合違規","9.外顯違規","過動反抗","焦慮憂鬱","違反規範","整體問題","分心問題","過動衝動問題","對立反抗問題","焦慮性問題","情感性問題","品行問題"];
+const SOC_GROUPS = [["分量表",7],["組合分數",4],["適應功能取向",5]];
+const PROB_GROUPS = [["分量表",9],["組合分數",4],["DSM取向",6]];
+const SOC_JUMP = [["處己技巧",[1,4,6,7,8,9,12,13,28,42]],["處人技巧",[2,3,5,10,17,22,23,24,25,26,31,32]],["處環境技巧",[27,29,30,33,36,37,39,41]],["同儕接納",[14,15,16,18,19,21]],["學習能力",[38,40,43,44,45,46]]];
+const PROB_JUMP = [["分心問題",[1,2,3,4,6,7,8,9]],["過動衝動問題",[10,11,12,13,15,16,18]],["對立反抗問題",[20,23,24,25,49]],["焦慮性問題",[28,29,30,33,34,36]],["情感性問題",[38,39,40,41,42,43,44,48]],["品行問題",[27,52,54,55,56,58,59,60,64,65]]];
+const NEED_SOC = [["自主行為(1-6)",1,6],["情緒管理(7-13)",7,13],["人際關係(14-21)",14,21],["溝通表達(22-26)",22,26],["合作同理(27-34)",27,34],["學習習慣(35-39)",35,39],["學習表現(40-46)",40,46]];
+const NEED_PROB = [["不專注(1-9)",1,9],["過動衝動(10-19)",10,19],["對立反抗(20-27)",20,27],["焦慮害怕(28-35)",28,35],["身心不適(36-41)",36,41],["退縮悲觀(42-48)",42,48],["內隱違規(49-54)",49,54],["混合違規(55-60)",55,60],["外顯違規(61-66)",61,66]];
+const SRC = [["t","教師評量（綠）","T"],["p","家長評量（白）","P"],["s","學生評量（黃）","S"]];
+
+let D = null;  // {stu, norm, soc:[16×{t,p,s}], prob:[19×…], socItems:{t,p,s}, probItems, needSoc:{t,p}, needProb:{t,p}}
+
+/* ---------- 工具 ---------- */
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+function toggle(id) { $(id).classList.toggle("hidden"); }
+function copyText(id) { const t = $(id); t.select(); document.execCommand("copy"); AssessKit.toast("已複製"); }
+function isStar(pr, isSoc) {
+  const s = String(pr ?? "").trim(); if (!s || s === "-") return false;
+  if (isSoc) return s.startsWith("<") || (parseFloat(s) <= 7);
+  return s.startsWith(">") || (parseFloat(s) >= 93);
+}
+const num = v => (v === "" || v == null || isNaN(Number(v))) ? null : Number(v);
+
+/* ---------- 讀取試算表（JSONP，免後端） ---------- */
+function gv(id, sheet, range) {
+  return new Promise((resolve, reject) => {
+    const cb = "gv_" + Math.random().toString(36).slice(2);
+    const s = document.createElement("script");
+    const timer = setTimeout(() => { cleanup(); reject(new Error("逾時")); }, 15000);
+    function cleanup() { clearTimeout(timer); delete window[cb]; s.remove(); }
+    window[cb] = res => { cleanup();
+      if (res.status !== "ok") return reject(new Error((res.errors && res.errors[0] && res.errors[0].detailed_message) || "讀取失敗"));
+      resolve(res.table.rows.map(r => (r.c || []).map(c => c ? (c.f ?? c.v ?? "") : ""))); };
+    s.onerror = () => { cleanup(); reject(new Error("無法連線")); };
+    s.src = `https://docs.google.com/spreadsheets/d/${id}/gviz/tq?tqx=out:json;responseHandler:${cb}&headers=0&sheet=${encodeURIComponent(sheet)}&range=${encodeURIComponent(range)}`;
+    document.head.appendChild(s);
+  });
+}
+async function loadFromSheet() {
+  const m = $("sheetUrl").value.match(/\/d\/([a-zA-Z0-9_-]+)/);
+  const msg = $("loadMsg");
+  if (!m) { msg.className = "msg err"; msg.textContent = "請貼上完整的試算表連結。"; return; }
+  msg.className = "msg"; msg.textContent = "讀取中…";
+  try {
+    const id = m[1];
+    const [meta, sum, soc, prob, nSoc, nProb] = await Promise.all([
+      gv(id, "SBASC摘要表", "C1:C2"), gv(id, "SBASC摘要表", "C7:L44"),
+      gv(id, "社會能力", "B2:D47"), gv(id, "問題行為", "B2:D67"),
+      gv(id, "協助必要性", "B2:C47").catch(() => []), gv(id, "協助必要性", "F2:G67").catch(() => [])]);
+    D = build(meta, sum, soc, prob, nSoc, nProb);
+    if (D.soc.every(r => r.t[0] === "" || r.t[0] == null)) throw new Error("摘要表目前是空的，請先在試算表輸入分數。");
+    renderAll(); msg.className = "msg ok"; msg.textContent = "已產出 4 頁報表。";
+    $("dataTag").textContent = "資料來源：試算表";
+  } catch (e) {
+    msg.className = "msg err";
+    msg.textContent = "讀取失敗：" + e.message + "。請確認共用已設為「知道連結的任何人都能檢視」，且連結正確。";
+  }
+}
+function build(meta, sum, soc, prob, nSoc, nProb) {
+  const row = r => ({ t: [r[1], r[2], r[3]], p: [r[4], r[5], r[6]], s: [r[7], r[8], r[9]] });
+  const items = (rows, n) => ({ t: Array.from({length:n}, (_, i) => rows[i]?.[0] ?? ""), p: Array.from({length:n}, (_, i) => rows[i]?.[1] ?? ""), s: Array.from({length:n}, (_, i) => rows[i]?.[2] ?? "") });
+  const need = (rows, n) => ({ t: Array.from({length:n}, (_, i) => rows[i]?.[0] ?? ""), p: Array.from({length:n}, (_, i) => rows[i]?.[1] ?? "") });
+  return {
+    stu: meta[0]?.[0] ?? "", norm: meta[1]?.[0] ?? "",
+    soc: sum.slice(0, 16).map(row), prob: sum.slice(18, 37).map(row),
+    socItems: items(soc, 46), probItems: items(prob, 66),
+    needSoc: need(nSoc, 46), needProb: need(nProb, 66)
+  };
+}
+
+/* ---------- 版面 ---------- */
+function groupEdges(groups) { const e = new Set(); let n = 0; groups.forEach(g => { e.add(n); n += g[1]; }); return e; }
+
+function page1() {
+  const colHead = (cls) => `<th class="${cls}">原始</th><th class="${cls}">PR</th><th class="${cls}">T分數</th>`;
+  const block = (title, rowsName, rows, groups, isSoc, cut) => {
+    let html = "", idx = 0;
+    groups.forEach(([gname, n]) => {
+      for (let k = 0; k < n; k++, idx++) {
+        const r = rows[idx]; const first = k === 0;
+        html += `<tr>${idx === 0 ? `<td class="cat tt" rowspan="${rows.length}">${title}<br><span style="font-weight:400;font-size:.7rem">${cut}</span></td>` : ""}
+          ${k === 0 ? `<td class="cat ${idx ? "tt" : ""}" rowspan="${n}">${gname}</td>` : ""}
+          <td class="lbl ${first && idx ? "tt" : ""}">${rowsName[idx]}</td>
+          ${SRC.map(([key, , cls], si) => {
+            const v = r[key]; const st = isStar(v[1], isSoc);
+            const tk = si ? "tk" : "tk";
+            return `<td class="${cls} ${tk} ${first && idx ? "tt" : ""}">${esc(v[0])}</td><td class="${cls} ${first && idx ? "tt" : ""} ${st ? "star" : ""}">${esc(v[1])}${st ? "＊" : ""}</td><td class="${cls} ${first && idx ? "tt" : ""}">${esc(v[2])}</td>`; }).join("")}
+        </tr>`;
+      }
+    });
+    return html;
+  };
+  const head = (lab) => `<tr><th rowspan="2" colspan="3">${lab}</th>${SRC.map(([, n, c]) => `<th colspan="3" class="${c} tk">${n}</th>`).join("")}</tr>
+     <tr>${SRC.map(([, , c]) => colHead(c)).join("")}</tr>`;
+  $("page1").innerHTML = `
+    <div class="banner"><h3>第 1 頁｜SBASC 整體摘要表</h3><span>A4 直式｜社會能力 PR≤7＊、問題行為 PR≥93＊</span></div>
+    <div class="meta"><span><b>學生代號：</b>${esc(D.stu)}</span><span><b>年齡常模：</b>${esc(D.norm)}</span><span><b>施測日期：</b>　　年　　月　　日</span></div>
+    <div class="scroll"><table class="rt" id="sumTable">
+      <thead>${head("社會能力量表")}</thead>
+      <tbody>${block("社會能力量表", SOC_ROWS, D.soc, SOC_GROUPS, true, "(PR≤7＊)")}</tbody>
+      <thead>${head("問題行為量表")}</thead>
+      <tbody>${block("問題行為量表", PROB_ROWS, D.prob, PROB_GROUPS, false, "(PR≥93＊)")}</tbody>
+    </table></div>`;
+}
+
+function horiz(rows, names, groups, isSoc) {
+  const edges = groupEdges(groups);
+  const ths = names.map((n, i) => `<th class="${edges.has(i) ? "tk" : ""}">${n.replace(/^\d+\./, "")}</th>`).join("");
+  const gh = groups.map(([n, c], gi) => `<th colspan="${c}" class="${gi ? "tk" : ""}">${n}</th>`).join("");
+  let body = "";
+  SRC.forEach(([key, label, cls], si) => {
+    ["原始分數", "百分等級", "T分數"].forEach((type, ti) => {
+      const top = ti === 0 ? "tt" : "";
+      body += `<tr>${ti === 0 ? `<td class="${cls} lbl tt" rowspan="3" style="background:inherit">${label}</td>` : ""}<td class="${cls} ${top}" style="font-weight:700">${type}</td>
+        ${rows.map((r, i) => { const v = r[key][ti]; const st = ti === 1 && isStar(v, isSoc);
+          return `<td class="${cls} ${top} ${edges.has(i) ? "tk" : ""} ${st ? "star" : ""}">${esc(v)}${st ? "＊" : ""}</td>`; }).join("")}</tr>`;
+    });
+  });
+  return `<table class="rt"><thead><tr><th colspan="2" rowspan="2">評量來源</th>${gh}</tr><tr>${ths}</tr></thead><tbody>${body}</tbody></table>`;
+}
+function jump(defs, items) {
+  const max = Math.max(...defs.map(d => d[1].length)); const n = defs.length;
+  let top = `<th rowspan="2" class="no">序</th>`, sub = "";
+  SRC.forEach(([key, label, cls]) => {
+    top += `<th colspan="${n}" class="${cls} tk">${label}</th>`;
+    defs.forEach(([name, qs], di) => { sub += `<th class="${cls} ${di === 0 ? "tk" : ""}">${name}<br><small style="font-weight:400">${qs.length}題</small></th>`; });
+  });
+  let body = "";
+  for (let r = 0; r < max; r++) {
+    body += `<tr><td class="no">${r + 1}</td>`;
+    SRC.forEach(([key, , cls]) => defs.forEach(([, qs], di) => {
+      const tk = di === 0 ? "tk" : "";
+      if (r < qs.length) body += `<td class="${cls} sc ${tk}">${esc(items[key][qs[r] - 1])}</td>`;
+      else body += `<td class="empty ${tk}"></td>`;
+    }));
+    body += "</tr>";
+  }
+  body += `<tr><td class="no sum" style="font-weight:800">合計</td>`;
+  SRC.forEach(([key, , cls]) => defs.forEach(([, qs], di) => {
+    const s = qs.reduce((a, q) => a + (num(items[key][q - 1]) ?? 0), 0);
+    body += `<td class="${cls} sum ${di === 0 ? "tk" : ""}">${s}</td>`; }));
+  return `<table class="rt"><thead><tr>${top}</tr><tr>${sub}</tr></thead><tbody>${body}</tbody></table>`;
+}
+function pageScale(id, title, rows, names, groups, isSoc, defs, items, jumpTitle) {
+  $(id).innerHTML = `
+    <div class="banner"><h3>${title}</h3><span>A4 橫式｜${isSoc ? "PR≤7＊" : "PR≥93＊"}｜學生：${esc(D.stu)}｜${esc(D.norm)}｜施測日期：　　年　　月　　日</span></div>
+    <div class="sec">一、橫向分數總表（對照紙本計分紙）</div>
+    <div class="scroll">${horiz(rows, names, groups, isSoc)}</div>
+    <div class="sec">${jumpTitle}</div>
+    <div class="scroll">${jump(defs, items)}</div>`;
+}
+
+function needCount(arr, a, b, v) { let c = 0; for (let q = a; q <= b; q++) if (num(arr[q - 1]) === v) c++; return c; }
+function needTable(title, defs, n) {
+  const rows = defs.map(([name, a, b]) => {
+    const cell = key => { const x4 = needCount(n[key], a, b, 4), x3 = needCount(n[key], a, b, 3);
+      return `<td>${x4}</td><td>${x3}</td><td><b>${x4 + x3}</b>/${b - a + 1}</td>`; };
+    return `<tr><td class="lbl">${name}</td>${cell("t").replace(/<td>/g, '<td class="T">').replace(/<td><b>/g, '<td class="T"><b>')}${cell("p").replace(/<td>/g, '<td class="P">').replace(/<td><b>/g, '<td class="P"><b>')}</tr>`;
+  }).join("");
+  return `<table class="rt"><thead><tr><th colspan="7">${title}</th></tr>
+    <tr><th rowspan="2">分量表</th><th colspan="3" class="T tk">教師評量</th><th colspan="3" class="P tk">家長評量</th></tr>
+    <tr><th class="T tk">極需(4)</th><th class="T">必需(3)</th><th class="T">總數</th><th class="P tk">極需(4)</th><th class="P">必需(3)</th><th class="P">總數</th></tr></thead><tbody>${rows}</tbody></table>`;
+}
+function page4() {
+  $("page4").innerHTML = `
+    <div class="banner"><h3>第 4 頁｜協助必要性統計</h3><span>A4 直式｜3 分＝必需加強／處理，4 分＝極需加強／處理｜學生：${esc(D.stu)}</span></div>
+    <div class="two">
+      <div class="scroll">${needTable("第一部分　社會能力協助必要性", NEED_SOC, D.needSoc)}</div>
+      <div class="scroll">${needTable("第二部分　問題行為協助必要性", NEED_PROB, D.needProb)}</div>
+    </div>
+    <p class="foot">協助必要性資料來自試算表「協助必要性」分頁（教師、家長各一欄）；沒有填寫時會顯示 0。</p>`;
+}
+function renderAll() {
+  page1();
+  pageScale("page2", "第 2 頁｜社會能力評量抄寫總表", D.soc, SOC_ROWS, SOC_GROUPS, true, SOC_JUMP, D.socItems, "二、5 大適應功能取向跳題明細與加總（依紙本計分紙順序）");
+  pageScale("page3", "第 3 頁｜問題行為評量抄寫總表", D.prob, PROB_ROWS, PROB_GROUPS, false, PROB_JUMP, D.probItems, "二、6 大 DSM 取向跳題明細與加總（依紙本計分紙順序）");
+  page4();
+}
+function showTab(n) {
+  for (let i = 1; i <= 4; i++) $("page" + i).classList.toggle("off", i !== n);
+  document.querySelectorAll(".tab").forEach(b => b.classList.toggle("active", Number(b.dataset.t) === n));
+}
+
+/* ---------- 複製／匯出 ---------- */
+function copyPage1() { AssessKit.copyTables([$("sumTable")]); }
+function exportWord() {
+  const stu = D.stu || "個案";
+  const sec = (n, o, html) => `<div class="${o}">${html}</div>${n < 4 ? '<br clear="all" style="page-break-before:always;mso-break-type:section-break">' : ""}`;
+  const clone = id => { const d = $(id).cloneNode(true); d.className = ""; return d.innerHTML; };
+  const doc = `<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'><head><meta charset='utf-8'><title>SBASC_${esc(stu)}</title>
+  <style>
+  @page Sec1 { size:595.3pt 841.9pt; margin:28pt; mso-page-orientation:portrait; }
+  @page Sec2 { size:841.9pt 595.3pt; margin:28pt; mso-page-orientation:landscape; }
+  div.Sec1 { page:Sec1; } div.Sec2 { page:Sec2; }
+  body { font-family:"Microsoft JhengHei","標楷體",sans-serif; font-size:9pt; }
+  table { border-collapse:collapse; width:100%; } th, td { border:1px solid #475569; padding:2px 3px; text-align:center; font-size:8.5pt; }
+  th { background:#e2e8f0; } td.lbl { text-align:left; font-weight:bold; }
+  .T { background:#e6f5e2; } .P { background:#eef0f3; } .S { background:#fff7cf; } th.T { background:#b9e3b0; } th.P { background:#cfd5de; } th.S { background:#f4de80; }
+  td.star { color:#dc2626; font-weight:bold; } .banner h3 { margin:0 0 4px; font-size:12pt; } .banner span, .sub, .foot { font-size:8pt; color:#475569; } .sec { font-weight:bold; margin:8px 0 3px; }
+  </style></head><body>
+  ${sec(1, "Sec1", clone("page1"))}${sec(2, "Sec2", clone("page2"))}${sec(3, "Sec2", clone("page3"))}${sec(4, "Sec1", clone("page4"))}
+  </body></html>`;
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob(["﻿", doc], { type: "application/msword;charset=utf-8" }));
+  a.download = `SBASC報表_${stu}.doc`; document.body.appendChild(a); a.click(); a.remove();
+}
+
+/* ---------- 快速輸入框 ---------- */
+const Q = { soc: { t: "", p: "", s: "" }, prob: { t: "", p: "", s: "" } };
+const QL = { soc: { t: false, p: false, s: false }, prob: { t: false, p: false, s: false } };
+const QMAX = { soc: 46, prob: 66 };
+function qk() { return [$("qScale").value, $("qSrc").value]; }
+function qRefresh() {
+  const [sc, sr] = qk(); const box = $("qBox");
+  box.value = Q[sc][sr]; box.disabled = QL[sc][sr];
+  $("qMax").textContent = QMAX[sc]; $("qLock").textContent = QL[sc][sr] ? "🔓 解鎖" : "🔒 鎖定";
+  qView();
+}
+function qInput() {
+  const [sc, sr] = qk(); const max = QMAX[sc]; const box = $("qBox");
+  const before = box.value; let v = before.replace(/[^0-4]/g, "").slice(0, max);
+  box.value = v; Q[sc][sr] = v;
+  $("qMsg").className = "msg err";
+  $("qMsg").textContent = before.replace(/\s/g, "") !== v ? (before.replace(/[^0-4\s]/g, "") !== before.replace(/\s/g, "") ? "只接受 0～4。" : `已達 ${max} 題，多的數字已略過。`) : "";
+  qView();
+}
+function qView() {
+  const [sc, sr] = qk(); const v = Q[sc][sr]; const max = QMAX[sc];
+  const c = $("qCount"); c.textContent = v.length; c.className = "count" + (v.length === max ? " full" : "");
+  $("qCopy").disabled = v.length === 0;
+  $("qPreview").textContent = v ? v.split("").map((d, i) => (i % 5 === 0 ? (i ? "｜" : "") + (i + 1) + "：" : "") + d).join(" ").replace(/ ｜/g, "　｜") : "";
+}
+function qCopy() {
+  const [sc, sr] = qk(); const v = Q[sc][sr]; const max = QMAX[sc];
+  navigator.clipboard.writeText(v.split("").join("\n")).then(() => {
+    $("qMsg").className = "msg ok";
+    $("qMsg").textContent = (v.length < max ? `目前只有 ${v.length}／${max} 題，漏題部分試算表會自動校正。` : "") + `已複製，請到試算表「${sc === "soc" ? "社會能力" : "問題行為"}」分頁，點 ${ {t:"B2", p:"C2", s:"D2"}[sr] } 貼上。`;
+  }, () => { $("qMsg").className = "msg err"; $("qMsg").textContent = "此瀏覽器無法自動複製。"; });
+}
+function qToggleLock() { const [sc, sr] = qk(); QL[sc][sr] = !QL[sc][sr]; qRefresh(); }
+function qClear() { const [sc, sr] = qk(); if (QL[sc][sr]) { $("qMsg").className = "msg err"; $("qMsg").textContent = "已鎖定，請先解鎖。"; return; } Q[sc][sr] = ""; qRefresh(); }
+
+/* ---------- 虛構範例 ---------- */
+function loadDemo() {
+  const sum = [
+["1.自主行為","9","6","35","8","4","32","8","3","31"],["2.情緒管理","4","<1","<28","9","4","33","11","9","37"],["3.人際關係","17","14","39","13","5","34","10","4","32"],["4.溝通表達","10","13","39","13","39","47","14","41","48"],["5.合作同理","8","<1","24","18","14","39","16","4","33"],["6.學習習慣","13","28","44","15","43","48","15","51","50"],["7.學習表現","14","28","44","15","28","44","15","33","46"],["自我控制","13","1","26","17","4","32","19","3","31"],["人際互動","35","7","35","44","13","39","40","5","34"],["學習行為","27","27","44","30","32","45","30","40","47"],["整體適應","75","5","33","91","9","36","89","7","35"],["處己技巧","7","<1","<26","17","5","34","15","4","32"],["處人技巧","19","4","33","25","18","41","27","18","41"],["處環境技巧","14","6","34","16","7","35","16","6","35"],["同儕接納","12","12","38","9","3","31","7","3","31"],["學習能力","14","40","48","14","33","46","14","45","49"],["","","","","","","","","",""],["","","","","","","","","",""],
+["1.不專注","18","82","59","16","69","55","25","95","66"],["2.過動衝動","12","89","62","7","48","50","20","97","69"],["3.憤怒反抗","12","90","63","22",">99","79","17","90","63"],["4.焦慮害怕","23","99","72","27",">99","79","26","98","71"],["5.身心不適","15",">99",">74","18",">99",">74","20",">99",">79"],["6.退縮悲觀","24",">99",">76","27",">99",">76","20","99","72"],["7.內隱違規","11",">99","76","8",">99","77","7","97","70"],["8.混合違規","11",">99",">74","13",">99",">79","5","96","68"],["9.外顯違規","4","99","75","5",">99","77","5","99","74"],["過動反抗","42","90","63","45","90","63","62","97","68"],["焦慮憂鬱","62",">99",">76","72",">99",">76","66",">99",">79"],["違反規範","26",">99",">76","26",">99",">79","17","99","73"],["整體問題","130",">99",">76","143",">99",">79","145",">99",">79"],["分心問題","14","73","56","16","78","58","22","95","67"],["過動衝動問題","6","76","57","6","55","51","15","98","71"],["對立反抗問題","10","95","67","15",">98",">72","10","76","57"],["焦慮性問題","21",">99",">74","21",">99",">79","19","99","72"],["情感性問題","23",">99",">76","26",">99",">76","22","98","72"],["品行問題","13",">99",">76","23",">99",">79","12","99","72"]];
+  const S = [[3,2,2],[1,1,1],[2,1,2],[1,2,1],[2,1,1],[0,1,1],[0,0,2],[0,1,1],[1,1,2],[0,1,1],[2,3,3],[0,2,2],[1,1,0],[1,0,0],[1,0,1],[2,2,2],[3,2,2],[2,2,0],[2,3,2],[2,2,1],[4,2,2],[1,3,2],[2,2,4],[2,3,2],[3,2,3],[2,3,3],[1,4,4],[1,3,1],[1,1,1],[0,1,2],[1,3,4],[0,3,2],[2,1,0],[2,2,2],[3,3,4],[2,4,3],[3,2,2],[3,4,3],[2,2,3],[1,3,2],[3,1,1],[0,4,3],[2,0,2],[3,4,3],[3,1,2],[2,2,2]];
+  const P = [[4,1,2],[1,2,4],[2,2,3],[1,2,3],[4,0,3],[2,0,2],[0,1,4],[2,4,1],[2,4,3],[1,1,4],[1,1,4],[0,1,2],[2,0,1],[1,1,1],[1,2,2],[1,1,1],[3,0,2],[0,0,1],[2,0,2],[3,4,2],[2,2,1],[0,2,2],[1,2,4],[1,3,1],[2,2,2],[3,4,3],[0,3,2],[1,2,3],[4,4,3],[4,3,3],[4,4,4],[1,4,3],[4,4,2],[4,4,4],[1,2,4],[4,4,4],[3,4,4],[1,2,2],[3,4,3],[1,3,4],[3,1,3],[3,4,3],[4,4,3],[4,4,2],[4,3,3],[4,4,4],[1,4,3],[4,4,2],[3,4,1],[3,0,0],[0,0,1],[2,4,3],[1,0,0],[2,0,2],[2,1,1],[2,4,2],[3,0,0],[2,2,0],[2,3,2],[0,3,0],[1,0,0],[0,0,2],[2,2,3],[0,3,0],[1,0,0],[0,0,0]];
+  D = build([["範例個案"], ["8-9年級女生"]], sum, S, P, [], []);
+  renderAll(); $("dataTag").textContent = "目前顯示：虛構範例資料";
+  $("loadMsg").className = "msg ok"; $("loadMsg").textContent = "已載入虛構範例。";
+}
+
+qRefresh();
+loadDemo();
+</script>
+</body>
+</html>
