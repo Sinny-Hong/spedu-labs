@@ -38,6 +38,7 @@ let playingAllWords = false;
 let cancelWordSequence = false;
 let weeklyWordGroups = [];
 let viewedWordWeekIndex = -1;
+let pickedWordWeek = null; // 按箭頭看其他週時暫記；換週後失效
 const CLASSROOM_ACCESS_KEY = "speduClassroomAccess";
 const CLASSROOM_PASSWORD_HASH = "4a081bff0bf93d06ee54ff45353e8b65bce23522ae6a45769f5968ff5956356e";
 const QUICK_CONTACT_KEY = "speduContactQuickSelectionsV1";
@@ -432,6 +433,7 @@ function syncFullState() {
   fullToggle.title = on ? "離開全螢幕" : "全螢幕";
   // 全螢幕時彈窗需放在內容區內才看得到
   [qrModal, imageModal].forEach(modal => (native ? contentPanel : document.body).appendChild(modal));
+  fitFullscreenText();
 }
 
 fullToggle.addEventListener("click", async () => {
@@ -444,6 +446,25 @@ fullToggle.addEventListener("click", async () => {
   syncFullState();
 });
 document.addEventListener("fullscreenchange", syncFullState);
+
+// 全螢幕時，聯絡簿四個框的字體放大到畫面放得下的最大值
+const contactPage = document.getElementById("contact");
+function fitFullscreenText() {
+  const full = document.fullscreenElement === contentPanel || contentPanel.classList.contains("pseudo-full");
+  if (!full) { contentPanel.style.removeProperty("--full-fs"); return; }
+  if (!contactPage.clientHeight) return;
+  let low = 24, high = 96;
+  while (low < high) {
+    const size = Math.ceil((low + high) / 2);
+    contentPanel.style.setProperty("--full-fs", `${size}px`);
+    const fits = contactPage.scrollHeight <= contactPage.clientHeight && contactPage.scrollWidth <= contactPage.clientWidth
+      && [...contactPage.querySelectorAll(".info-card")].every(card => card.scrollWidth <= card.clientWidth);
+    if (fits) low = size; else high = size - 1;
+  }
+  contentPanel.style.setProperty("--full-fs", `${low}px`);
+}
+new ResizeObserver(fitFullscreenText).observe(contactPage);
+new MutationObserver(fitFullscreenText).observe(contactPage, { childList: true, characterData: true, subtree: true });
 
 document.addEventListener("click", event => {
   const wordButton = event.target.closest(".word-button");
@@ -634,6 +655,7 @@ function moveWordWeek(offset) {
   const nextIndex=viewedWordWeekIndex+offset;
   if(nextIndex<0||nextIndex>=weeklyWordGroups.length)return;
   viewedWordWeekIndex=nextIndex;
+  pickedWordWeek={label:weeklyWordGroups[nextIndex].label,current:document.getElementById("barWeek").textContent};
   renderViewedWordWeek();
 }
 
@@ -651,7 +673,7 @@ function renderContact(rows,vocabRows=[]) {
   const hasActiveTerm=activeTerms.length===1;
   const currentWeekLabel=hasActiveTerm?normalizeWeekLabel(activeTerms[0][weekColumn]):"";
   const currentTerm=hasActiveTerm?normalize(activeTerms[0][termColumn]):"";
-  const previousViewedLabel=weeklyWordGroups[viewedWordWeekIndex]?.label;
+  const previousViewedLabel=pickedWordWeek?.current===currentWeekLabel?pickedWordWeek.label:"";
   const wordMap=new Map();
   const currentWords=[];
   rows.slice(1).forEach(row=>{
