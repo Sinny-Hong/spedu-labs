@@ -5,5 +5,6 @@ window.TEXT_MANIFEST = [
   {"file":"115-1G8reading.html","title":"八上 英文科講義 課文翻譯"},
   {"file":"115-1G8readword.html","title":"八下 L1 英文科講義 課文關鍵字選擇"},
   {"file":"115-1G9reading.html","title":"九上 英文科講義 課文翻譯"},
-  {"file":"115-1G9readword.html","title":"九上 英文科講義 課文句型翻譯"}
+  {"file":"115-1G9readword.html","title":"九上 英文科講義 課文句型翻譯"},
+  {"file":"115-1L5L6fill.html","title":"L5、L6 課文翻譯填空"}
 ];
