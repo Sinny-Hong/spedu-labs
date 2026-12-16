@@ -1,0 +1,632 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>七上 L5 課文翻譯（一）</title>
+<link rel="icon" href="../../assets/logo-round.png">
+<link rel="stylesheet" href="../../shared/css/fonts.css">
+<link rel="stylesheet" href="../../eng-grammar/topic/tts-ink-v1.css">
+<style>
+:root{
+  --ink:#253345;
+  --muted:#64748b;
+  --line:#cbd5e1;
+  --blue:#2563eb;
+  --green:#15803d;
+  --red:#be123c;
+  --paper:#fff;
+  --bg:#eef2f7;
+  --en:var(--font-en,"Comic Sans MS","Comic Sans","Trebuchet MS",sans-serif);
+  --zh:var(--font-zh,"Microsoft JhengHei","Noto Sans TC",sans-serif);
+  --fs-zh:11pt;
+  --fs-en:16pt;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);font:var(--fs-zh)/1.6 var(--zh);color:var(--ink)}
+button{font:inherit;cursor:pointer}
+button:focus-visible,.q:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+[hidden]{display:none!important}
+.en,.choice,.slot{font-family:var(--en)}
+
+/* 頂端工具列（比照文法講義模板） */
+.toolbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#fffffff2;padding:8px 16px;border-bottom:1px solid var(--line);box-shadow:0 2px 8px #0001;font-size:15px}
+.toolbar strong{margin-right:auto}
+.toolbar button,.actions button,.nav button,.print-menu button{border:1px solid #b9c5d4;background:#fff;border-radius:8px;padding:5px 10px;font-weight:700}
+#zhuyinToggle[aria-pressed="true"]{background:#dbeafe;border-color:#60a5fa;color:#163f78}
+.print-wrap{position:relative}
+.print-menu{position:absolute;right:0;top:calc(100% + 6px);width:135px;background:#fff;border:1px solid var(--line);border-radius:9px;box-shadow:0 8px 18px #0002;padding:5px}
+.print-menu button{display:block;width:100%;margin:3px 0;text-align:left}
+.nav{position:fixed;right:15px;top:55px;z-index:40;width:min(360px,calc(100% - 30px));max-height:70vh;overflow:auto;background:#fff;border:1px solid var(--line);box-shadow:0 8px 24px #0002;padding:12px;border-radius:10px;font-size:15px}
+.nav button{display:block;width:100%;margin:4px 0;text-align:left}
+
+/* 講義紙面 */
+.book{width:min(210mm,calc(100% - 22px));margin:18px auto 60px}
+.paper{padding:12mm;background:var(--paper);border:1px solid #d8dee8;box-shadow:0 5px 18px #0001}
+.pagehead{display:flex;align-items:end;justify-content:space-between;gap:12px;border-bottom:2px solid #475569;padding-bottom:6px;margin-bottom:10px}
+.pagehead h1{font-size:23px;line-height:1.3;margin:0}
+.student{white-space:nowrap;font-size:13.5px;font-weight:600}
+
+/* 題組與小標題框（比照文法講義模板） */
+.section{margin:12px 0 16px;scroll-margin-top:75px;break-inside:avoid;page-break-inside:avoid}
+.section.allow-split{break-inside:auto;page-break-inside:auto}
+.section-head{display:flex;align-items:center;gap:8px;padding:6px 9px;background:#f8fafc;border:1px solid #aab8ca;border-radius:8px;margin-bottom:6px;break-after:avoid;page-break-after:avoid}
+.section-head h3{font-size:16px;margin:0 auto 0 0}
+.actions{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.actions button{font-size:12px;padding:4px 9px}
+.score{font-size:12px;font-weight:800;color:var(--green);min-width:48px;text-align:right}
+
+/* 注音顯示切換：僅作用於學生閱讀中文內容，不改變題號與英文大小 */
+body.show-zhuyin .zh-text,
+body.show-zhuyin .zh-opts .choice-label,
+body.show-zhuyin .zh-stem{
+  font-family:var(--font-bpmf)!important;
+  font-weight:400!important;
+}
+body.show-zhuyin .fill-zh{line-height:1.4;letter-spacing:-0.025em}
+body.show-zhuyin .zh-opts .choice,
+body.show-zhuyin .zh-stem{line-height:1.46;letter-spacing:-0.025em}
+
+/* 第一大題：填空式翻譯（雙欄對照、充足英文書寫空間） */
+.fill-list{margin-top:2px}
+.fill-row{
+  display:grid;
+  grid-template-columns:30% minmax(0,1fr);
+  column-gap:9px;
+  align-items:baseline;
+  padding:2px 0;
+  border-bottom:1px solid #e2e8f0;
+  break-inside:avoid;
+  page-break-inside:avoid;
+}
+.fill-row:last-child{border-bottom:0}
+.fill-row.scene-row{
+  background:#f8fafc;
+  padding:2px 4px;
+  break-after:avoid;
+  page-break-after:avoid;
+}
+.fill-zh{margin:0;font-size:var(--fs-zh);line-height:1.38}
+.fill-row.scene-row .fill-zh{font-weight:700}
+.fill-en{
+  margin:0;
+  font-family:var(--en);
+  font-size:var(--fs-en);
+  line-height:1.42;
+  padding-left:0;
+  text-indent:0;
+  overflow-wrap:anywhere;
+}
+.fill-row.scene-row .fill-en{font-weight:700}
+.fill-row.has-slot .fill-en{line-height:1.86}
+.fill-en .speaker{font-weight:700;min-width:0;white-space:normal}
+
+/* 填空底線：固定保留正解寬度以維持螢幕、學生版、教師版完全同寬 */
+.slot{
+  position:relative;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  vertical-align:baseline;
+  text-indent:0;
+  min-width:3.7em;
+  max-width:100%;
+  height:1.45em;
+  border-bottom:1.5px solid #475569;
+  white-space:nowrap;
+  padding:0 3px;
+  margin:0 1px;
+  font-weight:700;
+}
+.slot.short{min-width:2.5em}
+.slot.medium{min-width:5em}
+.slot .solution{color:var(--red);visibility:hidden}
+.answer-on .slot .solution{visibility:visible}
+.answer-on .slot{background:#fff1f2}
+.slot .slot-hint{
+  position:absolute;
+  inset:0;
+  display:none;
+  align-items:center;
+  justify-content:center;
+  color:#163f78;
+  font-weight:700;
+}
+.hint-on:not(.answer-on) .slot .slot-hint{display:flex}
+
+/* 提示詞亮色底線 */
+.hint-word{border-radius:3px}
+.hint-on:not(.answer-on) .hint-word{background:#fde68a;box-shadow:0 0 0 2px #fde68a}
+
+/* 第二、三、四大題：選擇題 */
+.q{
+  display:grid;
+  grid-template-columns:max-content minmax(0,1fr);
+  align-items:baseline;
+  gap:2px 8px;
+  margin:3.5px 0;
+  break-inside:avoid;
+  page-break-inside:avoid;
+}
+.q-prefix{font-weight:800;white-space:pre;min-width:1.5em}
+.response{display:inline-block;min-width:3.2em;text-align:center;white-space:pre;color:#334155;font-family:var(--zh);font-size:11.5pt}
+.answer-on .response{color:var(--red);font-weight:800}
+.q-main{min-width:0}
+.q-text{min-width:0}
+.q-text.en{font-family:var(--en);font-size:var(--fs-en);line-height:1.45}
+.q-text.zh-stem{font-size:var(--fs-zh);line-height:1.45;font-weight:600}
+.kw{font-weight:700;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px}
+.options{display:flex;flex-wrap:wrap;gap:1px 8px;align-items:baseline;margin-top:2px}
+.choice{
+  padding:1px 4px;
+  border:1px solid transparent;
+  background:transparent;
+  border-radius:6px;
+  font-weight:400;
+  color:inherit;
+  text-align:left;
+}
+.zh-opts .choice{font-family:var(--zh);font-size:var(--fs-zh);line-height:1.45}
+.en-opts .choice{font-family:var(--en);font-size:var(--fs-en);line-height:1.45}
+.opt-code{font-family:var(--en);font-weight:700}
+.choice:hover{background:#eff6ff}
+.choice.selected{background:#dbeafe;border-color:#93c5fd;color:#1d4ed8}
+.choice.correct{background:#dcfce7;border-color:#86efac;color:var(--green)}
+.choice.answer{background:#fff1f2;border-color:#fda4af;color:var(--red)}
+
+/* 括號內作答代號的三種狀態 */
+.chosen{display:inline-block;min-width:1.25em;line-height:1.35;border-radius:4px;text-align:center;font-family:var(--en)}
+.q:has(.choice.selected) .chosen{color:#1d4ed8;background:#dbeafe}
+.q:has(.choice.correct) .chosen{color:var(--green);background:#dcfce7}
+.answer-on .q:has(.choice) .chosen{color:var(--red);background:#fff1f2}
+
+.footer{color:var(--muted);font-size:12px;margin-top:18px}
+
+@media(max-width:650px){
+  .toolbar{padding:7px}
+  .toolbar strong{width:100%;font-size:14px}
+  .book{width:100%;margin:8px auto}
+  .paper{padding:16px 12px}
+  .pagehead{align-items:start;flex-wrap:wrap}
+  .pagehead h1{font-size:21px}
+  .student{font-size:12px}
+  .section-head{flex-wrap:wrap}
+  .actions{width:100%;justify-content:flex-end}
+  .fill-row{grid-template-columns:minmax(0,1fr);gap:2px}
+}
+
+@page{
+  size:A4 portrait;
+  margin:9mm 10mm 11mm;
+  @bottom-right{
+    content:"七上 L5 課文翻譯（一）　P" counter(page);
+    font:9pt Arial,sans-serif;
+    color:#64748b;
+  }
+}
+
+@media print{
+  html,body{background:#fff!important;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+  .toolbar,.nav,.actions,.footer,.no-print{display:none!important}
+  .book{width:auto;margin:0}
+  .paper{border:0;box-shadow:none;padding:0}
+  .pagehead{margin-bottom:2.5mm;padding-bottom:4px;break-inside:avoid}
+  .pagehead h1{font-size:21px!important}
+  .section-head{border:0!important;background:transparent!important;border-radius:0;box-shadow:none;padding:0;margin-bottom:2px;break-after:avoid;page-break-after:avoid}
+  .section-head h3{font-size:13pt}
+  .section{margin:0 0 5px;break-inside:avoid;page-break-inside:avoid}
+  .section.allow-split{break-inside:auto!important;page-break-inside:auto!important}
+  .fill-row,.q{break-inside:avoid;page-break-inside:avoid}
+  .fill-row.scene-row{background:#f8fafc!important;break-after:avoid;page-break-after:avoid}
+  .slot-hint{display:none!important}
+  .hint-word{background:transparent!important;box-shadow:none!important}
+  .student-print .slot{background:transparent!important}
+  .student-print .slot .solution{display:inline!important;visibility:hidden!important}
+  .teacher-print .slot{background:#fff1f2!important}
+  .teacher-print .slot .solution{visibility:visible!important}
+  .choice{border-color:transparent!important;background:transparent!important;color:inherit!important}
+  .choice.selected,.choice.correct,.choice.answer{border:0!important;background:transparent!important;color:inherit!important}
+  .response{color:#334155!important}
+  .student-print .chosen{background:transparent!important;visibility:hidden!important}
+  .teacher-print .chosen{color:var(--red)!important;background:#fff1f2!important;font-weight:800}
+}
+</style>
+</head>
+<body id="top">
+<header class="toolbar">
+  <strong>七上 L5 課文翻譯（一）</strong>
+  <button id="zhuyinToggle" type="button" aria-pressed="false" title="切換中文注音顯示／隱藏">ㄅ 注音</button>
+  <button id="ttsToggle" type="button" aria-pressed="false" title="TTS：一般英文點讀；互動題內長按點讀">🔇 TTS</button>
+  <button id="inkToggle" type="button" aria-pressed="false" aria-controls="inkTools">✎ 手寫</button>
+  <button id="navBtn" type="button">章節目錄</button>
+  <div class="print-wrap">
+    <button id="printBtn" type="button" aria-expanded="false">列印 ▾</button>
+    <div id="printMenu" class="print-menu" hidden>
+      <button data-print="student">學生版</button>
+      <button data-print="teacher">教師版</button>
+    </div>
+  </div>
+</header>
+
+<nav id="nav" class="nav" hidden aria-label="章節目錄"><strong>章節目錄</strong></nav>
+
+<main class="book">
+<article class="paper">
+  <header class="pagehead">
+    <div><h1>七上 L5 課文翻譯（一）</h1></div>
+    <div class="student">班級：________　姓名：____________</div>
+  </header>
+
+  <section class="section quiz allow-split" id="part1" data-type="display">
+    <div class="section-head">
+      <h3>第一大題｜填空式翻譯</h3>
+      <div class="actions">
+        <button data-act="hint">提示</button>
+        <button data-act="clear">清空</button>
+        <button data-act="answer">解答</button>
+      </div>
+    </div>
+    <div class="fill-list">
+      <div class="fill-row scene-row">
+        <p class="fill-zh zh-text">（在 Nick 家）</p>
+        <p class="fill-en en">(At Nick’s home)</p>
+      </div>
+      <div class="fill-row has-slot">
+        <p class="fill-zh zh-text">媽媽：<span class="hint-word">醒來</span>，Nick。該上學了。你正在做什麼？</p>
+        <p class="fill-en en"><span class="q-prefix speaker">Mom:</span> <span class="slot"><span class="slot-hint">W…</span><span class="solution">Wake</span></span> <span class="slot short"><span class="slot-hint">u…</span><span class="solution">up</span></span>, Nick. Time for school. What are you doing?</p>
+      </div>
+      <div class="fill-row has-slot">
+        <p class="fill-zh zh-text">Nick：我正在<span class="hint-word">找</span>我的手錶。媽媽，現在幾點了？</p>
+        <p class="fill-en en"><span class="q-prefix speaker">Nick:</span> I’m <span class="slot medium"><span class="slot-hint">l…</span><span class="solution">looking</span></span> <span class="slot short"><span class="slot-hint">f…</span><span class="solution">for</span></span> my watch. Mom, what time is it?</p>
+      </div>
+      <div class="fill-row has-slot">
+        <p class="fill-zh zh-text">媽媽：七點二十分。<span class="hint-word">快一點</span>。</p>
+        <p class="fill-en en"><span class="q-prefix speaker">Mom:</span> It’s seven twenty. <span class="slot"><span class="slot-hint">H…</span><span class="solution">Hurry</span></span> <span class="slot short"><span class="slot-hint">u…</span><span class="solution">up</span></span>.</p>
+      </div>
+      <div class="fill-row has-slot">
+        <p class="fill-zh zh-text">Nick：好的，媽媽。噢，<span class="hint-word">順帶一提</span>，<span class="hint-word">今晚</span>我可以<span class="hint-word">參加</span>學校的<span class="hint-word">團體</span>談話嗎？</p>
+        <p class="fill-en en"><span class="q-prefix speaker">Nick:</span> OK, Mom. Oh, <span class="slot short"><span class="slot-hint">b…</span><span class="solution">by</span></span> <span class="slot short"><span class="slot-hint">t…</span><span class="solution">the</span></span> <span class="slot short"><span class="slot-hint">w…</span><span class="solution">way</span></span>, can I <span class="slot"><span class="slot-hint">j…</span><span class="solution">join</span></span> the <span class="slot"><span class="slot-hint">g…</span><span class="solution">group</span></span> chat at school <span class="slot medium"><span class="slot-hint">t…</span><span class="solution">tonight</span></span>?</p>
+      </div>
+      <div class="fill-row">
+        <p class="fill-zh zh-text">媽媽：團體談話？</p>
+        <p class="fill-en en"><span class="q-prefix speaker">Mom:</span> The group chat?</p>
+      </div>
+      <div class="fill-row has-slot">
+        <p class="fill-zh zh-text">Nick：是的。這是和美國學生進行的一個<span class="hint-word">會議</span>。</p>
+        <p class="fill-en en"><span class="q-prefix speaker">Nick:</span> Yes, it’s a <span class="slot medium"><span class="slot-hint">m…</span><span class="solution">meeting</span></span> with students from the USA.</p>
+      </div>
+      <div class="fill-row">
+        <p class="fill-zh zh-text">媽媽：會議是在幾點？</p>
+        <p class="fill-en en"><span class="q-prefix speaker">Mom:</span> What time is the meeting?</p>
+      </div>
+      <div class="fill-row has-slot">
+        <p class="fill-zh zh-text">Nick：<span class="hint-word">在</span><span class="hint-word">晚上</span>九點。</p>
+        <p class="fill-en en"><span class="q-prefix speaker">Nick:</span> It’s <span class="slot short"><span class="slot-hint">a…</span><span class="solution">at</span></span> 9 <span class="slot"><span class="slot-hint">p…</span><span class="solution">p.m.</span></span></p>
+      </div>
+      <div class="fill-row">
+        <p class="fill-zh zh-text">媽媽：會議是關於什麼？</p>
+        <p class="fill-en en"><span class="q-prefix speaker">Mom:</span> What’s the meeting about?</p>
+      </div>
+      <div class="fill-row has-slot">
+        <p class="fill-zh zh-text">Nick：關於我們的學校<span class="hint-word">生活</span>。</p>
+        <p class="fill-en en"><span class="q-prefix speaker">Nick:</span> It’s about our school <span class="slot"><span class="slot-hint">l…</span><span class="solution">life</span></span>.</p>
+      </div>
+      <div class="fill-row">
+        <p class="fill-zh zh-text">媽媽：真棒！</p>
+        <p class="fill-en en"><span class="q-prefix speaker">Mom:</span> Great!</p>
+      </div>
+      <div class="fill-row scene-row">
+        <p class="fill-zh zh-text">（在教室裡）</p>
+        <p class="fill-en en">(In the classroom)</p>
+      </div>
+      <div class="fill-row">
+        <p class="fill-zh zh-text">Rita：Nick，你在做什麼？</p>
+        <p class="fill-en en"><span class="q-prefix speaker">Rita:</span> Nick, what are you doing?</p>
+      </div>
+      <div class="fill-row has-slot">
+        <p class="fill-zh zh-text">Nick：我正在<span class="hint-word">準備</span>團體談話。</p>
+        <p class="fill-en en"><span class="q-prefix speaker">Nick:</span> I’m <span class="slot medium"><span class="slot-hint">p…</span><span class="solution">preparing</span></span> for the group chat.</p>
+      </div>
+      <div class="fill-row has-slot">
+        <p class="fill-zh zh-text">Rita：團體談話？今天是<span class="hint-word">星期</span>幾？</p>
+        <p class="fill-en en"><span class="q-prefix speaker">Rita:</span> The group chat? What <span class="slot short"><span class="slot-hint">d…</span><span class="solution">day</span></span> is today?</p>
+      </div>
+      <div class="fill-row has-slot">
+        <p class="fill-zh zh-text">Nick：<span class="hint-word">星期四</span>。</p>
+        <p class="fill-en en"><span class="q-prefix speaker">Nick:</span> It’s <span class="slot medium"><span class="slot-hint">T…</span><span class="solution">Thursday</span></span>.</p>
+      </div>
+      <div class="fill-row has-slot">
+        <p class="fill-zh zh-text">Rita：團體談話不是在<span class="hint-word">星期五</span>嗎？</p>
+        <p class="fill-en en"><span class="q-prefix speaker">Rita:</span> Isn’t it on <span class="slot medium"><span class="slot-hint">F…</span><span class="solution">Friday</span></span>?</p>
+      </div>
+      <div class="fill-row has-slot">
+        <p class="fill-zh zh-text">Nick：不，不是。團體談話在今晚九<span class="hint-word">點鐘</span>。</p>
+        <p class="fill-en en"><span class="q-prefix speaker">Nick:</span> No, it isn’t. It’s at 9 <span class="slot medium"><span class="slot-hint">o…</span><span class="solution">o’clock</span></span> in the evening.</p>
+      </div>
+      <div class="fill-row">
+        <p class="fill-zh zh-text">Rita：噢，不！</p>
+        <p class="fill-en en"><span class="q-prefix speaker">Rita:</span> Oh, no!</p>
+      </div>
+      <div class="fill-row scene-row">
+        <p class="fill-zh zh-text">（臺灣晚上九點鐘）</p>
+        <p class="fill-en en">(At 9 p.m. in Taiwan)</p>
+      </div>
+      <div class="fill-row has-slot">
+        <p class="fill-zh zh-text">Bella：好的，<span class="hint-word">大家</span>。現在紐約<span class="hint-word">市</span>是<span class="hint-word">早上</span>八點鐘。我們一起向我們的朋友們<span class="hint-word">說</span>早安吧。</p>
+        <p class="fill-en en"><span class="q-prefix speaker">Bella:</span> OK, <span class="slot medium"><span class="slot-hint">e…</span><span class="solution">everyone</span></span>. It’s 8 <span class="slot"><span class="slot-hint">a…</span><span class="solution">a.m.</span></span> in New York <span class="slot"><span class="slot-hint">C…</span><span class="solution">City</span></span>. Let’s <span class="slot short"><span class="slot-hint">s…</span><span class="solution">say</span></span> good morning to our friends.</p>
+      </div>
+      <div class="fill-row">
+        <p class="fill-zh zh-text">在臺灣的學生：早安。</p>
+        <p class="fill-en en"><span class="q-prefix speaker">Students:</span> Good morning.</p>
+      </div>
+      <div class="fill-row">
+        <p class="fill-zh zh-text">在紐約市的學生：晚安。</p>
+        <p class="fill-en en"><span class="q-prefix speaker">Students:</span> Good evening.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section quiz" id="part2" data-type="choice">
+    <div class="section-head">
+      <h3>第二大題｜關鍵字選擇</h3>
+      <div class="actions">
+        <span class="score"></span>
+        <button data-act="grade">批改</button>
+        <button data-act="hint">提示</button>
+        <button data-act="clear">清空</button>
+        <button data-act="answer">解答</button>
+      </div>
+    </div>
+    <div class="q" data-correct="B">
+      <span class="q-prefix response">（ <span class="chosen">　</span> ）1.</span>
+      <div class="q-main">
+        <div class="q-text en">I’m looking for my <u class="kw">watch</u>. Mom, <span class="hint-word">what time is it</span>?</div>
+        <div class="options zh-opts">
+          <button class="choice" data-value="A"><span class="opt-code">(A)</span> <span class="choice-label">書包</span></button>
+          <button class="choice" data-value="B"><span class="opt-code">(B)</span> <span class="choice-label">手錶</span></button>
+          <button class="choice" data-value="C"><span class="opt-code">(C)</span> <span class="choice-label">手機</span></button>
+        </div>
+      </div>
+    </div>
+    <div class="q" data-correct="C">
+      <span class="q-prefix response">（ <span class="chosen">　</span> ）2.</span>
+      <div class="q-main">
+        <div class="q-text en">It’s <span class="hint-word">seven twenty</span>. <u class="kw">Hurry up</u>.</div>
+        <div class="options zh-opts">
+          <button class="choice" data-value="A"><span class="opt-code">(A)</span> <span class="choice-label">慢一點</span></button>
+          <button class="choice" data-value="B"><span class="opt-code">(B)</span> <span class="choice-label">停下來</span></button>
+          <button class="choice" data-value="C"><span class="opt-code">(C)</span> <span class="choice-label">快一點</span></button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section quiz" id="part3" data-type="choice">
+    <div class="section-head">
+      <h3>第三大題｜整句英翻中選擇</h3>
+      <div class="actions">
+        <span class="score"></span>
+        <button data-act="grade">批改</button>
+        <button data-act="hint">提示</button>
+        <button data-act="clear">清空</button>
+        <button data-act="answer">解答</button>
+      </div>
+    </div>
+    <div class="q" data-correct="C">
+      <span class="q-prefix response">（ <span class="chosen">　</span> ）1.</span>
+      <div class="q-main">
+        <div class="q-text en"><span class="hint-word">Time for school</span>. What are you doing?</div>
+        <div class="options zh-opts">
+          <button class="choice" data-value="A"><span class="opt-code">(A)</span> <span class="choice-label"><span class="hint-word">快一點</span>。你正在做什麼？</span></button>
+          <button class="choice" data-value="B"><span class="opt-code">(B)</span> <span class="choice-label"><span class="hint-word">真棒</span>。你正在做什麼？</span></button>
+          <button class="choice" data-value="C"><span class="opt-code">(C)</span> <span class="choice-label"><span class="hint-word">該上學了</span>。你正在做什麼？</span></button>
+        </div>
+      </div>
+    </div>
+    <div class="q" data-correct="B">
+      <span class="q-prefix response">（ <span class="chosen">　</span> ）2.</span>
+      <div class="q-main">
+        <div class="q-text en"><span class="hint-word">What’s</span> the meeting <span class="hint-word">about</span>?</div>
+        <div class="options zh-opts">
+          <button class="choice" data-value="A"><span class="opt-code">(A)</span> <span class="choice-label">會議是在<span class="hint-word">幾點</span>？</span></button>
+          <button class="choice" data-value="B"><span class="opt-code">(B)</span> <span class="choice-label">會議是<span class="hint-word">關於什麼</span>？</span></button>
+          <button class="choice" data-value="C"><span class="opt-code">(C)</span> <span class="choice-label">會議是在<span class="hint-word">星期幾</span>？</span></button>
+        </div>
+      </div>
+    </div>
+    <div class="q" data-correct="A">
+      <span class="q-prefix response">（ <span class="chosen">　</span> ）3.</span>
+      <div class="q-main">
+        <div class="q-text en">I’m <span class="hint-word">preparing for</span> the group chat.</div>
+        <div class="options zh-opts">
+          <button class="choice" data-value="A"><span class="opt-code">(A)</span> <span class="choice-label">我正在<span class="hint-word">準備</span>團體談話。</span></button>
+          <button class="choice" data-value="B"><span class="opt-code">(B)</span> <span class="choice-label">我正在<span class="hint-word">參加</span>團體談話。</span></button>
+          <button class="choice" data-value="C"><span class="opt-code">(C)</span> <span class="choice-label">我正在<span class="hint-word">尋找</span>團體談話。</span></button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section quiz" id="part4" data-type="choice">
+    <div class="section-head">
+      <h3>第四大題｜整句中翻英選擇</h3>
+      <div class="actions">
+        <span class="score"></span>
+        <button data-act="grade">批改</button>
+        <button data-act="hint">提示</button>
+        <button data-act="clear">清空</button>
+        <button data-act="answer">解答</button>
+      </div>
+    </div>
+    <div class="q" data-correct="C">
+      <span class="q-prefix response">（ <span class="chosen">　</span> ）1.</span>
+      <div class="q-main">
+        <div class="q-text zh-stem">團體談話<span class="hint-word">不是在星期五嗎</span>？</div>
+        <div class="options en-opts">
+          <button class="choice" data-value="A"><span class="opt-code">(A)</span> <span class="hint-word">Is it</span> on Friday?</button>
+          <button class="choice" data-value="B"><span class="opt-code">(B)</span> Isn’t it on <span class="hint-word">Thursday</span>?</button>
+          <button class="choice" data-value="C"><span class="opt-code">(C)</span> <span class="hint-word">Isn’t it on Friday</span>?</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <p class="footer">康軒七上 L5 課文翻譯（一）｜試作版，依《課文翻譯小考卷》原文編製。</p>
+</article>
+</main>
+
+<script>
+'use strict';
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
+const nav=$('#nav'), menu=$('#printMenu');
+
+$('#navBtn').onclick=()=>nav.hidden=!nav.hidden;
+$('#printBtn').onclick=()=>{menu.hidden=!menu.hidden;$('#printBtn').setAttribute('aria-expanded',String(!menu.hidden))};
+$$('.section-head h3').forEach(h=>{
+  const b=document.createElement('button');
+  b.textContent=h.textContent;
+  b.onclick=()=>{(h.closest('.section')||h).scrollIntoView({behavior:'smooth',block:'start'});nav.hidden=true};
+  nav.append(b);
+});
+
+$('#zhuyinToggle').onclick=()=>{
+  const on=document.body.classList.toggle('show-zhuyin');
+  $('#zhuyinToggle').setAttribute('aria-pressed',String(on));
+  if(on && document.fonts && document.fonts.load){
+    document.fonts.load('400 16px "Bpmf GenSen Rounded"','中ㄅ').catch(()=>{});
+  }
+};
+
+function resetGrade(sec){
+  $$('.correct,.good',sec).forEach(el=>el.classList.remove('correct','good'));
+  const s=$('.score',sec);
+  if(s)s.textContent='';
+}
+
+function choose(q,b){
+  const ans=q.closest('.answer-on');
+  if(ans)showAnswer(ans,false);
+  $$('.choice',q).forEach(x=>x.classList.remove('selected','answer','correct'));
+  b.classList.add('selected');
+  const c=$('.chosen',q);
+  if(c)c.textContent=b.dataset.value;
+  resetGrade(q.closest('.quiz'));
+}
+$$('.q .choice').forEach(b=>b.onclick=()=>choose(b.closest('.q'),b));
+
+function clear(sec){
+  sec.classList.remove('answer-on','hint-on');
+  $$('.choice',sec).forEach(b=>b.classList.remove('selected','correct','answer'));
+  $$('.chosen',sec).forEach(x=>{x.textContent='　';delete x.dataset.previous});
+  resetGrade(sec);
+  const ansBtn=$('[data-act="answer"]',sec);
+  if(ansBtn)ansBtn.textContent='解答';
+  const hintBtn=$('[data-act="hint"]',sec);
+  if(hintBtn)hintBtn.textContent='提示';
+}
+
+function showAnswer(sec,force){
+  const on=force===undefined?!sec.classList.contains('answer-on'):force;
+  sec.classList.toggle('answer-on',on);
+  $$('.q[data-correct]',sec).forEach(q=>{
+    if(sec.dataset.type==='choice'||sec.dataset.type==='circle'){
+      $$('.choice',q).forEach(b=>b.classList.toggle('answer',on&&b.dataset.value===q.dataset.correct));
+      const c=$('.chosen',q);
+      if(c){
+        if(on){
+          c.dataset.previous=c.textContent;
+          c.textContent=q.dataset.correct;
+        }else if(c.hasAttribute('data-previous')){
+          c.textContent=c.dataset.previous;
+          delete c.dataset.previous;
+        }
+      }
+    }
+  });
+  const btn=$('[data-act="answer"]',sec);
+  if(btn)btn.textContent=on?'隱藏解答':'解答';
+}
+
+function grade(sec){
+  let right=0,total=0;
+  if(['choice','circle'].includes(sec.dataset.type)){
+    $$('.q[data-correct]',sec).forEach(q=>{
+      const selected=$('.choice.selected',q);
+      if(!selected)return;
+      total++;
+      if(selected.dataset.value===q.dataset.correct){
+        right++;
+        selected.classList.add('correct');
+      }else{
+        selected.classList.remove('selected');
+        const c=$('.chosen',q);
+        if(c)c.textContent='　';
+      }
+    });
+  }
+  const s=$('.score',sec);
+  if(s)s.textContent=total?`正確 ${right}／${total}`:'尚未作答';
+}
+
+$$('.quiz').forEach(sec=>sec.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]');
+  if(!b)return;
+  const a=b.dataset.act;
+  if(a==='grade')grade(sec);
+  if(a==='clear')clear(sec);
+  if(a==='answer')showAnswer(sec);
+  if(a==='hint'){
+    const on=sec.classList.toggle('hint-on');
+    b.textContent=on?'隱藏提示':'提示';
+  }
+}));
+
+let printing=false;
+async function printLesson(mode){
+  if(printing)return;
+  printing=true;
+  menu.hidden=true;
+  $('#printBtn').setAttribute('aria-expanded','false');
+  const state=$$('.quiz').map(sec=>({sec,on:sec.classList.contains('answer-on')}));
+  document.body.classList.toggle('teacher-print',mode==='teacher');
+  document.body.classList.toggle('student-print',mode==='student');
+  if(mode==='teacher'){
+    $$('.quiz').forEach(sec=>{if(!sec.classList.contains('answer-on'))showAnswer(sec,true)});
+  }else{
+    $$('.quiz').forEach(sec=>{if(sec.classList.contains('answer-on'))showAnswer(sec,false)});
+  }
+  if(document.body.classList.contains('show-zhuyin') && document.fonts && document.fonts.load){
+    try{await document.fonts.load('400 16px "Bpmf GenSen Rounded"','中ㄅ')}catch{}
+  }
+  if(document.fonts && document.fonts.ready){
+    try{await document.fonts.ready}catch{}
+  }
+  let done=false;
+  const restore=()=>{
+    if(done)return;
+    done=true;
+    state.forEach(({sec,on})=>{if(sec.classList.contains('answer-on')!==on)showAnswer(sec,on)});
+    document.body.classList.remove('teacher-print','student-print');
+    printing=false;
+    window.removeEventListener('afterprint',restore);
+  };
+  window.addEventListener('afterprint',restore);
+  try{window.print()}catch(e){restore();throw e}
+  setTimeout(()=>{if(printing&&!window.matchMedia('print').matches)restore()},2000);
+}
+$$('[data-print]').forEach(b=>b.onclick=()=>printLesson(b.dataset.print));
+</script>
+<aside id="inkTools" class="ink-tools" hidden aria-label="手寫工具">
+  <button type="button" data-ink="close" title="關閉手寫" aria-label="關閉手寫">×</button>
+  <button type="button" data-ink="pen" aria-pressed="true" title="紅筆" aria-label="紅筆"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 16 16 5l3 3L8 19l-4 1z" fill="none" stroke="#d62828" stroke-width="2.5"/></svg></button>
+  <button type="button" data-ink="highlight" aria-pressed="false" title="螢光筆" aria-label="螢光筆"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 14 8-10 6 5-8 10z" fill="#fde047" stroke="#806700"/><path d="M4 21h13" stroke="#e5bd00" stroke-width="3"/></svg></button>
+  <button type="button" data-ink="eraser" aria-pressed="false" title="橡皮擦" aria-label="橡皮擦">▱</button>
+  <button type="button" data-ink="undo" title="復原上一步" aria-label="復原上一步">↶</button>
+  <button type="button" data-ink="clear" title="全部清除筆跡" aria-label="全部清除筆跡">⌫</button>
+</aside>
+<svg id="inkLayer" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"></svg>
+<div id="moduleNotice" class="module-notice" role="status" hidden></div>
+<script src="../../eng-grammar/topic/tts-ink-v1.js"></script>
+</body>
+</html>
