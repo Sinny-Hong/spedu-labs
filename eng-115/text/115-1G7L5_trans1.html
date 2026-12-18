@@ -33,7 +33,12 @@ button:focus-visible,.q:focus-visible{outline:2px solid var(--blue);outline-offs
 /* 頂端工具列（左上角為單元下拉選單，其餘比照文法講義模板） */
 .toolbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#fffffff2;padding:8px 16px;border-bottom:1px solid var(--line);box-shadow:0 2px 8px #0001;font-size:15px}
 .unit-select{margin-right:auto;max-width:100%;border:1px solid #94a3b8;background:#fff;color:var(--ink);border-radius:8px;padding:5px 10px;font:800 15.5px/1.3 var(--zh);cursor:pointer}
-.unit-select:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.unit-fields{display:flex;gap:8px;align-items:flex-end;margin-right:auto}
+.field{display:flex;flex-direction:column;gap:2px}
+.field>span{font-size:12px;font-weight:700;color:#475569;line-height:1.1}
+.field select{height:36px;padding:0 8px;border:1px solid #94a3b8;border-radius:6px;background:#fff;font:600 14px var(--zh);color:var(--ink);cursor:pointer}
+#gradeSelect{width:110px}#lessonSelect{width:76px}
+.field select:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
 .toolbar button,.actions button,.nav button,.print-menu button{border:1px solid #b9c5d4;background:#fff;border-radius:8px;padding:5px 10px;font-weight:700}
 #zhuyinToggle[aria-pressed="true"]{background:#dbeafe;border-color:#60a5fa;color:#163f78}
 .print-wrap{position:relative}
@@ -47,7 +52,7 @@ button:focus-visible,.q:focus-visible{outline:2px solid var(--blue);outline-offs
 .book{width:min(210mm,calc(100% - 22px));margin:18px auto 60px}
 .paper{padding:12mm;background:var(--paper);border:1px solid #d8dee8;box-shadow:0 5px 18px #0001}
 .pagehead{display:flex;align-items:end;justify-content:space-between;gap:12px;border-bottom:2px solid #475569;padding-bottom:6px;margin-bottom:10px}
-.pagehead h1{font-size:23px;line-height:1.3;margin:0}
+.pagehead h1{font-size:24px;font-weight:700;letter-spacing:.05em;line-height:1.3;margin:0}
 .student{white-space:nowrap;font-size:13.5px;font-weight:600}
 
 /* 題組與小標題框（比照文法講義模板） */
@@ -174,7 +179,7 @@ body.show-zhuyin .zh-stem{line-height:1.46;letter-spacing:-0.025em}
 
 /* 提示詞亮色底線 */
 .hint-word{border-radius:3px}
-.hint-on:not(.answer-on) .hint-word{background:#fde68a;box-shadow:0 0 0 2px #fde68a}
+.hint-on:not(.answer-on) .hint-word{background:linear-gradient(transparent 50%,#fde68a 50%,#fde68a 92%,transparent 92%);box-shadow:none}
 
 /* 第二、三、四大題：選擇題 */
 .q{
@@ -222,11 +227,12 @@ body.show-zhuyin .zh-stem{line-height:1.46;letter-spacing:-0.025em}
 
 @media(max-width:650px){
   .toolbar{padding:7px}
-  .unit-select{width:100%;font-size:14.5px}
+  .unit-fields{width:100%}
+  #gradeSelect{flex:1 1 auto}
   .book{width:100%;margin:8px auto}
   .paper{padding:16px 12px}
   .pagehead{align-items:start;flex-wrap:wrap}
-  .pagehead h1{font-size:21px}
+  .pagehead h1{font-size:22px}
   .student{font-size:12px}
   .section-head{flex-wrap:wrap}
   .actions{width:100%;justify-content:flex-end}
@@ -243,7 +249,7 @@ body.show-zhuyin .zh-stem{line-height:1.46;letter-spacing:-0.025em}
   .paper{border:0;box-shadow:none;padding:0}
   body.print-all .unit-sheet:not([hidden]) ~ .unit-sheet:not([hidden]){break-before:page!important;page-break-before:always!important}
   .pagehead{margin-bottom:2mm;padding-bottom:3px;break-inside:avoid}
-  .pagehead h1{font-size:21px!important}
+  .pagehead h1{font-size:24px!important}
   .section-head{border:0!important;background:transparent!important;border-radius:0;box-shadow:none;padding:0;margin-bottom:2px;break-after:avoid;page-break-after:avoid}
   .section-head h3{font-size:13pt}
   .section{margin:0 0 4px;break-inside:auto!important;page-break-inside:auto!important}
@@ -276,7 +282,11 @@ body.show-zhuyin .zh-stem{line-height:1.46;letter-spacing:-0.025em}
 </head>
 <body id="top">
 <header class="toolbar">
-  <select id="unitSelect" class="unit-select" aria-label="切換課文單元"></select>
+  <div class="unit-fields">
+    <label class="field"><span>冊別／年級</span><select id="gradeSelect" aria-label="冊別／年級"></select></label>
+    <label class="field"><span>課次</span><select id="lessonSelect" aria-label="課次"></select></label>
+  </div>
+  <select id="unitSelect" hidden aria-hidden="true"></select>
   <button id="zhuyinToggle" type="button" aria-pressed="false" title="切換中文注音顯示／隱藏">ㄅ 注音</button>
   <button id="ttsToggle" type="button" aria-pressed="false" title="TTS：一般英文點讀；互動題內長按點讀">🔇 TTS</button>
   <button id="inkToggle" type="button" aria-pressed="false" aria-controls="inkTools">✎ 手寫</button>
@@ -391,7 +401,7 @@ function renderSection(u, p, pi, n){
 function renderUnit(u, idx){
   return `<article class="unit-sheet" style="--print-en:${u.printEn||13}pt" data-unit="${u.id}"${idx===0?'':' hidden'}>
     <header class="pagehead">
-      <div><h1>${esc(u.title)}</h1></div>
+      <div><h1>${esc(u.title.split(' ')[0])} L${u.lesson} 英文科講義 課文翻譯卷</h1></div>
       <div class="student">班級：________　姓名：____________</div>
     </header>
     ${u.parts.map((p,pi)=>[1,2,3,4].map(n=>renderSection(u,p,pi,n)).join('')).join('')}
@@ -406,6 +416,19 @@ UNITS.forEach(u=>{
   opt.textContent=u.title;
   unitSelect.append(opt);
 });
+const gradeSelect=$('#gradeSelect'), lessonSelect=$('#lessonSelect');
+[...new Set(UNITS.map(u=>u.grade))].forEach(g=>{
+  const o=document.createElement('option');
+  o.value=g; o.textContent=UNITS.find(u=>u.grade===g).title.split(' ')[0];
+  gradeSelect.append(o);
+});
+function fillLessons(g,keep){
+  lessonSelect.innerHTML='';
+  UNITS.filter(u=>u.grade===g).sort((x,y)=>x.lesson-y.lesson).forEach(u=>{
+    const o=document.createElement('option'); o.value=u.id; o.textContent='L'+u.lesson; lessonSelect.append(o);
+  });
+  if(keep)lessonSelect.value=keep;
+}
 
 function setFooterTitle(titleText){
   const safe=String(titleText).replace(/["\\]/g,'');
@@ -425,6 +448,8 @@ function rebuildNav(sheet){
 function selectUnit(id, shouldScroll){
   const target=UNITS.find(u=>u.id===id)||UNITS[0];
   unitSelect.value=target.id;
+  gradeSelect.value=target.grade;
+  fillLessons(target.grade,target.id);
   let activeSheet=null;
   $$('.unit-sheet', host).forEach(sh=>{
     const match=sh.dataset.unit===target.id;
@@ -437,7 +462,12 @@ function selectUnit(id, shouldScroll){
   if(shouldScroll)window.scrollTo({top:0,behavior:'instant'});
 }
 
-unitSelect.onchange=()=>selectUnit(unitSelect.value, true);
+gradeSelect.onchange=()=>{
+  const g=gradeSelect.value, cur=UNITS.find(u=>u.id===unitSelect.value);
+  const same=UNITS.find(u=>u.grade===g&&u.lesson===cur.lesson)||UNITS.filter(u=>u.grade===g).sort((x,y)=>x.lesson-y.lesson)[0];
+  selectUnit(same.id,true);
+};
+lessonSelect.onchange=()=>selectUnit(lessonSelect.value,true);
 const initUnit=(new URLSearchParams(location.search).get('unit')||UNITS[0].id).replace(/-[12]$/,'');
 selectUnit(initUnit, false);
 
