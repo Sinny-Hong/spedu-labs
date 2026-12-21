@@ -472,8 +472,8 @@
         { id: 'spec-edu-committee', name: '特殊教育推行委員會' },
         { id: 'iep-draft', name: 'IEP 擬定會議' },
         { id: 'iep-review', name: 'IEP 檢討會議' },
-        { id: 'iep-review-placement', name: 'IEP 檢討會議暨適性安置輔導會議' },
-        { id: 'iep-review-transition', name: 'IEP 檢討會議暨轉銜輔導會議' },
+        { id: 'iep-review-placement', name: 'IEP 檢討會議暨適性安置輔導會議', title: 'IEP 檢討會議暨\n適性安置輔導會議' },
+        { id: 'iep-review-transition', name: 'IEP 檢討會議暨轉銜輔導會議', title: 'IEP 檢討會議暨\n轉銜輔導會議' },
         { id: 'case-meeting', name: '個案會議' },
         { id: 'transition-high', name: '高中職轉銜會議' },
         { id: 'placement', name: '適性安置輔導會議' },
@@ -492,6 +492,21 @@
         '輔導諮商室',
         '其他地點（自行輸入）'
       ];
+
+      // 強制換行的合併會議標題：兩行各自不再折行，放不下時自動縮小字級
+      function fitMeetingTitle(forced) {
+        const h = document.getElementById('meetingTitleText');
+        h.style.fontSize = '';
+        h.style.whiteSpace = forced ? 'pre' : '';
+        if (!forced) return;
+        const box = h.closest('.relative');
+        const avail = (box ? box.clientWidth : window.innerWidth) - 56;
+        let size = parseFloat(getComputedStyle(h).fontSize);
+        while (h.getBoundingClientRect().width > avail && size > 18) {
+          size -= 2;
+          h.style.fontSize = size + 'px';
+        }
+      }
 
       function calcAutoAcademicInfo(dateObj) {
         const y = dateObj.getFullYear();
@@ -639,7 +654,8 @@
         });
 
         const currentMeeting = MEETINGS.find(m => m.id === state.meetingId) || MEETINGS[0];
-        meetingTitleText.textContent = state.meetingId === 'custom' ? state.customTitle : currentMeeting.name;
+        meetingTitleText.textContent = state.meetingId === 'custom' ? state.customTitle : (currentMeeting.title || currentMeeting.name);
+        fitMeetingTitle(state.meetingId !== 'custom' && !!currentMeeting.title);
 
         semesterText.textContent = state.semesterText;
         const dObj = new Date(state.dateStr + 'T00:00:00');
@@ -895,6 +911,11 @@
         try { ctx.putImageData(img, 0, 0); } catch (e) {}
       }
       window.addEventListener('resize', resizeCanvas);
+      window.addEventListener('resize', () => {
+        const m = MEETINGS.find(x => x.id === state.meetingId);
+        fitMeetingTitle(state.meetingId !== 'custom' && !!(m && m.title));
+      });
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => render());
       resizeCanvas();
 
       function resolvePenColor() {
