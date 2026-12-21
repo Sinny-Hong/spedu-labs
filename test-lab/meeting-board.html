@@ -156,7 +156,8 @@
       .top-controls { gap: 2px; flex-shrink: 0; }
       #settingsMenu { right: 10px; }
     }
-    main { overflow-x: clip; }
+    main { overflow-x: clip; padding-top: clamp(12px, 3vh, 32px) !important; }
+    @media (max-width: 480px) { #fullscreenBtn { display: none; } }
     /* 校名放大、主標題區往畫面中間移 */
     .topbar-shell > div:first-child > span { font-size: clamp(20px, 2.4vw, 42px); line-height: 1.3; white-space: nowrap; }
     main > section { margin-top: 7vh; }
@@ -288,6 +289,21 @@
         <svg class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M12 20h9" />
           <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" />
+        </svg>
+      </button>
+
+      <button type="button" id="fullscreenBtn" class="p-1.5 rounded-lg hover:bg-white/15 transition-colors" title="全螢幕" aria-label="全螢幕">
+        <svg id="fsIconEnter" class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M8 3H5a2 2 0 0 0-2 2v3" />
+          <path d="M21 8V5a2 2 0 0 0-2-2h-3" />
+          <path d="M3 16v3a2 2 0 0 0 2 2h3" />
+          <path d="M16 21h3a2 2 0 0 0 2-2v-3" />
+        </svg>
+        <svg id="fsIconExit" class="hidden w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M8 3v3a2 2 0 0 1-2 2H3" />
+          <path d="M21 8h-3a2 2 0 0 1-2-2V3" />
+          <path d="M3 16h3a2 2 0 0 1 2 2v3" />
+          <path d="M16 21v-3a2 2 0 0 1 2-2h3" />
         </svg>
       </button>
 
@@ -917,10 +933,42 @@
         try { ctx.putImageData(img, 0, 0); } catch (e) {}
       }
       window.addEventListener('resize', resizeCanvas);
-      window.addEventListener('resize', () => {
+      function refitMeetingTitle() {
         const m = MEETINGS.find(x => x.id === state.meetingId);
         fitMeetingTitle(state.meetingId !== 'custom' && !!(m && m.title));
-      });
+      }
+      window.addEventListener('resize', refitMeetingTitle);
+
+      // 全螢幕按鈕（不支援全螢幕的瀏覽器會自動隱藏）
+      const fsBtn = document.getElementById('fullscreenBtn');
+      const fsRoot = document.documentElement;
+      const fsEnabled = document.fullscreenEnabled || document.webkitFullscreenEnabled;
+      const isFullscreen = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+      function updateFsButton() {
+        const on = isFullscreen();
+        document.getElementById('fsIconEnter').classList.toggle('hidden', on);
+        document.getElementById('fsIconExit').classList.toggle('hidden', !on);
+        fsBtn.title = on ? '離開全螢幕' : '全螢幕';
+        fsBtn.setAttribute('aria-label', fsBtn.title);
+        refitMeetingTitle();
+        setTimeout(refitMeetingTitle, 200);
+      }
+      if (!fsEnabled) {
+        fsBtn.classList.add('hidden');
+      } else {
+        fsBtn.addEventListener('click', () => {
+          try {
+            if (isFullscreen()) {
+              (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+            } else {
+              const r = (fsRoot.requestFullscreen || fsRoot.webkitRequestFullscreen).call(fsRoot);
+              if (r && r.catch) r.catch(() => {});
+            }
+          } catch (e) {}
+        });
+        document.addEventListener('fullscreenchange', updateFsButton);
+        document.addEventListener('webkitfullscreenchange', updateFsButton);
+      }
       if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => render());
       resizeCanvas();
 
