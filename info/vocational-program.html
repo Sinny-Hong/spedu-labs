@@ -3,30 +3,464 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="異想教室家長升學指南：完整認識綜合職能科課程、高中實習、能力評估內容、操作能力範例與互動練習入口。">
-  <title>認識綜合職能科與能力評估｜異想教室</title>
+  <meta name="description" content="異想教室家長升學指南：完整認識臺南區高職綜合職能科與臺南特教學校分布地圖、高一至高三示意課表、實習安全與職業輔導員支持、學期費用與畢業出路。">
+  <title>認識綜合職能科｜異想教室</title>
   <link rel="stylesheet" href="../shared/css/info-guide.css">
   <link rel="stylesheet" href="../shared/css/info-diagrams.css?v=1">
+  <style>
+    /* ==================== 臺南 7 校互動地圖 ==================== */
+    .map-shell {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      margin-top: 12px;
+    }
+    @media (min-width: 820px) {
+      .map-shell {
+        grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+        align-items: start;
+      }
+    }
+    .map-stage {
+      background: var(--white);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 14px;
+      box-shadow: var(--shadow-sm);
+    }
+    .map-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 14px;
+      margin-bottom: 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .legend-swatch {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      border: 1.5px solid rgba(18, 63, 119, .28);
+      flex: 0 0 auto;
+    }
+    .legend-swatch.sw-blue { background: #cfe3fc; border-color: #1c5aa6; }
+    .legend-swatch.sw-amber { background: #ffe3a8; border-color: #c25e00; }
+    .legend-swatch.sw-purple { background: #e6ddff; border-color: #6846b7; }
+
+    .tainan-svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      user-select: none;
+    }
+    .dist-shape {
+      fill: #f0f5fb;
+      stroke: #ffffff;
+      stroke-width: 1.2;
+      transition: fill .16s ease, stroke .16s ease;
+    }
+    .dist-shape.has-school { cursor: pointer; }
+    .dist-shape.school-blue { fill: #cfe3fc; stroke: #8cb7ec; }
+    .dist-shape.school-amber { fill: #ffe3a8; stroke: #e5a336; }
+    .dist-shape.school-purple { fill: #e6ddff; stroke: #a68de2; }
+    .dist-shape.has-school:hover { filter: brightness(0.95); }
+    .dist-shape.is-active.school-blue { fill: #1c5aa6; stroke: #123f77; stroke-width: 2; }
+    .dist-shape.is-active.school-amber { fill: #d97706; stroke: #934500; stroke-width: 2; }
+    .dist-shape.is-active.school-purple { fill: #6846b7; stroke: #472a8a; stroke-width: 2; }
+
+    .dist-label {
+      font-size: 9px;
+      fill: #6a7c93;
+      text-anchor: middle;
+      pointer-events: none;
+      font-weight: 600;
+    }
+    .dist-label.target-dist {
+      font-size: 9.5px;
+      fill: #123f77;
+      font-weight: 800;
+    }
+    .dist-label.is-active { fill: #ffffff; }
+
+    .school-pin { cursor: pointer; outline: none; }
+    .school-pin:focus-visible .pin-pill { stroke: #f59e0b; stroke-width: 2.8; }
+    .pin-dot { stroke: #ffffff; stroke-width: 2; }
+    .pin-pill {
+      fill: #ffffff;
+      stroke: #123f77;
+      stroke-width: 1.4;
+      filter: drop-shadow(0 2px 4px rgba(18, 63, 119, .18));
+      transition: fill .16s ease, stroke .16s ease;
+    }
+    .school-pin.pin-amber .pin-pill { stroke: #c25e00; }
+    .school-pin.pin-purple .pin-pill { stroke: #6846b7; }
+    .school-pin.is-active .pin-pill { fill: #123f77; stroke: #f59e0b; stroke-width: 2; }
+    .school-pin.is-active.pin-amber .pin-pill { fill: #c25e00; stroke: #123f77; }
+    .school-pin.is-active.pin-purple .pin-pill { fill: #6846b7; stroke: #f59e0b; }
+    .pin-text {
+      font-size: 10.5px;
+      font-weight: 800;
+      fill: #123f77;
+      text-anchor: middle;
+      pointer-events: none;
+    }
+    .school-pin.pin-amber .pin-text { fill: #934500; }
+    .school-pin.pin-purple .pin-text { fill: #5332a1; }
+    .school-pin.is-active .pin-text { fill: #ffffff; }
+
+    .map-caption {
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    /* 7 校快選按鈕與詳情卡 */
+    .school-picker {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .school-chip {
+      padding: 6px 11px;
+      border: 1.5px solid var(--line);
+      border-radius: 999px;
+      background: var(--white);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background .15s ease, border-color .15s ease, color .15s ease;
+    }
+    .school-chip:hover {
+      border-color: var(--blue-800);
+      background: var(--blue-50);
+    }
+    .school-chip[aria-pressed="true"] {
+      background: var(--blue-950);
+      border-color: var(--blue-950);
+      color: var(--white);
+    }
+    .school-chip.is-special {
+      border-color: #d6c8f7;
+      color: var(--purple-700);
+      background: var(--purple-100);
+    }
+    .school-chip.is-special[aria-pressed="true"] {
+      background: var(--purple-700);
+      border-color: var(--purple-700);
+      color: var(--white);
+    }
+
+    .school-detail-card {
+      background: var(--white);
+      border: 1px solid var(--line);
+      border-top: 4px solid var(--blue-950);
+      border-radius: 16px;
+      padding: 16px 18px;
+      box-shadow: var(--shadow-sm);
+    }
+    .school-detail-card.is-amber { border-top-color: var(--orange-500); }
+    .school-detail-card.is-purple { border-top-color: var(--purple-700); }
+    .school-detail-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .school-detail-head h3 {
+      margin: 0;
+      font-size: 19px;
+      color: var(--blue-950);
+    }
+    .school-detail-sub {
+      margin: 3px 0 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .school-meta-list {
+      margin: 12px 0 0;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      gap: 10px;
+    }
+    .school-meta-list li {
+      padding: 9px 11px;
+      border-radius: 10px;
+      background: var(--blue-50);
+      border: 1px solid var(--line-soft);
+      font-size: 14px;
+      line-height: 1.55;
+    }
+    .school-meta-list strong {
+      display: block;
+      margin-bottom: 2px;
+      color: var(--blue-950);
+      font-size: 13px;
+    }
+
+    /* ==================== 無障礙示意課表分頁 ==================== */
+    .grade-tabs-wrap {
+      margin-top: 12px;
+    }
+    .grade-tablist {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      overflow-y: hidden;
+      border-bottom: 2px solid var(--line);
+      padding-bottom: 0;
+      scrollbar-width: thin;
+    }
+    .grade-tab {
+      position: relative;
+      flex: none;
+      padding: 10px 16px;
+      border: 0;
+      border-radius: 10px 10px 0 0;
+      background: transparent;
+      color: var(--muted);
+      font-size: 14.5px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color .15s ease, background .15s ease;
+    }
+    .grade-tab:hover {
+      color: var(--blue-950);
+      background: var(--blue-50);
+    }
+    .grade-tab[aria-selected="true"] {
+      color: var(--blue-950);
+      background: var(--blue-50);
+    }
+    .grade-tab[aria-selected="true"]::after {
+      content: "";
+      position: absolute;
+      inset: auto 0 0;
+      border-block-end: 3.5px solid var(--orange-500);
+    }
+    .grade-tab:focus-visible {
+      outline: 2.5px solid var(--blue-800);
+      outline-offset: -2px;
+    }
+    .grade-panels {
+      display: grid;
+    }
+    .grade-panel {
+      grid-area: 1 / 1;
+    }
+    .grade-panel-inner {
+      margin-top: 12px;
+      background: var(--white);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .tt-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 12px;
+      margin-bottom: 10px;
+      font-size: 12.5px;
+      font-weight: 800;
+    }
+    .tt-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+    .tt-acad { background: #e8f1fc; color: #123f77; border: 1px solid #c5dbf8; }
+    .tt-life { background: #e8f7ef; color: #1a6640; border: 1px solid #bde5cf; }
+    .tt-prac { background: #fff3d6; color: #934500; border: 1px solid #f7d48c; }
+    .tt-work { background: #f2edff; color: #5432a3; border: 1px solid #d5c6f7; }
+
+    .tt-scroll {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    .tt-table {
+      width: 100%;
+      min-width: 540px;
+      border-collapse: separate;
+      border-spacing: 4px;
+      font-size: 13px;
+      text-align: center;
+    }
+    .tt-table th {
+      padding: 7px 6px;
+      border-radius: 8px;
+      background: var(--blue-100);
+      color: var(--blue-950);
+      font-weight: 800;
+    }
+    .tt-table th.tt-period {
+      width: 56px;
+      background: var(--blue-50);
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .tt-table td {
+      padding: 7px 5px;
+      border-radius: 8px;
+      font-weight: 700;
+      line-height: 1.35;
+      vertical-align: middle;
+    }
+    .tt-table td.c-acad { background: #eef5ff; color: #123f77; }
+    .tt-table td.c-life { background: #ebf8f1; color: #1a6640; }
+    .tt-table td.c-prac { background: #fff5de; color: #8c4100; }
+    .tt-table td.c-work {
+      background: #f3eeff;
+      color: #4f2d9c;
+      border: 1.5px solid #cbb7f5;
+      font-weight: 800;
+    }
+    .tt-table tr.tt-noon td {
+      background: #f5f7fa;
+      color: var(--muted);
+      font-size: 12px;
+      padding: 4px;
+      font-weight: 700;
+    }
+    .tt-summary {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--blue-50);
+      color: var(--ink);
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    /* ==================== 實習與費用重點卡片 ==================== */
+    .support-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-top: 12px;
+    }
+    @media (min-width: 660px) {
+      .support-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    .support-card {
+      background: var(--white);
+      border: 1px solid var(--line);
+      border-left: 4px solid var(--blue-800);
+      border-radius: 12px;
+      padding: 14px 16px;
+      box-shadow: var(--shadow-sm);
+    }
+    .support-card.accent-orange { border-left-color: var(--orange-500); }
+    .support-card.accent-green { border-left-color: var(--green-700); }
+    .support-card.accent-purple { border-left-color: var(--purple-700); }
+    .support-card h3 {
+      margin: 0 0 6px;
+      font-size: 16px;
+      color: var(--blue-950);
+    }
+    .support-card p {
+      font-size: 14px;
+      color: var(--ink);
+      line-height: 1.6;
+    }
+
+    .fee-summary-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
+      padding: 14px 18px;
+      border-radius: 14px;
+      border: 1px solid #f7d79a;
+      background: linear-gradient(135deg, #fffaf0, #fff3d6);
+      color: #7c3800;
+    }
+    .fee-summary-bar strong {
+      font-size: 20px;
+      color: #934500;
+    }
+
+    .stages-3 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    @media (min-width: 720px) {
+      .stages-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    .stage-box {
+      background: var(--white);
+      border: 1px solid var(--line);
+      border-top: 4px solid var(--blue-800);
+      border-radius: 14px;
+      padding: 14px 16px;
+      box-shadow: var(--shadow-sm);
+    }
+    .stage-box.s2 { border-top-color: var(--orange-500); }
+    .stage-box.s3 { border-top-color: var(--green-700); }
+    .stage-step {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: var(--blue-100);
+      color: var(--blue-950);
+      font-size: 12px;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+    .stage-box.s2 .stage-step { background: var(--orange-100); color: #934500; }
+    .stage-box.s3 .stage-step { background: var(--green-100); color: var(--green-700); }
+    .stage-box h3 { margin: 0 0 6px; font-size: 16.5px; }
+    .stage-box ul { margin: 0; padding-left: 1.15em; font-size: 14px; color: var(--ink); }
+    .stage-box li + li { margin-top: 4px; }
+
+    @media (forced-colors: active) {
+      .dist-shape, .pin-pill, .school-detail-card, .grade-panel-inner, .support-card, .stage-box {
+        border: 1px solid CanvasText;
+      }
+      .grade-tab[aria-selected="true"]::after {
+        border-block-end-color: Highlight;
+      }
+    }
+  </style>
 </head>
-<body class="flat">
+<body>
   <a class="skip-link" href="#main">跳到主要內容</a>
 
   <header class="mobile-header">
     <div class="mobile-bar">
       <a class="mobile-back" href="index.html">← 升學輔導</a>
-      <span class="mobile-page-title">綜合職能科與能力評估</span>
+      <span class="mobile-page-title">認識綜合職能科</span>
       <button class="toc-toggle" type="button" data-toc-toggle aria-expanded="false" aria-controls="mobileToc">
         目錄 <span class="caret" aria-hidden="true">▾</span>
       </button>
     </div>
     <nav class="mobile-toc" id="mobileToc" data-mobile-toc aria-label="本頁章節目錄" hidden>
       <div class="section-nav">
-        <a href="#about">01 認識綜合職能科</a>
-        <a href="#schedule">02 報名時程與流程</a>
-        <a href="#assessment">03 能力評估考什麼</a>
-        <a href="#operation">04 操作能力範例</a>
-        <a href="#learning">05 高中實習與出路</a>
-        <a href="#practice">06 日常練習與題庫</a>
+        <a href="#about">01 認識與特教學校比較</a>
+        <a href="#schools">02 臺南 7 校分布地圖</a>
+        <a href="#timetable">03 三年一週示意課表</a>
+        <a href="#internship">04 實習安全與支持團隊</a>
+        <a href="#fees">05 學期費用參考</a>
+        <a href="#future">06 證照與畢業出路</a>
+        <a href="#assessment">07 能力評估與題庫入口</a>
       </div>
     </nav>
   </header>
@@ -39,34 +473,36 @@
       </a>
       <p class="nav-title">本頁目錄</p>
       <nav class="section-nav" aria-label="頁面章節">
-        <a href="#about">01 認識綜合職能科</a>
-        <a href="#schedule">02 報名時程與流程</a>
-        <a href="#assessment">03 能力評估考什麼</a>
-        <a href="#operation">04 操作能力範例</a>
-        <a href="#learning">05 高中實習與出路</a>
-        <a href="#practice">06 日常練習與題庫</a>
+        <a href="#about">01 認識與特教學校比較</a>
+        <a href="#schools">02 臺南 7 校分布地圖</a>
+        <a href="#timetable">03 三年一週示意課表</a>
+        <a href="#internship">04 實習安全與支持團隊</a>
+        <a href="#fees">05 學期費用參考</a>
+        <a href="#future">06 證照與畢業出路</a>
+        <a href="#assessment">07 能力評估與題庫入口</a>
       </nav>
-      <p class="sidebar-note">本頁整合綜合職能科介紹與能力評估指南；實際招生與評估規定請以當學年度簡章及學校通知為準。</p>
+      <p class="sidebar-note">本頁介紹高職綜合職能科（含臺南特教學校對照）；實際課程、專車路線與收費請以各校當學年度公告為準。</p>
     </aside>
 
     <main id="main">
       <section class="hero">
-        <p class="hero-eyebrow">VOCATIONAL PROGRAM &amp; ASSESSMENT</p>
-        <h1>認識綜合職能科與能力評估</h1>
-        <p class="hero-lead">它不是「不用讀書」，而是一條重視生活適應、工作能力與個別支持的學習道路；先認識課程與評估重點，再從生活累積能力。</p>
+        <p class="hero-eyebrow">VOCATIONAL PROGRAM GUIDE</p>
+        <h1>認識綜合職能科</h1>
+        <p class="hero-lead">它不是「不用讀書」，而是一條結合實用學科、生活適應、校內實作與職場實習的學習道路；帶家長一次看懂臺南 7 校地理分布、三年課表節奏、實習安全把關與實際開銷。</p>
         <div class="hero-meta">
-          <span class="hero-tag">綜合職能科家長指南</span>
-          <span class="hero-tag">含能力評估準備與互動題庫</span>
+          <span class="hero-tag">高職集中式特教班解說</span>
+          <span class="hero-tag">含臺南 7 校互動地圖＆官方科頁</span>
         </div>
       </section>
 
+      <!-- ==================== 01 什麼是綜合職能科 ＋ 與特教學校比較 ==================== -->
       <section class="content-section" id="about" data-section>
         <div class="section-head">
           <div class="section-title-row">
             <span class="section-no">01</span>
-            <h2>什麼是綜合職能科？</h2>
+            <h2>什麼是綜合職能科？與特教學校有什麼不同？</h2>
           </div>
-          <p class="section-intro">設置於高中職，採集中式特教班方式，兼顧實用學科、生活適應、社會互動與職業能力。</p>
+          <p class="section-intro">設置於一般高職校內的「集中式特殊教育班（服務群）」，兼顧普通校園同儕互動與小班個別化職訓。</p>
         </div>
 
         <div class="table-panel">
@@ -79,236 +515,558 @@
             </thead>
             <tbody>
               <tr>
-                <td class="col-label">基本學習</td>
-                <td>仍會學習實用的國文、英文、數學等內容，重點是能在生活中理解與運用。</td>
+                <td class="col-label">實用基本學習</td>
+                <td>仍會學習國語文、英語文、數學與社會自然等實用課程，重視生活理解與應用，而非升學考試壓力。</td>
               </tr>
               <tr>
                 <td class="col-label">生活與社會適應</td>
-                <td>練習自我照顧、人際互動、交通安全、問題處理與日常生活中的責任。</td>
+                <td>透過生活管理、社會技巧與職業教育課程，練習自我照顧、交通安全、人際互動與職場問題處理。</td>
               </tr>
               <tr>
-                <td class="col-label">職業能力</td>
-                <td>從不同實作課程探索興趣，培養理解指令、完成任務、使用工具與工作態度。</td>
+                <td class="col-label">職業實作與實習</td>
+                <td>從校內實習教室（餐飲、烘焙、洗車、清潔、門市等）循序漸進，高二、高三媒合校外真實職場實習。</td>
               </tr>
               <tr>
-                <td class="col-label">包班陪伴</td>
-                <td>採包班制，導師較能從學習、生活與適應等不同面向，持續了解並陪伴學生。</td>
+                <td class="col-label">包班與專業團隊</td>
+                <td>採小班編制（每班至多約 14～15 人），由導師長期陪伴，並結合教師助理員與職業輔導員共同協助。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 style="margin-top: 20px;">選校先看孩子需要哪一種支持：高職綜合職能科 vs. 特殊教育學校高職部</h3>
+        <p style="margin-bottom: 10px; color: var(--muted); font-size: 14px;">申請集中式特教班皆須參加「能力評估」，依分區訂定之<strong>切截點標準</strong>分流安置；兩條道路沒有好壞之分，重點是哪種支持密度最適合孩子。</p>
+
+        <div class="table-panel">
+          <table class="info-table stack-mobile" aria-label="高職綜合職能科與特殊教育學校高職部比較">
+            <thead>
+              <tr>
+                <th style="width: 18%;">比較項目</th>
+                <th style="width: 41%;">高職綜合職能科（臺南 6 校 7 班）</th>
+                <th style="width: 41%;">國立臺南特殊教育學校・高職部（第 7 校）</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="col-label row-title">主要定位</td>
+                <td data-label="高職綜職科"><strong>融合與實習導向</strong>：在一般高職校園內，逐步走向社區與職場。</td>
+                <td data-label="臺南特教學校"><strong>照護與生活導向</strong>：專設無障礙與醫療復健環境，提供高密度生活與職能支持。</td>
+              </tr>
+              <tr>
+                <td class="col-label row-title">適合對象與分流</td>
+                <td data-label="高職綜職科">能力評估<strong>達切截點以上</strong>，具基本生活自理、移動與基礎操作學習能力者（現場唱名分發）。</td>
+                <td data-label="臺南特教學校">能力評估<strong>未達高職切截點</strong>，或需要較高密度生活照顧、無障礙與治療師資源者。</td>
+              </tr>
+              <tr>
+                <td class="col-label row-title">課程與支持特色</td>
+                <td data-label="高職綜職科">依 108 課綱服務群（160 學分結構），加強特定技能領域（如餐飲／車輛整理或門市／生活照護）與丙級考照；校內外由導師、教助員與職輔員支持。</td>
+                <td data-label="臺南特教學校">強調生活自理、多感官與實作教室（生活教室、洗車場、模擬工廠等）；設有專責<strong>實習輔導處</strong>，配置職業輔導員、<strong>職能治療師（OT）</strong>、復健設備與駐校牙醫。</td>
+              </tr>
+              <tr>
+                <td class="col-label row-title">未來轉銜與費用</td>
+                <td data-label="高職綜職科">銜接一般／支持性就業、庇護工場或社福資源；<strong>免學雜費</strong>，但仍需負擔午餐、制服、校車等代辦費。</td>
+                <td data-label="臺南特教學校">依能力銜接支持性就業、庇護工場、小作所、日間照顧或社區支持；<strong>享有特教學校教育補助費</strong>與多路線專車。</td>
               </tr>
             </tbody>
           </table>
         </div>
       </section>
 
-      <section class="content-section" id="schedule" data-section>
+      <!-- ==================== 02 臺南 7 校分布地圖與科系特色 ==================== -->
+      <section class="content-section" id="schools" data-section>
         <div class="section-head">
           <div class="section-title-row">
             <span class="section-no">02</span>
-            <h2>報名時程與安置流程</h2>
+            <h2>臺南 7 校位置地圖與科系特色（6 校 7 班綜職科 ＋ 臺南特教學校）</h2>
           </div>
-          <p class="section-intro">主要適用於申請綜合職能科的智能障礙學生；異想教室會依當年度時程通知並協助準備。</p>
+          <p class="section-intro">先看相對地理位置與交通地緣，再點選各校查看技能主軸與<strong>官方綜合職能科專屬網站</strong>。</p>
         </div>
 
-        <ol class="axis wide-first" aria-label="綜合職能科能力評估與安置流程">
-          <li><strong>報名</strong><b>國三｜十二月底</b><b>收到報名通知</b><span>由異想教室通知家長相關資訊，說明流程並協助確認準備資料。116/1/4～1/18 志願試探、模擬選填；2/11～2/18 網路報名。</span></li>
-          <li><strong>能力評估</strong><b>116/4/10（六）上午</b><b>參加能力評估</b><span>地點：臺南特教學校。家長自行接送孩子到考場，中午接回；老師會在考場等候學生與家長、協助熟悉流程。</span></li>
-          <li><strong>公布成績</strong><b>116/4/19（一）</b><span>結果通知寄至國中轉交，也可上網查詢；複查申請到 4/26 中午 12 時前。</span></li>
-          <li><strong>唱名分發</strong><b>116/5/3～5/10</b><span>暫定 5/5 現場唱名。家長或實際照顧者到場（學生不必到）；無法到場須填委託書。</span></li>
-          <li><strong>完成報到</strong><b>116/6/8～6/15</b><span>6/1 公告安置結果，依安置學校所訂時間報到。</span></li>
-        </ol>
+        <div class="school-picker" id="schoolPicker" role="group" aria-label="快速選擇臺南 7 校"></div>
 
-        <div class="callout callout--warn"><strong>重要！不管哪一種安置，報到通知單都會直接寄到家裡，不會寄到學校，地址一定要正確！</strong></div>
-        <div class="callout callout--navy">
-          綜合職能科相當熱門，面對的是全臺南市資源班學生共同報考；前幾個志願通常需要有較好的評估表現。
+        <div class="map-shell">
+          <div class="map-stage">
+            <div class="map-legend" aria-label="地圖圖例">
+              <span class="legend-item"><span class="legend-swatch sw-blue"></span>綜職科（車輛整理＋餐飲製作・5 校）</span>
+              <span class="legend-item"><span class="legend-swatch sw-amber"></span>綜職科（門市＋生活照護・曾文農工）</span>
+              <span class="legend-item"><span class="legend-swatch sw-purple"></span>特教學校高職部（第 7 校・安南區）</span>
+            </div>
+            <div id="tainanMapHost"></div>
+            <p class="map-caption">點擊地圖上的學校標籤或行政區，可即時切換右側介紹（底圖依政府開放行政區界線繪製）。</p>
+          </div>
+
+          <div class="school-detail-card" id="schoolDetailCard" aria-live="polite">
+            <div class="school-detail-head">
+              <div>
+                <h3 id="sdName">載入學校資料中…</h3>
+                <p class="school-detail-sub" id="sdFullName"></p>
+              </div>
+              <span class="owner-badge blue" id="sdBadge"></span>
+            </div>
+            <div class="tag-row" id="sdSkills"></div>
+            <ul class="school-meta-list">
+              <li>
+                <strong>📍 交通地緣與通勤提醒</strong>
+                <span id="sdCommute"></span>
+              </li>
+              <li>
+                <strong>🏫 課程與支持特色（整理自各校官網）</strong>
+                <span id="sdFeatures"></span>
+              </li>
+            </ul>
+            <div class="inline-actions" id="sdLinks"></div>
+          </div>
         </div>
+
+        <h3 style="margin-top: 22px;">臺南 7 校綜職科／高職部總覽與官方科頁連結</h3>
+        <div class="table-panel">
+          <table class="info-table stack-mobile" aria-label="臺南 6 校綜合職能科與臺南特教學校一覽表">
+            <thead>
+              <tr>
+                <th style="width: 17%;">學校（區域）</th>
+                <th style="width: 13%;">招生班數</th>
+                <th style="width: 24%;">技能領域主軸</th>
+                <th style="width: 26%;">主要交通地緣</th>
+                <th style="width: 20%;">專屬科頁連結</th>
+              </tr>
+            </thead>
+            <tbody id="schoolSummaryBody"></tbody>
+          </table>
+        </div>
+
         <div class="callout callout--info">
-          日期可能隨年度調整，請以當學年度正式簡章及異想教室通知為準。
+          <strong>🚌 通勤與校車提醒：</strong>許多家長選校時常因距離而直接略過山線或溪北學校，其實像新化高工、曾文農工、北門農工、白河商工與臺南特教學校多設有<strong>跨區學生專車</strong>，且持身心障礙證明通常可洽詢交通費減免或補助；排志願前建議先點開各校官網查詢<strong>當學年度最新專車路線與站點</strong>。
         </div>
       </section>
 
-      <section class="content-section" id="assessment" data-section>
+      <!-- ==================== 03 高一～高三一週示意課表 ==================== -->
+      <section class="content-section" id="timetable" data-section>
         <div class="section-head">
           <div class="section-title-row">
             <span class="section-no">03</span>
-            <h2>能力評估考什麼？</h2>
+            <h2>高一～高三一週課表長怎樣？（示意課表）</h2>
           </div>
-          <p class="section-intro">目的不是比較誰比較聰明，而是了解學生目前能力，作為後續唱名分發、找到合適學習環境的參考。</p>
+          <p class="section-intro">官方「課程地圖」只看得到學分與科目名稱，用一週 35 節的模擬課表，一眼看懂三年「從校內紮根走到職場實習」的真實節奏。</p>
         </div>
 
-        <div class="tree" aria-label="能力評估面向與內容">
-          <div class="branch">
-            <div class="branch-root">紙筆評估<small>基本學習能力，占 50%</small></div>
-            <ul>
-              <li><strong>語文能力（國文和英文都要考）</strong><span>實用中文與英文、閱讀理解、詞彙辨識、日常用語。</span></li>
-              <li><strong>數學能力</strong><span>數量概念、金錢計算、時間概念與生活基本應用。</span></li>
-              <li><strong>社會適應（社會常識）</strong><span>交通安全、健康衛生、公共場所規範、責任、人際與生活判斷。</span></li>
-            </ul>
+        <div class="grade-tabs-wrap">
+          <div class="grade-tablist" role="tablist" aria-label="綜合職能科高一至高三示意課表">
+            <button type="button" class="grade-tab" role="tab" id="tab-g1" aria-selected="true" tabindex="0" data-grade="g1">高一｜基礎探索與校內實作</button>
+            <button type="button" class="grade-tab" role="tab" id="tab-g2" aria-selected="false" tabindex="-1" data-grade="g2">高二｜技能加深＋實習起步</button>
+            <button type="button" class="grade-tab" role="tab" id="tab-g3" aria-selected="false" tabindex="-1" data-grade="g3">高三｜每週 2 天職場實習</button>
           </div>
-          <div class="branch">
-            <div class="branch-root">操作評估<small>職業能力，分四站實作</small></div>
-            <ul>
-              <li><strong>操作能力</strong><span>理解並依序完成指令、雙手操作及簡單工具使用、分類排列清點與收納、工作流程及遇問題時檢查與求助。</span></li>
-            </ul>
+
+          <div class="grade-panels">
+            <!-- 高一 -->
+            <div class="grade-panel" role="tabpanel" id="panel-g1" aria-labelledby="tab-g1" tabindex="0">
+              <div class="grade-panel-inner">
+                <div class="tt-legend" aria-label="課程類別圖例">
+                  <span class="tt-pill tt-acad">📘 基本學科（實用）</span>
+                  <span class="tt-pill tt-life">🌿 生活與特殊需求</span>
+                  <span class="tt-pill tt-prac">🟠 校內實作與專業</span>
+                  <span class="tt-pill tt-work">🟣 校外職場實習</span>
+                </div>
+                <div class="tt-scroll">
+                  <table class="tt-table" aria-label="高一綜合職能科一週示意課表">
+                    <thead>
+                      <tr>
+                        <th class="tt-period">節次</th>
+                        <th>星期一</th>
+                        <th>星期二</th>
+                        <th>星期三</th>
+                        <th>星期四</th>
+                        <th>星期五</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <th class="tt-period">第 1 節</th>
+                        <td class="c-acad">國語文</td>
+                        <td class="c-acad">數學</td>
+                        <td class="c-acad">英語文</td>
+                        <td class="c-prac">基礎清潔實務</td>
+                        <td class="c-acad">國語文</td>
+                      </tr>
+                      <tr>
+                        <th class="tt-period">第 2 節</th>
+                        <td class="c-acad">本土語／手語</td>
+                        <td class="c-prac" rowspan="3">餐飲／烘焙<br>或門市基礎實作</td>
+                        <td class="c-acad">歷史／法律生活</td>
+                        <td class="c-prac">基礎清潔實務</td>
+                        <td class="c-prac" rowspan="2">服務導論</td>
+                      </tr>
+                      <tr>
+                        <th class="tt-period">第 3 節</th>
+                        <td class="c-acad">美術／藝術</td>
+                        <td class="c-acad">自然／健康護理</td>
+                        <td class="c-prac">基礎清潔實務</td>
+                      </tr>
+                      <tr>
+                        <th class="tt-period">第 4 節</th>
+                        <td class="c-acad">體育</td>
+                        <td class="c-acad">體育</td>
+                        <td class="c-life">生涯規劃</td>
+                        <td class="c-acad">數學</td>
+                      </tr>
+                      <tr class="tt-noon"><td colspan="6">午休・營養午餐</td></tr>
+                      <tr>
+                        <th class="tt-period">第 5 節</th>
+                        <td class="c-life">特殊需求<br>（生活管理）</td>
+                        <td class="c-prac" rowspan="3">車輛整理實作<br>或生活保健實作</td>
+                        <td class="c-life">彈性學習</td>
+                        <td class="c-prac" rowspan="3">校訂特色實習<br>（烘焙／園藝等）</td>
+                        <td class="c-life">特殊需求<br>（生活管理）</td>
+                      </tr>
+                      <tr>
+                        <th class="tt-period">第 6 節</th>
+                        <td class="c-acad">全民國防／社科</td>
+                        <td class="c-life">團體活動（社團）</td>
+                        <td class="c-prac" rowspan="2">基礎設備／<br>工作常規練習</td>
+                      </tr>
+                      <tr>
+                        <th class="tt-period">第 7 節</th>
+                        <td class="c-life">班級活動</td>
+                        <td class="c-life">團體活動（週會）</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+                <div class="tt-summary">
+                  <strong>🌱 高一重點：</strong>以「適應高職校園＋多方探索＋建立出勤與操作習慣」為主；實用國英數比重較高，搭配每週約 12～14 節校內專業實作，讓孩子與老師共同發掘優勢項目。
+                </div>
+              </div>
+            </div>
+
+            <!-- 高二 -->
+            <div class="grade-panel" role="tabpanel" id="panel-g2" aria-labelledby="tab-g2" hidden="until-found">
+              <div class="grade-panel-inner">
+                <div class="tt-legend" aria-label="課程類別圖例">
+                  <span class="tt-pill tt-acad">📘 基本學科（實用）</span>
+                  <span class="tt-pill tt-life">🌿 生活與特殊需求</span>
+                  <span class="tt-pill tt-prac">🟠 校內實作與專業</span>
+                  <span class="tt-pill tt-work">🟣 校外職場實習</span>
+                </div>
+                <div class="tt-scroll">
+                  <table class="tt-table" aria-label="高二綜合職能科一週示意課表">
+                    <thead>
+                      <tr>
+                        <th class="tt-period">節次</th>
+                        <th>星期一</th>
+                        <th>星期二</th>
+                        <th>星期三</th>
+                        <th>星期四</th>
+                        <th>星期五</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <th class="tt-period">第 1 節</th>
+                        <td class="c-acad">國語文</td>
+                        <td class="c-acad">數學</td>
+                        <td class="c-acad">英語文</td>
+                        <td class="c-prac" rowspan="2">事務機器與<br>電腦應用概論</td>
+                        <td class="c-work" rowspan="4">初階校外職場實習<br>（高二下依能力<br>每週半天～1 天）</td>
+                      </tr>
+                      <tr>
+                        <th class="tt-period">第 2 節</th>
+                        <td class="c-acad">公民與社會</td>
+                        <td class="c-prac" rowspan="3">職場清潔實作</td>
+                        <td class="c-prac" rowspan="3">烘焙／飲調／<br>門市收銀實作<br>（結合丙級考照）</td>
+                      </tr>
+                      <tr>
+                        <th class="tt-period">第 3 節</th>
+                        <td class="c-prac" rowspan="2">衛生與安全概論</td>
+                        <td class="c-prac" rowspan="2">校訂進階實習<br>（車輛美容／<br>居家照顧等）</td>
+                      </tr>
+                      <tr>
+                        <th class="tt-period">第 4 節</th>
+                      </tr>
+                      <tr class="tt-noon"><td colspan="6">午休・營養午餐（校外實習學生依職場作息）</td></tr>
+                      <tr>
+                        <th class="tt-period">第 5 節</th>
+                        <td class="c-acad">國語文</td>
+                        <td class="c-life">特殊需求<br>（社會技巧）</td>
+                        <td class="c-life">彈性學習</td>
+                        <td class="c-prac" rowspan="2">進階技能訓練／<br>職場模擬</td>
+                        <td class="c-work" rowspan="3">初階校外職場實習<br>（老師／職輔員<br>帶隊或訪視輔導）</td>
+                      </tr>
+                      <tr>
+                        <th class="tt-period">第 6 節</th>
+                        <td class="c-acad">體育</td>
+                        <td class="c-acad">數學</td>
+                        <td class="c-life">團體活動（社團）</td>
+                      </tr>
+                      <tr>
+                        <th class="tt-period">第 7 節</th>
+                        <td class="c-life">班級活動</td>
+                        <td class="c-acad">體育</td>
+                        <td class="c-life">團體活動</td>
+                        <td class="c-life">職場禮儀與檢討</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+                <div class="tt-summary">
+                  <strong>🏅 高二重點：</strong>學科節數明顯縮減，轉向「考照準備（烘焙／飲料調製／門市）＋職場禮儀與安全」；<strong>高二下起依能力媒合校外實習（每週半天或 1 天）</strong>，開始走出校門接觸真實工作環境。
+                </div>
+              </div>
+            </div>
+
+            <!-- 高三 -->
+            <div class="grade-panel" role="tabpanel" id="panel-g3" aria-labelledby="tab-g3" hidden="until-found">
+              <div class="grade-panel-inner">
+                <div class="tt-legend" aria-label="課程類別圖例">
+                  <span class="tt-pill tt-acad">📘 基本學科（實用）</span>
+                  <span class="tt-pill tt-life">🌿 生活與特殊需求</span>
+                  <span class="tt-pill tt-prac">🟠 校內實作與專業</span>
+                  <span class="tt-pill tt-work">🟣 校外職場實習</span>
+                </div>
+                <div class="tt-scroll">
+                  <table class="tt-table" aria-label="高三綜合職能科一週示意課表">
+                    <thead>
+                      <tr>
+                        <th class="tt-period">節次</th>
+                        <th>星期一</th>
+                        <th>星期二</th>
+                        <th>星期三</th>
+                        <th>星期四</th>
+                        <th>星期五</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <th class="tt-period">第 1 節</th>
+                        <td class="c-acad">應用國語文</td>
+                        <td class="c-prac" rowspan="3">顧客服務實務／<br>選修技能模組</td>
+                        <td class="c-acad">英語文</td>
+                        <td class="c-work" rowspan="4">個別媒合<br>校外職場實習<br>（第 1 天）</td>
+                        <td class="c-work" rowspan="4">個別媒合<br>校外職場實習<br>（第 2 天）</td>
+                      </tr>
+                      <tr>
+                        <th class="tt-period">第 2 節</th>
+                        <td class="c-acad">應用數學</td>
+                        <td class="c-acad">體育</td>
+                      </tr>
+                      <tr>
+                        <th class="tt-period">第 3 節</th>
+                        <td class="c-prac" rowspan="2">專題實作</td>
+                        <td class="c-prac" rowspan="2">職場衛生安全／<br>環境適應實習</td>
+                      </tr>
+                      <tr>
+                        <th class="tt-period">第 4 節</th>
+                        <td class="c-acad">體育</td>
+                      </tr>
+                      <tr class="tt-noon"><td colspan="6">午休・營養午餐（校外實習學生依職場作息）</td></tr>
+                      <tr>
+                        <th class="tt-period">第 5 節</th>
+                        <td class="c-life">特殊需求<br>（職業教育）</td>
+                        <td class="c-prac" rowspan="2">就業技能強化／<br>履歷與面試演練</td>
+                        <td class="c-life">彈性學習</td>
+                        <td class="c-work" rowspan="3">進階校外實習<br>與職場定期追蹤</td>
+                        <td class="c-work" rowspan="3">進階校外實習<br>與轉銜銜接準備</td>
+                      </tr>
+                      <tr>
+                        <th class="tt-period">第 6 節</th>
+                        <td class="c-life">ITP 個別化轉銜<br>與勞社政認識</td>
+                        <td class="c-life">團體活動</td>
+                      </tr>
+                      <tr>
+                        <th class="tt-period">第 7 節</th>
+                        <td class="c-life">實習回饋與討論</td>
+                        <td class="c-life">班級活動</td>
+                        <td class="c-life">團體活動</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+                <div class="tt-summary">
+                  <strong>💼 高三重點：</strong>實務上常安排<strong>每週連續 2 整天（約 14 節）到真實職場實習</strong>，週一～三回校進行實習問題討論、履歷面試演練、技能強化與畢業前勞社政轉銜（ITP）銜接。
+                </div>
+              </div>
+            </div>
           </div>
         </div>
 
-        <h3 style="margin-top: 18px;">紙筆評估怎麼作答？</h3>
-        <ul class="clean-list">
-          <li>在答案卷上填寫選項 1、2、3、4，當天會先帶學生練習示例題。</li>
-          <li>請幫孩子準備<strong>藍色或黑色原子筆、修正帶（液）</strong>。</li>
-          <li>學生要在答案卷寫上姓名與能力評估證編號。</li>
-        </ul>
-
-        <h3 style="margin-top: 18px;">職業能力評估四站</h3>
-        <ul class="grid-lines">
-          <li>服務類</li>
-          <li>家事類</li>
-          <li>工業類</li>
-          <li>農業類</li>
-        </ul>
-        <div class="table-panel">
-          <table class="info-table" aria-label="職業能力評估六項指標">
-            <thead><tr><th style="width: 30%;">觀察指標</th><th>看什麼</th></tr></thead>
-            <tbody>
-              <tr><td class="col-label">空間概念</td><td>方位辨識、立體空間配置</td></tr>
-              <tr><td class="col-label">精細動作</td><td>手部靈巧度、手眼協調</td></tr>
-              <tr><td class="col-label">圖形知覺</td><td>圖形辨識與比對</td></tr>
-              <tr><td class="col-label">問題解決</td><td>安排工作步驟、臨時應變</td></tr>
-              <tr><td class="col-label">機械推理</td><td>工具操作、理解物品怎麼連動</td></tr>
-              <tr><td class="col-label">大動作與體耐力</td><td>全身協調、持續做事的耐力</td></tr>
-            </tbody>
-          </table>
-        </div>
-
-        <h3 style="margin-top: 18px;" id="exam-day">能力評估當天流程</h3>
-        <p style="margin-bottom: 10px;"><strong>116/4/10（六）｜臺南特教學校｜家長自行接送</strong></p>
-        <div class="table-panel">
-          <table class="info-table" aria-label="能力評估當天流程">
-            <thead><tr><th style="width: 30%;">時間</th><th>做什麼</th></tr></thead>
-            <tbody>
-              <tr><td class="col-label">7:20～8:00</td><td>學生報到</td></tr>
-              <tr><td class="col-label">8:00～8:10</td><td>進教室入座、填基本資料、聽作答說明</td></tr>
-              <tr><td class="col-label">8:10～9:00</td><td>基本學習能力評估（50 分鐘）</td></tr>
-              <tr><td class="col-label">9:00～9:10</td><td>休息，由人員引導到職業能力評估場地</td></tr>
-              <tr><td class="col-label">9:10 起</td><td>職業能力評估（30 人一組，四站順序不限）</td></tr>
-            </tbody>
-          </table>
-        </div>
-
-        <div class="callout callout--info">
-          <strong>孩子考試需要協助嗎？</strong>能力評估可申請應考服務，須在<strong>報名時</strong>提出並附證明文件，經安置委員會審查通過才提供。有需要請先告訴異想教室。
-        </div>
-
-        <div class="callout">
-          平常的學習與生活能力都會反映在評估中，這些能力也都與未來的職場及生活息息相關。
-        </div>
+        <p style="margin-top: 10px; font-size: 13px; color: var(--muted);">※ 以上課表為結合 108 課綱服務群科目與臺南各校實際排課節奏所繪製之<strong>示意範例</strong>，各校實際科目名稱、選修模組與校外實習天數請以該校當學年度課程計畫書為準。</p>
       </section>
 
-      <section class="content-section" id="operation" data-section>
+      <!-- ==================== 04 家長最關心的「高中實習」：安全、選擇與支持團隊 ==================== -->
+      <section class="content-section" id="internship" data-section>
         <div class="section-head">
           <div class="section-title-row">
             <span class="section-no">04</span>
-            <h2>什麼是操作能力？（生活化範例）</h2>
+            <h2>家長最關心的「高中實習」：安全、選擇與專業支持團隊</h2>
           </div>
-          <p class="section-intro">操作能力不是考艱深知識，而是觀察學生是否能依指示完成一連串工作。</p>
+          <p class="section-intro">「出去實習安不安全？」「工作內容可以挑嗎？」「孩子遇到狀況誰幫他？」這三個家長最常問的問題，高職端其實有一套完整的把關機制。</p>
         </div>
 
-        <div class="panel">
-          <div class="panel-body">
-            <span>生活化範例：超商補貨</span>
-            <span class="owner-badge blue">連貫工作任務</span>
-          </div>
-          <ol class="axis">
-            <li><strong style="line-height:1.5;padding-top:3px">將商品依種類分類。</strong></li>
-            <li><strong style="line-height:1.5;padding-top:3px">找出已過期商品。</strong></li>
-            <li><strong style="line-height:1.5;padding-top:3px">將商品依大小排列整齊。</strong></li>
-            <li><strong style="line-height:1.5;padding-top:3px">放到指定貨架。</strong></li>
-            <li><strong style="line-height:1.5;padding-top:3px">完成後向老師報告。</strong></li>
-          </ol>
-          <div class="panel-body">
-            <h3>這個過程可能同時觀察的 6 項能力</h3>
-            <ul class="grid-lines">
-              <li>理解指令</li>
-              <li>掌握工作順序</li>
-              <li>分類物品</li>
-              <li>運用數量概念</li>
-              <li>完成工作</li>
-              <li>具備安全觀念</li>
+        <div class="stages-3" aria-label="高職綜職科三年實習藍圖">
+          <article class="stage-box">
+            <span class="stage-step">STEP 1｜高一紮根</span>
+            <h3>校內專業教室實作訓練</h3>
+            <ul>
+              <li>練習清潔、洗車、烘焙、餐飲、門市等基礎工作步驟。</li>
+              <li>重點養成<strong>工作耐力、安全操作習慣與穩定出勤常規</strong>。</li>
             </ul>
-            <div class="callout callout--info" style="margin-top: 12px;">
-              <strong>評估重點：</strong>觀察的是「完成整項工作的能力」，而不是只看某一個單一動作。
-            </div>
-          </div>
+          </article>
+          <article class="stage-box s2">
+            <span class="stage-step">STEP 2｜高二考照與初探</span>
+            <h3>技能檢定＋校外實習起步</h3>
+            <ul>
+              <li>輔導報考丙級證照（如烘焙麵包、飲料調製、門市服務）。</li>
+              <li><strong>高二下起</strong>依學生能力媒合個別校外實習（每週半天～1 天）。</li>
+            </ul>
+          </article>
+          <article class="stage-box s3">
+            <span class="stage-step">STEP 3｜高三接軌</span>
+            <h3>深化職場實習與就業轉銜</h3>
+            <ul>
+              <li>依能力安排<strong>每週 2 天</strong>校外職場實習，累積真實工作經驗。</li>
+              <li>啟動 ITP 個別化轉銜，銜接勞政就服員或相關社福資源。</li>
+            </ul>
+          </article>
+        </div>
+
+        <div class="support-grid">
+          <article class="support-card">
+            <h3>🛡️ 實習「安全性」怎麼把關？</h3>
+            <p>學生出發實習前，導師與<strong>職業輔導員</strong>會先實地場勘，確認工作動線、機具安全、交通方式與雇主友善度；實習初期會陪同適應或密切訪視，並向職場說明學生的特質、溝通方式與需要留意的安全細節，不是把孩子丟進職場就不管。</p>
+          </article>
+
+          <article class="support-card accent-orange">
+            <h3>🎯 實習場域有「選擇性」嗎？</h3>
+            <p><strong>會依學生能力與興趣個別媒合</strong>，不是全班硬塞同一份工作。老師會綜合觀察高一～高二的校內操作表現、體耐力、人際互動與通勤能力，媒合合適職種（如餐飲內外場、烘焙、門市補貨、環境清潔、汽車美容、組合包裝、居家照護輔助等），若不適應也可討論試作與調整。</p>
+          </article>
+
+          <article class="support-card accent-green">
+            <h3>🤝 關鍵幕後推手：「職業輔導員（職輔員）」</h3>
+            <p>高職綜合職能科與臺南特教學校皆配置有<strong>職業輔導員</strong>（校內亦常搭配<strong>教師助理員</strong>協助課堂實作）。職輔員專責：<strong>開發與評估友善職場、安排試作與校外實習、密集輔導與定期追蹤、協助製作履歷與模擬面試</strong>，並在畢業前把孩子順利交棒給勞政端就業服務員。</p>
+          </article>
+
+          <article class="support-card accent-purple">
+            <h3>🩺 若就讀臺南特教學校：實習輔導處＋職能治療師</h3>
+            <p>國立臺南特殊教育學校更設有專責「實習輔導處」（實習組、就業組、職業輔導員與<strong>職能治療師 OT</strong>），除了校外工作隊與定點實習，還能進行體適能評估、職業興趣評量、社區自主與工作樣本評估，提供更細緻的個別化強化訓練。</p>
+          </article>
         </div>
       </section>
 
-      <section class="content-section" id="learning" data-section>
+      <!-- ==================== 05 學期費用參考 ==================== -->
+      <section class="content-section" id="fees" data-section>
         <div class="section-head">
           <div class="section-title-row">
             <span class="section-no">05</span>
-            <h2>高中實習與未來出路</h2>
+            <h2>學期費用參考：免學雜費，但還有哪些開銷？</h2>
           </div>
-          <p class="section-intro">從校內學習逐步走向真實職場，在老師陪伴下認識優勢、適應工作環境。</p>
+          <p class="section-intro">公立高職綜合職能科<strong>免收學雜費</strong>，但仍會有午餐、制服、校車與活動等實際代收代辦項目，提早掌握能讓家庭更有預算準備。</p>
         </div>
 
-        <div class="stages">
-          <div class="stage"><h3>高一｜建立基礎</h3><p>兼顧基本學科、生活適應與不同職業課程，逐步探索興趣與能力。</p></div>
-          <div class="stage two"><h3>高二起｜半天實習</h3><p>老師親自帶學生前往實習場所，以每次半天的方式接觸真實工作環境。</p></div>
-          <div class="support"><strong>陪伴與溝通｜協助融入</strong>：老師會向職場說明孩子的個性、優勢與需要協助之處，幫助孩子更快適應。</div>
+        <div class="table-panel">
+          <table class="info-table" aria-label="高職綜合職能科第一學期費用試算參考">
+            <thead>
+              <tr>
+                <th style="width: 28%;">費用項目</th>
+                <th style="width: 26%;">參考金額</th>
+                <th>說明與省錢提醒</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="col-label">營養午餐費</td>
+                <td>約 5,600 元／全學期</td>
+                <td>依各校團膳天數與餐費標準計算；具低收等身分可依規定申請補助。</td>
+              </tr>
+              <tr>
+                <td class="col-label">新生制服費</td>
+                <td>約 4,000 元</td>
+                <td><strong>主要集中在高一第一學期購置</strong>（依實際購買件數）；高一下至高三無需重複購買全套，後續學期會精簡許多。</td>
+              </tr>
+              <tr>
+                <td class="col-label">學生專車（校車費）</td>
+                <td>每 2 個月約 1,000～4,000 多元</td>
+                <td>依搭乘路線距離計費；<strong>持身心障礙證明或低收身分通常可洽詢交通費減免／補助</strong>。自行搭公車或家長接送則免此項。</td>
+              </tr>
+              <tr>
+                <td class="col-label">校外教學費</td>
+                <td>約 3,400 元</td>
+                <td>如兩天一夜戶外教育、職場參訪或體驗活動，依該學期實際舉辦情形收費。</td>
+              </tr>
+              <tr>
+                <td class="col-label">基本代收代辦費</td>
+                <td>約 750 元</td>
+                <td>平安保險、家長會費等基本項目（<strong>高職特教班免收學雜費</strong>）。</td>
+              </tr>
+            </tbody>
+          </table>
         </div>
 
-        <div class="panel-body">
-          <h3>證照與未來出路：為更獨立的未來做準備</h3>
-          <p>學校會視課程與學生能力提供考照輔導；過去學長姐曾取得機車駕照，以及烘焙、烹飪等相關證照。</p>
-          <div class="tag-row">
-              <span class="tag-chip">證照練習</span>
-              <span class="tag-chip">職場實習</span>
-              <span class="tag-chip green">就業轉銜</span>
-              <span class="tag-chip purple">繼續升學</span>
+        <div class="fee-summary-bar">
+          <div>
+            <div style="font-size: 13px; font-weight: 800;">以 115 學年度公立高職綜職科「高一第一學期」實例試算</div>
+            <div style="font-size: 13px; margin-top: 2px;">實際金額依是否搭乘校車、路線遠近及制服件數微調；高一下起扣掉制服費，每學期負擔會明顯降低。</div>
+          </div>
+          <strong>約 16,000～17,000 元</strong>
+        </div>
+
+        <div class="callout callout--ok">
+          <strong>補助提醒：</strong>若就讀<strong>國立臺南特殊教育學校</strong>，依規定享有特教學校教育補助費；而就讀一般高職綜合職能科者，若具身心障礙證明或經濟弱勢身分，入學報到時也可向特教組確認各項獎助學金、午餐與交通補助申請資格。
+        </div>
+      </section>
+
+      <!-- ==================== 06 證照、就業與畢業後出路 ==================== -->
+      <section class="content-section" id="future" data-section>
+        <div class="section-head">
+          <div class="section-title-row">
+            <span class="section-no">06</span>
+            <h2>證照、就業與畢業後出路</h2>
+          </div>
+          <p class="section-intro">高職三年是為「更獨立的成年生活」暖身，提早建立務實期待，才能把資源用在最關鍵的能力上。</p>
+        </div>
+
+        <div class="callout callout--warn" style="margin-top: 0; margin-bottom: 14px;">
+          <h3>⚠️ 給家長最重要的兩個務實認知</h3>
+          <ul class="clean-list">
+            <li><strong>核心功能是「職業訓練與實習媒合」，並非升學導向：</strong>高職綜合職能科主要目的是在校培養工作技能、生活獨立與職場態度，作為畢業後進入職場或社區的準備。</li>
+            <li><strong>高職特教班「不是就業保證班」！</strong>學校與職輔員會盡力開發職場與媒合實習，但畢業後能否穩定留任或順利就業，關鍵仍在孩子三年累積的<strong>穩定出勤、情緒與工作態度、安全觀念，以及家庭的持續陪伴與配合</strong>。</li>
+          </ul>
+        </div>
+
+        <div class="panel">
+          <div class="panel-body">
+            <h3>常見考照輔導與能力累積</h3>
+            <p>學校會依各校開設技能領域與學生個別能力，安排考照練習與報考輔導；常見目標包含<strong>烘焙食品（麵包）丙級、飲料調製丙級、門市服務丙級</strong>，部分學生在校期間也會配合交通自立訓練取得<strong>機車駕照</strong>。</p>
+            <div class="tag-row">
+              <span class="tag-chip orange">烘焙／飲調／門市丙級</span>
+              <span class="tag-chip">校外職場實習</span>
+              <span class="tag-chip green">一般／支持性就業</span>
+              <span class="tag-chip purple">庇護工場／社福資源</span>
+              <span class="tag-chip">繼續進修升學</span>
             </div>
-          <div class="exits">
-            <p>畢業後可依個人狀況銜接</p>
-            <ul><li>就業</li><li>升學</li><li>其他轉銜服務</li></ul>
+            <div class="exits">
+              <p>畢業前透過 ITP 轉銜會議，依個別狀況銜接</p>
+              <ul>
+                <li>一般／支持性就業<br><small style="font-weight:500;color:var(--muted);">銜接勞政就服員與職業重建</small></li>
+                <li>庇護性就業與社福<br><small style="font-weight:500;color:var(--muted);">庇護工場、小作所、日照評估</small></li>
+                <li>繼續升學或進修<br><small style="font-weight:500;color:var(--muted);">身障甄試、獨招或職訓課程</small></li>
+              </ul>
+            </div>
           </div>
         </div>
       </section>
 
-      <section class="content-section" id="practice" data-section>
+      <!-- ==================== 07 能力評估與互動題庫快速入口（過渡區塊，階段 3 獨立成頁） ==================== -->
+      <section class="content-section" id="assessment" data-section>
         <div class="section-head">
           <div class="section-title-row">
-            <span class="section-no">06</span>
-            <h2>家長日常協助與體驗練習</h2>
+            <span class="section-no">07</span>
+            <h2>想進入綜合職能科？先了解「能力評估」與日常練習</h2>
           </div>
-          <p class="section-intro">能力評估不是短時間衝刺就能大幅提升，平時生活就是最好的練習；也可透過互動題庫先熟悉題型。</p>
+          <p class="section-intro">報考綜合職能科需參加 116/4/10（六）能力評估（紙筆 50%＋操作四站 50%）；可先透過下方互動題庫讓孩子熟悉題型，或練習 6 校志願排序。</p>
         </div>
-
-        <div class="panel">
-          <div class="panel-subhead">
-            <span>日常就能做的 8 項生活練習</span>
-          </div>
-          <div class="panel-body">
-            <div class="check-grid">
-              <div class="check-row">一起整理房間</div>
-              <div class="check-row">協助分類回收物</div>
-              <div class="check-row">到超市尋找商品</div>
-              <div class="check-row">幫忙整理購物袋</div>
-              <div class="check-row">查看食品保存期限</div>
-              <div class="check-row">練習點餐、付錢與找零</div>
-              <div class="check-row">摺衣服與收納物品</div>
-              <div class="check-row">依步驟完成簡單家事</div>
-            </div>
-            <div class="callout callout--ok">
-              這些生活經驗，都能自然培養孩子的理解、操作及生活能力。
-            </div>
-          </div>
-        </div>
-
-        <h3 style="margin-top: 18px;">體驗能力評估互動題庫</h3>
-        <p style="margin-bottom: 10px; color: var(--muted); font-size: 14px;">所有互動題庫皆採<strong>每 10 題為一組</strong>，讓學生循序練習、降低壓力，逐步熟悉作答方式。</p>
 
         <div class="action-cards">
           <article class="action-card">
             <h3>英文能力練習</h3>
-            <p>透過互動語音與生活化題目練習。</p>
+            <p>每 10 題一組，互動語音與生活化題目練習。</p>
             <a class="btn-link sm" href="../life/social/exam-lifeenglish-v1.html">開始練習 →</a>
           </article>
           <article class="action-card">
@@ -331,19 +1089,15 @@
             <p>自訂題型產出紙本練習卷，方便親子共學複習。</p>
             <a class="btn-link sm orange" href="../life/social/exam-life-assessment-generator.html">開啟產生器 →</a>
           </article>
-          <article class="action-card pending">
-            <h3>操作能力教材</h3>
-            <p>指令理解、工作流程與實際操作。</p>
-            <span class="pending-badge">建置中</span>
+          <article class="action-card">
+            <h3>臺南 6 校綜職科志願排序練習</h3>
+            <p>搭配上方 7 校地圖，先在家練習理想志願排序與列印。</p>
+            <a class="btn-link sm" href="placement-selector.html">前往排序練習 →</a>
           </article>
         </div>
 
-        <div class="callout callout--warn" style="margin-top: 16px;">
-          <h3>給家長的兩個重要提醒</h3>
-          <ul class="clean-list">
-            <li><strong>請同時填寫原班升學志願！</strong>綜合職能科與原班升學屬於不同升學管道，可以同時進行；收到錄取通知後，再從中選擇孩子最喜歡、最適合的學校，不要因為只準備一種管道而少了一個選擇。</li>
-            <li><strong>找到適合的環境比臨時衝刺更重要：</strong>能力評估的目的不是找出最厲害的學生，而是幫助孩子找到適合自己的學習環境；與其考前大量刷題，不如透過日常家事與生活參與穩定累積能力。</li>
-          </ul>
+        <div class="callout callout--warn" style="margin-top: 14px;">
+          <strong>提醒：</strong>綜合職能科與原班升學屬於不同升學管道，<strong>可以同時準備與填寫志願</strong>；收到錄取通知後再選擇最適合孩子的學校，不要因為只押單一管道而少了一個選擇。
         </div>
       </section>
 
@@ -355,6 +1109,274 @@
     </main>
   </div>
 
+  <script src="tainan-map-data.js"></script>
+  <script>
+    (function () {
+      /* ==================== 1. 臺南 7 校互動地圖 ==================== */
+      const data = window.TAINAN_SPEDU_MAP;
+      if (data) {
+        const SVG_NS = "http://www.w3.org/2000/svg";
+        const schoolByDistrict = new Map(data.schools.map(s => [s.district, s]));
+
+        // 較寬敞或具辨識度的背景行政區標籤（避開過密中心區以免文字重疊）
+        const bgLabelDistricts = new Set([
+          "白河區", "後壁區", "新營區", "鹽水區", "東山區", "柳營區", "六甲區",
+          "北門區", "學甲區", "將軍區", "七股區", "佳里區", "麻豆區", "下營區", "官田區",
+          "西港區", "善化區", "大內區", "玉井區", "楠西區", "南化區", "左鎮區",
+          "安定區", "新市區", "安南區", "永康區", "新化區", "歸仁區", "關廟區", "龍崎區", "仁德區", "南區"
+        ]);
+
+        const shortDistName = (d) => (d.length > 2 ? d.replace("區", "") : d);
+
+        // 7 校標籤微調位移，確保每個標籤與圓點、行政區名完全不重疊
+        const pinLabelOffsets = {
+          "白河區": { dx: 6,   dy: -24, text: "白河商工 (1班)" },
+          "麻豆區": { dx: 36,  dy: -24, text: "曾文農工 (1班)" },
+          "佳里區": { dx: -56, dy: -6,  text: "北門農工 (1班)" },
+          "安南區": { dx: -42, dy: -28, text: "臺南特教 (第7校)" },
+          "永康區": { dx: 18,  dy: -28, text: "成大南工 (2班)" },
+          "新化區": { dx: 72,  dy: 2,   text: "新化高工 (1班)" },
+          "南區":   { dx: -16, dy: 26,  text: "臺南高商 (1班)" }
+        };
+
+        const getTone = (school) => {
+          if (school.type === "special-school") return "purple";
+          if (school.id === "twivs") return "amber";
+          return "blue";
+        };
+
+        const svg = document.createElementNS(SVG_NS, "svg");
+        svg.setAttribute("class", "tainan-svg");
+        svg.setAttribute("viewBox", `0 0 ${data.width} ${data.height}`);
+        svg.setAttribute("role", "img");
+        svg.setAttribute("aria-label", "臺南市 37 區行政區與 7 所特教高職及特教學校位置互動地圖");
+
+        const gShapes = document.createElementNS(SVG_NS, "g");
+        const gLabels = document.createElementNS(SVG_NS, "g");
+        const gPins = document.createElementNS(SVG_NS, "g");
+
+        const shapeEls = new Map();
+        const labelEls = new Map();
+        const pinEls = new Map();
+
+        Object.entries(data.districts).forEach(([distName, info]) => {
+          const school = schoolByDistrict.get(distName);
+          const path = document.createElementNS(SVG_NS, "path");
+          path.setAttribute("d", info.d);
+          let cls = "dist-shape";
+          if (school) {
+            cls += ` has-school school-${getTone(school)}`;
+            path.dataset.schoolId = school.id;
+          }
+          path.setAttribute("class", cls);
+
+          const titleEl = document.createElementNS(SVG_NS, "title");
+          titleEl.textContent = school ? `${distName}｜${school.name}` : distName;
+          path.appendChild(titleEl);
+
+          if (school) {
+            path.addEventListener("click", () => selectSchool(school.id));
+          }
+          gShapes.appendChild(path);
+          shapeEls.set(distName, path);
+
+          if (bgLabelDistricts.has(distName)) {
+            const t = document.createElementNS(SVG_NS, "text");
+            t.setAttribute("x", info.cx);
+            t.setAttribute("y", school ? info.cy + 14 : info.cy + 3);
+            t.setAttribute("class", school ? "dist-label target-dist" : "dist-label");
+            t.textContent = shortDistName(distName);
+            gLabels.appendChild(t);
+            labelEls.set(distName, t);
+          }
+        });
+
+        data.schools.forEach((school) => {
+          const distInfo = data.districts[school.district];
+          if (!distInfo) return;
+          const tone = getTone(school);
+          const off = pinLabelOffsets[school.district] || { dx: 0, dy: -20, text: school.name };
+          const lx = Math.max(60, Math.min(data.width - 60, distInfo.cx + off.dx));
+          const ly = Math.max(18, Math.min(data.height - 18, distInfo.cy + off.dy));
+
+          const g = document.createElementNS(SVG_NS, "g");
+          g.setAttribute("class", `school-pin pin-${tone}`);
+          g.setAttribute("role", "button");
+          g.setAttribute("tabindex", "0");
+          g.setAttribute("aria-label", `${school.name}（${school.district}），${school.badge}`);
+          g.dataset.schoolId = school.id;
+
+          // 連接線
+          const line = document.createElementNS(SVG_NS, "line");
+          line.setAttribute("x1", distInfo.cx);
+          line.setAttribute("y1", distInfo.cy);
+          line.setAttribute("x2", lx);
+          line.setAttribute("y2", ly);
+          line.setAttribute("stroke", tone === "purple" ? "#6846b7" : (tone === "amber" ? "#c25e00" : "#123f77"));
+          line.setAttribute("stroke-width", "1.4");
+          line.setAttribute("stroke-dasharray", "2,2");
+          g.appendChild(line);
+
+          // 圓點
+          const dot = document.createElementNS(SVG_NS, "circle");
+          dot.setAttribute("cx", distInfo.cx);
+          dot.setAttribute("cy", distInfo.cy);
+          dot.setAttribute("r", school.classes === 2 ? "6" : "4.8");
+          dot.setAttribute("class", "pin-dot");
+          dot.setAttribute("fill", tone === "purple" ? "#6846b7" : (tone === "amber" ? "#d97706" : "#1c5aa6"));
+          g.appendChild(dot);
+
+          // 標籤膠囊
+          const pillW = off.text.length * 10.2 + 16;
+          const pillH = 22;
+          const rect = document.createElementNS(SVG_NS, "rect");
+          rect.setAttribute("x", lx - pillW / 2);
+          rect.setAttribute("y", ly - pillH / 2);
+          rect.setAttribute("width", pillW);
+          rect.setAttribute("height", pillH);
+          rect.setAttribute("rx", "11");
+          rect.setAttribute("class", "pin-pill");
+          g.appendChild(rect);
+
+          const txt = document.createElementNS(SVG_NS, "text");
+          txt.setAttribute("x", lx);
+          txt.setAttribute("y", ly + 4);
+          txt.setAttribute("class", "pin-text");
+          txt.textContent = off.text;
+          g.appendChild(txt);
+
+          g.addEventListener("click", () => selectSchool(school.id));
+          g.addEventListener("keydown", (ev) => {
+            if (ev.key === "Enter" || ev.key === " ") {
+              ev.preventDefault();
+              selectSchool(school.id);
+            }
+          });
+          gPins.appendChild(g);
+          pinEls.set(school.id, g);
+        });
+
+        svg.appendChild(gShapes);
+        svg.appendChild(gLabels);
+        svg.appendChild(gPins);
+        document.getElementById("tainanMapHost").appendChild(svg);
+
+        // 快選按鈕
+        const picker = document.getElementById("schoolPicker");
+        const chipEls = new Map();
+        data.schools.forEach((s) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = s.type === "special-school" ? "school-chip is-special" : "school-chip";
+          btn.setAttribute("aria-pressed", "false");
+          btn.textContent = `${s.name.replace("國立", "")}・${shortDistName(s.district)}`;
+          btn.addEventListener("click", () => selectSchool(s.id));
+          picker.appendChild(btn);
+          chipEls.set(s.id, btn);
+        });
+
+        // 7 校總表
+        const tbody = document.getElementById("schoolSummaryBody");
+        tbody.innerHTML = data.schools.map((s) => {
+          const skillBadges = s.skills.map(sk =>
+            `<span class="tag-chip${s.id === "twivs" ? " orange" : (s.type === "special-school" ? " purple" : "")}" style="margin:2px 4px 2px 0;">${sk}</span>`
+          ).join("");
+          return `<tr>
+            <td class="col-label row-title">${s.name}<span class="sub-note">${s.district}</span></td>
+            <td data-label="招生班數">${s.badge}</td>
+            <td data-label="技能主軸">${skillBadges}</td>
+            <td data-label="交通地緣">${s.commute}</td>
+            <td data-label="專屬科頁">
+              <a class="btn-link sm${s.type === "special-school" ? " soft" : ""}" href="${s.url}" target="_blank" rel="noopener noreferrer">專屬科頁 ↗</a>
+            </td>
+          </tr>`;
+        }).join("");
+
+        function selectSchool(id) {
+          const school = data.schools.find(s => s.id === id) || data.schools[0];
+          const tone = getTone(school);
+
+          shapeEls.forEach((el, dName) => el.classList.toggle("is-active", dName === school.district));
+          labelEls.forEach((el, dName) => el.classList.toggle("is-active", dName === school.district));
+          pinEls.forEach((el, sId) => el.classList.toggle("is-active", sId === school.id));
+          chipEls.forEach((el, sId) => el.setAttribute("aria-pressed", String(sId === school.id)));
+
+          const card = document.getElementById("schoolDetailCard");
+          card.className = `school-detail-card${tone === "amber" ? " is-amber" : (tone === "purple" ? " is-purple" : "")}`;
+
+          document.getElementById("sdName").textContent = `${school.name}（${school.district}）`;
+          document.getElementById("sdFullName").textContent = school.fullName;
+
+          const badge = document.getElementById("sdBadge");
+          badge.textContent = school.badge;
+          badge.className = `owner-badge ${tone === "purple" ? "purple" : (tone === "amber" ? "orange" : "blue")}`;
+
+          document.getElementById("sdSkills").innerHTML = school.skills.map(sk =>
+            `<span class="tag-chip${tone === "amber" ? " orange" : (tone === "purple" ? " purple" : "")}">${sk}</span>`
+          ).join("");
+
+          document.getElementById("sdCommute").textContent = school.commute;
+          document.getElementById("sdFeatures").textContent = school.features;
+
+          const linksEl = document.getElementById("sdLinks");
+          linksEl.innerHTML = `
+            <a class="btn-link sm" href="${school.url}" target="_blank" rel="noopener noreferrer">${school.urlLabel} ↗</a>
+            ${school.extraUrl ? `<a class="btn-link sm soft" href="${school.extraUrl}" target="_blank" rel="noopener noreferrer">${school.extraLabel} ↗</a>` : ""}
+          `;
+        }
+
+        selectSchool("ptivs");
+      }
+
+      /* ==================== 2. 高一～高三示意課表無障礙分頁 ==================== */
+      const tabs = Array.from(document.querySelectorAll('.grade-tab[role="tab"]'));
+      const panels = Array.from(document.querySelectorAll('.grade-panel[role="tabpanel"]'));
+
+      function activateGrade(grade, shouldFocus) {
+        tabs.forEach((tab) => {
+          const isSelected = tab.dataset.grade === grade;
+          tab.setAttribute("aria-selected", String(isSelected));
+          tab.tabIndex = isSelected ? 0 : -1;
+          if (isSelected) {
+            tab.scrollIntoView({ block: "nearest", inline: "nearest" });
+            if (shouldFocus) tab.focus();
+          }
+        });
+        panels.forEach((panel) => {
+          const isTarget = panel.id === `panel-${grade}`;
+          if (isTarget) {
+            panel.removeAttribute("hidden");
+            panel.tabIndex = 0;
+          } else {
+            panel.setAttribute("hidden", "until-found");
+            panel.removeAttribute("tabindex");
+          }
+        });
+      }
+
+      tabs.forEach((tab, idx) => {
+        tab.addEventListener("click", () => activateGrade(tab.dataset.grade, false));
+        tab.addEventListener("keydown", (ev) => {
+          let next = -1;
+          if (ev.key === "ArrowRight") next = (idx + 1) % tabs.length;
+          else if (ev.key === "ArrowLeft") next = (idx - 1 + tabs.length) % tabs.length;
+          else if (ev.key === "Home") next = 0;
+          else if (ev.key === "End") next = tabs.length - 1;
+          if (next >= 0) {
+            ev.preventDefault();
+            activateGrade(tabs[next].dataset.grade, true);
+          }
+        });
+      });
+
+      panels.forEach((panel) => {
+        panel.addEventListener("beforematch", () => {
+          const grade = panel.id.replace("panel-", "");
+          activateGrade(grade, false);
+        });
+      });
+    })();
+  </script>
   <script src="../shared/js/info-guide.js"></script>
   <script src="../shared/js/public-footer.js"></script>
 </body>
