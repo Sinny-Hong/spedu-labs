@@ -3,24 +3,142 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="用圖卡認識普通型高中、技術型高中各職群及綜合型高中的學習特色、核心技能與適合特質。">
+  <meta name="description" content="認識普通型高中、綜合型高中與技術型高中 15 群科，透過適性診斷四象限、易混淆科別對照、三路徑辨識與 19 張職群圖卡快速找到方向。">
   <title>高中職群介紹｜異想教室</title>
   <link rel="stylesheet" href="../shared/css/info-guide.css">
   <style>
     body.modal-open { overflow: hidden; }
 
+    /* ==================== 適性診斷四象限矩陣 ==================== */
+    .quad-wrap {
+      margin-top: 12px;
+      padding: 14px;
+      background: var(--white);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+    .quad-axis-top,
+    .quad-axis-bottom {
+      text-align: center;
+    }
+    .quad-axis-top { margin-bottom: 10px; }
+    .quad-axis-bottom { margin-top: 10px; }
+    .quad-axis-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 13px;
+      border-radius: 999px;
+      background: var(--blue-950);
+      color: var(--white);
+      font-size: 12.5px;
+      font-weight: 800;
+      letter-spacing: .03em;
+    }
+    .quad-axis-sides {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin: 0 0 10px;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--blue-950);
+    }
+    .quad-axis-sides span {
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--blue-100);
+    }
+    .quad-grid {
+      position: relative;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+    @media (min-width: 640px) {
+      .quad-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+      }
+    }
+    .quad-cell {
+      padding: 13px 14px;
+      border-radius: 13px;
+      border: 1.5px solid var(--line);
+      background: var(--blue-50);
+    }
+    .quad-cell.q-tl { background: #f3f8ff; border-color: #c5dcf8; }
+    .quad-cell.q-tr { background: #fffaf0; border-color: #f6d596; }
+    .quad-cell.q-bl { background: #f2fbf6; border-color: #bfe4cf; }
+    .quad-cell.q-br { background: #f8f5ff; border-color: #d7caf7; }
+
+    .quad-cell-title {
+      margin: 0 0 9px;
+      font-size: 13.5px;
+      font-weight: 900;
+      color: var(--blue-950);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .quad-cell.q-tr .quad-cell-title { color: #934500; }
+    .quad-cell.q-bl .quad-cell-title { color: #1b6942; }
+    .quad-cell.q-br .quad-cell-title { color: #5332a1; }
+
+    .quad-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .quad-chip {
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid rgba(18, 63, 119, .2);
+      background: var(--white);
+      color: var(--blue-950);
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background .14s ease, border-color .14s ease, color .14s ease;
+    }
+    .quad-chip:hover {
+      background: var(--blue-950);
+      border-color: var(--blue-950);
+      color: var(--white);
+    }
+    .quad-chip:focus-visible {
+      outline: 2.5px solid var(--orange-500);
+      outline-offset: 2px;
+    }
+    .quad-note {
+      margin-top: 10px;
+      font-size: 12.5px;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    /* 展開指定職群時的短暫高亮提示 */
+    .qa-item.just-focused summary {
+      background: var(--orange-100);
+      color: #8c4100;
+    }
+
+    /* ==================== 圖卡區：搜尋、精簡分類列與「純粹無外框」圖卡牆 ==================== */
     .toolbar {
       position: sticky;
       z-index: 12;
       top: 49px;
-      margin: 14px 0;
+      margin: 12px 0 10px;
       padding: 8px 10px;
       display: flex;
       gap: 8px;
       align-items: center;
       border: 1px solid var(--line);
       border-radius: 12px;
-      background: rgba(255, 253, 250, .95);
+      background: rgba(255, 255, 255, .96);
       box-shadow: var(--shadow-sm);
       backdrop-filter: blur(8px);
     }
@@ -36,80 +154,79 @@
       font-size: 14.5px;
       outline: none;
     }
-    .search:focus { border-color: var(--blue-700); box-shadow: 0 0 0 3px rgba(40, 104, 143, .14); }
+    .search:focus { border-color: var(--blue-800); box-shadow: 0 0 0 3px rgba(28, 90, 166, .14); }
     .result-count {
       flex: 0 0 auto;
       padding: 5px 10px;
       border-radius: 999px;
-      color: var(--blue-800);
+      color: var(--blue-950);
       background: var(--blue-100);
       font-size: 12.5px;
       font-weight: 800;
       white-space: nowrap;
     }
-    .active-filter-hint {
-      margin: -4px 0 10px;
-      color: var(--muted);
-      font-size: 13px;
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .active-filter-hint strong { color: var(--blue-800); }
 
+    .gallery-filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 0 0 14px;
+    }
+    .gfilter-btn {
+      padding: 6px 12px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: var(--white);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background .15s ease, color .15s ease, border-color .15s ease;
+    }
+    .gfilter-btn:hover {
+      border-color: var(--blue-800);
+      background: var(--blue-50);
+    }
+    .gfilter-btn[aria-pressed="true"] {
+      background: var(--blue-950);
+      border-color: var(--blue-950);
+      color: var(--white);
+    }
+
+    /* 純粹無外框圖卡牆：直接依序排列，點選放大，未點選保持原樣 */
     .gallery {
       display: grid;
       grid-template-columns: 1fr;
-      gap: 12px;
+      gap: 14px;
     }
-    .career-card {
-      overflow: hidden;
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      background: var(--white);
-      box-shadow: var(--shadow-sm);
-      transition: transform .18s ease, box-shadow .18s ease;
-    }
-    .career-card:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
     .card-button {
       width: 100%;
       padding: 0;
       border: 0;
-      color: inherit;
       background: transparent;
-      text-align: left;
       cursor: zoom-in;
       display: block;
+      line-height: 0;
+    }
+    .card-button:focus-visible {
+      outline: 3px solid var(--orange-500);
+      outline-offset: 3px;
+      border-radius: 6px;
     }
     .card-button img {
       width: 100%;
       height: auto;
-      aspect-ratio: 512 / 432;
       display: block;
-      object-fit: cover;
-      background: #f5f0dc;
+      border-radius: 6px;
+      transition: opacity .15s ease;
     }
-    .card-button img.contain { object-fit: contain; }
-    .card-meta {
-      padding: 10px 13px;
-      display: flex;
-      gap: 8px;
-      align-items: center;
-      justify-content: space-between;
-      border-top: 1px solid var(--line-soft);
-    }
-    .card-meta h2 { margin: 0; color: var(--blue-950); font-size: 16.5px; line-height: 1.3; }
-    .card-meta span {
-      flex: 0 0 auto;
-      color: var(--orange-600);
-      font-size: 12.5px;
-      font-weight: 800;
+    .card-button:hover img {
+      opacity: .94;
     }
 
     .empty {
       display: none;
-      padding: 32px 16px;
+      padding: 28px 16px;
       border: 1px dashed var(--line);
       border-radius: 14px;
       color: var(--muted);
@@ -118,6 +235,7 @@
     }
     .empty.show { display: block; }
 
+    /* 放大燈箱 */
     .modal {
       position: fixed;
       z-index: 80;
@@ -125,7 +243,7 @@
       padding: 14px;
       display: grid;
       place-items: center;
-      background: rgba(10, 29, 43, .86);
+      background: rgba(10, 29, 43, .88);
       backdrop-filter: blur(6px);
     }
     .modal[hidden] { display: none; }
@@ -139,7 +257,7 @@
     .modal img {
       max-width: 100%;
       max-height: calc(94vh - 82px);
-      border-radius: 12px;
+      border-radius: 10px;
       object-fit: contain;
       box-shadow: 0 24px 70px rgba(0, 0, 0, .34);
     }
@@ -176,17 +294,20 @@
     .modal-next { right: calc(50% - 60px); }
 
     @media (min-width: 560px) {
-      .gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+      .gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
     }
     @media (min-width: 901px) {
-      .toolbar { top: 10px; margin: 16px 0; }
+      .toolbar { top: 10px; margin: 14px 0 10px; }
       .modal-title { padding-bottom: 0; }
       .modal-nav { top: 50%; bottom: auto; transform: translateY(-50%); height: 54px; }
       .modal-prev { left: 18px; }
       .modal-next { right: 18px; }
     }
     @media (min-width: 1440px) {
-      .gallery { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+      .gallery { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+    }
+    @media (forced-colors: active) {
+      .quad-wrap, .quad-cell, .quad-chip, .gfilter-btn { border: 1px solid CanvasText; }
     }
   </style>
 </head>
@@ -198,17 +319,16 @@
       <a class="mobile-back" href="index.html">← 升學輔導</a>
       <span class="mobile-page-title">高中職群介紹</span>
       <button class="toc-toggle" type="button" data-toc-toggle aria-expanded="false" aria-controls="mobileToc">
-        分類 <span class="caret" aria-hidden="true">▾</span>
+        目錄 <span class="caret" aria-hidden="true">▾</span>
       </button>
     </div>
-    <nav class="mobile-toc" id="mobileToc" data-mobile-toc aria-label="職群分類篩選" hidden>
+    <nav class="mobile-toc" id="mobileToc" data-mobile-toc aria-label="本頁章節目錄" hidden>
       <div class="section-nav">
-        <button class="active" type="button" data-filter="全部">全部圖卡</button>
-        <button type="button" data-filter="普通與綜合">普通與綜合高中</button>
-        <button type="button" data-filter="工業">工業類職群</button>
-        <button type="button" data-filter="服務與設計">服務、設計與藝術</button>
-        <button type="button" data-filter="農業與海事">農業與海事職群</button>
-        <button type="button" data-filter="商業與語文">商業與語文職群</button>
+        <a href="#school-types">01 三校型與選科觀察</a>
+        <a href="#quadrant">02 適性診斷四象限</a>
+        <a href="#compare">03 易混淆科別與三路徑</a>
+        <a href="#clusters">04 技高 15 群科簡介</a>
+        <a href="#gallery-section">05 高中職群圖卡（19 張）</a>
       </div>
     </nav>
   </header>
@@ -219,141 +339,341 @@
         <img src="../assets/logo-round.png" alt="">
         <span><strong>異想教室</strong><small>升學輔導</small></span>
       </a>
-      <p class="nav-title">職群分類</p>
-      <nav class="section-nav" aria-label="職群分類">
-        <button class="active" type="button" data-filter="全部">全部圖卡</button>
-        <button type="button" data-filter="普通與綜合">普通與綜合高中</button>
-        <button type="button" data-filter="工業">工業類職群</button>
-        <button type="button" data-filter="服務與設計">服務、設計與藝術</button>
-        <button type="button" data-filter="農業與海事">農業與海事職群</button>
-        <button type="button" data-filter="商業與語文">商業與語文職群</button>
+      <p class="nav-title">本頁目錄</p>
+      <nav class="section-nav" aria-label="頁面章節">
+        <a href="#school-types">01 三校型與選科觀察</a>
+        <a href="#quadrant">02 適性診斷四象限</a>
+        <a href="#compare">03 易混淆科別與三路徑</a>
+        <a href="#clusters">04 技高 15 群科簡介</a>
+        <a href="#gallery-section">05 高中職群圖卡（19 張）</a>
       </nav>
-      <p class="sidebar-note">點選圖卡可放大閱讀；使用鍵盤左右方向鍵可切換上一張或下一張。</p>
+      <p class="sidebar-note">點選下方圖卡可放大閱讀；使用鍵盤左右方向鍵可切換上一張或下一張。</p>
     </aside>
 
     <main id="main">
       <section class="hero">
         <p class="hero-eyebrow">CAREER CLUSTER GUIDE</p>
         <h1>高中職群介紹</h1>
-        <p class="hero-lead">從學習內容、核心技能到適合特質，用圖卡快速認識普通型高中、技高各職群、綜合型高中與綜合職能科。</p>
+        <p class="hero-lead">先區分普通型高中、綜合型高中與技術型高中，再透過四象限總覽、易混淆科別對照與 19 張職群圖卡，搭配校內興趣與性向測驗結果找到最適合的方向。</p>
         <div class="hero-meta">
-          <span class="hero-tag">共 19 種升學方向</span>
-          <span class="hero-tag">點選圖卡可放大</span>
+          <span class="hero-tag">普通高中・綜合高中・技高 15 群</span>
+          <span class="hero-tag">共 19 張圖卡・點圖直接放大</span>
         </div>
       </section>
 
-      <section class="content-section" id="how-to-choose">
+      <!-- ==================== 01 三校型比較與選科觀察 ==================== -->
+      <section class="content-section" id="school-types" data-section>
         <div class="section-head">
-          <h2>怎麼幫孩子選科？</h2>
-          <p class="section-intro">先認識孩子，再比較科別；先看在學校做什麼，再談職業名稱。</p>
+          <div class="section-title-row">
+            <span class="section-no">01</span>
+            <h2>先看大方向：普通高中、綜合高中、高職差在哪？</h2>
+          </div>
+          <p class="section-intro">先決定學校類型，再往下挑職群與科別；別忘了對照學校做的<strong>興趣測驗與性向測驗</strong>結果一起討論。</p>
         </div>
+
+        <div class="table-panel">
+          <table class="info-table stack-mobile" aria-label="普通型高中、綜合型高中與技術型高中比較">
+            <thead>
+              <tr>
+                <th style="width: 18%;">學校類型</th>
+                <th style="width: 30%;">學習重心</th>
+                <th style="width: 26%;">升學與分流方向</th>
+                <th style="width: 26%;">較適合哪些學生</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="col-label row-title">普通型高中<span class="sub-note">（普通科）</span></td>
+                <td data-label="學習重心">以國、英、數、社會、自然等一般學科為主，打下大學學術基礎。</td>
+                <td data-label="升學方向">高二依興趣選班群，畢業以<strong>一般大學</strong>（學測、分科、身障甄試）為主要目標。</td>
+                <td data-label="適合學生">學科閱讀與理解能力佳、想往一般大學發展，或還不想太早限定單一職種。</td>
+              </tr>
+              <tr>
+                <td class="col-label row-title">技術型高中<span class="sub-note">（高職 15 群）</span></td>
+                <td data-label="學習重心">一般學科減量，大幅增加<strong>專業科目與工場／實習課</strong>，並輔導考取丙級、乙級證照。</td>
+                <td data-label="升學方向">畢業可升<strong>科技大學</strong>（統測、技優、身障甄試），也可直接銜接職場就業。</td>
+                <td data-label="適合學生">喜歡動手實作、目標較明確，希望在高中階段就累積一技之長與作品。</td>
+              </tr>
+              <tr>
+                <td class="col-label row-title">綜合型高中<span class="sub-note">（綜合高中）</span></td>
+                <td data-label="學習重心">高一同時接觸共同學科與職業試探課程，保留轉換彈性。</td>
+                <td data-label="升學方向"><strong>高二起依興趣分流</strong>選擇「學術學程（走普高）」或「專門學程（走高職）」。</td>
+                <td data-label="適合學生">目前還不確定要讀普通科還是高職，希望高一多給自己一年試探時間的學生。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 style="margin-top: 20px;">怎麼幫孩子觀察與選科？</h3>
         <div class="table-panel">
           <table class="info-table" aria-label="觀察孩子的四個面向">
-            <thead><tr><th style="width: 30%;">觀察面向</th><th>可以問自己</th></tr></thead>
+            <thead><tr><th style="width: 26%;">觀察面向</th><th>可以問自己與孩子</th></tr></thead>
             <tbody>
-              <tr><td class="col-label">興趣</td><td>孩子想做什麼？喜歡的是題材，還是背後的操作？</td></tr>
-              <tr><td class="col-label">能力</td><td>做得如何？作品、安全、完成度、願不願意繼續學？</td></tr>
-              <tr><td class="col-label">價值觀</td><td>在乎什麼？例如創作、幫助人、戶外、穩定收入。</td></tr>
-              <tr><td class="col-label">現實條件</td><td>能否持續？費用、健康、作息、工作環境。</td></tr>
+              <tr><td class="col-label">興趣</td><td>孩子想做什麼？喜歡的是表面題材，還是背後每天要做的操作？</td></tr>
+              <tr><td class="col-label">能力</td><td>測驗結果與在校表現如何？作品完成度、安全觀念、願不願意持續練習？</td></tr>
+              <tr><td class="col-label">價值觀</td><td>在乎什麼？例如創作美感、幫助人、戶外活動、穩定生活或技術專精。</td></tr>
+              <tr><td class="col-label">現實條件</td><td>能否持續三年？交通通勤、學費材料費、身體狀況、作息與實習環境。</td></tr>
             </tbody>
           </table>
         </div>
-        <div class="callout"><strong>不要只問「你喜歡什麼」，還要問「你願意一直練什麼」。</strong></div>
-        <h3 style="margin-top: 18px;">名稱很像，學的不一樣</h3>
+        <div class="callout"><strong>不要只問「你喜歡什麼」，還要問「你願意一直練什麼」。</strong>（選填志願時請同步對照校內興趣與性向測驗推薦類群。）</div>
+      </section>
+
+      <!-- ==================== 02 適性診斷四象限矩陣 ==================== -->
+      <section class="content-section" id="quadrant" data-section>
+        <div class="section-head">
+          <div class="section-title-row">
+            <span class="section-no">02</span>
+            <h2>尋找孩子的座標：適性診斷四象限</h2>
+          </div>
+          <p class="section-intro">先看孩子比較喜歡「跟人互動」還是「跟物／機器／自然互動」，再看偏向「動手實作」還是「概念思考」，一眼就能把 15 個職群縮小範圍。</p>
+        </div>
+
+        <div class="quad-wrap" aria-label="技術型高中 15 群科適性診斷四象限">
+          <div class="quad-axis-top"><span class="quad-axis-pill">▲ 傾向與「人」互動</span></div>
+          <div class="quad-axis-sides" aria-hidden="true">
+            <span>◀ 喜歡動手實作</span>
+            <span>喜歡抽象與概念思考 ▶</span>
+          </div>
+
+          <div class="quad-grid">
+            <div class="quad-cell q-tl">
+              <p class="quad-cell-title">人際互動 × 動手實作</p>
+              <div class="quad-chips">
+                <button type="button" class="quad-chip" data-jump-cluster="餐旅群">餐旅群</button>
+                <button type="button" class="quad-chip" data-jump-cluster="家政群">家政群</button>
+                <button type="button" class="quad-chip" data-jump-cluster="外語群">外語群（接待實務）</button>
+              </div>
+            </div>
+
+            <div class="quad-cell q-tr">
+              <p class="quad-cell-title">人際互動 × 概念思考</p>
+              <div class="quad-chips">
+                <button type="button" class="quad-chip" data-jump-cluster="商業與管理群">商業與管理群</button>
+                <button type="button" class="quad-chip" data-jump-cluster="外語群">外語群</button>
+                <button type="button" class="quad-chip" data-jump-cluster="藝術群">藝術群（戲劇／表演）</button>
+              </div>
+            </div>
+
+            <div class="quad-cell q-bl">
+              <p class="quad-cell-title">事物自然 × 動手實作</p>
+              <div class="quad-chips">
+                <button type="button" class="quad-chip" data-jump-cluster="機械群">機械群</button>
+                <button type="button" class="quad-chip" data-jump-cluster="動力機械群">動力機械群</button>
+                <button type="button" class="quad-chip" data-jump-cluster="電機與電子群">電機與電子群</button>
+                <button type="button" class="quad-chip" data-jump-cluster="化工群">化工群</button>
+                <button type="button" class="quad-chip" data-jump-cluster="土木與建築群">土木與建築群</button>
+                <button type="button" class="quad-chip" data-jump-cluster="農業群">農業群</button>
+                <button type="button" class="quad-chip" data-jump-cluster="食品群">食品群</button>
+                <button type="button" class="quad-chip" data-jump-cluster="水產群">水產群</button>
+                <button type="button" class="quad-chip" data-jump-cluster="海事群">海事群</button>
+              </div>
+            </div>
+
+            <div class="quad-cell q-br">
+              <p class="quad-cell-title">美學創作 × 概念思考</p>
+              <div class="quad-chips">
+                <button type="button" class="quad-chip" data-jump-cluster="設計群">設計群</button>
+                <button type="button" class="quad-chip" data-jump-cluster="藝術群">藝術群（美術／影視）</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="quad-axis-bottom"><span class="quad-axis-pill">▼ 傾向與「物、機器或自然」互動</span></div>
+          <p class="quad-note">點選四象限中的任一職群名稱，會直接展開下方對應的職群詳細介紹。</p>
+        </div>
+      </section>
+
+      <!-- ==================== 03 易混淆科別與三路徑 ==================== -->
+      <section class="content-section" id="compare" data-section>
+        <div class="section-head">
+          <div class="section-title-row">
+            <span class="section-no">03</span>
+            <h2>名稱很像卻不同群？必看易混淆科別與三路徑</h2>
+          </div>
+          <p class="section-intro">適性輔導安置採「前 3 志願同群、至多 3 群（3-3-10）」，名稱相近的科別常分屬不同職群，填表前務必先看清楚！</p>
+        </div>
+
         <div class="table-panel">
-          <table class="info-table" aria-label="容易混淆的科別">
-            <thead><tr><th style="width: 30%;">比較</th><th>差別</th></tr></thead>
+          <table class="info-table stack-mobile" aria-label="容易混淆的科別與所屬職群對照">
+            <thead>
+              <tr>
+                <th style="width: 30%;">容易混淆的科別</th>
+                <th>差別與所屬職群提醒</th>
+              </tr>
+            </thead>
             <tbody>
-              <tr><td class="col-label">食品群／餐旅群</td><td>食品學製程、保存與食安；餐旅學現場製餐與服務。</td></tr>
-              <tr><td class="col-label">建築科／室內設計科</td><td>建築學圖面與工程；室內設計學空間、材料與呈現。</td></tr>
-              <tr><td class="col-label">國際貿易科／應用英語科</td><td>國貿學進出口與單據；應英學語言與溝通。</td></tr>
-              <tr><td class="col-label">資訊科／電競經營科</td><td>資訊學硬體、網路、程式；電競學賽事、內容與營運。</td></tr>
-              <tr><td class="col-label">海事群／水產群</td><td>海事學航行與船機；水產學漁撈與養殖。</td></tr>
+              <tr>
+                <td class="col-label row-title">資訊科 ／ 資料處理科</td>
+                <td data-label="差別與所屬職群"><strong>資訊科</strong>屬【電機與電子群】，偏硬體、電路、網路與程式；<strong>資料處理科</strong>屬【商業與管理群】，偏商用軟體、電商與商業資料應用。</td>
+              </tr>
+              <tr>
+                <td class="col-label row-title">資料處理科 ／ 多媒體應用科</td>
+                <td data-label="差別與所屬職群"><strong>資料處理科</strong>屬【商業與管理群】；<strong>多媒體應用科</strong>屬【設計群】，重心在平面視覺、影音剪輯與數位設計。</td>
+              </tr>
+              <tr>
+                <td class="col-label row-title">多媒體設計科 ／ 多媒體動畫科</td>
+                <td data-label="差別與所屬職群">一字之差不同群！<strong>多媒體設計／應用科</strong>屬【設計群】；<strong>多媒體動畫科</strong>屬【藝術群】。</td>
+              </tr>
+              <tr>
+                <td class="col-label row-title">資訊科 ／ 電競經營科</td>
+                <td data-label="差別與所屬職群"><strong>資訊科</strong>屬【電機與電子群】；<strong>電競經營科</strong>屬【商業與管理群】，學賽事企劃、內容與營運管理。</td>
+              </tr>
+              <tr>
+                <td class="col-label row-title">餐飲管理科 ／ 食品加工科</td>
+                <td data-label="差別與所屬職群"><strong>餐飲管理科</strong>屬【餐旅群】，學現場製餐與款待服務；<strong>食品加工科</strong>屬【食品群】，學食品製程、保存與食安檢驗。</td>
+              </tr>
+              <tr>
+                <td class="col-label row-title">建築科、土木科 ／ 室內設計科</td>
+                <td data-label="差別與所屬職群"><strong>建築／土木科</strong>屬【土木與建築群】，學結構工程、測量與施工；<strong>室內設計／室內空間設計科</strong>屬【設計群】，重空間美感與材料呈現。</td>
+              </tr>
+              <tr>
+                <td class="col-label row-title">國際貿易科 ／ 應用英語科</td>
+                <td data-label="差別與所屬職群"><strong>國際貿易科</strong>屬【商業與管理群】，重進出口實務與單據；<strong>應用英語科</strong>屬【外語群】，重語言聽說讀寫與溝通。</td>
+              </tr>
+              <tr>
+                <td class="col-label row-title">海事群 ／ 水產群</td>
+                <td data-label="差別與所屬職群"><strong>海事群</strong>（航海、輪機）學商船航行與船機動力；<strong>水產群</strong>（水產養殖、漁業）學魚貝類繁養殖與漁撈。</td>
+              </tr>
+              <tr>
+                <td class="col-label row-title">航海、輪機科 ／ 航運管理科</td>
+                <td data-label="差別與所屬職群"><strong>航海／輪機科</strong>屬【海事群】，走船務操作與輪機工程；<strong>航運管理科</strong>屬【商業與管理群】，偏海運物流與商管作業。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 style="margin-top: 20px;">選填志願常見的技高三種路徑：正規科別、實用技能學程、產特類科</h3>
+        <div class="table-panel">
+          <table class="info-table stack-mobile" aria-label="技術型高中三種課程路徑比較">
+            <thead>
+              <tr>
+                <th style="width: 24%;">路徑名稱</th>
+                <th>特色與適合方向</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="col-label row-title">正規科別</td>
+                <td data-label="特色說明">一般日校高職科別，理論與實作並重，<strong>兼顧升讀科技大學與就業準備</strong>。</td>
+              </tr>
+              <tr>
+                <td class="col-label row-title">實用技能學程<span class="sub-note">（實技）</span></td>
+                <td data-label="特色說明"><strong>實習課比例更高、學科負擔較輕</strong>，以初級技能養成與快速銜接就業為核心（例如餐飲技術科、汽車修護科、美顏技術科等）。</td>
+              </tr>
+              <tr>
+                <td class="col-label row-title">產業特殊需求類科<span class="sub-note">（產特）</span></td>
+                <td data-label="特色說明">針對國家重點與在地產業需求設立（如鑄造、模具、土木、園藝、造園、照顧服務、航海、輪機等），通常享有<strong>學雜費減免與產學資源</strong>。</td>
+              </tr>
             </tbody>
           </table>
         </div>
       </section>
 
-      <section class="content-section" id="clusters">
+      <!-- ==================== 04 技術型高中 15 群科簡介 ==================== -->
+      <section class="content-section" id="clusters" data-section>
         <div class="section-head">
-          <h2>技術型高中 15 群科簡介</h2>
-          <p class="section-intro">點群名可以看學什麼、適合誰、有哪些科。實際開設科別依各校招生資料為準。下方另有圖卡。</p>
+          <div class="section-title-row">
+            <span class="section-no">04</span>
+            <h2>技術型高中 15 群科簡介</h2>
+          </div>
+          <p class="section-intro">點群名可展開看學什麼、適合誰、有哪些科；實際開設科別與課程特色請以各校招生資料為準。</p>
         </div>
         <div class="qa-panel">
-          <details class="qa-item">
+          <details class="qa-item" data-cluster="機械群">
             <summary>機械群</summary>
             <div class="qa-answer"><p><strong>學什麼：</strong>工程圖與 3D 繪圖、機械原理、車銑與銲接、量測與安全</p><p><strong>適合：</strong>喜歡拆解、精準測量，願意反覆調整作品。</p><p><strong>提醒：</strong>喜歡「畫圖」和喜歡「動手加工」的孩子，可能適合不同科。</p><p><strong>有哪些科：</strong>機械、模具、製圖／電腦機械製圖、生物產業機電、板金、機電、配管、鑄造</p><p><strong>未來出路：</strong>CNC 操作、模具、設計助理，或升科技大學</p></div>
           </details>
-          <details class="qa-item">
+          <details class="qa-item" data-cluster="動力機械群">
             <summary>動力機械群</summary>
             <div class="qa-answer"><p><strong>學什麼：</strong>引擎與傳動、底盤與電系、電腦診斷、油電車與電動車</p><p><strong>適合：</strong>不只愛車，也願意讀電路、手冊並遵守安全程序。</p><p><strong>提醒：</strong>愛車的孩子，先確認是否願意學電學、讀修護手冊。</p><p><strong>有哪些科：</strong>汽車、重機、飛機修護、動力機械、農業機械</p><p><strong>未來出路：</strong>汽機車技師、重機操作、飛機維修，或升車輛、航空機械相關系</p></div>
           </details>
-          <details class="qa-item">
+          <details class="qa-item" data-cluster="電機與電子群">
             <summary>電機與電子群</summary>
             <div class="qa-answer"><p><strong>學什麼：</strong>配線與量測、電子電路、自動控制、電腦硬體與網路</p><p><strong>適合：</strong>喜歡把系統接起來、量測、除錯，而不只是使用 3C。</p><p><strong>提醒：</strong>想一想孩子喜歡的是電力、控制、電子零件還是電腦網路。</p><p><strong>有哪些科：</strong>電機、電子、資訊、控制、航空電子、電機空調／冷凍空調</p><p><strong>未來出路：</strong>電機技師、網路管理、設備維護，或升科技大學</p></div>
           </details>
-          <details class="qa-item">
+          <details class="qa-item" data-cluster="化工群">
             <summary>化工群</summary>
             <div class="qa-answer"><p><strong>學什麼：</strong>基礎化學、實驗操作、製程與品管、環境採樣檢測</p><p><strong>適合：</strong>喜歡實驗、數據與標準流程，能細心遵守安全。</p><p><strong>提醒：</strong>安全、實驗紀錄和操作技巧一樣重要。</p><p><strong>有哪些科：</strong>化工、環境檢驗、紡織、染整</p><p><strong>未來出路：</strong>化驗、品管、環境檢測、紡織技術，或升化工、環境相關系</p></div>
           </details>
-          <details class="qa-item">
+          <details class="qa-item" data-cluster="土木與建築群">
             <summary>土木與建築群</summary>
             <div class="qa-answer"><p><strong>學什麼：</strong>建築與工程圖、測量、施工方法、消防安全</p><p><strong>適合：</strong>喜歡把圖面變成實體，能接受戶外測量與工程責任。</p><p><strong>提醒：</strong>喜歡室內美感的孩子，可比較建築科和室內設計科。</p><p><strong>有哪些科：</strong>土木、建築、空間測繪、消防工程</p><p><strong>未來出路：</strong>測量助理、營建、建築繪圖、消防設備，或升土木、建築相關系</p></div>
           </details>
-          <details class="qa-item">
+          <details class="qa-item" data-cluster="商業與管理群">
             <summary>商業與管理群</summary>
             <div class="qa-answer"><p><strong>學什麼：</strong>行銷與顧客服務、會計、商用軟體、電商、物流與貿易</p><p><strong>適合：</strong>願意把人、商品、數據和流程組織起來。</p><p><strong>提醒：</strong>國際貿易科重視貿易實務，和應用英語科不同。</p><p><strong>有哪些科：</strong>商業經營、國際貿易、會計事務、資料處理、電子商務、農產行銷</p><p><strong>未來出路：</strong>會計助理、行銷企劃、門市、電商營運，或升商管、財金相關系</p></div>
           </details>
-          <details class="qa-item">
+          <details class="qa-item" data-cluster="外語群">
             <summary>外語群</summary>
             <div class="qa-answer"><p><strong>學什麼：</strong>英／日語聽說讀寫、商務書信、接待與跨文化溝通</p><p><strong>適合：</strong>願意長期練習口語、閱讀與表達，而不只追求考高分。</p><p><strong>提醒：</strong>語言可以搭配商管、科技、觀光等第二專長。</p><p><strong>有哪些科：</strong>應用英語、日語</p><p><strong>未來出路：</strong>國際客服、商務助理、旅遊服務、翻譯、導遊，或升外語、觀光相關系</p></div>
           </details>
-          <details class="qa-item">
+          <details class="qa-item" data-cluster="設計群">
             <summary>設計群</summary>
             <div class="qa-answer"><p><strong>學什麼：</strong>素描與色彩、平面與多媒體、室內空間、工藝製作</p><p><strong>適合：</strong>有美感，也願意研究使用者、反覆修改並準時交件。</p><p><strong>提醒：</strong>設計群重視解決需求；藝術群重視創作與表演。</p><p><strong>有哪些科：</strong>廣告設計、圖文傳播、室內空間設計／室內設計、美工、多媒體設計／應用、金屬工藝</p><p><strong>未來出路：</strong>平面設計、美編、動畫、室內設計助理、攝影，或升設計相關系</p></div>
           </details>
-          <details class="qa-item">
+          <details class="qa-item" data-cluster="農業群">
             <summary>農業群</summary>
             <div class="qa-answer"><p><strong>學什麼：</strong>作物與園藝栽培、森林保育、動物照護、智慧農業</p><p><strong>適合：</strong>喜歡戶外、動植物與長期照護，能接受髒、累與季節性工作。</p><p><strong>提醒：</strong>想一想孩子喜歡的是植物、動物、戶外生態還是景觀。</p><p><strong>有哪些科：</strong>農場經營、園藝、造園、畜產保健、森林、野生動物保育</p><p><strong>未來出路：</strong>農場管理、園藝、景觀助理，或升農學相關系</p></div>
           </details>
-          <details class="qa-item">
+          <details class="qa-item" data-cluster="食品群">
             <summary>食品群</summary>
             <div class="qa-answer"><p><strong>學什麼：</strong>食品加工與保存、烘焙、檢驗、食品安全</p><p><strong>適合：</strong>不只愛做料理，也喜歡配方、保存、衛生與穩定品質。</p><p><strong>提醒：</strong>食品群偏重製程與食安；現場餐飲服務是餐旅群。</p><p><strong>有哪些科：</strong>食品加工／食品、烘焙、水產食品</p><p><strong>未來出路：</strong>食品產線、品管檢驗、烘焙研發，或升食品科學、餐飲相關系</p></div>
           </details>
-          <details class="qa-item">
+          <details class="qa-item" data-cluster="家政群">
             <summary>家政群</summary>
             <div class="qa-answer"><p><strong>學什麼：</strong>服裝製作、美容髮型造型、幼兒照顧、照顧服務</p><p><strong>適合：</strong>重視細節、美感、服務與照顧責任；男生女生都適合。</p><p><strong>提醒：</strong>各科內容差很多，先看孩子喜歡服裝、造型還是照顧人。</p><p><strong>有哪些科：</strong>家政、流行服飾／服裝、時尚造型／美容、幼兒保育、照顧服務</p><p><strong>未來出路：</strong>服裝、美容、幼保、照顧服務員，或升家政、長照相關系</p></div>
           </details>
-          <details class="qa-item">
+          <details class="qa-item" data-cluster="餐旅群">
             <summary>餐旅群</summary>
             <div class="qa-answer"><p><strong>學什麼：</strong>中西餐、烘焙、飲料調製、餐廳服務、旅館接待</p><p><strong>適合：</strong>喜歡忙碌現場、服務他人，能持續練習並接受輪班。</p><p><strong>提醒：</strong>烹調、餐飲服務、規劃旅遊是三種不同喜好，選科前要分清楚。</p><p><strong>有哪些科：</strong>餐飲管理、觀光事業</p><p><strong>未來出路：</strong>廚師、烘焙、餐飲服務、旅館、導遊，或升餐旅相關系</p></div>
           </details>
-          <details class="qa-item">
+          <details class="qa-item" data-cluster="水產群">
             <summary>水產群</summary>
             <div class="qa-answer"><p><strong>學什麼：</strong>漁撈、水產養殖、水質管理、海洋資源</p><p><strong>適合：</strong>熱愛海洋，也能分辨自己偏漁撈、養殖、生態或休閒。</p><p><strong>提醒：</strong>和海事群不同：水產是養殖與漁撈。</p><p><strong>有哪些科：</strong>水產養殖、漁業</p><p><strong>未來出路：</strong>養殖技術、漁撈、水質管理，或升海洋相關大學</p></div>
           </details>
-          <details class="qa-item">
+          <details class="qa-item" data-cluster="海事群">
             <summary>海事群</summary>
             <div class="qa-answer"><p><strong>學什麼：</strong>航海與船舶操作、船用機電、航行安全與法規</p><p><strong>適合：</strong>對海上運輸有興趣，也能接受值班、紀律、健康與證照要求。</p><p><strong>提醒：</strong>上船工作有體檢、訓練與證照規定，要先問清楚。</p><p><strong>有哪些科：</strong>航海、輪機</p><p><strong>未來出路：</strong>商船船副、管輪、航運與港口服務，或升航海、輪機相關系</p></div>
           </details>
-          <details class="qa-item">
+          <details class="qa-item" data-cluster="藝術群">
             <summary>藝術群</summary>
             <div class="qa-answer"><p><strong>學什麼：</strong>戲劇、音樂、舞蹈、美術、影像製作、舞台技術</p><p><strong>適合：</strong>不只喜歡才藝，也能接受密集練習與公開表演。</p><p><strong>提醒：</strong>要查各校的術科測驗、作品與入學條件。</p><p><strong>有哪些科：</strong>表演藝術、電影電視、音樂、舞蹈、戲劇、美術、多媒體動畫</p><p><strong>未來出路：</strong>演員、舞者、樂手、攝影、動畫、舞台技術，或升藝術大學</p></div>
           </details>
         </div>
       </section>
 
-      <div class="toolbar">
-        <input class="search" id="search" type="search" placeholder="搜尋職群名稱…" aria-label="搜尋職群名稱">
-        <span class="result-count" id="resultCount" aria-live="polite">19 張</span>
-      </div>
-      <p class="active-filter-hint">目前分類：<strong id="activeFilterText">全部圖卡</strong></p>
+      <!-- ==================== 05 高中職群圖卡（無外框、點選放大） ==================== -->
+      <section class="content-section" id="gallery-section" data-section>
+        <div class="section-head">
+          <div class="section-title-row">
+            <span class="section-no">05</span>
+            <h2>高中職群介紹圖卡</h2>
+          </div>
+          <p class="section-intro">依序瀏覽 19 張升學圖卡，直接點選圖片即可放大細看。</p>
+        </div>
 
-      <section class="gallery" id="gallery" aria-label="高中職群圖卡"></section>
-      <p class="empty" id="empty">找不到符合條件的圖卡，請換個關鍵字試試看。</p>
+        <div class="toolbar">
+          <input class="search" id="search" type="search" placeholder="搜尋職群名稱…" aria-label="搜尋職群名稱">
+          <span class="result-count" id="resultCount" aria-live="polite">19 張</span>
+        </div>
+
+        <div class="gallery-filters" role="group" aria-label="圖卡分類篩選">
+          <button class="gfilter-btn" type="button" data-filter="全部" aria-pressed="true">全部圖卡</button>
+          <button class="gfilter-btn" type="button" data-filter="普通與綜合" aria-pressed="false">普通與綜合高中</button>
+          <button class="gfilter-btn" type="button" data-filter="工業" aria-pressed="false">工業類</button>
+          <button class="gfilter-btn" type="button" data-filter="商業與語文" aria-pressed="false">商業與語文</button>
+          <button class="gfilter-btn" type="button" data-filter="服務與設計" aria-pressed="false">服務、設計與藝術</button>
+          <button class="gfilter-btn" type="button" data-filter="農業與海事" aria-pressed="false">農業與海事</button>
+        </div>
+
+        <div class="gallery" id="gallery" aria-label="高中職群圖卡"></div>
+        <p class="empty" id="empty">找不到符合條件的圖卡，請換個關鍵字試試看。</p>
+      </section>
 
       <nav class="page-footer-nav" aria-label="頁面導覽">
         <a class="back-link" href="index.html">← 回到升學輔導目錄</a>
+        <a class="back-link" href="placement-application-guide.html">其他障礙報名表填寫指南</a>
         <a class="back-link primary" href="placement-selector.html">前往互動志願選填練習 →</a>
       </nav>
     </main>
@@ -389,7 +709,7 @@
       { title: "土木與建築群", category: "工業" },
       { title: "美容造型群", category: "服務與設計" },
       { title: "綜合型高中", category: "普通與綜合" },
-      { title: "綜合職能科", category: "普通與綜合", fileNumber: 19, fit: "contain" },
+      { title: "綜合職能科", category: "普通與綜合", fileNumber: 19 },
       { title: "商業與管理群", category: "商業與語文", fileNumber: 18 }
     ].map((item, index) => ({
       ...item,
@@ -400,9 +720,8 @@
     const gallery = document.getElementById("gallery");
     const search = document.getElementById("search");
     const resultCount = document.getElementById("resultCount");
-    const activeFilterText = document.getElementById("activeFilterText");
     const empty = document.getElementById("empty");
-    const filterButtons = [...document.querySelectorAll("[data-filter]")];
+    const filterButtons = [...document.querySelectorAll(".gfilter-btn[data-filter]")];
     const modal = document.getElementById("modal");
     const modalImage = document.getElementById("modalImage");
     const modalTitle = document.getElementById("modalTitle");
@@ -422,15 +741,9 @@
         item.title.toLocaleLowerCase("zh-Hant").includes(keyword)
       );
       gallery.innerHTML = visibleCareers.map(item => `
-        <article class="career-card">
-          <button class="card-button" type="button" data-index="${item.index}" aria-label="放大查看${escapeHtml(item.title)}圖卡">
-            <img class="${item.fit || ""}" src="${item.src}" alt="${escapeHtml(item.title)}介紹圖卡" loading="lazy" width="512" height="432">
-            <span class="card-meta">
-              <h2>${escapeHtml(item.title)}</h2>
-              <span>點選放大 ↗</span>
-            </span>
-          </button>
-        </article>
+        <button class="card-button" type="button" data-index="${item.index}" aria-label="放大查看${escapeHtml(item.title)}圖卡">
+          <img src="${item.src}" alt="${escapeHtml(item.title)}介紹圖卡" loading="lazy" width="512" height="432">
+        </button>
       `).join("");
       resultCount.textContent = `${visibleCareers.length} 張`;
       empty.classList.toggle("show", visibleCareers.length === 0);
@@ -463,17 +776,31 @@
 
     filterButtons.forEach(button => button.addEventListener("click", () => {
       activeCategory = button.dataset.filter;
-      filterButtons.forEach(item => item.classList.toggle("active", item.dataset.filter === activeCategory));
-      activeFilterText.textContent = button.textContent.trim();
+      filterButtons.forEach(item => item.setAttribute("aria-pressed", String(item.dataset.filter === activeCategory)));
       render();
-      const toolbarTop = document.querySelector(".toolbar").offsetTop - 58;
-      window.scrollTo({ top: Math.max(0, toolbarTop), behavior: "smooth" });
     }));
+
     search.addEventListener("input", render);
+
     gallery.addEventListener("click", event => {
       const trigger = event.target.closest("[data-index]");
       if (trigger) showModal(Number(trigger.dataset.index), trigger);
     });
+
+    // 點選四象限職群標籤 → 展開並平滑捲動到對應的 15 群科簡介
+    document.querySelectorAll("[data-jump-cluster]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const name = btn.dataset.jumpCluster;
+        const target = document.querySelector(`details[data-cluster="${CSS.escape(name)}"]`);
+        if (!target) return;
+        document.querySelectorAll("details.just-focused").forEach(el => el.classList.remove("just-focused"));
+        target.open = true;
+        target.classList.add("just-focused");
+        target.scrollIntoView({ behavior: "smooth", block: "center" });
+        setTimeout(() => target.classList.remove("just-focused"), 2400);
+      });
+    });
+
     document.getElementById("modalClose").addEventListener("click", closeModal);
     document.getElementById("modalPrev").addEventListener("click", () => stepModal(-1));
     document.getElementById("modalNext").addEventListener("click", () => stepModal(1));
@@ -484,6 +811,7 @@
       if (event.key === "ArrowLeft") stepModal(-1);
       if (event.key === "ArrowRight") stepModal(1);
     });
+
     render();
   </script>
   <script src="../shared/js/public-footer.js"></script>
