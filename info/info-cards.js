@@ -50,9 +50,18 @@ window.INFO_DATA = [
     id: "vocational-program",
     category: "升學與就業",
     tag: "綜合職能科",
-    title: "認識綜合職能科與能力評估",
-    desc: "一次認識綜合職能科課程與實習、能力評估內容、操作範例與日常互動題庫。",
+    title: "認識綜合職能科",
+    desc: "看懂臺南 7 校互動地圖、三年課表節奏、實習安全與職輔員支持、學期費用與畢業出路。",
     filename: "vocational-program.html",
     themeColor: "#f59e0b"
+  },
+  {
+    id: "ability-assessment-guide",
+    category: "升學與就業",
+    tag: "能力評估",
+    title: "綜合職能科能力評估指南",
+    desc: "掌握 116 學年度評估時程、切截點分流、紙筆與操作四站範例，並體驗互動題庫。",
+    filename: "ability-assessment-guide.html",
+    themeColor: "#1c5aa6"
   }
 ];
