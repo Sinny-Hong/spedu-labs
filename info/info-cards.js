@@ -101,7 +101,7 @@ window.INFO_DATA = [
     audienceBadge: "🟠 智能障礙",
     tag: "能力評估",
     title: "綜合職能科能力評估指南",
-    desc: "掌握 116 學年度評估時程、切截點分流、紙筆與操作四站範例，並體驗互動題庫。",
+    desc: "掌握 116 學年度評估時程、切截點分流、紙筆與操作四站範例，內附 8 年考古題電子講義與互動題庫。",
     filename: "ability-assessment-guide.html",
     themeColor: "#f59e0b"
   }
