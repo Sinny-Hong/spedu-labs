@@ -1,0 +1,4 @@
+// 此檔由 generate-assessment-manifest.ps1 產生，供離線與掃描失敗時使用。
+window.ASSESSMENT_MANIFEST = [
+  {"file":"nat_basic_104.html","title":"【全國・筆試】104 學年度｜基本學習能力評估"}
+];
