@@ -1,67 +1,108 @@
-window.INFO_CATEGORIES = ["升學與就業"];
+window.INFO_CATEGORY_META = [
+  {
+    id: "共同必看（所有家長）",
+    shortLabel: "共同必看",
+    audienceKey: "common",
+    badge: "🌐 所有家長必看",
+    tone: "navy",
+    subtitle: "不管孩子屬於哪一種障礙類別，準備升學前都建議先從這 3 張看起。"
+  },
+  {
+    id: "非智能障礙專屬（一般高中職）",
+    shortLabel: "非智能障礙專屬",
+    audienceKey: "non-id",
+    badge: "📘 非智能障礙",
+    tone: "blue",
+    subtitle: "適用學習障礙、情緒行為障礙、自閉症（無伴隨智障）、肢障、聽視障等，採書面審查與 3-3-10 志願選填。"
+  },
+  {
+    id: "智能障礙專屬（綜合職能科）",
+    shortLabel: "智能障礙專屬",
+    audienceKey: "id",
+    badge: "🟠 智能障礙",
+    tone: "orange",
+    subtitle: "適用輕度、中度智能障礙或兼有智障之多障學生，採能力評估、切截點分流與現場唱名分發。"
+  }
+];
+
+window.INFO_CATEGORIES = window.INFO_CATEGORY_META.map(item => item.id);
 
 window.INFO_DATA = [
   {
     id: "admission-pathways",
-    category: "升學與就業",
+    category: "共同必看（所有家長）",
+    audienceKey: "common",
+    audienceBadge: "🌐 所有家長",
     tag: "升學管道",
     title: "國中畢業升學管道",
-    desc: "快速認識一般升學、適性輔導安置及身心障礙學生可申請的協助。",
+    desc: "快速認識一般升學、適性輔導安置，以及身心障礙學生可申請的加分與應考協助。",
     filename: "admission-pathways.html",
-    themeColor: "#38a169"
+    themeColor: "#123f77"
   },
   {
     id: "placement-guide",
-    category: "升學與就業",
+    category: "共同必看（所有家長）",
+    audienceKey: "common",
+    audienceBadge: "🌐 所有家長",
     tag: "適性安置",
     title: "認識適性輔導安置",
-    desc: "了解申請資格、志願選填、兩類安置流程與家長常見問題。",
+    desc: "看懂申請資格、兩類安置（一般高中職 vs. 綜合職能科）流程差異與常見 Q&A。",
     filename: "placement-guide.html",
-    themeColor: "#8b5cf6"
-  },
-  {
-    id: "career-guide",
-    category: "升學與就業",
-    tag: "高中職群",
-    title: "高中職群介紹",
-    desc: "用圖卡認識普通型高中、技高職群與綜合型高中的學習特色。",
-    filename: "career-guide.html",
-    themeColor: "#28688f"
-  },
-  {
-    id: "placement-application-guide",
-    category: "升學與就業",
-    tag: "報名懶人包",
-    title: "其他障礙報名表填寫指南",
-    desc: "帶家長核對基本資料、整理在校表現，並依步驟完成志願序。",
-    filename: "placement-application-guide.html",
-    themeColor: "#dc6658"
+    themeColor: "#123f77"
   },
   {
     id: "placement-selector",
-    category: "升學與就業",
+    category: "共同必看（所有家長）",
+    audienceKey: "common",
+    audienceBadge: "🌐 雙管道適用",
     tag: "志願選填",
     title: "臺南區互動志願選填練習",
-    desc: "先看 3-3-10 選填教學，再依序選職群科系、挑學校打圈並排志願序與列印。",
+    desc: "內含「一般高中職 3-3-10 選填」與「綜合職能科 6 校排序」雙模式，可模擬排序並列印。",
     filename: "placement-selector.html",
-    themeColor: "#1d527c"
+    themeColor: "#123f77"
+  },
+  {
+    id: "career-guide",
+    category: "非智能障礙專屬（一般高中職）",
+    audienceKey: "non-id",
+    audienceBadge: "📘 非智能障礙",
+    tag: "高中職群",
+    title: "高中職群介紹",
+    desc: "用圖卡認識普通型高中、技高 15 群科與綜合型高中的學習特色，幫孩子找方向。",
+    filename: "career-guide.html",
+    themeColor: "#256ec7"
+  },
+  {
+    id: "placement-application-guide",
+    category: "非智能障礙專屬（一般高中職）",
+    audienceKey: "non-id",
+    audienceBadge: "📘 非智能障礙",
+    tag: "報名懶人包",
+    title: "其他障礙報名表填寫指南",
+    desc: "帶家長核對基本資料、整理在校表現與生涯轉銜資料，並依步驟完成志願序。",
+    filename: "placement-application-guide.html",
+    themeColor: "#256ec7"
   },
   {
     id: "vocational-program",
-    category: "升學與就業",
+    category: "智能障礙專屬（綜合職能科）",
+    audienceKey: "id",
+    audienceBadge: "🟠 智能障礙",
     tag: "綜合職能科",
     title: "認識綜合職能科",
-    desc: "看懂臺南 7 校互動地圖、三年課表節奏、實習安全與職輔員支持、學期費用與畢業出路。",
+    desc: "看懂臺南 7 校互動地圖、三年課表節奏、實習安全與職輔員支持、學期費用與出路。",
     filename: "vocational-program.html",
     themeColor: "#f59e0b"
   },
   {
     id: "ability-assessment-guide",
-    category: "升學與就業",
+    category: "智能障礙專屬（綜合職能科）",
+    audienceKey: "id",
+    audienceBadge: "🟠 智能障礙",
     tag: "能力評估",
     title: "綜合職能科能力評估指南",
     desc: "掌握 116 學年度評估時程、切截點分流、紙筆與操作四站範例，並體驗互動題庫。",
     filename: "ability-assessment-guide.html",
-    themeColor: "#1c5aa6"
+    themeColor: "#f59e0b"
   }
 ];

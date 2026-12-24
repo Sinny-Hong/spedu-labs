@@ -5,7 +5,163 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>升學輔導工作區｜Sinny Spedu Labs</title>
   <link rel="stylesheet" href="../shared/css/workspace.css?v=3.1">
-  <style>.resource-section{margin-bottom:26px;scroll-margin-top:18px}</style>
+  <style>
+    .resource-section {
+      margin-bottom: 24px;
+      scroll-margin-top: 18px;
+    }
+    .resource-section[hidden] { display: none; }
+
+    /* 身分快速篩選引導條 */
+    .audience-bar {
+      position: relative;
+      z-index: 1;
+      margin: 0 0 20px;
+      padding: 14px 16px;
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-top: 4px solid var(--navy);
+      border-radius: 15px;
+      box-shadow: var(--shadow);
+    }
+    .audience-bar-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .audience-bar-title {
+      margin: 0;
+      color: var(--navy);
+      font-size: 15px;
+      font-weight: 900;
+    }
+    .audience-bar-hint {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .audience-filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .filter-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border: 1.5px solid var(--line);
+      border-radius: 999px;
+      background: #f8fbff;
+      color: var(--ink);
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background .15s ease, border-color .15s ease, color .15s ease;
+    }
+    .filter-pill:hover {
+      border-color: var(--navy);
+      background: #edf4fd;
+    }
+    .filter-pill[aria-pressed="true"] {
+      background: var(--navy);
+      border-color: var(--navy);
+      color: #ffffff;
+    }
+    .filter-pill[data-filter="non-id"][aria-pressed="true"] {
+      background: #1c5aa6;
+      border-color: #1c5aa6;
+    }
+    .filter-pill[data-filter="id"][aria-pressed="true"] {
+      background: #c25e00;
+      border-color: #c25e00;
+    }
+    .filter-pill:focus-visible {
+      outline: 3px solid rgba(245, 158, 11, .45);
+      outline-offset: 2px;
+    }
+    .filter-status {
+      margin: 10px 0 0;
+      padding: 7px 11px;
+      border-radius: 9px;
+      background: #f3f7fb;
+      color: var(--navy);
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .filter-status[hidden] { display: none; }
+
+    /* 分組標題與副標說明 */
+    .group-head {
+      margin: 0 0 12px;
+      padding-bottom: 8px;
+      border-bottom: 1.5px solid var(--line);
+    }
+    .group-title-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .group-head .section-heading {
+      margin: 0;
+      font-size: 18.5px;
+    }
+    .group-sub {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 13.5px;
+      line-height: 1.5;
+    }
+
+    /* 適用對象徽章（不單靠顏色，搭配圖示與文字） */
+    .audience-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .audience-badge.tone-navy {
+      background: #e8f1fc;
+      color: #123f77;
+      border: 1px solid #c5daf6;
+    }
+    .audience-badge.tone-blue {
+      background: #e9f4ff;
+      color: #155196;
+      border: 1px solid #bcd9fa;
+    }
+    .audience-badge.tone-orange {
+      background: #fff3d6;
+      color: #934500;
+      border: 1px solid #f6d38b;
+    }
+
+    /* 讓卡片說明完整顯示且排版俐落 */
+    .info-page .resource-card {
+      min-height: 146px;
+      padding: 15px 16px;
+      border-top-width: 4px;
+    }
+    .info-page .resource-card p {
+      -webkit-line-clamp: 3;
+      margin-bottom: 0;
+    }
+
+    /* 修正手機版頂部漢堡鈕與標題重疊 */
+    @media (max-width: 720px) {
+      body.info-page .main { padding-top: 68px; }
+      .audience-bar { padding: 12px; }
+      .filter-pill { padding: 7px 11px; font-size: 13px; }
+    }
+  </style>
 </head>
 <body class="grammar-page info-page">
   <button class="mobile-toggle" id="mobileToggle" aria-label="開啟選單">☰</button>
@@ -14,7 +170,7 @@
       <a class="brand-home" href="../index.html" aria-label="回到異想教室首頁"><img src="../assets/logo-banner.png" alt="Sinny Spedu Labs"></a>
       <div class="workspace-name"><small>GUIDANCE WORKSPACE</small><strong>升學輔導</strong></div>
       <nav class="category-nav" id="categoryList" aria-label="資源分類">
-        <p class="category-label">輔導分類</p>
+        <p class="category-label">依孩子類別快速導覽</p>
       </nav>
       <p class="sidebar-note">點選上方 Logo 可隨時回到異想教室首頁。</p>
     </aside>
@@ -23,32 +179,104 @@
       <header class="topbar">
         <div class="title-block"><p>SINNY SPEDU LABS</p><h1>升學輔導工作區</h1></div>
       </header>
+
+      <section class="audience-bar" aria-label="依孩子類別篩選必看卡片">
+        <div class="audience-bar-head">
+          <p class="audience-bar-title">先選孩子的安置類別，幫您留下必看卡片</p>
+          <p class="audience-bar-hint">不確定屬於哪一類？先看「共同必看」第 2 張《認識適性輔導安置》。</p>
+        </div>
+        <div class="audience-filters" role="group" aria-label="孩子類別篩選">
+          <button type="button" class="filter-pill" data-filter="all" aria-pressed="true">全部顯示（7 張）</button>
+          <button type="button" class="filter-pill" data-filter="non-id" aria-pressed="false">📘 非智能障礙・一般高中職（5 張）</button>
+          <button type="button" class="filter-pill" data-filter="id" aria-pressed="false">🟠 智能障礙・綜合職能科（5 張）</button>
+        </div>
+        <p class="filter-status" id="filterStatus" aria-live="polite" hidden></p>
+      </section>
+
       <div id="infoSections"></div>
     </main>
   </div>
 
-  <script src="info-cards.js?v=3.0"></script>
+  <script src="info-cards.js?v=3.1"></script>
   <script>
     const escapeHtml = value => String(value ?? "")
       .replaceAll("&", "&amp;").replaceAll("<", "&lt;")
       .replaceAll(">", "&gt;").replaceAll('"', "&quot;")
       .replaceAll("'", "&#039;");
 
+    const metaList = window.INFO_CATEGORY_META || [];
+    const toneByKey = { common: "tone-navy", "non-id": "tone-blue", id: "tone-orange" };
+
     document.getElementById("categoryList").insertAdjacentHTML("beforeend",
-      window.INFO_CATEGORIES.map(category =>
-        `<button class="category-btn" type="button" data-jump-category="${escapeHtml(category)}"><span>${escapeHtml(category)}</span><span class="category-count">${window.INFO_DATA.filter(item => item.category === category).length}</span></button>`
+      metaList.map(meta =>
+        `<button class="category-btn" type="button" data-jump-category="${escapeHtml(meta.id)}"><span>${escapeHtml(meta.shortLabel)}</span><span class="category-count">${window.INFO_DATA.filter(item => item.category === meta.id).length}</span></button>`
       ).join("")
     );
 
-    const renderCard = item =>
-      `<article class="resource-card" data-category="${escapeHtml(item.category)}" data-href="${escapeHtml(item.filename)}" style="border-top-color:${escapeHtml(item.themeColor)}">
-        <div class="card-top"><span class="tag">${escapeHtml(item.tag)}</span></div>
+    const renderCard = item => {
+      const toneClass = toneByKey[item.audienceKey] || "tone-navy";
+      return `<article class="resource-card" data-category="${escapeHtml(item.category)}" data-href="${escapeHtml(item.filename)}" style="border-top-color:${escapeHtml(item.themeColor)}">
+        <div class="card-top">
+          <span class="tag">${escapeHtml(item.tag)}</span>
+          <span class="audience-badge ${toneClass}">${escapeHtml(item.audienceBadge || "")}</span>
+        </div>
         <h2>${escapeHtml(item.title)}</h2><p>${escapeHtml(item.desc)}</p>
       </article>`;
+    };
 
-    document.getElementById("infoSections").innerHTML = window.INFO_CATEGORIES.map(category =>
-      `<section class="resource-section" data-category-section="${escapeHtml(category)}"><h2 class="section-heading">${escapeHtml(category)}</h2><div class="card-grid">${window.INFO_DATA.filter(item => item.category === category).map(renderCard).join("")}</div></section>`
-    ).join("");
+    document.getElementById("infoSections").innerHTML = metaList.map(meta => {
+      const items = window.INFO_DATA.filter(item => item.category === meta.id);
+      return `<section class="resource-section" data-category-section="${escapeHtml(meta.id)}" data-audience-group="${escapeHtml(meta.audienceKey)}">
+        <div class="group-head">
+          <div class="group-title-row">
+            <h2 class="section-heading">${escapeHtml(meta.id)}</h2>
+            <span class="audience-badge tone-${escapeHtml(meta.tone)}">${escapeHtml(meta.badge)}</span>
+          </div>
+          <p class="group-sub">${escapeHtml(meta.subtitle)}</p>
+        </div>
+        <div class="card-grid">${items.map(renderCard).join("")}</div>
+      </section>`;
+    }).join("");
+
+    // 一鍵身分篩選（共同必看永遠保留，只切換非智能障礙／智能障礙專屬區塊）
+    const filterButtons = [...document.querySelectorAll(".filter-pill")];
+    const groupSections = [...document.querySelectorAll("[data-audience-group]")];
+    const statusEl = document.getElementById("filterStatus");
+
+    const statusTextMap = {
+      all: "",
+      "non-id": "目前顯示「共同必看（3 張）」＋「非智能障礙・一般高中職專屬（2 張）」，已暫時隱藏智能障礙專屬卡片。",
+      id: "目前顯示「共同必看（3 張）」＋「智能障礙・綜合職能科專屬（2 張）」，已暫時隱藏非智能障礙專屬卡片。"
+    };
+
+    function applyFilter(mode) {
+      filterButtons.forEach(btn => {
+        btn.setAttribute("aria-pressed", String(btn.dataset.filter === mode));
+      });
+      groupSections.forEach(sec => {
+        const key = sec.dataset.audienceGroup;
+        const show = mode === "all" || key === "common" || key === mode;
+        sec.hidden = !show;
+      });
+      if (statusTextMap[mode]) {
+        statusEl.textContent = statusTextMap[mode];
+        statusEl.hidden = false;
+      } else {
+        statusEl.hidden = true;
+      }
+    }
+
+    filterButtons.forEach(btn => {
+      btn.addEventListener("click", () => applyFilter(btn.dataset.filter));
+    });
+
+    // 若點擊左側導覽跳到目前被篩選隱藏的分類，先自動恢復「全部顯示」再捲動
+    document.querySelectorAll("[data-jump-category]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const target = document.querySelector(`[data-category-section="${CSS.escape(btn.dataset.jumpCategory)}"]`);
+        if (target && target.hidden) applyFilter("all");
+      }, true);
+    });
   </script>
   <script src="../shared/js/workspace.js?v=4.0"></script>
 </body>
