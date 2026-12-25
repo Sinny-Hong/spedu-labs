@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>職業能力評估任務卡</title>
+  <style>
+    :root{--navy:#17324d;--blue:#214d70;--line:#cbd8e1;--paper:#f4f7f9;--text:#20374d;--bar-height:54px}
+    *{box-sizing:border-box}
+    html,body{width:100%;height:100%;margin:0;overflow:hidden}
+    body{display:grid;grid-template-rows:var(--bar-height) minmax(0,1fr);background:var(--paper);color:var(--text);font-family:"Noto Sans TC","Microsoft JhengHei",Arial,sans-serif}
+    .shell-bar{display:grid;grid-template-columns:minmax(230px,380px) minmax(130px,1fr) auto;align-items:center;gap:12px;min-width:0;padding:6px 12px;background:linear-gradient(135deg,var(--navy),var(--blue));color:#fff}
+    .picker-wrap{position:relative;min-width:0}
+    .picker-label{position:absolute;top:-7px;left:11px;padding:0 5px;background:var(--navy);color:#c9d9e6;font-size:11px;font-weight:800}
+    #voc-picker{width:100%;height:38px;min-width:0;padding:0 36px 0 12px;border:1px solid #8fb1c8;border-radius:9px;background:#fff;color:var(--navy);font:800 15px/1.2 inherit;cursor:pointer}
+    .current-title{min-width:0;overflow:hidden;font-size:clamp(14px,1.45vw,20px);font-weight:900;text-overflow:ellipsis;white-space:nowrap}
+    .current-title small{display:block;color:#c2d3df;font-size:10px;letter-spacing:.08em}
+    .shell-actions{display:flex;align-items:center;gap:7px}
+    .shell-action{height:36px;padding:0 10px;border:1px solid #ffffff60;border-radius:9px;background:#ffffff1c;color:#fff;font:800 13px/1 inherit;white-space:nowrap;cursor:pointer}
+    .shell-action:hover{background:#ffffff33}
+    #voc-picker:focus-visible,.shell-action:focus-visible{outline:3px solid #ffd27a;outline-offset:2px}
+    .viewer{position:relative;min-width:0;min-height:0;margin:4px;overflow:hidden;border:1px solid var(--line);background:#fff}
+    #voc-frame{display:block;width:100%;height:100%;border:0;background:#fff}
+    .notice{position:absolute;inset:50% auto auto 50%;width:min(510px,calc(100% - 32px));transform:translate(-50%,-50%);padding:22px;border:1px solid var(--line);border-radius:12px;background:#fff;color:#607386;text-align:center;font-weight:800;box-shadow:0 12px 32px #1f374b20}
+    .notice[hidden]{display:none}
+    @media(max-width:820px){:root{--bar-height:88px}.shell-bar{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:38px 30px;gap:5px 8px;padding:6px 8px}.picker-wrap{grid-column:1;grid-row:1}.current-title{grid-column:1/-1;grid-row:2;font-size:14px;padding-right:148px}.current-title small{display:none}.shell-actions{grid-column:2;grid-row:1/3;align-self:end;gap:4px}.shell-action{width:36px;padding:0;font-size:0}.shell-action::before{font-size:19px}.shell-action[data-action="home"]::before{content:"⌂"}.shell-action[data-action="reload"]::before{content:"↻"}.shell-action[data-action="open"]::before{content:"↗"}}
+    @media(max-width:480px){.current-title{padding-right:0}.viewer{margin:2px}}
+    @media print{.shell-bar,.notice{display:none!important}body{display:block;height:auto;overflow:visible}.viewer{margin:0;border:0;overflow:visible}#voc-frame{height:100vh}}
+  </style>
+</head>
+<body>
+  <header class="shell-bar" aria-label="職業能力評估任務卡工具列">
+    <div class="picker-wrap"><label class="picker-label" for="voc-picker">切換職評年度</label><select id="voc-picker" aria-label="切換職業能力評估年度"></select></div>
+    <div class="current-title" id="current-title" aria-live="polite"><small>職業能力評估任務卡</small><span>正在建立目錄</span></div>
+    <nav class="shell-actions" aria-label="頁面操作">
+      <button class="shell-action" type="button" data-action="home" title="返回生活教育首頁" aria-label="返回生活教育首頁">返回首頁</button>
+      <button class="shell-action" type="button" data-action="reload" title="重新載入目前任務卡" aria-label="重新載入目前任務卡">重新載入</button>
+      <button class="shell-action" type="button" data-action="open" title="在新視窗開啟原始任務卡" aria-label="在新視窗開啟原始任務卡">另開原頁</button>
+    </nav>
+  </header>
+  <main class="viewer">
+    <div class="notice" id="notice">正在建立職業能力評估目錄……</div>
+    <iframe id="voc-frame" title="職業能力評估任務卡內容"></iframe>
+  </main>
+  <script src="assessment-voc/voc-manifest.js"></script>
+  <script>
+    (()=>{
+      "use strict";
+      const API="https://api.github.com/repos/Sinny-Hong/spedu-labs/contents/life/assessment-voc?ref=main";
+      const KEY="spedu-voc-last-file";
+      const BASE="assessment-voc/";
+      const GROUPS=[
+        {prefix:"nat_voc_",label:"全國｜職業能力（操作）"},
+        {prefix:"tpe_voc_",label:"臺北｜職業能力（操作）"}
+      ];
+      const fallback=Array.isArray(window.VOC_ASSESSMENT_MANIFEST)?window.VOC_ASSESSMENT_MANIFEST:[];
+      const picker=document.getElementById("voc-picker");
+      const frame=document.getElementById("voc-frame");
+      const title=document.querySelector("#current-title span");
+      const notice=document.getElementById("notice");
+      let items=[];
+      const eligible=name=>/\.html$/i.test(name)&&!/^(index|library)/i.test(name)&&!/^[._~]/.test(name)&&!/(backup|bak|copy|temp|tmp|備份)/i.test(name);
+      const sort=(a,b)=>a.file.localeCompare(b.file,undefined,{numeric:true,sensitivity:"base"});
+      const itemByFile=file=>items.find(item=>item.file===file)||null;
+      function lastFile(){try{return localStorage.getItem(KEY)}catch{return null}}
+      function remember(file){try{localStorage.setItem(KEY,file)}catch{}}
+      async function readTitle(file){
+        try{const response=await fetch(BASE+encodeURIComponent(file),{cache:"no-store"});if(!response.ok)throw Error(response.status);const html=await response.text();return new DOMParser().parseFromString(html,"text/html").title.trim()||file.replace(/\.html$/i,"")}
+        catch{return fallback.find(item=>item.file===file)?.title||file.replace(/\.html$/i,"")}
+      }
+      async function discover(){
+        if(!/^https?:$/.test(location.protocol))return fallback.slice().sort(sort);
+        try{const response=await fetch(API,{cache:"no-store",headers:{Accept:"application/vnd.github+json"}});if(!response.ok)throw Error(response.status);const entries=await response.json();const files=entries.filter(entry=>entry.type==="file"&&eligible(entry.name)).map(entry=>entry.name);return(await Promise.all(files.map(async file=>({file,title:await readTitle(file)})))).sort(sort)}
+        catch(error){console.warn("職業能力評估即時目錄無法載入，改用備援清單。",error);return fallback.slice().sort(sort)}
+      }
+      function populatePicker(list){
+        picker.replaceChildren();
+        const buckets=new Map(GROUPS.map(g=>[g.label,[]]));
+        const others=[];
+        for(const item of list){
+          const lower=item.file.toLowerCase();
+          const grp=GROUPS.find(g=>lower.startsWith(g.prefix));
+          if(grp)buckets.get(grp.label).push(item);
+          else others.push(item);
+        }
+        const nonEmpty=[...buckets.entries()].filter(([,arr])=>arr.length);
+        if(nonEmpty.length===0&&others.length===0)return;
+        for(const [label,arr] of nonEmpty){
+          const og=document.createElement("optgroup");
+          og.label=label;
+          for(const item of arr){
+            const option=document.createElement("option");
+            option.value=item.file;
+            option.textContent=item.title;
+            og.append(option);
+          }
+          picker.append(og);
+        }
+        if(others.length){
+          const container=nonEmpty.length?Object.assign(document.createElement("optgroup"),{label:"其他任務卡"}):picker;
+          for(const item of others){
+            const option=document.createElement("option");
+            option.value=item.file;
+            option.textContent=item.title;
+            container.append(option);
+          }
+          if(container!==picker)picker.append(container);
+        }
+      }
+      function load(item){
+        if(!item){notice.textContent="assessment-voc 資料夾目前沒有可顯示的 HTML 任務卡。";notice.hidden=false;title.textContent="尚無任務卡";return}
+        notice.textContent="正在載入任務卡……";notice.hidden=false;picker.value=item.file;title.textContent=item.title;frame.title=item.title;remember(item.file);frame.src=BASE+encodeURIComponent(item.file);
+      }
+      picker.addEventListener("change",()=>load(itemByFile(picker.value)));
+      frame.addEventListener("load",()=>{notice.hidden=true});
+      document.querySelector('[data-action="home"]').addEventListener("click",()=>{location.href="index.html"});
+      document.querySelector('[data-action="reload"]').addEventListener("click",()=>{const item=itemByFile(picker.value);if(item)load(item)});
+      document.querySelector('[data-action="open"]').addEventListener("click",()=>{const item=itemByFile(picker.value);if(item)window.open(BASE+encodeURIComponent(item.file),"_blank","noopener")});
+      (async()=>{items=await discover();populatePicker(items);load(itemByFile(lastFile())||items[0]||null)})();
+    })();
+  </script>
+</body>
+</html>
