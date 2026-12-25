@@ -1,0 +1,1422 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>【全國・操作】099 學年度｜職業能力評估</title>
+<style>
+  :root{
+    --navy:#0B3768;
+    --navy-light:#174b85;
+    --gold:#F5B942;
+    --page-bg:#EAF1F7;
+    --card:#FFFFFF;
+    --soft:#F3F7FB;
+    --line:#D6E2EC;
+    --text:#173552;
+    --muted:#5B7083;
+    --blue:#2879BA;
+    --blue-soft:#EAF4FC;
+    --green:#218653;
+    --green-soft:#E7F5ED;
+    --red:#C62828;
+    --red-soft:#FDECEC;
+    --hint:#FFF4BD;
+    --hint-line:#E6B83A;
+    --font-bpmf:"Bpmf GenSen Rounded","GenSenRounded","Noto Sans TC","Microsoft JhengHei",sans-serif;
+  }
+
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--page-bg);
+    color:var(--text);
+    font-family:"Noto Sans TC","Microsoft JhengHei",Arial,sans-serif;
+    padding-bottom:36px;
+    line-height:1.48;
+  }
+  button,select{font:inherit;cursor:pointer}
+  button:focus-visible,select:focus-visible,input:focus-visible{
+    outline:3px solid var(--blue);
+    outline-offset:2px;
+  }
+
+  /* 注音模式：僅套用於 .zh-bpmf */
+  body.bpmf-on .zh-bpmf{
+    font-family:var(--font-bpmf);
+    font-weight:500;
+    line-height:1.9;
+    letter-spacing:.03em;
+  }
+  body.bpmf-on .step-title.zh-bpmf{font-weight:700}
+
+  /* ================= 頂部單一整合工具列 ================= */
+  .toolbar{
+    position:sticky;top:0;z-index:200;
+    background:linear-gradient(135deg,var(--navy),var(--navy-light));
+    color:#fff;
+    padding:9px 14px;
+    box-shadow:0 3px 14px rgba(11,55,104,.22);
+  }
+  .toolbar-inner{
+    max-width:1180px;margin:0 auto;
+    display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;
+  }
+  .badge{
+    background:var(--gold);color:var(--navy);
+    font-weight:900;font-size:12px;padding:3px 9px;border-radius:999px;
+    white-space:nowrap;letter-spacing:.04em;
+  }
+  .doc-title{
+    font-size:15.5px;font-weight:900;white-space:nowrap;
+  }
+  .station-select-wrap{
+    margin-right:auto;
+    display:flex;align-items:center;gap:6px;
+  }
+  .station-picker{
+    height:34px;min-width:210px;max-width:280px;
+    padding:0 10px;border-radius:8px;
+    border:1.5px solid rgba(255,255,255,.55);
+    background:#fff;color:var(--navy);
+    font-size:13.5px;font-weight:800;
+  }
+  .tb-group{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .tb-btn{
+    height:34px;padding:0 11px;border-radius:8px;
+    border:1px solid rgba(255,255,255,.35);
+    background:rgba(255,255,255,.14);color:#fff;
+    font-size:13px;font-weight:800;white-space:nowrap;
+    display:inline-flex;align-items:center;gap:5px;
+    transition:background .15s;
+  }
+  .tb-btn:hover{background:rgba(255,255,255,.26)}
+  .tb-btn.active{background:var(--gold);color:var(--navy);border-color:var(--gold)}
+
+  /* 列印下拉 */
+  .print-wrap{position:relative}
+  .print-menu{
+    position:absolute;right:0;top:40px;z-index:250;
+    min-width:198px;background:#fff;border:1px solid var(--line);
+    border-radius:10px;box-shadow:0 10px 28px rgba(11,55,104,.22);
+    padding:6px;display:flex;flex-direction:column;gap:4px;
+  }
+  .print-menu[hidden]{display:none}
+  .print-menu button{
+    border:0;background:transparent;color:var(--navy);
+    font-size:13.5px;font-weight:800;text-align:left;
+    padding:8px 10px;border-radius:7px;
+  }
+  .print-menu button:hover{background:var(--blue-soft);color:var(--blue)}
+  .print-menu button small{display:block;font-weight:500;color:var(--muted);font-size:11px;margin-top:1px}
+
+  /* ================= 關卡容器 ================= */
+  .container{max-width:1180px;margin:16px auto 0;padding:0 14px}
+  /* 螢幕上不影響版面，列印時變成一張 A4 直式裝 2 關 */
+  .print-sheet{display:contents}
+
+  .station-card{
+    background:var(--card);
+    border:1.5px solid #C7D7E6;
+    border-radius:16px;
+    box-shadow:0 8px 24px rgba(11,55,104,.09);
+    padding:16px 20px 18px;
+    margin-bottom:20px;
+  }
+  .station-card.hidden-card{display:none}
+
+  .card-header{
+    display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;
+    gap:10px;padding-bottom:10px;margin-bottom:14px;
+    border-bottom:2px solid var(--line);
+  }
+  .title-wrap{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+  .station-tag{
+    background:var(--navy);color:#fff;font-weight:900;font-size:13px;
+    padding:4px 10px;border-radius:7px;letter-spacing:.03em;white-space:nowrap;
+  }
+  .card-header h2{
+    margin:0;color:var(--navy);font-size:21px;font-weight:900;line-height:1.2;
+  }
+  .skill-tags{display:flex;flex-wrap:wrap;gap:5px}
+  .skill-chip{
+    background:var(--soft);border:1px solid var(--line);color:#2d4a66;
+    font-size:11.5px;font-weight:800;padding:2px 8px;border-radius:999px;
+  }
+  .print-student-line{
+    display:none;font-size:9.5pt;font-weight:700;color:#22384d;white-space:nowrap;
+  }
+
+  /* 左固定框 / 右操作區 */
+  .card-grid{
+    display:grid;
+    grid-template-columns:minmax(0,1fr) minmax(0,1.06fr);
+    gap:18px;
+    align-items:stretch;
+  }
+
+  .left-col{display:flex;flex-direction:column;gap:12px;min-width:0}
+
+  /* 左上固定大小示意圖框 */
+  .visual-box{
+    border:2px solid var(--navy);
+    border-radius:12px;
+    overflow:hidden;
+    background:#FCFDFE;
+    flex-shrink:0;
+  }
+  .box-head{
+    background:var(--navy);color:#fff;
+    padding:6px 12px;font-size:13px;font-weight:900;
+    display:flex;align-items:center;justify-content:space-between;gap:8px;
+  }
+  .box-head small{color:#cfe0f2;font-weight:700;font-size:11.5px}
+  .svg-stage{
+    height:336px;
+    padding:10px;background:#FBFDFF;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .svg-stage svg{width:100%;height:100%;display:block}
+
+  /* 左下固定高度三合一分頁框（備品 / 檢核要點 / 本關陷阱） */
+  .left-tabs-box{
+    border:1.5px solid #B7CADC;
+    border-radius:12px;
+    background:#fff;
+    overflow:hidden;
+    display:flex;flex-direction:column;
+    height:206px; /* 固定高度，超過內部捲動，不撐大外框 */
+    flex-shrink:0;
+  }
+  .ltab-bar{
+    display:grid;grid-template-columns:repeat(3,1fr);
+    background:#E8F0F7;
+    border-bottom:1.5px solid #C5D5E4;
+    flex-shrink:0;
+  }
+  .ltab-btn{
+    border:0;border-right:1px solid #C5D5E4;
+    background:transparent;color:#35506B;
+    padding:7px 8px;font-size:13px;font-weight:900;
+    transition:background .15s,color .15s;
+    display:inline-flex;align-items:center;justify-content:center;gap:4px;
+  }
+  .ltab-btn:last-child{border-right:0}
+  .ltab-btn:hover{background:#DCE8F3}
+  .ltab-btn.active{
+    background:#fff;
+    color:var(--navy);
+    box-shadow:inset 0 -3px 0 var(--navy);
+  }
+
+  .ltab-body{
+    flex:1;min-height:0;overflow-y:auto;padding:10px 12px;
+  }
+  .ltab-pane[hidden]{display:none}
+  .ltab-pane-print-title{display:none}
+
+  .tools-list{
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:6px 10px;
+  }
+  .tool-item{
+    display:flex;align-items:flex-start;gap:6px;
+    font-size:12.8px;color:var(--text);cursor:pointer;line-height:1.38;
+  }
+  .tool-item input{margin-top:2px;width:15px;height:15px;accent-color:var(--navy);flex-shrink:0}
+  .tool-item.checked span{color:var(--muted);text-decoration:line-through}
+
+  .check-list{display:flex;flex-direction:column;gap:7px}
+  .check-item{
+    display:flex;align-items:flex-start;gap:7px;
+    font-size:13.2px;color:var(--text);line-height:1.42;cursor:pointer;
+  }
+  .check-item input{margin-top:2px;width:15px;height:15px;accent-color:var(--navy);flex-shrink:0}
+  .check-item strong{color:var(--navy)}
+
+  /* 本關陷阱：取消黃色外框，正常白底黑字＋螢光筆標示重點 */
+  .trap-content{
+    padding:2px 2px 4px;
+    font-size:13.8px;
+    color:var(--text);
+    line-height:1.68;
+  }
+  .trap-content strong{color:var(--navy)}
+  .hl{
+    background:linear-gradient(transparent 18%, #FFF099 18%, #FFF099 92%, transparent 92%);
+    padding:0 2px;
+    font-weight:800;
+    color:#1E293B;
+    border-radius:2px;
+    -webkit-print-color-adjust:exact;
+    print-color-adjust:exact;
+  }
+
+  /* 教師版列印時將「檢核要點」移至此插槽（螢幕上隱藏） */
+  .teacher-check-slot{display:none}
+
+  /* ================= 右欄：放大任務框（含放大計時器）＋條列式檢核表 ================= */
+  .right-col{display:flex;flex-direction:column;gap:14px;min-width:0}
+
+  .mission-box{
+    background:var(--blue-soft);
+    border:1.5px solid #B7D6F0;
+    border-left:6px solid var(--blue);
+    border-radius:12px;
+    padding:15px 18px 16px;
+    display:flex;flex-direction:column;gap:10px;
+  }
+  .mission-top{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  }
+  .mission-label{
+    font-size:16.5px;font-weight:900;color:var(--navy);letter-spacing:.03em;
+  }
+  /* 放大內嵌計時器 */
+  .timer-pill{
+    display:inline-flex;align-items:center;gap:7px;
+    background:#fff;border:1.5px solid #9EC5E8;border-radius:10px;
+    padding:5px 10px;
+    box-shadow:0 2px 5px rgba(11,55,104,.06);
+  }
+  .timer-icon{font-size:16px;line-height:1}
+  .timer-display{
+    font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+    font-size:20px;font-weight:900;color:var(--navy);min-width:60px;text-align:center;line-height:1;
+  }
+  .timer-btn{
+    border:1px solid #C2D5E8;background:var(--soft);color:var(--navy);
+    border-radius:7px;padding:4px 10px;font-size:13px;font-weight:800;
+  }
+  .timer-btn:hover{background:#DCEBFA;border-color:var(--blue)}
+  .timer-btn.running{background:var(--red-soft);color:var(--red);border-color:#e9b3b3}
+
+  .mission-text{
+    margin:0;font-size:19px;font-weight:900;color:var(--navy);line-height:1.55;
+  }
+
+  .steps-box{
+    border:1.5px solid var(--line);
+    border-radius:12px;
+    background:#fff;
+    overflow:hidden;
+    flex:1;
+    display:flex;flex-direction:column;
+  }
+  .steps-head{
+    background:#F1F6FA;color:var(--navy);
+    padding:8px 14px;font-size:14px;font-weight:900;
+    border-bottom:1.5px solid var(--line);
+    display:flex;justify-content:space-between;align-items:center;gap:8px;
+  }
+  .steps-head-right{display:flex;align-items:center;gap:8px}
+  .steps-progress{font-size:12.5px;color:var(--blue);font-weight:800}
+  .clear-mini-btn{
+    border:1px solid #C7D7E6;background:#fff;color:var(--muted);
+    border-radius:6px;padding:2px 8px;font-size:12px;font-weight:800;
+  }
+  .clear-mini-btn:hover{border-color:#e5a5a5;background:var(--red-soft);color:var(--red)}
+
+  /* 條列式勾選（無獨立卡片方框） */
+  .step-list{
+    padding:8px 14px 12px;display:flex;flex-direction:column;
+    flex:1;justify-content:space-around;
+  }
+  .step-row{
+    display:flex;align-items:flex-start;gap:10px;
+    padding:10px 4px;
+    border-bottom:1px solid #E8EEF4;
+    background:transparent;
+    cursor:pointer;transition:background .12s;
+  }
+  .step-row:last-child{border-bottom:0}
+  .step-row:hover{background:#F7FAFD}
+  .step-row.done .step-body{color:var(--muted);text-decoration:line-through;text-decoration-color:#94A3B8}
+  .step-row input{margin-top:4px;width:18px;height:18px;accent-color:var(--navy);flex-shrink:0}
+  .step-badge{
+    display:inline-flex;align-items:center;justify-content:center;
+    width:23px;height:23px;border-radius:999px;flex-shrink:0;margin-top:2px;
+    background:var(--navy);color:#fff;font-size:12.5px;font-weight:900;
+  }
+  .step-row.done .step-badge{background:#7B92AA}
+  .step-body{font-size:16px;color:var(--text);line-height:1.55;flex:1}
+  .step-title{font-weight:900;color:var(--navy);margin-right:3px}
+
+  .source-note{
+    max-width:1180px;margin:0 auto;padding:0 14px;
+    font-size:12px;color:var(--muted);text-align:center;
+  }
+
+  /* ================= 響應式 ================= */
+  @media(max-width:920px){
+    .card-grid{grid-template-columns:1fr}
+    .svg-stage{height:auto;min-height:220px}
+    .left-tabs-box{height:210px}
+    .station-select-wrap{margin-right:0}
+  }
+  @media(max-width:560px){
+    .station-card{padding:12px 12px 14px}
+    .card-header h2{font-size:18px}
+    .tools-list{grid-template-columns:1fr}
+    .station-picker{min-width:170px}
+    .mission-text{font-size:16px}
+    .timer-display{font-size:17px;min-width:50px}
+  }
+
+  /* ================= A4 直式列印：每頁 2 關（正反面 1 張剛好 4 關） ================= */
+  @page{size:A4 portrait;margin:6mm 7mm}
+  @media print{
+    body{background:#fff;padding:0;margin:0;line-height:1.34}
+    .toolbar,.source-note,.timer-pill,.steps-progress,.clear-mini-btn,.skill-tags,.ltab-bar{display:none!important}
+    .container{max-width:none;margin:0;padding:0}
+
+    .print-sheet{
+      display:grid!important;
+      grid-template-rows:1fr 1fr;
+      gap:4mm;
+      height:284mm;
+      width:100%;
+      page-break-after:always;
+      break-after:page;
+      overflow:hidden;
+    }
+    .print-sheet:last-child{page-break-after:auto;break-after:auto}
+
+    .station-card{
+      display:flex!important;
+      flex-direction:column;
+      border:0;box-shadow:none;border-radius:0;
+      padding:0;margin:0;
+      min-height:0;overflow:hidden;
+    }
+    .station-card:first-child{
+      padding-bottom:3mm;
+      border-bottom:1.5px dashed #94A3B8;
+    }
+
+    .card-header{
+      padding-bottom:2mm;margin-bottom:2.8mm;
+      border-bottom:1.5px solid #94A3B8;
+      flex-shrink:0;
+    }
+    .station-tag{font-size:10.5pt;padding:2.5px 8px;border-radius:5px}
+    .card-header h2{font-size:15pt}
+    /* 右上角班級/姓名/時間放大到跟左側標題相稱 */
+    .print-student-line{
+      display:inline-block;
+      font-size:13pt;
+      font-weight:800;
+      color:var(--navy);
+      letter-spacing:.02em;
+    }
+
+    .card-grid{
+      flex:1;min-height:0;
+      grid-template-columns:1.03fr 1fr;
+      gap:4mm;
+      align-items:stretch;
+    }
+    .left-col{gap:2.5mm;min-height:0;display:flex;flex-direction:column}
+    .visual-box{border-width:1.5px;border-radius:8px;flex:0 0 auto;display:flex;flex-direction:column}
+    .box-head{padding:4px 9px;font-size:9.8pt}
+    .box-head small{font-size:8pt}
+    .svg-stage{height:auto;flex:0 0 auto;padding:5px}
+
+    /* 學生版 / 注音版：全部放大填滿半面 A4！ */
+    body.print-student .left-tabs-box,
+    body.print-bpmf .left-tabs-box{display:none!important}
+    body.print-student .visual-box,
+    body.print-bpmf .visual-box{flex:1;min-height:0}
+    body.print-student .svg-stage,
+    body.print-bpmf .svg-stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+    body.print-student .svg-stage svg,
+    body.print-bpmf .svg-stage svg{width:100%;height:100%;max-height:112mm}
+
+    body.print-student .mission-box,
+    body.print-bpmf .mission-box{padding:8px 12px;border-radius:8px;border-left-width:5px;gap:4px}
+    body.print-student .mission-label,
+    body.print-bpmf .mission-label{font-size:10.5pt}
+    body.print-student .mission-text,
+    body.print-bpmf .mission-text{font-size:12.5pt;line-height:1.4}
+
+    body.print-student .steps-box,
+    body.print-bpmf .steps-box{flex:1;display:flex;flex-direction:column;border-radius:8px}
+    body.print-student .steps-head,
+    body.print-bpmf .steps-head{padding:5px 10px;font-size:10pt}
+    body.print-student .step-list,
+    body.print-bpmf .step-list{flex:1;justify-content:space-evenly;padding:6px 10px}
+    body.print-student .step-row,
+    body.print-bpmf .step-row{padding:6px 2px;gap:8px}
+    body.print-student .step-row input,
+    body.print-bpmf .step-row input{width:14px;height:14px;margin-top:3px}
+    body.print-student .step-badge,
+    body.print-bpmf .step-badge{width:19px;height:19px;font-size:9.5pt;margin-top:1px}
+    body.print-student .step-body{font-size:11.2pt;line-height:1.38}
+    body.print-bpmf .step-body{font-size:10.4pt;line-height:1.72}
+    body.print-bpmf .mission-text{font-size:11.2pt;line-height:1.68}
+
+    /* 教師版：左下留「備品＋本關陷阱」，右下放「教師檢核要點」，左右超均衡！ */
+    body.print-teacher .box-head{white-space:nowrap;font-size:9pt;padding:3.5px 8px}
+    body.print-teacher .box-head small{font-size:7.6pt}
+    body.print-teacher .svg-stage svg{max-height:61mm}
+    body.print-teacher .left-tabs-box{
+      display:flex!important;
+      height:auto;max-height:none;flex:1;min-height:0;
+      border-radius:7px;border-width:1px;border-color:#94A3B8;
+      overflow:hidden;
+    }
+    body.print-teacher .ltab-body{overflow:visible;padding:4px 7px;display:flex;flex-direction:column;gap:3px}
+    body.print-teacher .ltab-pane{display:block!important}
+    body.print-teacher .ltab-pane-print-title{
+      display:block;font-size:8.4pt;font-weight:900;color:var(--navy);
+      border-bottom:1px solid #CBD5E1;margin-bottom:2.5px;padding-bottom:1.5px;
+    }
+    body.print-teacher .tools-list{grid-template-columns:repeat(2,1fr);gap:2px 8px}
+    body.print-teacher .tool-item{font-size:7.5pt;line-height:1.19}
+    body.print-teacher .tool-item input{width:10px;height:10px;margin-top:1px}
+    body.print-teacher .trap-content{
+      padding:1px 0;font-size:7.7pt;line-height:1.29;
+    }
+
+    body.print-teacher .right-col{gap:2.2mm;display:flex;flex-direction:column;min-height:0}
+    body.print-teacher .mission-box{padding:5px 10px;border-radius:7px;border-left-width:4px;gap:2px}
+    body.print-teacher .mission-label{font-size:8.8pt}
+    body.print-teacher .mission-text{font-size:10.3pt;line-height:1.3}
+    body.print-teacher .steps-box{flex:0 0 auto;border-radius:7px;border-width:1px}
+    body.print-teacher .steps-head{padding:3.5px 8px;font-size:8.6pt}
+    body.print-teacher .step-list{padding:3px 8px 4px;justify-content:flex-start}
+    body.print-teacher .step-row{padding:3.2px 1px;gap:6px}
+    body.print-teacher .step-row input{width:11px;height:11px;margin-top:2px}
+    body.print-teacher .step-badge{width:15.5px;height:15.5px;font-size:8pt;margin-top:1px}
+    body.print-teacher .step-body{font-size:8.8pt;line-height:1.26}
+
+    body.print-teacher .teacher-check-slot{
+      display:block!important;
+      flex:1;min-height:0;
+      border:1px solid #94A3B8;
+      border-radius:7px;
+      padding:5px 8px;
+      background:#fff;
+    }
+    body.print-teacher .teacher-check-slot .ltab-pane-print-title{
+      display:block;font-size:8.4pt;font-weight:900;color:var(--navy);
+      border-bottom:1px solid #CBD5E1;margin-bottom:3px;padding-bottom:1.5px;
+    }
+    body.print-teacher .teacher-check-slot .check-list{gap:3px}
+    body.print-teacher .teacher-check-slot .check-item{font-size:8.1pt;line-height:1.3}
+    body.print-teacher .teacher-check-slot .check-item input{width:10px;height:10px;margin-top:1px}
+
+    /* 通用列印條列淨化 */
+    .step-row.done .step-body{color:var(--text)!important;text-decoration:none!important}
+    .step-row.done .step-badge{background:var(--navy)!important}
+    .tool-item.checked span{color:var(--text)!important;text-decoration:none!important}
+
+    /* 學生版 / 教師版強制無注音 */
+    body.print-student .zh-bpmf,
+    body.print-teacher .zh-bpmf{
+      font-family:"Noto Sans TC","Microsoft JhengHei",Arial,sans-serif!important;
+      letter-spacing:0!important;
+    }
+
+    /* 保留色塊與螢光筆列印 */
+    .visual-box,.box-head,.station-tag,.mission-box,.step-badge,.hl{
+      -webkit-print-color-adjust:exact;
+      print-color-adjust:exact;
+    }
+  }
+</style>
+</head>
+<body>
+
+<header class="toolbar" aria-label="職業能力評估工具列">
+  <div class="toolbar-inner">
+    <span class="badge">全國・操作</span>
+    <span class="doc-title">099 學年度｜職業能力評估</span>
+    <div class="station-select-wrap">
+      <select class="station-picker" id="stationPicker" aria-label="切換關卡">
+        <option value="st1">099-1｜擺置收納與秤重檢核</option>
+        <option value="st2">099-2｜商品展示</option>
+        <option value="st3">099-3｜植栽與包裝</option>
+        <option value="st4">099-4｜輪胎打氣</option>
+        <option value="all">全部展開（4 關）</option>
+      </select>
+    </div>
+    <div class="tb-group">
+      <button class="tb-btn" type="button" id="btnBpmf" aria-pressed="false" title="切換中文注音字型">ㄅ 注音</button>
+      <button class="tb-btn" type="button" id="btnTts" title="朗讀目前關卡任務與步驟">🔊 朗讀</button>
+      <div class="print-wrap">
+        <button class="tb-btn" type="button" id="btnPrintMenu" aria-expanded="false">🖨 列印 ▾</button>
+        <div class="print-menu" id="printMenu" hidden>
+          <button type="button" data-print="student">學生版（2 頁・雙面 1 張）<small>每頁 2 關・大字步驟・無注音</small></button>
+          <button type="button" data-print="bpmf">注音版（2 頁・雙面 1 張）<small>每頁 2 關・學生卡含注音</small></button>
+          <button type="button" data-print="teacher">教師版（2 頁・雙面 1 張）<small>每頁 2 關・含備品／檢核／陷阱</small></button>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="container" id="stationsWrap">
+
+  <!-- ===================== 列印第 1 張：099-1 & 099-2 ===================== -->
+  <div class="print-sheet">
+
+    <!-- 關卡 099-1：擺置收納與秤重檢核 -->
+    <section class="station-card" id="st1" data-station="1">
+      <div class="card-header">
+        <div class="title-wrap">
+          <span class="station-tag">099-1 職業評估</span>
+          <h2 class="zh-bpmf">擺置收納與秤重檢核</h2>
+          <div class="skill-tags">
+            <span class="skill-chip">語文</span>
+            <span class="skill-chip">圖形知覺</span>
+            <span class="skill-chip">空間能力</span>
+            <span class="skill-chip">數目能力</span>
+          </div>
+        </div>
+        <div class="print-student-line">姓名：________　時間：__分__秒</div>
+      </div>
+
+      <div class="card-grid">
+        <div class="left-col">
+          <div class="visual-box">
+            <div class="box-head">
+              <span>3 種保鮮盒收納與彈簧秤盲測圖</span>
+              <small>A～E 袋長寬相同・必須實秤判斷</small>
+            </div>
+            <div class="svg-stage">
+              <svg viewBox="0 0 460 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="保鮮盒擺置收納與彈簧秤油土秤重示意圖">
+                <rect x="4" y="4" width="452" height="292" rx="10" fill="#F6FAFD" stroke="#CBD8E6"/>
+                <text x="20" y="27" font-size="13" font-weight="900" fill="#0B3768">① 3 個保鮮盒依圖卡擺置與蓋合</text>
+
+                <rect x="20" y="38" width="132" height="84" rx="8" fill="#E7F5ED" stroke="#218653" stroke-width="2"/>
+                <text x="86" y="65" font-size="11.5" font-weight="900" fill="#175736" text-anchor="middle">350mL 保鮮盒</text>
+                <text x="86" y="88" font-size="12" font-weight="900" fill="#C62828" text-anchor="middle">→ 扣式盒蓋</text>
+                <text x="86" y="108" font-size="10" font-weight="700" fill="#334155" text-anchor="middle">四邊扣緊</text>
+
+                <rect x="164" y="38" width="132" height="84" rx="8" fill="#FFF9EE" stroke="#E09422" stroke-width="2"/>
+                <text x="230" y="65" font-size="11.5" font-weight="900" fill="#8C5300" text-anchor="middle">1200mL 保鮮盒</text>
+                <text x="230" y="88" font-size="12" font-weight="900" fill="#C62828" text-anchor="middle">→ 壓式盒蓋</text>
+                <text x="230" y="108" font-size="10" font-weight="700" fill="#334155" text-anchor="middle">四角壓緊</text>
+
+                <rect x="308" y="38" width="132" height="84" rx="8" fill="#EAF4FC" stroke="#2879BA" stroke-width="2"/>
+                <text x="374" y="65" font-size="11.5" font-weight="900" fill="#0B3768" text-anchor="middle">Ø9.5cm 圓罐</text>
+                <text x="374" y="88" font-size="12" font-weight="900" fill="#C62828" text-anchor="middle">→ 旋轉式蓋</text>
+                <text x="374" y="108" font-size="10" font-weight="700" fill="#334155" text-anchor="middle">順時針旋緊</text>
+
+                <text x="20" y="150" font-size="13" font-weight="900" fill="#0B3768">② 1 公斤彈簧秤秤重（標示 100g 箭頭）</text>
+                <rect x="20" y="162" width="196" height="118" rx="9" fill="#FFFFFF" stroke="#0B3768" stroke-width="2"/>
+                <circle cx="118" cy="212" r="34" fill="#F3F7FB" stroke="#0B3768" stroke-width="2.5"/>
+                <line x1="118" y1="212" x2="140" y2="192" stroke="#C62828" stroke-width="3" stroke-linecap="round"/>
+                <text x="118" y="226" font-size="10.5" font-weight="900" fill="#0B3768" text-anchor="middle">100g</text>
+                <text x="118" y="266" font-size="10.5" font-weight="900" fill="#C62828" text-anchor="middle">先看清刻度與 100g 貼紙</text>
+
+                <rect x="232" y="162" width="208" height="118" rx="9" fill="#FFF7FB" stroke="#D97AA6" stroke-width="2"/>
+                <text x="336" y="185" font-size="11.5" font-weight="900" fill="#932843" text-anchor="middle">油土盲測袋（A～E）</text>
+                <text x="246" y="207" font-size="10.5" font-weight="800" fill="#173552">• A 袋：100g　 • B 袋：150g</text>
+                <text x="246" y="226" font-size="10.5" font-weight="800" fill="#173552">• C 袋： 50g　 • D 袋：150g</text>
+                <text x="246" y="245" font-size="10.5" font-weight="800" fill="#173552">• E 袋： 50g</text>
+                <text x="336" y="268" font-size="10" font-weight="900" fill="#C62828" text-anchor="middle">★ 長寬相同，厚度不同！</text>
+              </svg>
+            </div>
+          </div>
+
+          <div class="left-tabs-box">
+            <div class="ltab-bar" role="tablist">
+              <button class="ltab-btn active" type="button" data-ltab="tools" role="tab" aria-selected="true">📦 備品</button>
+              <button class="ltab-btn" type="button" data-ltab="check" role="tab" aria-selected="false">✅ 檢核要點</button>
+              <button class="ltab-btn" type="button" data-ltab="trap" role="tab" aria-selected="false">⚠️ 本關陷阱</button>
+            </div>
+            <div class="ltab-body">
+              <div class="ltab-pane" data-pane="tools">
+                <div class="ltab-pane-print-title">📦 備品清單</div>
+                <div class="tools-list">
+                  <label class="tool-item"><input type="checkbox"><span>保鮮盒 3 個（扣式／壓式／旋轉式）</span></label>
+                  <label class="tool-item"><input type="checkbox"><span>1 公斤彈簧秤 1 個（標示 100g）</span></label>
+                  <label class="tool-item"><input type="checkbox"><span>N 次貼箭頭標籤 3 張（標示 100）</span></label>
+                  <label class="tool-item"><input type="checkbox"><span>已標重油土 6 袋（80g×2/100g×3/120g×1）</span></label>
+                  <label class="tool-item"><input type="checkbox"><span>盲測油土 5 袋（標示 A、B、C、D、E）</span></label>
+                  <label class="tool-item"><input type="checkbox"><span>塑膠淺盤 3 個（350 號）</span></label>
+                  <label class="tool-item"><input type="checkbox"><span>提示圖卡 1 張、檢核表 1 張</span></label>
+                  <label class="tool-item"><input type="checkbox"><span>畫記筆 1 枝、碼錶 1 個</span></label>
+                </div>
+              </div>
+              <div class="ltab-pane" data-pane="check" hidden>
+                <div class="ltab-pane-print-title">✅ 教師檢核要點</div>
+                <div class="check-list">
+                  <label class="check-item"><input type="checkbox"><span><strong>圖示擺置：</strong>能依提示圖卡調整方向，把 3 個保鮮盒擺在正確位置</span></label>
+                  <label class="check-item"><input type="checkbox"><span><strong>蓋合動作：</strong>能正確完成扣式、壓式、旋轉式三種盒蓋的開關蓋合</span></label>
+                  <label class="check-item"><input type="checkbox"><span><strong>刻度辨認：</strong>能在 1 公斤彈簧秤上準確指出 100 公克的位置</span></label>
+                  <label class="check-item"><input type="checkbox"><span><strong>實秤勾選：</strong>能逐袋實秤 A～E 盲測油土，並在檢核表勾選正確重量</span></label>
+                </div>
+              </div>
+              <div class="ltab-pane" data-pane="trap" hidden>
+                <div class="ltab-pane-print-title">⚠️ 本關陷阱</div>
+                <div class="trap-content">
+                  <strong>常見失分提醒：</strong>A～E 這 5 袋油土的<mark class="hl">長寬完全相同、只有厚度不同</mark>，且外面沒有重量標示，必須<mark class="hl">放上彈簧秤實秤</mark>後再於檢核表畫記，千萬不可只用眼睛猜。
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="right-col">
+          <div class="mission-box">
+            <div class="mission-top">
+              <span class="mission-label">🎯 本關任務</span>
+              <div class="timer-pill" aria-label="099-1 碼錶">
+                <span>⏱</span>
+                <span class="timer-display">00:00</span>
+                <button class="timer-btn" type="button" data-timer="toggle">開始</button>
+                <button class="timer-btn" type="button" data-timer="reset">歸零</button>
+              </div>
+            </div>
+            <p class="mission-text zh-bpmf">照提示圖卡把 3 個保鮮盒擺好並蓋緊，再用彈簧秤找出 100 公克並逐一秤出 A～E 袋重量。</p>
+          </div>
+
+          <div class="steps-box">
+            <div class="steps-head">
+              <span>🪜 操作步驟檢核表</span>
+              <div class="steps-head-right">
+                <span class="steps-progress">已完成 0 / 5</span>
+                <button class="clear-mini-btn" type="button" data-action="clear">↺ 清空</button>
+              </div>
+            </div>
+            <div class="step-list">
+              <label class="step-row">
+                <input type="checkbox" class="step-chk">
+                <span class="step-badge">1</span>
+                <span class="step-body zh-bpmf"><span class="step-title">擺置保鮮盒：</span>對照提示圖卡，調整方向把 3 個保鮮盒放在指定位置。</span>
+              </label>
+              <label class="step-row">
+                <input type="checkbox" class="step-chk">
+                <span class="step-badge">2</span>
+                <span class="step-body zh-bpmf"><span class="step-title">練習蓋盒蓋：</span>依序把扣式盒「扣緊」、壓式盒「壓緊」、圓罐「旋緊」。</span>
+              </label>
+              <label class="step-row">
+                <input type="checkbox" class="step-chk">
+                <span class="step-badge">3</span>
+                <span class="step-body zh-bpmf"><span class="step-title">找 100g 刻度：</span>看 1 公斤彈簧秤，指出並貼上 100 公克箭頭標籤。</span>
+              </label>
+              <label class="step-row">
+                <input type="checkbox" class="step-chk">
+                <span class="step-badge">4</span>
+                <span class="step-body zh-bpmf"><span class="step-title">實秤 A～E 袋：</span>把沒有標示重量的 A、B、C、D、E 油土袋逐一放上秤盤測量。</span>
+              </label>
+              <label class="step-row">
+                <input type="checkbox" class="step-chk">
+                <span class="step-badge">5</span>
+                <span class="step-body zh-bpmf"><span class="step-title">勾選檢核表：</span>依照指針顯示重量，用畫記筆在檢核表勾選正確結果。</span>
+              </label>
+            </div>
+          </div>
+          <div class="teacher-check-slot" aria-hidden="true"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 關卡 099-2：商品展示 -->
+    <section class="station-card hidden-card" id="st2" data-station="2">
+      <div class="card-header">
+        <div class="title-wrap">
+          <span class="station-tag">099-2 職業評估</span>
+          <h2 class="zh-bpmf">商品展示</h2>
+          <div class="skill-tags">
+            <span class="skill-chip">認知能力</span>
+            <span class="skill-chip">眼手協調</span>
+            <span class="skill-chip">相對位置</span>
+            <span class="skill-chip">數數能力</span>
+          </div>
+        </div>
+        <div class="print-student-line">姓名：________　時間：__分__秒</div>
+      </div>
+
+      <div class="card-grid">
+        <div class="left-col">
+          <div class="visual-box">
+            <div class="box-head">
+              <span>方格網架・掛鉤與礦泉水展示圖</span>
+              <small>糖果分類掛放・第 3 個夾鏈袋在桌下</small>
+            </div>
+            <div class="svg-stage">
+              <svg viewBox="0 0 460 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="商品展示網架組裝分類上架與礦泉水綁定示意圖">
+                <rect x="4" y="4" width="452" height="292" rx="10" fill="#F6FAFD" stroke="#CBD8E6"/>
+                <text x="20" y="27" font-size="13" font-weight="900" fill="#0B3768">① 方格網架與掛鉤組裝</text>
+
+                <rect x="20" y="38" width="212" height="114" rx="9" fill="#FFFFFF" stroke="#0B3768" stroke-width="2"/>
+                <rect x="34" y="54" width="60" height="60" fill="#FDECEC" stroke="#C62828" stroke-width="2"/>
+                <text x="64" y="88" font-size="9.5" font-weight="900" fill="#9B1C1C" text-anchor="middle">紅 60×60</text>
+                <rect x="98" y="54" width="60" height="60" fill="#F8FAFC" stroke="#475569" stroke-width="2"/>
+                <text x="128" y="88" font-size="9.5" font-weight="900" fill="#334155" text-anchor="middle">白 60×60</text>
+                <rect x="162" y="54" width="54" height="30" fill="#F8FAFC" stroke="#475569" stroke-width="2"/>
+                <text x="189" y="73" font-size="8.5" font-weight="900" fill="#334155" text-anchor="middle">白 60×30</text>
+                <text x="126" y="138" font-size="10.2" font-weight="900" fill="#0B3768" text-anchor="middle">9 個 C 型扣固定 ＋ 止滑墊墊底</text>
+
+                <rect x="246" y="38" width="194" height="114" rx="9" fill="#EAF4FC" stroke="#2879BA" stroke-width="2"/>
+                <text x="343" y="61" font-size="11.5" font-weight="900" fill="#0B3768" text-anchor="middle">② 餐盒與掛鉤</text>
+                <text x="260" y="86" font-size="10.5" font-weight="800" fill="#173552">• 紙餐盒 2 個（組合正確）</text>
+                <text x="260" y="106" font-size="10.5" font-weight="800" fill="#173552">• 5 吋黑色丁字掛鉤 2 個</text>
+                <text x="260" y="126" font-size="10.5" font-weight="800" fill="#173552">• 3 吋丁字掛鉤 2 個</text>
+                <text x="260" y="144" font-size="9.8" font-weight="900" fill="#C62828">對照提示圖卡掛好位置</text>
+
+                <text x="20" y="178" font-size="13" font-weight="900" fill="#0B3768">③ 商品分類裝袋與礦泉水展示</text>
+                <rect x="20" y="190" width="204" height="88" rx="8" fill="#FFF9EE" stroke="#E09422" stroke-width="2"/>
+                <text x="122" y="213" font-size="11.5" font-weight="900" fill="#8C5300" text-anchor="middle">牛奶糖 vs 水果糖</text>
+                <text x="32" y="233" font-size="10" font-weight="800" fill="#173552">• 原味/黑糖/紅豆牛奶糖（各 1）</text>
+                <text x="32" y="250" font-size="10" font-weight="800" fill="#173552">• 水果糖綜合包 1 包（330g）</text>
+                <text x="122" y="269" font-size="10" font-weight="900" fill="#C62828" text-anchor="middle">★ 第 3 個夾鏈袋在桌下！</text>
+
+                <rect x="236" y="190" width="204" height="88" rx="8" fill="#E7F5ED" stroke="#218653" stroke-width="2"/>
+                <text x="338" y="213" font-size="11.5" font-weight="900" fill="#175736" text-anchor="middle">礦泉水＋價格標籤</text>
+                <text x="248" y="235" font-size="10.2" font-weight="800" fill="#173552">• 2 條魔鬼氈將水綁網架</text>
+                <text x="248" y="254" font-size="10.2" font-weight="800" fill="#173552">• 標籤紙：10 / 20 / 30 / 40 元</text>
+                <text x="338" y="270" font-size="10" font-weight="900" fill="#218653" text-anchor="middle">貼好並掛在指定位置</text>
+              </svg>
+            </div>
+          </div>
+
+          <div class="left-tabs-box">
+            <div class="ltab-bar" role="tablist">
+              <button class="ltab-btn active" type="button" data-ltab="tools" role="tab" aria-selected="true">📦 備品</button>
+              <button class="ltab-btn" type="button" data-ltab="check" role="tab" aria-selected="false">✅ 檢核要點</button>
+              <button class="ltab-btn" type="button" data-ltab="trap" role="tab" aria-selected="false">⚠️ 本關陷阱</button>
+            </div>
+            <div class="ltab-body">
+              <div class="ltab-pane" data-pane="tools">
+                <div class="ltab-pane-print-title">📦 備品清單</div>
+                <div class="tools-list">
+                  <label class="tool-item"><input type="checkbox"><span>方格網片 3 塊（紅/白 60×60、白 60×30）</span></label>
+                  <label class="tool-item"><input type="checkbox"><span>C 型扣 9 個、止滑墊 1 塊（70×30cm）</span></label>
+                  <label class="tool-item"><input type="checkbox"><span>紙餐盒 2 個、5 吋／3 吋丁字掛鉤各 2 個</span></label>
+                  <label class="tool-item"><input type="checkbox"><span>牛奶糖 3 包（原味/黑糖/紅豆，110g）</span></label>
+                  <label class="tool-item"><input type="checkbox"><span>水果糖綜合包 1 包（330g）</span></label>
+                  <label class="tool-item"><input type="checkbox"><span>五號打孔夾鏈袋 3 個（第 3 個在桌下）</span></label>
+                  <label class="tool-item"><input type="checkbox"><span>礦泉水 2 罐、魔鬼氈 2 條（28×2cm）</span></label>
+                  <label class="tool-item"><input type="checkbox"><span>價格標籤 4 張（10/20/30/40 元）、字卡 4 張</span></label>
+                </div>
+              </div>
+              <div class="ltab-pane" data-pane="check" hidden>
+                <div class="ltab-pane-print-title">✅ 教師檢核要點</div>
+                <div class="check-list">
+                  <label class="check-item"><input type="checkbox"><span><strong>網架與餐盒：</strong>能使用 C 型扣與止滑墊穩固網片，並正確組合餐盒掛上架</span></label>
+                  <label class="check-item"><input type="checkbox"><span><strong>商品分類裝袋：</strong>能區分牛奶糖與水果糖，將指定數量裝入打孔夾鏈袋</span></label>
+                  <label class="check-item"><input type="checkbox"><span><strong>主動求助：</strong>發現桌面只有 2 個夾鏈袋（缺第 3 個）時，能發現並求助</span></label>
+                  <label class="check-item"><input type="checkbox"><span><strong>固定與標價：</strong>能用魔鬼氈將礦泉水固定在網架上，貼上正確價格標籤</span></label>
+                </div>
+              </div>
+              <div class="ltab-pane" data-pane="trap" hidden>
+                <div class="ltab-pane-print-title">⚠️ 本關陷阱</div>
+                <div class="trap-content">
+                  <strong>常見失分提醒：</strong>五號打孔夾鏈袋共有 3 個，但桌上只放 2 個、<mark class="hl">第 3 個刻意放在桌面下</mark>，考驗發現問題與求助能力；糖果要區分<mark class="hl">牛奶糖（3 種口味）與水果糖（綜合包）</mark>，對照字卡掛上掛鉤。
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="right-col">
+          <div class="mission-box">
+            <div class="mission-top">
+              <span class="mission-label">🎯 本關任務</span>
+              <div class="timer-pill" aria-label="099-2 碼錶">
+                <span>⏱</span>
+                <span class="timer-display">00:00</span>
+                <button class="timer-btn" type="button" data-timer="toggle">開始</button>
+                <button class="timer-btn" type="button" data-timer="reset">歸零</button>
+              </div>
+            </div>
+            <p class="mission-text zh-bpmf">組裝方格網架與紙餐盒，把牛奶糖與水果糖分類裝進打孔夾鏈袋掛好，再用魔鬼氈展示礦泉水。</p>
+          </div>
+
+          <div class="steps-box">
+            <div class="steps-head">
+              <span>🪜 操作步驟檢核表</span>
+              <div class="steps-head-right">
+                <span class="steps-progress">已完成 0 / 5</span>
+                <button class="clear-mini-btn" type="button" data-action="clear">↺ 清空</button>
+              </div>
+            </div>
+            <div class="step-list">
+              <label class="step-row">
+                <input type="checkbox" class="step-chk">
+                <span class="step-badge">1</span>
+                <span class="step-body zh-bpmf"><span class="step-title">組裝網架餐盒：</span>用 9 個 C 型扣固定 3 塊網片並墊止滑墊，組好 2 個紙餐盒。</span>
+              </label>
+              <label class="step-row">
+                <input type="checkbox" class="step-chk">
+                <span class="step-badge">2</span>
+                <span class="step-body zh-bpmf"><span class="step-title">裝好丁字掛鉤：</span>把 5 吋與 3 吋丁字掛鉤依圖卡裝到方格網片正確位置。</span>
+              </label>
+              <label class="step-row">
+                <input type="checkbox" class="step-chk">
+                <span class="step-badge">3</span>
+                <span class="step-body zh-bpmf"><span class="step-title">分類裝夾鏈袋：</span>分出牛奶糖與水果糖裝袋（缺袋子時主動發現並求助）。</span>
+              </label>
+              <label class="step-row">
+                <input type="checkbox" class="step-chk">
+                <span class="step-badge">4</span>
+                <span class="step-body zh-bpmf"><span class="step-title">對應字卡上架：</span>把夾鏈袋圓洞套入掛鉤，對照「牛奶糖／水果糖」字卡位置。</span>
+              </label>
+              <label class="step-row">
+                <input type="checkbox" class="step-chk">
+                <span class="step-badge">5</span>
+                <span class="step-body zh-bpmf"><span class="step-title">綁礦泉水標價：</span>用魔鬼氈將礦泉水固定在網架上，貼上指定價格標籤。</span>
+              </label>
+            </div>
+          </div>
+          <div class="teacher-check-slot" aria-hidden="true"></div>
+        </div>
+      </div>
+    </section>
+
+  </div><!-- /print-sheet 1 -->
+
+  <!-- ===================== 列印第 2 張：099-3 & 099-4 ===================== -->
+  <div class="print-sheet">
+
+    <!-- 關卡 099-3：植栽與包裝 -->
+    <section class="station-card hidden-card" id="st3" data-station="3">
+      <div class="card-header">
+        <div class="title-wrap">
+          <span class="station-tag">099-3 職業評估</span>
+          <h2 class="zh-bpmf">植栽與包裝</h2>
+          <div class="skill-tags">
+            <span class="skill-chip">認知能力</span>
+            <span class="skill-chip">眼手協調</span>
+            <span class="skill-chip">操作能力</span>
+            <span class="skill-chip">問題解決</span>
+          </div>
+        </div>
+        <div class="print-student-line">姓名：________　時間：__分__秒</div>
+      </div>
+
+      <div class="card-grid">
+        <div class="left-col">
+          <div class="visual-box">
+            <div class="box-head">
+              <span>海綿播種・栽植板孔位與盆花包裝</span>
+              <small>注意中間無缺口海綿・奇偶孔位區分</small>
+            </div>
+            <div class="svg-stage">
+              <svg viewBox="0 0 460 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="海綿播種栽植板奇偶孔位與盆花包裝示意圖">
+                <rect x="4" y="4" width="452" height="292" rx="10" fill="#F6FAFD" stroke="#CBD8E6"/>
+                <text x="20" y="27" font-size="13" font-weight="900" fill="#0B3768">① 紙盒 9 塊海綿陷阱</text>
+
+                <rect x="20" y="38" width="176" height="106" rx="9" fill="#FFFFFF" stroke="#0B3768" stroke-width="2"/>
+                <g transform="translate(52,44)">
+                  <!-- 3x3 sponge grid -->
+                  <rect x="0" y="0" width="24" height="22" rx="3" fill="#FFF59D" stroke="#B28704"/>
+                  <rect x="34" y="0" width="24" height="22" rx="3" fill="#FFF59D" stroke="#B28704"/>
+                  <rect x="68" y="0" width="24" height="22" rx="3" fill="#FFF59D" stroke="#B28704"/>
+                  <rect x="0" y="26" width="24" height="22" rx="3" fill="#FFF59D" stroke="#B28704"/>
+                  <!-- Center flipped sponge -->
+                  <rect x="34" y="26" width="24" height="22" rx="3" fill="#FFCDD2" stroke="#C62828" stroke-width="2"/>
+                  <text x="46" y="42" font-size="12" font-weight="900" fill="#C62828" text-anchor="middle">?</text>
+                  <rect x="68" y="26" width="24" height="22" rx="3" fill="#FFF59D" stroke="#B28704"/>
+                  <rect x="0" y="52" width="24" height="22" rx="3" fill="#FFF59D" stroke="#B28704"/>
+                  <rect x="34" y="52" width="24" height="22" rx="3" fill="#FFF59D" stroke="#B28704"/>
+                  <rect x="68" y="52" width="24" height="22" rx="3" fill="#FFF59D" stroke="#B28704"/>
+                  <!-- cross slits on normal ones -->
+                  <g stroke="#8C6200" stroke-width="1.5">
+                    <path d="M12,5 V17 M6,11 H18"/><path d="M46,5 V17 M40,11 H52"/><path d="M80,5 V17 M74,11 H86"/>
+                    <path d="M12,31 V43 M6,37 H18"/><path d="M80,31 V43 M74,37 H86"/>
+                    <path d="M12,57 V69 M6,63 H18"/><path d="M46,57 V69 M40,63 H52"/><path d="M80,57 V69 M74,63 H86"/>
+                  </g>
+                </g>
+                <text x="108" y="136" font-size="9.5" font-weight="900" fill="#C62828" text-anchor="middle">中間 1 塊無缺口朝上！</text>
+
+                <text x="212" y="27" font-size="13" font-weight="900" fill="#0B3768">② 栽植板（4 排 × 10 孔）</text>
+                <rect x="212" y="38" width="228" height="106" rx="9" fill="#E7F5ED" stroke="#218653" stroke-width="2"/>
+                <g transform="translate(226,56)">
+                  <text x="0" y="10" font-size="9.5" font-weight="900" fill="#175736">1 2 3 4 5 6 7 8 9 10（分辨奇／偶）</text>
+                  <g fill="#FFFFFF" stroke="#218653" stroke-width="1.2">
+                    <circle cx="8" cy="28" r="6"/><circle cx="28" cy="28" r="6"/><circle cx="48" cy="28" r="6"/><circle cx="68" cy="28" r="6"/><circle cx="88" cy="28" r="6"/>
+                    <circle cx="108" cy="28" r="6"/><circle cx="128" cy="28" r="6"/><circle cx="148" cy="28" r="6"/><circle cx="168" cy="28" r="6"/><circle cx="188" cy="28" r="6"/>
+                    <circle cx="8" cy="50" r="6"/><circle cx="28" cy="50" r="6"/><circle cx="48" cy="50" r="6"/><circle cx="68" cy="50" r="6"/><circle cx="88" cy="50" r="6"/>
+                    <circle cx="108" cy="50" r="6"/><circle cx="128" cy="50" r="6"/><circle cx="148" cy="50" r="6"/><circle cx="168" cy="50" r="6"/><circle cx="188" cy="50" r="6"/>
+                  </g>
+                </g>
+                <text x="326" y="135" font-size="10.2" font-weight="900" fill="#0B3768" text-anchor="middle">綠記號海綿 20 塊定植入孔</text>
+
+                <text x="20" y="172" font-size="13" font-weight="900" fill="#0B3768">③ 播種與盆花包裝（對照示範盆）</text>
+                <rect x="20" y="184" width="204" height="94" rx="8" fill="#FFF9EE" stroke="#E09422" stroke-width="2"/>
+                <text x="122" y="213" font-size="12" font-weight="900" fill="#8C5300" text-anchor="middle">A 菜種子播種</text>
+                <text x="122" y="236" font-size="10.5" font-weight="800" fill="#334155" text-anchor="middle">將種子放入海綿十字缺口</text>
+                <text x="122" y="258" font-size="10.2" font-weight="900" fill="#C62828" text-anchor="middle">發現無缺口海綿須翻面/求助</text>
+
+                <rect x="236" y="184" width="204" height="94" rx="8" fill="#FFF7FB" stroke="#D97AA6" stroke-width="2"/>
+                <text x="338" y="213" font-size="12" font-weight="900" fill="#932843" text-anchor="middle">3 吋人造花包裝（3 盆）</text>
+                <text x="338" y="236" font-size="10.5" font-weight="800" fill="#334155" text-anchor="middle">分辨包裝袋「上下端」</text>
+                <text x="338" y="258" font-size="10.2" font-weight="900" fill="#218653" text-anchor="middle">套入盆花並將袋面拉平整</text>
+              </svg>
+            </div>
+          </div>
+
+          <div class="left-tabs-box">
+            <div class="ltab-bar" role="tablist">
+              <button class="ltab-btn active" type="button" data-ltab="tools" role="tab" aria-selected="true">📦 備品</button>
+              <button class="ltab-btn" type="button" data-ltab="check" role="tab" aria-selected="false">✅ 檢核要點</button>
+              <button class="ltab-btn" type="button" data-ltab="trap" role="tab" aria-selected="false">⚠️ 本關陷阱</button>
+            </div>
+            <div class="ltab-body">
+              <div class="ltab-pane" data-pane="tools">
+                <div class="ltab-pane-print-title">📦 備品清單</div>
+                <div class="tools-list">
+                  <label class="tool-item"><input type="checkbox"><span>塑膠淺盤（250 號）：A 菜種子 50 顆</span></label>
+                  <label class="tool-item"><input type="checkbox"><span>紙盒＋9 塊海綿（中間 1 塊無缺口朝上）</span></label>
+                  <label class="tool-item"><input type="checkbox"><span>淺盤＋20 塊綠記號海綿（2.8×2.8cm）</span></label>
+                  <label class="tool-item"><input type="checkbox"><span>栽植板 1 塊（70×20cm，4 排×10 孔）</span></label>
+                  <label class="tool-item"><input type="checkbox"><span>包裝袋 3 個</span></label>
+                  <label class="tool-item"><input type="checkbox"><span>3 吋人造花 3 盆</span></label>
+                  <label class="tool-item"><input type="checkbox"><span>示範用 3 吋人造花 1 盆（已套妥）</span></label>
+                  <label class="tool-item"><input type="checkbox"><span>標準工作桌 2 張、碼錶 1 個</span></label>
+                </div>
+              </div>
+              <div class="ltab-pane" data-pane="check" hidden>
+                <div class="ltab-pane-print-title">✅ 教師檢核要點</div>
+                <div class="check-list">
+                  <label class="check-item"><input type="checkbox"><span><strong>播種與求助：</strong>將種子放入海綿十字缺口，發現無缺口朝上能處理或求助</span></label>
+                  <label class="check-item"><input type="checkbox"><span><strong>奇偶定植：</strong>能分辨奇數／偶數孔位，把綠記號海綿定植在栽植板</span></label>
+                  <label class="check-item"><input type="checkbox"><span><strong>包裝上下端：</strong>能分辨包裝袋的上下端方向，不套反</span></label>
+                  <label class="check-item"><input type="checkbox"><span><strong>平整套入：</strong>能照示範盆將 3 盆人造花放入包裝袋並拉平整</span></label>
+                </div>
+              </div>
+              <div class="ltab-pane" data-pane="trap" hidden>
+                <div class="ltab-pane-print-title">⚠️ 本關陷阱</div>
+                <div class="trap-content">
+                  <strong>常見失分提醒：</strong>紙盒 9 塊海綿裡，<mark class="hl">中間那 1 塊被翻轉成無缺口朝上</mark>，別硬塞種子；在栽植板上操作時務必看清<mark class="hl">奇數與偶數孔位</mark>，包裝袋也要先分辨<mark class="hl">上下端</mark>。
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="right-col">
+          <div class="mission-box">
+            <div class="mission-top">
+              <span class="mission-label">🎯 本關任務</span>
+              <div class="timer-pill" aria-label="099-3 碼錶">
+                <span>⏱</span>
+                <span class="timer-display">00:00</span>
+                <button class="timer-btn" type="button" data-timer="toggle">開始</button>
+                <button class="timer-btn" type="button" data-timer="reset">歸零</button>
+              </div>
+            </div>
+            <p class="mission-text zh-bpmf">把種子放進海綿十字缺口、將海綿定植在栽植板指定奇偶孔位，再照示範包裝 3 盆人造花。</p>
+          </div>
+
+          <div class="steps-box">
+            <div class="steps-head">
+              <span>🪜 操作步驟檢核表</span>
+              <div class="steps-head-right">
+                <span class="steps-progress">已完成 0 / 5</span>
+                <button class="clear-mini-btn" type="button" data-action="clear">↺ 清空</button>
+              </div>
+            </div>
+            <div class="step-list">
+              <label class="step-row">
+                <input type="checkbox" class="step-chk">
+                <span class="step-badge">1</span>
+                <span class="step-body zh-bpmf"><span class="step-title">檢查 9 塊海綿：</span>觀察每塊海綿是否有十字缺口（遇到無缺口先翻面或求助）。</span>
+              </label>
+              <label class="step-row">
+                <input type="checkbox" class="step-chk">
+                <span class="step-badge">2</span>
+                <span class="step-body zh-bpmf"><span class="step-title">種子入缺口：</span>捏取 A 菜種子，準確放入每塊海綿的十字缺口內。</span>
+              </label>
+              <label class="step-row">
+                <input type="checkbox" class="step-chk">
+                <span class="step-badge">3</span>
+                <span class="step-body zh-bpmf"><span class="step-title">奇偶孔位定植：</span>數清栽植板 4 排×10 孔的奇偶位置，放入 20 塊綠記號海綿。</span>
+              </label>
+              <label class="step-row">
+                <input type="checkbox" class="step-chk">
+                <span class="step-badge">4</span>
+                <span class="step-body zh-bpmf"><span class="step-title">分辨袋上下端：</span>對照示範盆花，先確認包裝袋的開口與上下方向。</span>
+              </label>
+              <label class="step-row">
+                <input type="checkbox" class="step-chk">
+                <span class="step-badge">5</span>
+                <span class="step-body zh-bpmf"><span class="step-title">套袋拉平整：</span>將 3 吋人造花依序放入 3 個包裝袋，雙手拉平整理整齊。</span>
+              </label>
+            </div>
+          </div>
+          <div class="teacher-check-slot" aria-hidden="true"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 關卡 099-4：輪胎打氣 -->
+    <section class="station-card hidden-card" id="st4" data-station="4">
+      <div class="card-header">
+        <div class="title-wrap">
+          <span class="station-tag">099-4 職業評估</span>
+          <h2 class="zh-bpmf">輪胎打氣</h2>
+          <div class="skill-tags">
+            <span class="skill-chip">負重移動</span>
+            <span class="skill-chip">眼手協調</span>
+            <span class="skill-chip">大肌肉協調</span>
+          </div>
+        </div>
+        <div class="print-student-line">姓名：________　時間：__分__秒</div>
+      </div>
+
+      <div class="card-grid">
+        <div class="left-col">
+          <div class="visual-box">
+            <div class="box-head">
+              <span>紅框起點・6 公尺折返與打氣圖</span>
+              <small>輪胎＋旗座 8.5kg・氣嘴與注水孔朝上</small>
+            </div>
+            <div class="svg-stage">
+              <svg viewBox="0 0 460 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="輪胎打氣紅框起點6公尺折返與打氣姿勢示意圖">
+                <rect x="4" y="4" width="452" height="292" rx="10" fill="#F6FAFD" stroke="#CBD8E6"/>
+                <text x="20" y="27" font-size="13" font-weight="900" fill="#0B3768">① 負重搬運配置圖（雙手荷重約 8.5 公斤）</text>
+
+                <!-- Red frame 60x60 -->
+                <rect x="30" y="48" width="96" height="96" fill="#FFF" stroke="#C62828" stroke-width="5"/>
+                <!-- Water-filled flag base (blue) -->
+                <circle cx="78" cy="96" r="32" fill="#2879BA" stroke="#0B3768" stroke-width="2"/>
+                <!-- 8-inch tire (black) -->
+                <circle cx="78" cy="96" r="19" fill="#1E293B" stroke="#000" stroke-width="1.5"/>
+                <circle cx="78" cy="96" r="8" fill="#F5B942"/>
+                <text x="78" y="164" font-size="10.2" font-weight="900" fill="#C62828" text-anchor="middle">紅框 60×60cm</text>
+                <text x="78" y="179" font-size="9.5" font-weight="800" fill="#173552" text-anchor="middle">輪胎放旗座上</text>
+
+                <!-- 6m arrow -->
+                <line x1="138" y1="96" x2="342" y2="96" stroke="#0B3768" stroke-width="3"/>
+                <polygon points="140,90 128,96 140,102" fill="#0B3768"/>
+                <polygon points="340,90 352,96 340,102" fill="#0B3768"/>
+                <rect x="202" y="72" width="76" height="22" rx="11" fill="#0B3768"/>
+                <text x="240" y="87" font-size="11.5" font-weight="900" fill="#fff" text-anchor="middle">6 公尺</text>
+                <text x="240" y="118" font-size="10" font-weight="800" fill="#5B7083" text-anchor="middle">搬至折返點再搬回紅框</text>
+
+                <!-- Turnaround chair -->
+                <rect x="358" y="64" width="78" height="64" rx="8" fill="#E7F5ED" stroke="#218653" stroke-width="2"/>
+                <text x="397" y="92" font-size="12" font-weight="900" fill="#175736" text-anchor="middle">椅子</text>
+                <text x="397" y="112" font-size="10" font-weight="800" fill="#175736" text-anchor="middle">（折返點）</text>
+
+                <text x="20" y="206" font-size="13" font-weight="900" fill="#0B3768">② 打氣操作重點</text>
+                <rect x="20" y="216" width="132" height="64" rx="8" fill="#FFF9EE" stroke="#E09422" stroke-width="1.8"/>
+                <text x="86" y="242" font-size="11" font-weight="900" fill="#8C5300" text-anchor="middle">方向朝上</text>
+                <text x="86" y="262" font-size="9.8" font-weight="800" fill="#C62828" text-anchor="middle">氣孔・注水孔朝上</text>
+
+                <rect x="164" y="216" width="132" height="64" rx="8" fill="#EAF4FC" stroke="#2879BA" stroke-width="1.8"/>
+                <text x="230" y="242" font-size="11" font-weight="900" fill="#0B3768" text-anchor="middle">固定氣嘴頭</text>
+                <text x="230" y="262" font-size="9.8" font-weight="800" fill="#334155" text-anchor="middle">接緊輪胎氣嘴不漏氣</text>
+
+                <rect x="308" y="216" width="132" height="64" rx="8" fill="#E7F5ED" stroke="#218653" stroke-width="1.8"/>
+                <text x="374" y="242" font-size="11" font-weight="900" fill="#175736" text-anchor="middle">弓箭步打氣</text>
+                <text x="374" y="262" font-size="9.8" font-weight="800" fill="#334155" text-anchor="middle">屈膝借重心雙手下壓</text>
+              </svg>
+            </div>
+          </div>
+
+          <div class="left-tabs-box">
+            <div class="ltab-bar" role="tablist">
+              <button class="ltab-btn active" type="button" data-ltab="tools" role="tab" aria-selected="true">📦 備品</button>
+              <button class="ltab-btn" type="button" data-ltab="check" role="tab" aria-selected="false">✅ 檢核要點</button>
+              <button class="ltab-btn" type="button" data-ltab="trap" role="tab" aria-selected="false">⚠️ 本關陷阱</button>
+            </div>
+            <div class="ltab-body">
+              <div class="ltab-pane" data-pane="tools">
+                <div class="ltab-pane-print-title">📦 備品清單</div>
+                <div class="tools-list">
+                  <label class="tool-item"><input type="checkbox"><span>8 英吋打氣輪胎 1 個</span></label>
+                  <label class="tool-item"><input type="checkbox"><span>注水旗座 1 個（注入 8 公升水）</span></label>
+                  <label class="tool-item"><input type="checkbox"><span>直立式打氣筒 1 支（附壓力錶）</span></label>
+                  <label class="tool-item"><input type="checkbox"><span>地上紅色膠帶框（60×60cm）</span></label>
+                  <label class="tool-item"><input type="checkbox"><span>椅子 1 張（置於 6 公尺折返點）</span></label>
+                  <label class="tool-item"><input type="checkbox"><span>襄試桌 1 張（高 75cm）</span></label>
+                  <label class="tool-item"><input type="checkbox"><span>碼錶 1 只</span></label>
+                </div>
+              </div>
+              <div class="ltab-pane" data-pane="check" hidden>
+                <div class="ltab-pane-print-title">✅ 教師檢核要點</div>
+                <div class="check-list">
+                  <label class="check-item"><input type="checkbox"><span><strong>放置方向：</strong>輪胎平放在旗座上方，確認氣嘴氣孔與旗座注水孔皆朝上</span></label>
+                  <label class="check-item"><input type="checkbox"><span><strong>負重搬運：</strong>能雙手穩定抬起約 8.5kg 輪胎＋旗座往返 6 公尺折返點</span></label>
+                  <label class="check-item"><input type="checkbox"><span><strong>固定氣嘴：</strong>能正確將打氣筒嘴頭固定在輪胎氣嘴上不漏氣</span></label>
+                  <label class="check-item"><input type="checkbox"><span><strong>打氣姿勢：</strong>能採弓箭步屈膝，運用身體重力雙手下壓打氣並看壓力錶</span></label>
+                </div>
+              </div>
+              <div class="ltab-pane" data-pane="trap" hidden>
+                <div class="ltab-pane-print-title">⚠️ 本關陷阱</div>
+                <div class="trap-content">
+                  <strong>常見失分提醒：</strong>輪胎平放時要注意<mark class="hl">打氣嘴氣孔與旗座注水孔都要朝上</mark>；搬運總重約 <mark class="hl">8.5 公斤</mark>，行進時雙手穩握旗座邊緣；打氣前要先<mark class="hl">確認氣嘴頭已固定扣緊</mark>再開始下壓。
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="right-col">
+          <div class="mission-box">
+            <div class="mission-top">
+              <span class="mission-label">🎯 本關任務</span>
+              <div class="timer-pill" aria-label="099-4 碼錶">
+                <span>⏱</span>
+                <span class="timer-display">00:00</span>
+                <button class="timer-btn" type="button" data-timer="toggle">開始</button>
+                <button class="timer-btn" type="button" data-timer="reset">歸零</button>
+              </div>
+            </div>
+            <p class="mission-text zh-bpmf">確認輪胎與旗座放妥後，雙手搬運到 6 公尺椅子折返點再搬回紅框，接著用打氣筒完成打氣。</p>
+          </div>
+
+          <div class="steps-box">
+            <div class="steps-head">
+              <span>🪜 操作步驟檢核表</span>
+              <div class="steps-head-right">
+                <span class="steps-progress">已完成 0 / 5</span>
+                <button class="clear-mini-btn" type="button" data-action="clear">↺ 清空</button>
+              </div>
+            </div>
+            <div class="step-list">
+              <label class="step-row">
+                <input type="checkbox" class="step-chk">
+                <span class="step-badge">1</span>
+                <span class="step-body zh-bpmf"><span class="step-title">檢查放置方向：</span>確認輪胎平放在注水旗座上，氣嘴氣孔與注水孔都朝上。</span>
+              </label>
+              <label class="step-row">
+                <input type="checkbox" class="step-chk">
+                <span class="step-badge">2</span>
+                <span class="step-body zh-bpmf"><span class="step-title">雙手穩妥搬運：</span>蹲下用雙手穩握重約 8.5 公斤的旗座與輪胎，走向 6 公尺折返點。</span>
+              </label>
+              <label class="step-row">
+                <input type="checkbox" class="step-chk">
+                <span class="step-badge">3</span>
+                <span class="step-body zh-bpmf"><span class="step-title">繞過椅子折返：</span>繞過椅子折返點走回起點，把旗座與輪胎平穩放回紅框內。</span>
+              </label>
+              <label class="step-row">
+                <input type="checkbox" class="step-chk">
+                <span class="step-badge">4</span>
+                <span class="step-body zh-bpmf"><span class="step-title">固定打氣嘴頭：</span>把直立式打氣筒的嘴頭對準並固定在輪胎氣嘴上。</span>
+              </label>
+              <label class="step-row">
+                <input type="checkbox" class="step-chk">
+                <span class="step-badge">5</span>
+                <span class="step-body zh-bpmf"><span class="step-title">弓箭步下壓：</span>採弓箭步屈膝，用身體重力雙手下壓打氣並觀察壓力錶。</span>
+              </label>
+            </div>
+          </div>
+          <div class="teacher-check-slot" aria-hidden="true"></div>
+        </div>
+      </div>
+    </section>
+
+  </div><!-- /print-sheet 2 -->
+
+</main>
+
+<p class="source-note">資料改編自《全國職業評估彙整.pdf》（099 學年度：099-1 擺置收納與秤重檢核、099-2 商品展示、099-3 植栽與包裝、099-4 輪胎打氣）。</p>
+
+<script>
+(() => {
+  "use strict";
+
+  const cards = [...document.querySelectorAll(".station-card")];
+  const picker = document.getElementById("stationPicker");
+  const btnBpmf = document.getElementById("btnBpmf");
+  const btnTts = document.getElementById("btnTts");
+  const btnPrintMenu = document.getElementById("btnPrintMenu");
+  const printMenu = document.getElementById("printMenu");
+
+  let bpmfLoaded = false;
+
+  // 1. 下拉切換關卡（104-1 ~ 104-4 / 全部展開）
+  function showStation(target) {
+    cards.forEach(c => {
+      if (target === "all") c.classList.remove("hidden-card");
+      else c.classList.toggle("hidden-card", c.id !== target);
+    });
+    stopTts();
+  }
+  picker.addEventListener("change", () => showStation(picker.value));
+
+  // 2. 注音字型動態載入
+  function ensureBpmfFont() {
+    if (bpmfLoaded) return Promise.resolve();
+    bpmfLoaded = true;
+    const link = document.createElement("link");
+    link.rel = "stylesheet";
+    link.href = "https://fonts.googleapis.com/css2?family=Bpmf+GenSen+Rounded:wght@400;500;700&display=swap";
+    document.head.appendChild(link);
+    return document.fonts ? document.fonts.ready : Promise.resolve();
+  }
+  btnBpmf.addEventListener("click", async () => {
+    const on = document.body.classList.toggle("bpmf-on");
+    btnBpmf.classList.toggle("active", on);
+    btnBpmf.setAttribute("aria-pressed", String(on));
+    if (on) await ensureBpmfFont();
+  });
+
+  // 3. 語音朗讀 TTS
+  function stopTts() {
+    if ("speechSynthesis" in window) speechSynthesis.cancel();
+    btnTts.classList.remove("active");
+    btnTts.textContent = "🔊 朗讀";
+  }
+  btnTts.addEventListener("click", () => {
+    if (!("speechSynthesis" in window)) {
+      alert("目前瀏覽器不支援語音朗讀功能。");
+      return;
+    }
+    if (speechSynthesis.speaking) { stopTts(); return; }
+    const activeCard = picker.value === "all" ? cards[0] : document.getElementById(picker.value);
+    if (!activeCard) return;
+    const tag = activeCard.querySelector(".station-tag")?.innerText || "";
+    const title = activeCard.querySelector("h2")?.innerText || "";
+    const mission = activeCard.querySelector(".mission-text")?.innerText || "";
+    const steps = [...activeCard.querySelectorAll(".step-body")]
+      .map((el, i) => `第${i + 1}步，${el.innerText}`)
+      .join("。");
+    const utter = new SpeechSynthesisUtterance(`${tag}，${title}。任務：${mission}。${steps}`);
+    utter.lang = "zh-TW";
+    utter.rate = 0.92;
+    utter.onend = stopTts;
+    utter.onerror = stopTts;
+    btnTts.classList.add("active");
+    btnTts.textContent = "⏹ 停止";
+    speechSynthesis.speak(utter);
+  });
+
+  // 4. 每張卡片獨立互動（左下三合一分頁、內嵌碼錶、步驟勾選與清空）
+  cards.forEach(card => {
+    // 左下分頁：備品 / 檢核要點 / 本關陷阱
+    const tabBtns = [...card.querySelectorAll(".ltab-btn")];
+    const panes = [...card.querySelectorAll(".ltab-pane")];
+    const bodyScroll = card.querySelector(".ltab-body");
+    tabBtns.forEach(btn => {
+      btn.addEventListener("click", () => {
+        const key = btn.dataset.ltab;
+        tabBtns.forEach(b => {
+          const isActive = b === btn;
+          b.classList.toggle("active", isActive);
+          b.setAttribute("aria-selected", String(isActive));
+        });
+        panes.forEach(p => { p.hidden = p.dataset.pane !== key; });
+        if (bodyScroll) bodyScroll.scrollTop = 0;
+      });
+    });
+
+    // 備品勾選劃線
+    card.querySelectorAll(".tool-item input").forEach(chk => {
+      chk.addEventListener("change", () => {
+        chk.closest(".tool-item")?.classList.toggle("checked", chk.checked);
+      });
+    });
+
+    // 步驟檢核進度與清空
+    const stepChks = [...card.querySelectorAll(".step-chk")];
+    const progressEl = card.querySelector(".steps-progress");
+    const btnClear = card.querySelector('[data-action="clear"]');
+    function updateProgress() {
+      const doneCount = stepChks.filter(chk => chk.checked).length;
+      if (progressEl) progressEl.textContent = `已完成 ${doneCount} / ${stepChks.length}`;
+      stepChks.forEach(chk => {
+        chk.closest(".step-row")?.classList.toggle("done", chk.checked);
+      });
+    }
+    stepChks.forEach(chk => chk.addEventListener("change", updateProgress));
+    if (btnClear) {
+      btnClear.addEventListener("click", () => {
+        stepChks.forEach(chk => { chk.checked = false; });
+        updateProgress();
+      });
+    }
+
+    // 本關碼錶（放進本關任務框內）
+    let sec = 0, timerId = null;
+    const display = card.querySelector(".timer-display");
+    const btnToggle = card.querySelector('[data-timer="toggle"]');
+    const btnReset = card.querySelector('[data-timer="reset"]');
+    function renderTime() {
+      const m = String(Math.floor(sec / 60)).padStart(2, "0");
+      const s = String(sec % 60).padStart(2, "0");
+      display.textContent = `${m}:${s}`;
+    }
+    btnToggle.addEventListener("click", () => {
+      if (timerId) {
+        clearInterval(timerId);
+        timerId = null;
+        btnToggle.textContent = "繼續";
+        btnToggle.classList.remove("running");
+      } else {
+        timerId = setInterval(() => { sec++; renderTime(); }, 1000);
+        btnToggle.textContent = "暫停";
+        btnToggle.classList.add("running");
+      }
+    });
+    btnReset.addEventListener("click", () => {
+      clearInterval(timerId);
+      timerId = null;
+      sec = 0;
+      renderTime();
+      btnToggle.textContent = "開始";
+      btnToggle.classList.remove("running");
+    });
+  });
+
+  // 5. 列印三模式（學生版 / 注音版 / 教師版，皆為 2 頁 A4＝正反面 1 張 4 關）
+  btnPrintMenu.addEventListener("click", e => {
+    e.stopPropagation();
+    const isHidden = printMenu.hidden;
+    printMenu.hidden = !isHidden;
+    btnPrintMenu.setAttribute("aria-expanded", String(isHidden));
+  });
+  document.addEventListener("click", e => {
+    if (!e.target.closest(".print-wrap")) {
+      printMenu.hidden = true;
+      btnPrintMenu.setAttribute("aria-expanded", "false");
+    }
+  });
+
+  printMenu.querySelectorAll("button[data-print]").forEach(btn => {
+    btn.addEventListener("click", async () => {
+      const mode = btn.dataset.print;
+      printMenu.hidden = true;
+      btnPrintMenu.setAttribute("aria-expanded", "false");
+
+      const prevBpmf = document.body.classList.contains("bpmf-on");
+      document.body.classList.remove("print-student", "print-bpmf", "print-teacher");
+
+      const movedChecks = [];
+      if (mode === "student") {
+        document.body.classList.remove("bpmf-on");
+        document.body.classList.add("print-student");
+      } else if (mode === "bpmf") {
+        await ensureBpmfFont();
+        document.body.classList.add("bpmf-on", "print-bpmf");
+      } else {
+        document.body.classList.remove("bpmf-on");
+        document.body.classList.add("print-teacher");
+        cards.forEach(card => {
+          const checkPane = card.querySelector('[data-pane="check"]');
+          const slot = card.querySelector('.teacher-check-slot');
+          const ltabBody = card.querySelector('.ltab-body');
+          if (checkPane && slot && ltabBody) {
+            movedChecks.push({ checkPane, ltabBody, next: checkPane.nextSibling, wasHidden: checkPane.hidden });
+            checkPane.hidden = false;
+            slot.appendChild(checkPane);
+          }
+        });
+      }
+
+      const restore = () => {
+        movedChecks.forEach(({ checkPane, ltabBody, next, wasHidden }) => {
+          checkPane.hidden = wasHidden;
+          ltabBody.insertBefore(checkPane, next || null);
+        });
+        document.body.classList.remove("print-student", "print-bpmf", "print-teacher");
+        document.body.classList.toggle("bpmf-on", prevBpmf);
+        window.removeEventListener("afterprint", restore);
+      };
+      window.addEventListener("afterprint", restore);
+      setTimeout(() => window.print(), 120);
+    });
+  });
+})();
+</script>
+</body>
+</html>
