@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>能力評估互動題庫｜Sinny Spedu Labs</title>
+  <style>
+    :root {
+      --navy: #17324d;
+      --blue: #214d70;
+      --amber: #f59e0b;
+      --amber-light: #ffb52b;
+      --line: #cbd8e1;
+      --paper: #f4f7f9;
+      --text: #20374d;
+      --bar-height: 56px;
+    }
+    * { box-sizing: border-box; }
+    html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; }
+    body {
+      display: grid;
+      grid-template-rows: var(--bar-height) minmax(0, 1fr);
+      background: var(--paper);
+      color: var(--text);
+      font-family: "Microsoft JhengHei", "Noto Sans TC", Arial, sans-serif;
+    }
+    .shell-bar {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+      padding: 6px 12px;
+      background: linear-gradient(135deg, var(--navy), var(--blue));
+      color: #fff;
+    }
+    .brand-title {
+      min-width: 0;
+      padding-right: 4px;
+      font-size: 16px;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+    .brand-title small {
+      display: block;
+      color: #c2d3df;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: .08em;
+    }
+    .subject-tabs {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding: 2px 0;
+    }
+    .subject-tabs::-webkit-scrollbar { display: none; }
+    .subject-tab {
+      flex: 0 0 auto;
+      height: 36px;
+      padding: 0 13px;
+      border: 1px solid rgba(255, 255, 255, .32);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, .12);
+      color: #f0f6fb;
+      font: 800 14px/1 inherit;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: background .15s ease, color .15s ease, border-color .15s ease;
+    }
+    .subject-tab:hover {
+      background: rgba(255, 255, 255, .24);
+      color: #fff;
+    }
+    .subject-tab[aria-pressed="true"] {
+      border-color: transparent;
+      background: linear-gradient(135deg, var(--amber-light), var(--amber));
+      color: #1b2838;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, .18);
+    }
+    .shell-actions {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .shell-action {
+      height: 36px;
+      padding: 0 10px;
+      border: 1px solid rgba(255, 255, 255, .38);
+      border-radius: 9px;
+      background: rgba(255, 255, 255, .11);
+      color: #fff;
+      font: 800 13px/1 inherit;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .shell-action:hover { background: rgba(255, 255, 255, .22); }
+    .subject-tab:focus-visible, .shell-action:focus-visible {
+      outline: 3px solid #ffd27a;
+      outline-offset: 2px;
+    }
+    .viewer {
+      position: relative;
+      min-width: 0;
+      min-height: 0;
+      margin: 4px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      background: #fff;
+    }
+    #exam-frame {
+      display: block;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      background: #fff;
+    }
+    .notice {
+      position: absolute;
+      inset: 50% auto auto 50%;
+      width: min(460px, calc(100% - 32px));
+      transform: translate(-50%, -50%);
+      padding: 20px 22px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #fff;
+      color: #607386;
+      text-align: center;
+      font-weight: 800;
+      box-shadow: 0 12px 32px rgba(31, 55, 75, .14);
+    }
+    .notice[hidden] { display: none; }
+    @media (max-width: 820px) {
+      :root { --bar-height: 92px; }
+      .shell-bar {
+        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-rows: 34px 40px;
+        gap: 4px 8px;
+        padding: 6px 8px;
+      }
+      .brand-title { grid-column: 1; grid-row: 1; font-size: 15px; }
+      .brand-title small { display: none; }
+      .subject-tabs { grid-column: 1 / -1; grid-row: 2; }
+      .subject-tab { height: 34px; padding: 0 11px; font-size: 13px; }
+      .shell-actions { grid-column: 2; grid-row: 1; gap: 4px; }
+      .shell-action { width: 34px; height: 34px; padding: 0; font-size: 0; }
+      .shell-action::before { font-size: 18px; }
+      .shell-action[data-action="home"]::before { content: "⌂"; }
+      .shell-action[data-action="reload"]::before { content: "↻"; }
+      .shell-action[data-action="open"]::before { content: "↗"; }
+    }
+    @media (max-width: 480px) {
+      .viewer { margin: 2px; }
+    }
+    @media print {
+      .shell-bar, .notice { display: none !important; }
+      body { display: block; height: auto; overflow: visible; }
+      .viewer { margin: 0; border: 0; overflow: visible; }
+      #exam-frame { height: 100vh; }
+    }
+  </style>
+</head>
+<body>
+  <header class="shell-bar" aria-label="能力評估互動題庫工具列">
+    <div class="brand-title">
+      <small>SINNY SPEDU LABS</small>
+      <span>能力評估互動題庫</span>
+    </div>
+    <nav class="subject-tabs" id="subject-tabs" aria-label="切換題庫科目"></nav>
+    <nav class="shell-actions" aria-label="頁面操作">
+      <button class="shell-action" type="button" data-action="home" title="返回生活教育首頁" aria-label="返回生活教育首頁">返回首頁</button>
+      <button class="shell-action" type="button" data-action="reload" title="重新載入目前題庫" aria-label="重新載入目前題庫">重新載入</button>
+      <button class="shell-action" type="button" data-action="open" title="在新視窗開啟原始題庫" aria-label="在新視窗開啟原始題庫">另開原頁</button>
+    </nav>
+  </header>
+  <main class="viewer">
+    <div class="notice" id="notice">正在載入互動題庫……</div>
+    <iframe id="exam-frame" title="能力評估互動題庫內容"></iframe>
+  </main>
+  <script>
+    (() => {
+      "use strict";
+      const STORAGE_KEY = "spedu-life-exam-last-subject";
+      const SUBJECTS = [
+        { id: "english", label: "英文", title: "英文能力練習", file: "social/exam-lifeenglish-v1.html" },
+        { id: "chinese", label: "國文", title: "實用語文能力練習", file: "social/exam-lifechinese-v1.html" },
+        { id: "math", label: "數學", title: "生活數學能力練習", file: "social/exam-lifemath-v1.html" },
+        { id: "social1", label: "社會一", title: "社會常識練習", file: "social/exam-lifesocial-v1.html" },
+        { id: "social2", label: "社會二", title: "社會常識練習二", file: "social/exam-lifesocial-v2.html" }
+      ];
+
+      const tabsEl = document.getElementById("subject-tabs");
+      const frame = document.getElementById("exam-frame");
+      const notice = document.getElementById("notice");
+      let current = SUBJECTS[0];
+
+      function findSubject(id) {
+        return SUBJECTS.find((item) => item.id === id) || null;
+      }
+
+      function readLastSubject() {
+        try { return localStorage.getItem(STORAGE_KEY); } catch { return null; }
+      }
+
+      function saveLastSubject(id) {
+        try { localStorage.setItem(STORAGE_KEY, id); } catch {}
+      }
+
+      function updateButtons() {
+        tabsEl.querySelectorAll(".subject-tab").forEach((btn) => {
+          btn.setAttribute("aria-pressed", String(btn.dataset.subject === current.id));
+        });
+      }
+
+      function loadSubject(subject, updateUrl = true) {
+        if (!subject) return;
+        current = subject;
+        updateButtons();
+        saveLastSubject(subject.id);
+        notice.textContent = `正在載入「${subject.title}」……`;
+        notice.hidden = false;
+        frame.title = subject.title;
+        frame.src = subject.file;
+        document.title = `${subject.title}｜能力評估互動題庫`;
+        if (updateUrl && history.replaceState) {
+          const url = new URL(location.href);
+          url.searchParams.set("subject", subject.id);
+          history.replaceState(null, "", url);
+        }
+      }
+
+      SUBJECTS.forEach((subject) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "subject-tab";
+        btn.dataset.subject = subject.id;
+        btn.textContent = subject.label;
+        btn.title = subject.title;
+        btn.setAttribute("aria-pressed", "false");
+        btn.addEventListener("click", () => loadSubject(subject));
+        tabsEl.append(btn);
+      });
+
+      frame.addEventListener("load", () => { notice.hidden = true; });
+      document.querySelector('[data-action="home"]').addEventListener("click", () => {
+        location.href = "index.html";
+      });
+      document.querySelector('[data-action="reload"]').addEventListener("click", () => {
+        loadSubject(current, false);
+      });
+      document.querySelector('[data-action="open"]').addEventListener("click", () => {
+        window.open(current.file, "_blank", "noopener");
+      });
+
+      const paramSubject = new URLSearchParams(location.search).get("subject");
+      const initial = findSubject(paramSubject) || findSubject(readLastSubject()) || SUBJECTS[0];
+      loadSubject(initial, Boolean(paramSubject));
+    })();
+  </script>
+</body>
+</html>
