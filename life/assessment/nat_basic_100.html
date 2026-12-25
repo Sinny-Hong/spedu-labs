@@ -42,7 +42,7 @@ button:focus-visible, summary:focus-visible {
 [hidden] { display: none !important; }
 .sr-only {
   position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
-  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: normal; border: 0;
 }
 .en { font-family: var(--en) !important; }
 .print-only-title { display: none; }
@@ -75,10 +75,10 @@ body.show-zhuyin .passage-body { line-height: 1.78; }
   display: inline-flex; align-items: center;
   background: var(--navy); color: #fff;
   font-size: 12px; font-weight: 800; padding: 2px 9px; border-radius: 999px;
-  white-space: nowrap;
+  white-space: normal;
 }
 .toolbar-brand strong {
-  font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  font-size: 15px; white-space: normal; overflow: hidden; text-overflow: ellipsis;
 }
 .toolbar button, .actions button, .nav button, .print-menu button {
   border: 1px solid #b9c5d4; background: #fff; color: var(--ink);
@@ -162,7 +162,7 @@ body.ink-enabled #inkLayer { pointer-events: auto; touch-action: none; cursor: c
 }
 .kicker { color: var(--muted); font-size: 12.5px; font-weight: 700; }
 .pagehead h1 { font-size: 22px; line-height: 1.3; margin: 2px 0 0; color: var(--navy); }
-.student { white-space: nowrap; font-size: 13px; color: var(--ink); }
+.student { white-space: normal; font-size: 13px; color: var(--ink); }
 
 /* ===== Intro Box ===== */
 .intro-box { margin: 0 0 14px; }
@@ -429,7 +429,7 @@ body.ink-enabled #inkLayer { pointer-events: auto; touch-action: none; cursor: c
 
   /* 開啟注音列印：維持 13pt 大字寬鬆好讀，自然膨脹至 8 頁以內 */
   /* 100 學年度無長篇閱讀短文：適度放寬學生版題距，自然排出寬敞 7 頁；注音版維持 ≤ 8 頁 */
-  body.student-print:not(.show-zhuyin) .q { padding: 11px 0; }
+
   body.show-zhuyin {
     font-size: 13pt;
     line-height: 1.58;
@@ -523,14 +523,39 @@ body.ink-enabled #inkLayer { pointer-events: auto; touch-action: none; cursor: c
   body.teacher-print .texp-head {
     padding-bottom: 4px; margin-bottom: 6px; gap: 8px;
   }
-  body.teacher-print .texp-head h2 { font-size: 11.5pt; white-space: nowrap; }
-  body.teacher-print .texp-sub { font-size: 8.5pt; white-space: nowrap; }
+  body.teacher-print .texp-head h2 { font-size: 11pt; }
+  body.teacher-print .texp-sub { font-size: 8.2pt; }
   body.teacher-print .texp-table { font-size: 9.4pt; line-height: 1.4; }
   body.teacher-print .texp-table th { padding: 4px 5px; }
   body.teacher-print .texp-table td { padding: 3.3px 5px; }
   body.teacher-print .texp-table .col-no { width: 40px; }
   body.teacher-print .texp-table .col-ans { width: 44px; }
 }
+
+/* === STUDENT_TEACHER_SYNC_START === */
+@media print {
+  body.student-print:not(.show-zhuyin), body.student-print:not(.show-zhuyin) html {
+    font-size: 12.8pt !important;
+    line-height: 1.52 !important;
+  }
+  body.student-print:not(.show-zhuyin) .pagehead { padding-bottom: 5px; margin-bottom: 7px; }
+  body.student-print:not(.show-zhuyin) .pagehead h1 { font-size: 16.5pt !important; }
+  body.student-print:not(.show-zhuyin) .section { margin: 7px 0 6px; }
+  body.student-print:not(.show-zhuyin) .section.sub-split-sec { margin-top: 0; }
+  body.student-print:not(.show-zhuyin) .section-head h2 { font-size: 13.5pt; }
+  body.student-print:not(.show-zhuyin) .q { padding: 6.2px 0; }
+  body.student-print:not(.show-zhuyin) .q-prefix { min-width: 65px; font-size: 12.4pt; }
+  body.student-print:not(.show-zhuyin) .q-fig img { max-width: 132px; max-height: 102px; }
+  body.student-print:not(.show-zhuyin) .q-fig.fig-wide img { max-width: 186px; max-height: 82px; }
+  body.student-print:not(.show-zhuyin) .q-fig.fig-compact img { max-width: 86px; max-height: 82px; }
+  body.student-print:not(.show-zhuyin) .q-fig.fig-chart img { max-width: 178px; max-height: 130px; }
+  body.student-print:not(.show-zhuyin) .img-grid-4 .opt-img { max-height: 74px; }
+  body.student-print:not(.show-zhuyin) .img-grid-2 .opt-img { max-height: 184px; }
+  /* 與教師版紅框完全相同邊框厚度，確保逐頁翻頁題號 100% 同步 */
+  body.student-print:not(.show-zhuyin) .choice, body.teacher-print .choice { border-width: 1.6px !important; }
+  body.student-print:not(.show-zhuyin) .img-choice { border-width: 2px !important; }
+}
+/* === STUDENT_TEACHER_SYNC_END === */
 </style>
 </head>
 <body id="top">
@@ -552,7 +577,7 @@ body.ink-enabled #inkLayer { pointer-events: auto; touch-action: none; cursor: c
   <div class="print-wrap">
     <button id="printBtn" type="button" aria-expanded="false" aria-controls="printMenu">列印 ▾</button>
     <div id="printMenu" class="print-menu" hidden>
-      <button type="button" data-print="student">學生版<small>空白試卷・無注音（7 頁）</small></button>
+      <button type="button" data-print="student">學生版<small>空白試卷・無注音（6 頁）</small></button>
       <button type="button" data-print="zhuyin">注音版<small>學生版含注音（7～8 頁）</small></button>
       <button type="button" data-print="teacher">教師版<small>紅框解答＋表格式詳解・無注音（8 頁）</small></button>
     </div>
