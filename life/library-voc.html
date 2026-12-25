@@ -220,41 +220,86 @@
       .st-link{font-size:13.5px}
     }
 
-    @page{size:A4 landscape;margin:10mm}
+    /* 總列印下拉選單 */
+    .dir-head{
+      display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;
+      gap:10px 14px;margin-bottom:14px;
+    }
+    .dir-head .dir-title{margin:0}
+    .batch-print-wrap{position:relative;display:inline-flex;align-items:center}
+    .batch-btn{
+      height:36px;padding:0 13px;
+      border:1.5px solid var(--navy);border-radius:9px;
+      background:var(--navy);color:#fff;
+      font:800 13.5px/1 inherit;white-space:nowrap;cursor:pointer;
+      display:inline-flex;align-items:center;gap:5px;
+      transition:background .15s;
+    }
+    .batch-btn:hover{background:var(--blue)}
+    .batch-btn:disabled{opacity:.65;cursor:wait}
+    .batch-menu{
+      position:absolute;right:0;top:42px;z-index:250;
+      min-width:225px;background:#fff;
+      border:1.5px solid #c5d4e2;border-radius:10px;
+      box-shadow:0 10px 28px rgba(11,55,104,.18);
+      padding:6px;display:flex;flex-direction:column;gap:4px;
+    }
+    .batch-menu[hidden]{display:none}
+    .batch-menu button{
+      border:0;background:transparent;color:var(--navy);
+      font:800 13.5px/1.3 inherit;text-align:left;
+      padding:8px 10px;border-radius:7px;cursor:pointer;
+    }
+    .batch-menu button:hover{background:var(--accent-soft);color:var(--accent)}
+    .batch-menu button small{display:block;font-weight:500;color:var(--muted);font-size:11px;margin-top:2px}
+    .batch-menu hr{border:0;border-top:1px solid #e2eaf1;margin:2px 4px}
+    .batch-status{
+      margin:0 0 10px;padding:8px 12px;border-radius:8px;
+      background:var(--accent-soft);border:1px solid #9ec5e8;
+      color:var(--navy);font-size:13px;font-weight:800;
+    }
+    .batch-status[hidden]{display:none}
+    #batch-print-root{display:none}
+
     @media print{
       html,body{height:auto!important;overflow:visible!important;background:#fff!important}
       body{display:block!important}
-      .shell-bar,.notice{display:none!important}
+      .shell-bar,.notice,.batch-print-wrap,.batch-status{display:none!important}
       .viewer{margin:0;border:0;overflow:visible;background:#fff}
 
-      /* 列印總覽目錄表格 */
-      body.is-dir #voc-frame{display:none!important}
-      body.is-dir .dir-view{display:block!important;height:auto!important;overflow:visible!important;padding:0!important}
-      body.is-dir .dir-inner{max-width:none}
-      body.is-dir .dir-title{font-size:16pt;margin:0 0 10px;color:#0B3768}
-      body.is-dir .table-wrap{border:1.5px solid #0B3768;border-radius:0;box-shadow:none}
-      body.is-dir table.voc-table{display:table!important;width:100%!important;table-layout:fixed!important;font-size:10.5pt}
-      body.is-dir .voc-table thead{display:table-header-group!important}
-      body.is-dir .voc-table tbody{display:table-row-group!important}
-      body.is-dir .voc-table tr{display:table-row!important;break-inside:avoid;border-bottom:1px solid #94a3b8;padding:0}
-      body.is-dir .voc-table th,body.is-dir .voc-table td{
+      /* 跨檔總列印（8 年 16 頁 A4 直式） */
+      body.batch-printing .dir-view,
+      body.batch-printing #voc-frame{display:none!important}
+      body.batch-printing #batch-print-root{display:block!important;width:100%}
+
+      /* 列印總覽目錄表格（1 頁） */
+      body.is-dir:not(.batch-printing) #voc-frame{display:none!important}
+      body.is-dir:not(.batch-printing) .dir-view{display:block!important;height:auto!important;overflow:visible!important;padding:0!important}
+      body.is-dir:not(.batch-printing) .dir-inner{max-width:none}
+      body.is-dir:not(.batch-printing) .dir-title{font-size:16pt;margin:0 0 10px;color:#0B3768}
+      body.is-dir:not(.batch-printing) .table-wrap{border:1.5px solid #0B3768;border-radius:0;box-shadow:none}
+      body.is-dir:not(.batch-printing) table.voc-table{display:table!important;width:100%!important;table-layout:fixed!important;font-size:10.5pt}
+      body.is-dir:not(.batch-printing) .voc-table thead{display:table-header-group!important}
+      body.is-dir:not(.batch-printing) .voc-table tbody{display:table-row-group!important}
+      body.is-dir:not(.batch-printing) .voc-table tr{display:table-row!important;break-inside:avoid;border-bottom:1px solid #94a3b8;padding:0}
+      body.is-dir:not(.batch-printing) .voc-table th,body.is-dir:not(.batch-printing) .voc-table td{
         display:table-cell!important;padding:8px 10px;border-right:1px solid #cbd5e1;vertical-align:middle;
       }
-      body.is-dir .voc-table th:last-child,body.is-dir .voc-table td:last-child{border-right:0}
-      body.is-dir .voc-table td::before{content:none!important}
-      body.is-dir .voc-table thead th{
+      body.is-dir:not(.batch-printing) .voc-table th:last-child,body.is-dir:not(.batch-printing) .voc-table td:last-child{border-right:0}
+      body.is-dir:not(.batch-printing) .voc-table td::before{content:none!important}
+      body.is-dir:not(.batch-printing) .voc-table thead th{
         background:#e6eff8!important;color:#0B3768!important;
         -webkit-print-color-adjust:exact;print-color-adjust:exact;
       }
-      body.is-dir .year-btn{
+      body.is-dir:not(.batch-printing) .year-btn{
         border:0!important;background:transparent!important;padding:0!important;
         color:#0B3768!important;font-size:10.5pt;font-weight:900;width:auto;max-width:none;
       }
-      body.is-dir .st-link{font-size:10pt;color:#173552!important;text-decoration:none!important;padding:0}
+      body.is-dir:not(.batch-printing) .st-link{font-size:10pt;color:#173552!important;text-decoration:none!important;padding:0}
 
       /* 列印單年度任務卡 iframe */
-      body:not(.is-dir) .dir-view{display:none!important}
-      body:not(.is-dir) #voc-frame{display:block!important;height:100vh}
+      body:not(.is-dir):not(.batch-printing) .dir-view{display:none!important}
+      body:not(.is-dir):not(.batch-printing) #voc-frame{display:block!important;height:100vh}
     }
   </style>
 </head>
@@ -280,11 +325,25 @@
   <main class="viewer">
     <section class="dir-view" id="dir-view" aria-label="全國歷屆職業能力評估關卡目錄">
       <div class="dir-inner">
-        <h1 class="dir-title">全國職業能力評估歷屆關卡目錄</h1>
+        <div class="dir-head">
+          <h1 class="dir-title">全國職業能力評估歷屆關卡目錄</h1>
+          <div class="batch-print-wrap">
+            <button class="batch-btn" type="button" id="btnBatchMenu" aria-expanded="false">🖨 總列印 ▾</button>
+            <div class="batch-menu" id="batchMenu" hidden>
+              <button type="button" data-batch="student">學生版（全部 8 年・16 頁）<small>每年度 2 頁・大字步驟・無注音</small></button>
+              <button type="button" data-batch="bpmf">注音版（全部 8 年・16 頁）<small>每年度 2 頁・學生卡含注音</small></button>
+              <button type="button" data-batch="teacher">教師版（全部 8 年・16 頁）<small>每年度 2 頁・含備品／檢核／陷阱</small></button>
+              <hr>
+              <button type="button" data-batch="dir">僅印總覽目錄（1 頁）<small>A4 橫式・歷屆關卡總表</small></button>
+            </div>
+          </div>
+        </div>
+        <div class="batch-status" id="batchStatus" hidden></div>
         <div id="dir-tables"></div>
       </div>
     </section>
 
+    <div id="batch-print-root" aria-hidden="true"></div>
     <div class="notice" id="notice" hidden>正在載入任務卡……</div>
     <iframe id="voc-frame" title="全國職業能力評估任務卡內容" hidden></iframe>
   </main>
@@ -527,6 +586,140 @@
       });
 
       btnDir.addEventListener("click", showDirectory);
+      const btnBatchMenu = document.getElementById("btnBatchMenu");
+      const batchMenu = document.getElementById("batchMenu");
+      const batchStatus = document.getElementById("batchStatus");
+      const batchRoot = document.getElementById("batch-print-root");
+      let bpmfLoaded = false;
+
+      function ensureBpmfFont() {
+        if (bpmfLoaded) return Promise.resolve();
+        bpmfLoaded = true;
+        const link = document.createElement("link");
+        link.rel = "stylesheet";
+        link.href = "https://fonts.googleapis.com/css2?family=Bpmf+GenSen+Rounded:wght@400;500;700&display=swap";
+        document.head.appendChild(link);
+        return document.fonts ? document.fonts.ready : Promise.resolve();
+      }
+
+      async function runBatchPrint(mode) {
+        if (mode === "dir") {
+          showDirectory();
+          setTimeout(() => window.print(), 80);
+          return;
+        }
+        if (!/^https?:$/.test(location.protocol)) {
+          batchStatus.textContent = "※ 跨檔總列印需在網頁環境（GitHub Pages 或本機 HTTP 伺服器）下使用，file:// 模式受瀏覽器安全性限制無法自動讀取多份檔案。";
+          batchStatus.hidden = false;
+          return;
+        }
+        if (!items.length) return;
+
+        btnBatchMenu.disabled = true;
+        batchStatus.hidden = false;
+        batchStatus.textContent = `正在彙整 ${items.length} 個年度任務卡（0 / ${items.length}）……`;
+
+        try {
+          let styleCss = "";
+          const sheets = [];
+          for (let i = 0; i < items.length; i++) {
+            const item = items[i];
+            batchStatus.textContent = `正在載入 ${item.year || item.file} 學年度（${i + 1} / ${items.length}）……`;
+            const res = await fetch(BASE + encodeURIComponent(item.file), { cache: "no-store" });
+            if (!res.ok) throw new Error(`無法讀取 ${item.file}（HTTP ${res.status}）`);
+            const html = await res.text();
+            const doc = new DOMParser().parseFromString(html, "text/html");
+            if (!styleCss) {
+              const st = doc.querySelector("style");
+              if (st) styleCss = st.textContent;
+            }
+            doc.querySelectorAll(".print-sheet").forEach(sheet => {
+              const imported = document.importNode(sheet, true);
+              if (mode === "teacher") {
+                imported.querySelectorAll(".station-card:not(.missing-slot)").forEach(card => {
+                  const checkPane = card.querySelector('[data-pane="check"]');
+                  const slot = card.querySelector(".teacher-check-slot");
+                  if (checkPane && slot) {
+                    checkPane.hidden = false;
+                    slot.appendChild(checkPane);
+                  }
+                });
+              }
+              sheets.push(imported);
+            });
+          }
+
+          if (mode === "bpmf") {
+            batchStatus.textContent = "正在載入注音字型……";
+            await ensureBpmfFont();
+          }
+
+          // 將單年度任務卡樣式注入獨立的 style（僅作用於列印模式，避免干擾畫面）
+          const oldStyle = document.getElementById("batch-print-style");
+          if (oldStyle) oldStyle.remove();
+          const styleEl = document.createElement("style");
+          styleEl.id = "batch-print-style";
+          // 保留 @page 與原始任務卡全部列印樣式，並補上缺關占位與教師版零裁切規則
+          styleEl.textContent = `@page{size:A4 portrait;margin:6mm 7mm}\n` +
+            styleCss.replace(/@page\s*\{[^}]*\}/g, "") +
+            `\n@media print{
+              #batch-print-root .missing-slot{display:flex!important}
+              #batch-print-root .print-sheet:last-child{page-break-after:auto!important;break-after:auto!important}
+              body.print-teacher #batch-print-root .box-head{white-space:nowrap;font-size:9pt;padding:3.5px 8px}
+              body.print-teacher #batch-print-root .box-head small{font-size:7.6pt}
+              body.print-teacher #batch-print-root .svg-stage svg{max-height:61mm}
+              body.print-teacher #batch-print-root .ltab-body{overflow:visible;padding:4px 7px;display:flex;flex-direction:column;gap:3px}
+              body.print-teacher #batch-print-root .tool-item{font-size:7.5pt;line-height:1.19}
+              body.print-teacher #batch-print-root .trap-content{padding:1px 0;font-size:7.7pt;line-height:1.29}
+            }`;
+          document.head.appendChild(styleEl);
+
+          batchRoot.replaceChildren(...sheets);
+          document.body.classList.add("batch-printing");
+          document.body.classList.remove("print-student", "print-bpmf", "print-teacher", "bpmf-on");
+          if (mode === "student") document.body.classList.add("print-student");
+          else if (mode === "bpmf") document.body.classList.add("bpmf-on", "print-bpmf");
+          else document.body.classList.add("print-teacher");
+
+          batchStatus.textContent = `已彙整完成：共 ${items.length} 年・${sheets.length} 頁，即將開啟列印預覽……`;
+
+          const cleanup = () => {
+            document.body.classList.remove("batch-printing", "print-student", "print-bpmf", "print-teacher", "bpmf-on");
+            batchRoot.replaceChildren();
+            const s = document.getElementById("batch-print-style");
+            if (s) s.remove();
+            batchStatus.hidden = true;
+            btnBatchMenu.disabled = false;
+            window.removeEventListener("afterprint", cleanup);
+          };
+          window.addEventListener("afterprint", cleanup);
+          setTimeout(() => window.print(), 180);
+        } catch (err) {
+          batchStatus.textContent = `總列印載入失敗：${err.message || err}`;
+          btnBatchMenu.disabled = false;
+        }
+      }
+
+      btnBatchMenu.addEventListener("click", e => {
+        e.stopPropagation();
+        const open = batchMenu.hidden;
+        batchMenu.hidden = !open;
+        btnBatchMenu.setAttribute("aria-expanded", String(open));
+      });
+      document.addEventListener("click", e => {
+        if (!e.target.closest(".batch-print-wrap")) {
+          batchMenu.hidden = true;
+          btnBatchMenu.setAttribute("aria-expanded", "false");
+        }
+      });
+      batchMenu.querySelectorAll("button[data-batch]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          batchMenu.hidden = true;
+          btnBatchMenu.setAttribute("aria-expanded", "false");
+          runBatchPrint(btn.dataset.batch);
+        });
+      });
+
       document.querySelector('[data-action="print"]').addEventListener("click", () => {
         if (picker.value === DIR_VALUE || !frame.contentWindow) {
           window.print();
