@@ -3,120 +3,557 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>職業能力評估任務卡</title>
+  <title>職業能力評估任務卡｜目錄與檢視</title>
   <style>
-    :root{--navy:#17324d;--blue:#214d70;--line:#cbd8e1;--paper:#f4f7f9;--text:#20374d;--bar-height:54px}
+    :root{
+      --navy:#0B3768;
+      --blue:#174b85;
+      --accent:#2879BA;
+      --accent-soft:#EAF4FC;
+      --gold:#F5B942;
+      --line:#cbd8e1;
+      --paper:#f4f7f9;
+      --text:#173552;
+      --muted:#5b7083;
+      --bar-height:54px;
+    }
     *{box-sizing:border-box}
     html,body{width:100%;height:100%;margin:0;overflow:hidden}
-    body{display:grid;grid-template-rows:var(--bar-height) minmax(0,1fr);background:var(--paper);color:var(--text);font-family:"Noto Sans TC","Microsoft JhengHei",Arial,sans-serif}
-    .shell-bar{display:grid;grid-template-columns:minmax(230px,380px) minmax(130px,1fr) auto;align-items:center;gap:12px;min-width:0;padding:6px 12px;background:linear-gradient(135deg,var(--navy),var(--blue));color:#fff}
+    body{
+      display:grid;
+      grid-template-rows:var(--bar-height) minmax(0,1fr);
+      background:var(--paper);
+      color:var(--text);
+      font-family:"Noto Sans TC","Microsoft JhengHei",Arial,sans-serif;
+    }
+
+    /* 頂部工具列 */
+    .shell-bar{
+      display:grid;
+      grid-template-columns:minmax(220px,360px) minmax(120px,1fr) auto;
+      align-items:center;
+      gap:12px;
+      min-width:0;
+      padding:6px 12px;
+      background:linear-gradient(135deg,var(--navy),var(--blue));
+      color:#fff;
+    }
     .picker-wrap{position:relative;min-width:0}
-    .picker-label{position:absolute;top:-7px;left:11px;padding:0 5px;background:var(--navy);color:#c9d9e6;font-size:11px;font-weight:800}
-    #voc-picker{width:100%;height:38px;min-width:0;padding:0 36px 0 12px;border:1px solid #8fb1c8;border-radius:9px;background:#fff;color:var(--navy);font:800 15px/1.2 inherit;cursor:pointer}
-    .current-title{min-width:0;overflow:hidden;font-size:clamp(14px,1.45vw,20px);font-weight:900;text-overflow:ellipsis;white-space:nowrap}
+    .picker-label{
+      position:absolute;top:-7px;left:11px;
+      padding:0 5px;background:var(--navy);color:#c9d9e6;
+      font-size:11px;font-weight:800;
+    }
+    #voc-picker{
+      width:100%;height:38px;min-width:0;
+      padding:0 30px 0 12px;
+      border:1px solid #8fb1c8;border-radius:9px;
+      background:#fff;color:var(--navy);
+      font:800 14.5px/1.2 inherit;cursor:pointer;
+    }
+    .current-title{
+      min-width:0;overflow:hidden;
+      font-size:clamp(14px,1.4vw,19px);font-weight:900;
+      text-overflow:ellipsis;white-space:nowrap;
+    }
     .current-title small{display:block;color:#c2d3df;font-size:10px;letter-spacing:.08em}
     .shell-actions{display:flex;align-items:center;gap:7px}
-    .shell-action{height:36px;padding:0 10px;border:1px solid #ffffff60;border-radius:9px;background:#ffffff1c;color:#fff;font:800 13px/1 inherit;white-space:nowrap;cursor:pointer}
+    .shell-action{
+      height:36px;padding:0 10px;
+      border:1px solid #ffffff60;border-radius:9px;
+      background:#ffffff1c;color:#fff;
+      font:800 13px/1 inherit;white-space:nowrap;cursor:pointer;
+    }
     .shell-action:hover{background:#ffffff33}
-    #voc-picker:focus-visible,.shell-action:focus-visible{outline:3px solid #ffd27a;outline-offset:2px}
-    .viewer{position:relative;min-width:0;min-height:0;margin:4px;overflow:hidden;border:1px solid var(--line);background:#fff}
+    .shell-action.is-active{background:var(--gold);color:var(--navy);border-color:var(--gold)}
+    #voc-picker:focus-visible,.shell-action:focus-visible,.st-link:focus-visible,.open-btn:focus-visible{
+      outline:3px solid #ffd27a;outline-offset:2px;
+    }
+
+    /* 主內容容器 */
+    .viewer{
+      position:relative;min-width:0;min-height:0;
+      margin:0;overflow:hidden;background:var(--paper);
+    }
+
+    /* 表格式總覽目錄（預設顯示） */
+    .dir-view{
+      width:100%;height:100%;overflow-y:auto;
+      padding:22px 18px 40px;
+    }
+    .dir-view[hidden]{display:none}
+    .dir-inner{max-width:1180px;margin:0 auto}
+    .dir-head{
+      display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;
+      gap:8px 16px;margin-bottom:16px;
+    }
+    .dir-head h1{
+      margin:0;font-size:clamp(20px,2.2vw,26px);color:var(--navy);font-weight:900;
+    }
+    .dir-head p{
+      margin:4px 0 0;font-size:14px;color:var(--muted);line-height:1.5;
+    }
+    .dir-summary{
+      background:var(--accent-soft);color:var(--navy);
+      border:1px solid #b7d6f0;border-radius:999px;
+      padding:5px 12px;font-size:13px;font-weight:800;white-space:nowrap;
+    }
+
+    .dir-group{margin-top:18px}
+    .dir-group:first-of-type{margin-top:6px}
+    .dir-group-title{
+      display:flex;align-items:center;gap:8px;
+      margin:0 0 8px;font-size:16px;font-weight:900;color:var(--navy);
+    }
+    .group-badge{
+      display:inline-block;padding:2px 9px;border-radius:6px;
+      background:var(--navy);color:#fff;font-size:12px;font-weight:800;
+    }
+    .table-wrap{
+      background:#fff;border:1.5px solid #c5d4e2;border-radius:12px;
+      overflow-x:auto;box-shadow:0 4px 14px rgba(11,55,104,.06);
+    }
+    table.voc-table{
+      width:100%;border-collapse:collapse;min-width:760px;
+      font-size:14px;
+    }
+    .voc-table thead th{
+      background:#eef4f9;color:var(--navy);
+      font-weight:900;font-size:13.5px;text-align:left;
+      padding:11px 12px;border-bottom:2px solid #c5d4e2;
+      white-space:nowrap;
+    }
+    .voc-table thead th.col-year{width:104px;text-align:center}
+    .voc-table thead th.col-act{width:88px;text-align:center}
+    .voc-table tbody tr{border-bottom:1px solid #e2eaf1;transition:background .12s}
+    .voc-table tbody tr:last-child{border-bottom:0}
+    .voc-table tbody tr:hover{background:#f5f9fd}
+    .voc-table tbody td{
+      padding:10px 12px;vertical-align:middle;line-height:1.4;
+    }
+    .voc-table td.col-year{
+      text-align:center;font-weight:900;color:var(--navy);
+      white-space:nowrap;font-size:14.5px;
+    }
+    .voc-table td.col-act{text-align:center;white-space:nowrap}
+    .st-link{
+      display:inline-block;border:0;background:transparent;padding:2px 4px;
+      margin:-2px -4px;border-radius:6px;
+      color:var(--text);font:600 13.8px/1.38 inherit;text-align:left;
+      cursor:pointer;transition:color .12s,background .12s;
+    }
+    .st-link:hover{color:var(--accent);background:var(--accent-soft);text-decoration:underline}
+    .st-missing{color:#8fa0b0;font-size:13px;font-style:italic}
+    .open-btn{
+      display:inline-flex;align-items:center;justify-content:center;
+      border:1px solid #9ec5e8;background:var(--accent-soft);color:var(--navy);
+      border-radius:7px;padding:5px 10px;
+      font:800 12.5px/1 inherit;white-space:nowrap;cursor:pointer;
+      transition:background .12s,color .12s,border-color .12s;
+    }
+    .open-btn:hover{background:var(--navy);color:#fff;border-color:var(--navy)}
+    .dir-note{
+      margin:14px 2px 0;font-size:13px;color:var(--muted);line-height:1.6;
+    }
+
+    /* 單年度 iframe 檢視 */
     #voc-frame{display:block;width:100%;height:100%;border:0;background:#fff}
-    .notice{position:absolute;inset:50% auto auto 50%;width:min(510px,calc(100% - 32px));transform:translate(-50%,-50%);padding:22px;border:1px solid var(--line);border-radius:12px;background:#fff;color:#607386;text-align:center;font-weight:800;box-shadow:0 12px 32px #1f374b20}
+    #voc-frame[hidden]{display:none}
+    .notice{
+      position:absolute;inset:50% auto auto 50%;
+      width:min(510px,calc(100% - 32px));transform:translate(-50%,-50%);
+      padding:22px;border:1px solid var(--line);border-radius:12px;
+      background:#fff;color:#607386;text-align:center;font-weight:800;
+      box-shadow:0 12px 32px #1f374b20;
+    }
     .notice[hidden]{display:none}
-    @media(max-width:820px){:root{--bar-height:88px}.shell-bar{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:38px 30px;gap:5px 8px;padding:6px 8px}.picker-wrap{grid-column:1;grid-row:1}.current-title{grid-column:1/-1;grid-row:2;font-size:14px;padding-right:148px}.current-title small{display:none}.shell-actions{grid-column:2;grid-row:1/3;align-self:end;gap:4px}.shell-action{width:36px;padding:0;font-size:0}.shell-action::before{font-size:19px}.shell-action[data-action="home"]::before{content:"⌂"}.shell-action[data-action="reload"]::before{content:"↻"}.shell-action[data-action="open"]::before{content:"↗"}}
-    @media(max-width:480px){.current-title{padding-right:0}.viewer{margin:2px}}
-    @media print{.shell-bar,.notice{display:none!important}body{display:block;height:auto;overflow:visible}.viewer{margin:0;border:0;overflow:visible}#voc-frame{height:100vh}}
+
+    @media(max-width:820px){
+      :root{--bar-height:88px}
+      .shell-bar{
+        grid-template-columns:minmax(0,1fr) auto;
+        grid-template-rows:38px 30px;gap:5px 8px;padding:6px 8px;
+      }
+      .picker-wrap{grid-column:1;grid-row:1}
+      .current-title{grid-column:1/-1;grid-row:2;font-size:14px;padding-right:156px}
+      .current-title small{display:none}
+      .shell-actions{grid-column:2;grid-row:1/3;align-self:end;gap:4px}
+      .shell-action{width:34px;padding:0;font-size:0}
+      .shell-action::before{font-size:17px}
+      .shell-action[data-action="dir"]::before{content:"📋"}
+      .shell-action[data-action="home"]::before{content:"⌂"}
+      .shell-action[data-action="reload"]::before{content:"↻"}
+      .shell-action[data-action="open"]::before{content:"↗"}
+      .dir-view{padding:14px 10px 30px}
+    }
+    @media print{
+      .shell-bar,.notice,.dir-view{display:none!important}
+      body{display:block;height:auto;overflow:visible}
+      .viewer{margin:0;border:0;overflow:visible}
+      #voc-frame{display:block!important;height:100vh}
+    }
   </style>
 </head>
 <body>
   <header class="shell-bar" aria-label="職業能力評估任務卡工具列">
-    <div class="picker-wrap"><label class="picker-label" for="voc-picker">切換職評年度</label><select id="voc-picker" aria-label="切換職業能力評估年度"></select></div>
-    <div class="current-title" id="current-title" aria-live="polite"><small>職業能力評估任務卡</small><span>正在建立目錄</span></div>
+    <div class="picker-wrap">
+      <label class="picker-label" for="voc-picker">切換職評年度</label>
+      <select id="voc-picker" aria-label="切換職業能力評估年度"></select>
+    </div>
+    <div class="current-title" id="current-title" aria-live="polite">
+      <small>職業能力評估任務卡</small>
+      <span>總覽目錄</span>
+    </div>
     <nav class="shell-actions" aria-label="頁面操作">
+      <button class="shell-action is-active" type="button" data-action="dir" title="回到歷屆關卡總覽目錄" aria-label="回到歷屆關卡總覽目錄">📋 目錄</button>
       <button class="shell-action" type="button" data-action="home" title="返回生活教育首頁" aria-label="返回生活教育首頁">返回首頁</button>
       <button class="shell-action" type="button" data-action="reload" title="重新載入目前任務卡" aria-label="重新載入目前任務卡">重新載入</button>
       <button class="shell-action" type="button" data-action="open" title="在新視窗開啟原始任務卡" aria-label="在新視窗開啟原始任務卡">另開原頁</button>
     </nav>
   </header>
+
   <main class="viewer">
-    <div class="notice" id="notice">正在建立職業能力評估目錄……</div>
-    <iframe id="voc-frame" title="職業能力評估任務卡內容"></iframe>
+    <section class="dir-view" id="dir-view" aria-label="歷屆職業能力評估關卡目錄">
+      <div class="dir-inner">
+        <div class="dir-head">
+          <div>
+            <h1>職業能力評估歷屆關卡目錄</h1>
+            <p>直接點選表格中的<strong>關卡名稱</strong>可跳到該關任務卡，或點右側「<strong>開啟</strong>」檢視該年度全部關卡（支援注音、雙喇叭朗讀與 A4 雙面列印）。</p>
+          </div>
+          <span class="dir-summary" id="dir-summary">載入中……</span>
+        </div>
+        <div id="dir-tables"></div>
+        <p class="dir-note">※ 標示「（缺頁）」代表原始彙整 PDF 未收錄該關，未自行編造。後續臺北區操作考古題亦會依相同表格格式陸續加入。</p>
+      </div>
+    </section>
+
+    <div class="notice" id="notice" hidden>正在載入任務卡……</div>
+    <iframe id="voc-frame" title="職業能力評估任務卡內容" hidden></iframe>
   </main>
+
   <script src="assessment-voc/voc-manifest.js"></script>
   <script>
-    (()=>{
+    (() => {
       "use strict";
-      const API="https://api.github.com/repos/Sinny-Hong/spedu-labs/contents/life/assessment-voc?ref=main";
-      const KEY="spedu-voc-last-file";
-      const BASE="assessment-voc/";
-      const GROUPS=[
-        {prefix:"nat_voc_",label:"全國｜職業能力（操作）"},
-        {prefix:"tpe_voc_",label:"臺北｜職業能力（操作）"}
+      const API = "https://api.github.com/repos/Sinny-Hong/spedu-labs/contents/life/assessment-voc?ref=main";
+      const BASE = "assessment-voc/";
+      const DIR_VALUE = "__directory__";
+      const GROUPS = [
+        { prefix: "nat_voc_", badge: "全國", label: "職業能力（操作）" },
+        { prefix: "tpe_voc_", badge: "臺北", label: "職業能力（操作）" }
       ];
-      const fallback=Array.isArray(window.VOC_ASSESSMENT_MANIFEST)?window.VOC_ASSESSMENT_MANIFEST:[];
-      const picker=document.getElementById("voc-picker");
-      const frame=document.getElementById("voc-frame");
-      const title=document.querySelector("#current-title span");
-      const notice=document.getElementById("notice");
-      let items=[];
-      const eligible=name=>/\.html$/i.test(name)&&!/^(index|library)/i.test(name)&&!/^[._~]/.test(name)&&!/(backup|bak|copy|temp|tmp|備份)/i.test(name);
-      const sort=(a,b)=>a.file.localeCompare(b.file,undefined,{numeric:true,sensitivity:"base"});
-      const itemByFile=file=>items.find(item=>item.file===file)||null;
-      function lastFile(){try{return localStorage.getItem(KEY)}catch{return null}}
-      function remember(file){try{localStorage.setItem(KEY,file)}catch{}}
-      async function readTitle(file){
-        try{const response=await fetch(BASE+encodeURIComponent(file),{cache:"no-store"});if(!response.ok)throw Error(response.status);const html=await response.text();return new DOMParser().parseFromString(html,"text/html").title.trim()||file.replace(/\.html$/i,"")}
-        catch{return fallback.find(item=>item.file===file)?.title||file.replace(/\.html$/i,"")}
+
+      const fallback = Array.isArray(window.VOC_ASSESSMENT_MANIFEST) ? window.VOC_ASSESSMENT_MANIFEST : [];
+      const fallbackMap = new Map(fallback.map(item => [item.file, item]));
+
+      const picker = document.getElementById("voc-picker");
+      const frame = document.getElementById("voc-frame");
+      const titleEl = document.querySelector("#current-title span");
+      const notice = document.getElementById("notice");
+      const dirView = document.getElementById("dir-view");
+      const dirTables = document.getElementById("dir-tables");
+      const dirSummary = document.getElementById("dir-summary");
+      const btnDir = document.querySelector('[data-action="dir"]');
+
+      let items = [];
+      let pendingStation = null;
+
+      const eligible = name =>
+        /\.html$/i.test(name) &&
+        !/^(index|library)/i.test(name) &&
+        !/^[._~]/.test(name) &&
+        !/(backup|bak|copy|temp|tmp|備份)/i.test(name);
+
+      const sortAsc = (a, b) => a.file.localeCompare(b.file, undefined, { numeric: true, sensitivity: "base" });
+      const sortDesc = (a, b) => b.file.localeCompare(a.file, undefined, { numeric: true, sensitivity: "base" });
+      const itemByFile = file => items.find(item => item.file === file) || null;
+
+      function extractYear(file) {
+        const m = file.match(/(\d{3})\.html$/i);
+        return m ? m[1] : file.replace(/\.html$/i, "");
       }
-      async function discover(){
-        if(!/^https?:$/.test(location.protocol))return fallback.slice().sort(sort);
-        try{const response=await fetch(API,{cache:"no-store",headers:{Accept:"application/vnd.github+json"}});if(!response.ok)throw Error(response.status);const entries=await response.json();const files=entries.filter(entry=>entry.type==="file"&&eligible(entry.name)).map(entry=>entry.name);return(await Promise.all(files.map(async file=>({file,title:await readTitle(file)})))).sort(sort)}
-        catch(error){console.warn("職業能力評估即時目錄無法載入，改用備援清單。",error);return fallback.slice().sort(sort)}
+
+      function parseStationsFromDoc(doc, year) {
+        const slots = [];
+        for (let n = 1; n <= 4; n++) {
+          const sec = doc.getElementById("st" + n);
+          if (!sec || sec.classList.contains("missing-slot")) {
+            slots.push({ num: n, code: `${year}-${n}`, name: null });
+          } else {
+            const h2 = sec.querySelector("h2")?.textContent?.trim() || "";
+            slots.push({ num: n, code: `${year}-${n}`, name: h2 || `第 ${n} 關` });
+          }
+        }
+        return slots;
       }
-      function populatePicker(list){
+
+      async function readItemMeta(file) {
+        const fb = fallbackMap.get(file);
+        const year = fb?.year || extractYear(file);
+        if (fb && Array.isArray(fb.stations) && fb.stations.length) {
+          return { file, year, title: fb.title, stations: fb.stations };
+        }
+        try {
+          const response = await fetch(BASE + encodeURIComponent(file), { cache: "no-store" });
+          if (!response.ok) throw Error(response.status);
+          const html = await response.text();
+          const doc = new DOMParser().parseFromString(html, "text/html");
+          return {
+            file,
+            year,
+            title: doc.title.trim() || fb?.title || file.replace(/\.html$/i, ""),
+            stations: parseStationsFromDoc(doc, year)
+          };
+        } catch {
+          return {
+            file,
+            year,
+            title: fb?.title || file.replace(/\.html$/i, ""),
+            stations: fb?.stations || []
+          };
+        }
+      }
+
+      async function discover() {
+        if (!/^https?:$/.test(location.protocol)) {
+          return fallback.slice().sort(sortAsc);
+        }
+        try {
+          const response = await fetch(API, { cache: "no-store", headers: { Accept: "application/vnd.github+json" } });
+          if (!response.ok) throw Error(response.status);
+          const entries = await response.json();
+          const files = entries.filter(e => e.type === "file" && eligible(e.name)).map(e => e.name);
+          const list = await Promise.all(files.map(readItemMeta));
+          return list.sort(sortAsc);
+        } catch (error) {
+          console.warn("職業能力評估即時目錄無法載入，改用備援清單。", error);
+          return fallback.slice().sort(sortAsc);
+        }
+      }
+
+      function populatePicker(list) {
         picker.replaceChildren();
-        const buckets=new Map(GROUPS.map(g=>[g.label,[]]));
-        const others=[];
-        for(const item of list){
-          const lower=item.file.toLowerCase();
-          const grp=GROUPS.find(g=>lower.startsWith(g.prefix));
-          if(grp)buckets.get(grp.label).push(item);
+        const dirOpt = document.createElement("option");
+        dirOpt.value = DIR_VALUE;
+        dirOpt.textContent = "📋 總覽目錄（所有年度關卡）";
+        picker.append(dirOpt);
+
+        const buckets = new Map(GROUPS.map(g => [g.label, []]));
+        const others = [];
+        for (const item of list.slice().sort(sortDesc)) {
+          const lower = item.file.toLowerCase();
+          const grp = GROUPS.find(g => lower.startsWith(g.prefix));
+          if (grp) buckets.get(grp.label).push(item);
           else others.push(item);
         }
-        const nonEmpty=[...buckets.entries()].filter(([,arr])=>arr.length);
-        if(nonEmpty.length===0&&others.length===0)return;
-        for(const [label,arr] of nonEmpty){
-          const og=document.createElement("optgroup");
-          og.label=label;
-          for(const item of arr){
-            const option=document.createElement("option");
-            option.value=item.file;
-            option.textContent=item.title;
-            og.append(option);
+        for (const [label, arr] of buckets.entries()) {
+          if (!arr.length) continue;
+          const og = document.createElement("optgroup");
+          og.label = label;
+          for (const item of arr) {
+            const opt = document.createElement("option");
+            opt.value = item.file;
+            opt.textContent = item.title;
+            og.append(opt);
           }
           picker.append(og);
         }
-        if(others.length){
-          const container=nonEmpty.length?Object.assign(document.createElement("optgroup"),{label:"其他任務卡"}):picker;
-          for(const item of others){
-            const option=document.createElement("option");
-            option.value=item.file;
-            option.textContent=item.title;
-            container.append(option);
+        if (others.length) {
+          const og = document.createElement("optgroup");
+          og.label = "其他任務卡";
+          for (const item of others) {
+            const opt = document.createElement("option");
+            opt.value = item.file;
+            opt.textContent = item.title;
+            og.append(opt);
           }
-          if(container!==picker)picker.append(container);
+          picker.append(og);
         }
       }
-      function load(item){
-        if(!item){notice.textContent="assessment-voc 資料夾目前沒有可顯示的 HTML 任務卡。";notice.hidden=false;title.textContent="尚無任務卡";return}
-        notice.textContent="正在載入任務卡……";notice.hidden=false;picker.value=item.file;title.textContent=item.title;frame.title=item.title;remember(item.file);frame.src=BASE+encodeURIComponent(item.file);
+
+      function buildTable(arr, groupInfo) {
+        const section = document.createElement("div");
+        section.className = "dir-group";
+
+        const h2 = document.createElement("h2");
+        h2.className = "dir-group-title";
+        const badge = document.createElement("span");
+        badge.className = "group-badge";
+        badge.textContent = groupInfo.badge;
+        h2.append(badge, document.createTextNode(groupInfo.label));
+        section.append(h2);
+
+        const wrap = document.createElement("div");
+        wrap.className = "table-wrap";
+        const table = document.createElement("table");
+        table.className = "voc-table";
+        table.innerHTML = `
+          <thead>
+            <tr>
+              <th class="col-year">學年度</th>
+              <th>第 1 關</th>
+              <th>第 2 關</th>
+              <th>第 3 關</th>
+              <th>第 4 關</th>
+              <th class="col-act">操作</th>
+            </tr>
+          </thead>
+        `;
+        const tbody = document.createElement("tbody");
+
+        for (const item of arr.slice().sort(sortDesc)) {
+          const tr = document.createElement("tr");
+          const tdYear = document.createElement("td");
+          tdYear.className = "col-year";
+          tdYear.textContent = `${item.year || extractYear(item.file)} 年`;
+          tr.append(tdYear);
+
+          const slots = Array.isArray(item.stations) && item.stations.length
+            ? item.stations
+            : [1, 2, 3, 4].map(n => ({ num: n, name: null }));
+
+          for (let i = 0; i < 4; i++) {
+            const td = document.createElement("td");
+            const st = slots[i];
+            if (st && st.name) {
+              const btn = document.createElement("button");
+              btn.type = "button";
+              btn.className = "st-link";
+              btn.textContent = st.name;
+              btn.title = `開啟 ${item.year} 學年度第 ${st.num} 關：${st.name}`;
+              btn.addEventListener("click", () => loadItem(item, `st${st.num}`));
+              td.append(btn);
+            } else {
+              const span = document.createElement("span");
+              span.className = "st-missing";
+              span.textContent = "（缺頁）";
+              td.append(span);
+            }
+            tr.append(td);
+          }
+
+          const tdAct = document.createElement("td");
+          tdAct.className = "col-act";
+          const openBtn = document.createElement("button");
+          openBtn.type = "button";
+          openBtn.className = "open-btn";
+          openBtn.textContent = "開啟 →";
+          openBtn.addEventListener("click", () => loadItem(item, null));
+          tdAct.append(openBtn);
+          tr.append(tdAct);
+
+          tbody.append(tr);
+        }
+
+        table.append(tbody);
+        wrap.append(table);
+        section.append(wrap);
+        return section;
       }
-      picker.addEventListener("change",()=>load(itemByFile(picker.value)));
-      frame.addEventListener("load",()=>{notice.hidden=true});
-      document.querySelector('[data-action="home"]').addEventListener("click",()=>{location.href="index.html"});
-      document.querySelector('[data-action="reload"]').addEventListener("click",()=>{const item=itemByFile(picker.value);if(item)load(item)});
-      document.querySelector('[data-action="open"]').addEventListener("click",()=>{const item=itemByFile(picker.value);if(item)window.open(BASE+encodeURIComponent(item.file),"_blank","noopener")});
-      (async()=>{items=await discover();populatePicker(items);load(itemByFile(lastFile())||items[0]||null)})();
+
+      function renderDirectory(list) {
+        dirTables.replaceChildren();
+        let totalStations = 0;
+        const buckets = new Map(GROUPS.map(g => [g.label, { info: g, items: [] }]));
+        const others = [];
+        for (const item of list) {
+          const lower = item.file.toLowerCase();
+          const grp = GROUPS.find(g => lower.startsWith(g.prefix));
+          if (grp) buckets.get(grp.label).items.push(item);
+          else others.push(item);
+          if (Array.isArray(item.stations)) {
+            totalStations += item.stations.filter(s => s && s.name).length;
+          }
+        }
+        for (const { info, items: arr } of buckets.values()) {
+          if (arr.length) dirTables.append(buildTable(arr, info));
+        }
+        if (others.length) {
+          dirTables.append(buildTable(others, { badge: "其他", label: "其他任務卡" }));
+        }
+        dirSummary.textContent = `共 ${list.length} 個年度・${totalStations} 關`;
+      }
+
+      function showDirectory() {
+        picker.value = DIR_VALUE;
+        titleEl.textContent = "總覽目錄";
+        frame.hidden = true;
+        notice.hidden = true;
+        dirView.hidden = false;
+        btnDir.classList.add("is-active");
+        pendingStation = null;
+      }
+
+      function loadItem(item, stationId) {
+        if (!item) {
+          showDirectory();
+          return;
+        }
+        pendingStation = stationId || null;
+        dirView.hidden = true;
+        frame.hidden = false;
+        notice.textContent = "正在載入任務卡……";
+        notice.hidden = false;
+        picker.value = item.file;
+        titleEl.textContent = item.title;
+        frame.title = item.title;
+        btnDir.classList.remove("is-active");
+        const targetSrc = BASE + encodeURIComponent(item.file);
+        if (frame.getAttribute("src") === targetSrc && frame.contentWindow) {
+          applyPendingStation();
+          notice.hidden = true;
+        } else {
+          frame.src = targetSrc;
+        }
+      }
+
+      function applyPendingStation() {
+        if (!pendingStation) return;
+        try {
+          const doc = frame.contentDocument;
+          const innerPicker = doc && doc.getElementById("stationPicker");
+          if (innerPicker && [...innerPicker.options].some(o => o.value === pendingStation)) {
+            innerPicker.value = pendingStation;
+            innerPicker.dispatchEvent(new Event("change"));
+          }
+        } catch (err) {
+          console.warn("無法自動切換關卡：", err);
+        }
+        pendingStation = null;
+      }
+
+      picker.addEventListener("change", () => {
+        if (picker.value === DIR_VALUE) showDirectory();
+        else loadItem(itemByFile(picker.value), null);
+      });
+
+      frame.addEventListener("load", () => {
+        applyPendingStation();
+        notice.hidden = true;
+      });
+
+      btnDir.addEventListener("click", showDirectory);
+      document.querySelector('[data-action="home"]').addEventListener("click", () => { location.href = "index.html"; });
+      document.querySelector('[data-action="reload"]').addEventListener("click", () => {
+        if (picker.value === DIR_VALUE) showDirectory();
+        else {
+          const item = itemByFile(picker.value);
+          if (item) {
+            frame.src = BASE + encodeURIComponent(item.file) + "?t=" + Date.now();
+          }
+        }
+      });
+      document.querySelector('[data-action="open"]').addEventListener("click", () => {
+        const item = itemByFile(picker.value);
+        if (item) window.open(BASE + encodeURIComponent(item.file), "_blank", "noopener");
+      });
+
+      (async () => {
+        items = await discover();
+        populatePicker(items);
+        renderDirectory(items);
+        showDirectory();
+      })();
     })();
   </script>
 </body>
