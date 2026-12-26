@@ -1,0 +1,1620 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>【模擬・筆試】第 02 回｜基本學習能力評估</title>
+<style>
+/* 注音字型：與 Sinny Spedu Labs shared/css/fonts.css 一致 */
+@font-face {
+  font-family: "Bpmf GenSen Rounded";
+  src: local("Bpmf GenSen Rounded R"), local("ㄅ源泉注音圓體 R"), local("Bpmf GenSen Rounded"), local("ㄅ源泉注音圓體"),
+       url("https://cdn.jsdelivr.net/gh/tadlearn/webfonts/BpmfGenSenRounded-R.woff2") format("woff2");
+  font-display: swap;
+}
+:root {
+  --ink: #253345;
+  --navy: #123f77;
+  --muted: #64748b;
+  --line: #cbd5e1;
+  --blue: #2563eb;
+  --green: #15803d;
+  --red: #be123c;
+  --paper: #ffffff;
+  --bg: #eef2f7;
+  --en: "Comic Sans MS", "Comic Sans", "Trebuchet MS", sans-serif;
+  --zh: "Microsoft JhengHei", "Noto Sans TC", "PingFang TC", sans-serif;
+  --font-bpmf: "Bpmf GenSen Rounded", "BpmfIansui", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  font: 15.5px/1.62 var(--zh);
+  color: var(--ink);
+}
+button { font: inherit; cursor: pointer; }
+button:focus-visible, summary:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+[hidden] { display: none !important; }
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: normal; border: 0;
+}
+.en { font-family: var(--en) !important; }
+.print-only-title { display: none; }
+.teacher-explain-sheet { display: none; }
+
+/* 注音顯示切換：僅作用於中文題幹、選項、短文、提示與詳解，不影響題號與英文 */
+body.show-zhuyin .zh-bpmf {
+  font-family: var(--font-bpmf) !important;
+  font-weight: 400 !important;
+  letter-spacing: -0.02em;
+}
+body.show-zhuyin .q-text { line-height: 1.72; }
+body.show-zhuyin .choice { line-height: 1.62; }
+body.show-zhuyin .passage-body { line-height: 1.78; }
+
+/* ===== Toolbar ===== */
+.toolbar {
+  position: sticky; top: 0; z-index: 30;
+  display: flex; align-items: center; gap: 7px; flex-wrap: nowrap;
+  background: #fffffff2;
+  backdrop-filter: blur(6px);
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--line);
+  box-shadow: 0 2px 8px #0001;
+}
+.toolbar-brand {
+  margin-right: auto; display: flex; align-items: center; gap: 8px; min-width: 0;
+}
+.year-pill {
+  display: inline-flex; align-items: center;
+  background: var(--navy); color: #fff;
+  font-size: 12px; font-weight: 800; padding: 2px 9px; border-radius: 999px;
+  white-space: normal;
+}
+.toolbar-brand strong {
+  font-size: 15px; white-space: normal; overflow: hidden; text-overflow: ellipsis;
+}
+.toolbar button, .actions button, .nav button, .print-menu button {
+  border: 1px solid #b9c5d4; background: #fff; color: var(--ink);
+  border-radius: 8px; padding: 5px 10px; font-weight: 700; font-size: 13.5px;
+  transition: background .12s, border-color .12s;
+}
+.toolbar button:hover, .actions button:hover {
+  background: #f1f5f9; border-color: #94a3b8;
+}
+#ttsToggle[aria-pressed="true"],
+#zhuyinToggle[aria-pressed="true"],
+#inkToggle[aria-pressed="true"],
+.ink-tools button[aria-pressed="true"],
+.actions button[aria-pressed="true"] {
+  background: #dbeafe; border-color: #60a5fa; color: #163f78;
+}
+.zoom-tools { display: flex; gap: 3px; }
+.zoom-tools button:nth-child(2) { min-width: 54px; }
+.zoom-tools button:disabled { opacity: .4; cursor: default; }
+.print-wrap { position: relative; }
+.print-menu {
+  position: absolute; right: 0; top: calc(100% + 6px); width: 240px;
+  background: #fff; border: 1px solid var(--line); border-radius: 10px;
+  box-shadow: 0 8px 20px #0002; padding: 6px; z-index: 50;
+}
+.print-menu button {
+  display: block; width: 100%; margin: 3px 0; text-align: left; padding: 7px 10px;
+}
+.print-menu small { display: block; font-weight: 400; font-size: 11.5px; color: var(--muted); margin-top: 1px; }
+.nav {
+  position: fixed; right: 15px; top: 54px; z-index: 45;
+  width: min(320px, calc(100% - 30px)); max-height: 75vh; overflow: auto;
+  background: #fff; border: 1px solid var(--line); box-shadow: 0 8px 24px #0002;
+  padding: 12px; border-radius: 10px;
+}
+.nav-title { font-weight: 800; font-size: 14px; color: var(--navy); margin: 0 0 6px; }
+.nav button { display: block; width: 100%; margin: 4px 0; text-align: left; padding: 6px 10px; }
+.nav-note {
+  margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--line);
+  font-size: 12px; color: var(--muted); line-height: 1.5;
+}
+
+/* ===== Ink overlay ===== */
+.ink-tools {
+  position: fixed; left: 6px; top: 50%; transform: translateY(-50%); z-index: 60;
+  display: grid; gap: 5px; padding: 5px;
+  background: #fffffff2; border: 1px solid var(--line); border-radius: 9px;
+  box-shadow: 0 3px 12px #0002;
+}
+.ink-tools button {
+  display: grid; place-items: center; width: 36px; height: 38px;
+  border: 1px solid var(--line); border-radius: 6px; background: #fff; font-size: 19px;
+}
+.ink-tools button svg { width: 21px; height: 21px; }
+#inkLayer {
+  position: absolute; left: 0; top: 0; width: 100%; z-index: 20;
+  pointer-events: none; overflow: hidden;
+}
+body.ink-enabled #inkLayer { pointer-events: auto; touch-action: none; cursor: crosshair; }
+.module-notice {
+  position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%);
+  max-width: calc(100% - 24px); padding: 8px 14px; border-radius: 8px;
+  background: #253345; color: #fff; z-index: 80; font-size: 14px; pointer-events: none;
+  box-shadow: 0 4px 14px #0003;
+}
+
+/* ===== A4 Book & Paper ===== */
+.book {
+  width: min(210mm, calc(100% - 22px));
+  margin: 16px auto 60px;
+}
+.paper {
+  padding: 11mm 12mm;
+  background: var(--paper);
+  border: 1px solid #d8dee8;
+  box-shadow: 0 5px 18px #0001;
+}
+.pagehead {
+  display: flex; align-items: end; justify-content: space-between; gap: 12px;
+  border-bottom: 2px solid #475569; padding-bottom: 7px; margin-bottom: 12px;
+}
+.kicker { color: var(--muted); font-size: 12.5px; font-weight: 700; }
+.pagehead h1 { font-size: 22px; line-height: 1.3; margin: 2px 0 0; color: var(--navy); }
+.student { white-space: normal; font-size: 13px; color: var(--ink); }
+
+/* ===== Intro Box ===== */
+.intro-box { margin: 0 0 14px; }
+.intro-head { padding: 6px 10px !important; }
+.intro-head h2 { font-size: 16px; margin: 0 auto 0 0; }
+.badge-meta {
+  font-size: 12px; font-weight: 700; color: var(--navy);
+  background: #e8f0fe; border-radius: 999px; padding: 2px 9px;
+}
+.instruction { font-weight: 600; color: #475569; margin: 5px 0 6px; font-size: 14px; }
+.sample-disclosure {
+  border: 1px solid #e2e8f0; border-radius: 8px; background: #fbfdff; padding: 6px 10px;
+  font-size: 14px;
+}
+.sample-disclosure summary {
+  font-weight: 700; color: var(--navy); cursor: pointer; list-style: none;
+  display: flex; align-items: center; gap: 6px;
+}
+.sample-disclosure summary::before {
+  content: "▸"; display: inline-block; transition: transform .15s; color: var(--navy);
+}
+.sample-disclosure[open] summary::before { transform: rotate(90deg); }
+.sample-body { margin-top: 6px; display: grid; gap: 6px; }
+.sample-item { padding-top: 5px; border-top: 1px dashed #e2e8f0; }
+.sample-opts { color: #475569; margin-top: 2px; }
+.sample-ans { color: var(--red); font-weight: 700; }
+
+/* ===== Sections ===== */
+.section {
+  margin: 14px 0 18px;
+  scroll-margin-top: 64px;
+}
+.section-head {
+  display: flex; align-items: center; gap: 8px;
+  padding: 6px 10px; background: #f8fafc;
+  border: 1px solid #aab8ca; border-left: 5px solid var(--navy);
+  border-radius: 8px; margin-bottom: 8px;
+}
+.section-head h2 {
+  font-size: 17px; margin: 0 auto 0 0; color: var(--navy);
+}
+.sec-range { font-size: 13.5px; font-weight: 600; color: var(--muted); }
+.actions { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+.actions button { font-size: 12px; padding: 3.5px 8.5px; }
+.score { font-size: 12.5px; font-weight: 800; color: var(--green); min-width: 54px; text-align: right; }
+
+/* ===== Reading Passage Box ===== */
+.passage-box {
+  border: 1px solid #cbd5e1; border-left: 4px solid #64748b;
+  background: #f8fafc; border-radius: 7px;
+  padding: 8px 12px; margin: 8px 0 10px;
+  break-inside: avoid; page-break-inside: avoid;
+}
+.passage-intro { font-size: 13.5px; font-weight: 700; color: #475569; margin-bottom: 4px; }
+.passage-title { text-align: center; font-weight: 800; font-size: 15.5px; margin-bottom: 3px; }
+.passage-body { margin: 0; text-indent: 2em; line-height: 1.65; }
+
+/* ===== Questions & Choices ===== */
+.q {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  align-items: start;
+  gap: 2px 7px;
+  padding: 6px 0;
+  border-bottom: 1px dotted #e2e8f0;
+  break-inside: avoid; page-break-inside: avoid;
+}
+.q:last-child { border-bottom: 0; }
+.q-prefix { font-weight: 800; white-space: pre; min-width: 66px; }
+.response { display: inline-block; color: #334155; }
+.chosen {
+  display: inline-block; min-width: 1.3em; line-height: 1.35;
+  border-radius: 4px; text-align: center;
+}
+.q:has(.choice.selected) .chosen { color: #1d4ed8; background: #dbeafe; }
+.q:has(.choice.correct) .chosen { color: var(--green); background: #dcfce7; }
+.answer-on .q .chosen { color: var(--red); background: #fff1f2; }
+
+.q-main { min-width: 0; }
+.q-text { min-width: 0; line-height: 1.58; }
+.q-text u { text-underline-offset: 3px; text-decoration-thickness: 1.6px; }
+
+.q-split {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px 12px; align-items: start;
+}
+.q-left { min-width: 0; }
+.q-fig {
+  margin: 0; padding: 3px; border: 1px solid #e2e8f0; border-radius: 6px;
+  background: #fff; display: flex; align-items: center; justify-content: center;
+}
+.q-fig img { display: block; height: auto; max-width: 142px; max-height: 122px; width: auto; }
+.q-fig.fig-wide img { max-width: 188px; max-height: 96px; }
+.q-fig.fig-compact img { max-width: 96px; max-height: 92px; }
+.q-fig.fig-chart img { max-width: 188px; max-height: 150px; }
+
+.options {
+  display: flex; flex-wrap: wrap; gap: 3px 12px;
+  align-items: center; margin-top: 3px;
+}
+.options.opt-2col {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px 10px;
+}
+.options.opt-1col {
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px;
+}
+.choice {
+  padding: 2px 6px; border: 1px solid transparent; background: transparent;
+  border-radius: 6px; font-size: inherit; font-weight: 400; color: inherit;
+  line-height: 1.5; text-align: left;
+}
+.choice:hover { background: #eff6ff; }
+.choice.selected { background: #dbeafe; border-color: #93c5fd; color: #1d4ed8; font-weight: 700; }
+.choice.correct { background: #dcfce7; border-color: #86efac; color: var(--green); font-weight: 700; }
+.choice.answer { background: #fff1f2; border-color: #e11d48; color: var(--red); font-weight: 700; }
+
+/* Image options */
+.img-options { display: grid; gap: 8px; margin-top: 5px; }
+.img-options.img-grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.img-options.img-grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.img-choice {
+  display: flex; flex-direction: column; align-items: center; gap: 3px;
+  padding: 5px; border: 1.5px solid #e2e8f0; border-radius: 8px; background: #fff;
+}
+.img-choice .opt-tag { font-weight: 800; align-self: flex-start; font-size: 14px; }
+.img-choice .opt-img { display: block; max-width: 100%; height: auto; }
+.img-grid-4 .opt-img { max-height: 88px; width: auto; }
+.img-grid-2 .opt-img { max-height: 168px; width: auto; }
+
+/* Section-level Hint & Explanation */
+.hint-word { border-radius: 3px; transition: background .15s; }
+.hint-on .hint-word {
+  background: #fde68a; box-shadow: 0 0 0 2px #fde68a;
+}
+.q-hint, .q-explain {
+  display: none; margin-top: 5px; padding: 5px 9px; border-radius: 6px;
+  font-size: 13.5px; line-height: 1.55;
+}
+.q-hint {
+  background: #fffbeb; border: 1px solid #f5d898; border-left: 4px solid #f59e0b; color: #78350f;
+}
+.q-explain {
+  background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid var(--navy); color: #1e293b;
+}
+.hint-on .q-hint { display: block; }
+.explain-on .q-explain { display: block; }
+
+.footer { color: var(--muted); font-size: 12px; margin-top: 18px; text-align: center; }
+
+/* ===== Responsive (Mobile <= 650px) ===== */
+@media (max-width: 650px) {
+  .toolbar { padding: 6px 8px; flex-wrap: wrap; gap: 5px; }
+  .toolbar-brand { width: 100%; }
+  .toolbar button { padding: 4px 7px; font-size: 12.5px; }
+  .book { width: 100%; margin: 8px auto; }
+  .paper { padding: 14px 10px; }
+  .pagehead { flex-direction: column; align-items: flex-start; gap: 4px; }
+  .pagehead h1 { font-size: 19px; }
+  .section-head { flex-wrap: wrap; }
+  .actions { width: 100%; justify-content: flex-end; }
+  .q-prefix { min-width: 58px; font-size: 14px; }
+  .q-split { grid-template-columns: minmax(0, 1fr); }
+  .q-fig { justify-self: start; }
+  .options.opt-2col { grid-template-columns: minmax(0, 1fr); }
+  .img-options.img-grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .img-options.img-grid-2 { grid-template-columns: minmax(0, 1fr); }
+  .ink-tools { left: 3px; }
+}
+
+/* ===== A4 Portrait Print Layout =====
+   - Student (default, no zhuyin): 7 pages (relaxed, legible)
+   - Student + Zhuyin: <= 8 pages
+   - Teacher: 6 pages questions (red boxed answer + red bracket code) + 2 pages explanation table = 8 pages
+     OR 7 pages questions + 1 page explanation table = 8 pages (tuned via CSS below)
+*/
+@page {
+  size: A4 portrait;
+  margin: 10mm 11mm 12mm;
+  @bottom-right {
+    content: "104 學年度｜基本學習能力評估　P" counter(page);
+    font: 8.5pt "Microsoft JhengHei", Arial, sans-serif;
+    color: #64748b;
+  }
+}
+@media print {
+  html, body {
+    background: #fff !important;
+    font-size: 13.2pt;
+    line-height: 1.56;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  .toolbar, .nav, .actions, .footer, .no-print,
+  #inkLayer, .ink-tools, .module-notice,
+  .sub-split-head, .screen-only-title {
+    display: none !important;
+  }
+  .print-only-title { display: inline !important; }
+  .book { width: auto !important; margin: 0 !important; zoom: 1 !important; }
+  .paper { border: 0; box-shadow: none; padding: 0; }
+
+  /* 最大大標題底下保留橫線 */
+  .pagehead {
+    padding-bottom: 6px; margin-bottom: 10px;
+    border-bottom: 1.8px solid #475569;
+    break-inside: avoid;
+  }
+  .kicker { font-size: 10pt; }
+  .pagehead h1 { font-size: 18pt !important; color: #000; }
+  .student { font-size: 11.5pt; }
+
+  /* 次標題（中文／英文／數學／社會）加粗、不加底線橫線 */
+  .section { margin: 10px 0 8px; break-inside: auto; page-break-inside: auto; }
+  .section.sub-split-sec { margin-top: 0; }
+  .section-head {
+    border: 0 !important;
+    border-bottom: 0 !important;
+    border-left: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    padding: 4px 0 2px !important;
+    margin-bottom: 4px !important;
+    break-after: avoid; page-break-after: avoid;
+  }
+  .section-head h2 { font-size: 14.5pt; font-weight: 800; color: #000; }
+  .sec-range { font-size: 11pt; font-weight: 600; color: #475569; }
+
+  .passage-box {
+    padding: 7px 10px; margin: 6px 0 8px;
+    border: 1px solid #94a3b8; border-left: 3px solid #475569; background: #fff;
+    font-size: 12.2pt; line-height: 1.54;
+  }
+  .passage-intro { font-size: 11pt; margin-bottom: 2px; }
+  .passage-title { font-size: 13pt; margin-bottom: 2px; }
+
+  .q {
+    padding: 7.2px 0; gap: 2px 6px; border-bottom: 0;
+    break-inside: avoid; page-break-inside: avoid;
+  }
+  .q-prefix { min-width: 68px; font-size: 12.8pt; }
+  .q-text { line-height: 1.52; }
+  .options { gap: 3px 12px; margin-top: 3px; }
+  .options.opt-2col { gap: 3px 10px; }
+  .choice {
+    padding: 1px 5px; line-height: 1.48;
+    border: 1.2px solid transparent !important;
+    background: transparent !important; color: inherit !important;
+    font-weight: 400 !important; border-radius: 5px;
+  }
+
+  /* 圖片尺寸：清晰好讀 */
+  .q-split { gap: 6px 10px; }
+  .q-fig { padding: 2px; border-color: #cbd5e1; }
+  .q-fig img { max-width: 146px; max-height: 118px; }
+  .q-fig.fig-wide img { max-width: 205px; max-height: 92px; }
+  .q-fig.fig-compact img { max-width: 96px; max-height: 92px; }
+  .q-fig.fig-chart img { max-width: 196px; max-height: 146px; }
+  .img-options { gap: 7px; margin-top: 5px; }
+  .img-choice { padding: 4px; border-width: 1px; border-color: #cbd5e1 !important; }
+  .img-choice .opt-tag { font-size: 11.8pt; }
+  .img-grid-4 .opt-img { max-height: 84px; }
+  .img-grid-2 .opt-img { max-height: 190px; }
+
+  /* 開啟注音列印：維持 13pt 大字寬鬆好讀，自然膨脹至 8 頁以內 */
+  body.show-zhuyin {
+    font-size: 13pt;
+    line-height: 1.58;
+  }
+  body.show-zhuyin .q { padding: 6.2px 0; }
+  body.show-zhuyin .q-text { line-height: 1.58; }
+  body.show-zhuyin .choice { line-height: 1.52; }
+  body.show-zhuyin .img-grid-2 .opt-img { max-height: 184px; }
+
+  /* 列印隱藏提示與題內詳解（教師版改印頁尾集中表格式詳解） */
+  .hint-word { background: transparent !important; box-shadow: none !important; }
+  .q-hint, .q-explain { display: none !important; }
+
+  /* 學生版：隱藏作答與答案 */
+  .student-print .chosen { visibility: hidden !important; background: transparent !important; }
+  .student-print .choice.selected,
+  .student-print .choice.correct,
+  .student-print .choice.answer {
+    border-color: transparent !important; background: transparent !important; color: inherit !important;
+  }
+  .student-print .img-choice { border-color: #cbd5e1 !important; }
+
+  /* 教師版：前段題目＋紅框正確答案＋紅字括號代號＋集中表格式詳解 */
+  .teacher-print .chosen {
+    visibility: visible !important;
+    color: var(--red) !important; background: #fff1f2 !important; font-weight: 800 !important;
+  }
+  .teacher-print .choice.answer {
+    color: var(--red) !important;
+    background: #fff1f2 !important;
+    border: 1.6px solid #dc2626 !important;
+    font-weight: 700 !important;
+  }
+  .teacher-print .img-choice.answer {
+    border: 2px solid #dc2626 !important;
+    background: #fff1f2 !important;
+  }
+
+  /* 教師版集中表格式詳解頁 */
+  .teacher-print .teacher-explain-sheet {
+    display: block !important;
+    break-before: page; page-break-before: always;
+  }
+  .texp-head {
+    display: flex; align-items: baseline; justify-content: space-between;
+    border-bottom: 1.6px solid #334155; padding-bottom: 3px; margin-bottom: 5px;
+  }
+  .texp-head h2 { font-size: 12.5pt; margin: 0; color: #000; }
+  .texp-sub { font-size: 8.8pt; color: #475569; }
+  .texp-table {
+    width: 100%; border-collapse: collapse; table-layout: fixed;
+    font-size: 9pt; line-height: 1.35;
+  }
+  .texp-table thead { display: table-header-group; }
+  .texp-table th {
+    background: #edf2f8 !important; color: #0f172a; font-weight: 800;
+    border: 1px solid #94a3b8; border-bottom: 1.6px solid #334155;
+    padding: 3px 5px; text-align: center;
+  }
+  .texp-table td {
+    border: 1px solid #cbd5e1; padding: 3px 5px; vertical-align: top;
+  }
+  .texp-table tr { break-inside: avoid; page-break-inside: avoid; }
+  .texp-table tr.every-5 td {
+    border-bottom: 2px solid #334155 !important;
+  }
+  .texp-table .col-no { width: 38px; text-align: center; }
+  .texp-table td.col-no { vertical-align: middle; font-weight: 800; color: #334155; }
+  .texp-table .col-ans { width: 42px; text-align: center; }
+  .texp-table td.col-ans { vertical-align: middle; font-size: 11.5pt; line-height: 1.1; font-weight: 900; color: #000 !important; }
+  .texp-table .col-exp { text-align: left; color: #1e293b; }
+
+  /* 教師版 6+2 頁最佳化：前 6 頁完整題目與紅框原位解答，第 7～8 頁為寬敞易讀之 50 題詳解表格（共 8 頁） */
+  body.teacher-print, body.teacher-print html {
+    font-size: 12.8pt !important;
+    line-height: 1.52 !important;
+  }
+  body.teacher-print .pagehead { padding-bottom: 5px; margin-bottom: 7px; }
+  body.teacher-print .pagehead h1 { font-size: 16.5pt !important; }
+  body.teacher-print .section { margin: 7px 0 6px; }
+  body.teacher-print .section.sub-split-sec { margin-top: 0; }
+  body.teacher-print .section-head h2 { font-size: 13.5pt; }
+  body.teacher-print .q { padding: 6.2px 0; }
+  body.teacher-print .q-prefix { min-width: 65px; font-size: 12.4pt; }
+  body.teacher-print .q-fig img { max-width: 132px; max-height: 102px; }
+  body.teacher-print .q-fig.fig-wide img { max-width: 186px; max-height: 82px; }
+  body.teacher-print .q-fig.fig-compact img { max-width: 86px; max-height: 82px; }
+  body.teacher-print .q-fig.fig-chart img { max-width: 178px; max-height: 130px; }
+  body.teacher-print .img-grid-4 .opt-img { max-height: 74px; }
+  body.teacher-print .img-grid-2 .opt-img { max-height: 184px; }
+  body.teacher-print .texp-head {
+    padding-bottom: 4px; margin-bottom: 6px; gap: 8px;
+  }
+  body.teacher-print .texp-head h2 { font-size: 11pt; }
+  body.teacher-print .texp-sub { font-size: 8.2pt; }
+  body.teacher-print .texp-table { font-size: 9.4pt; line-height: 1.4; }
+  body.teacher-print .texp-table th { padding: 4px 5px; }
+  body.teacher-print .texp-table td { padding: 3.3px 5px; }
+  body.teacher-print .texp-table .col-no { width: 40px; }
+  body.teacher-print .texp-table .col-ans { width: 44px; }
+}
+
+/* === STUDENT_TEACHER_SYNC_START === */
+@media print {
+  body.student-print:not(.show-zhuyin), body.student-print:not(.show-zhuyin) html {
+    font-size: 12.8pt !important;
+    line-height: 1.52 !important;
+  }
+  body.student-print:not(.show-zhuyin) .pagehead { padding-bottom: 5px; margin-bottom: 7px; }
+  body.student-print:not(.show-zhuyin) .pagehead h1 { font-size: 16.5pt !important; }
+  body.student-print:not(.show-zhuyin) .section { margin: 7px 0 6px; }
+  body.student-print:not(.show-zhuyin) .section.sub-split-sec { margin-top: 0; }
+  body.student-print:not(.show-zhuyin) .section-head h2 { font-size: 13.5pt; }
+  body.student-print:not(.show-zhuyin) .q { padding: 6.2px 0; }
+  body.student-print:not(.show-zhuyin) .q-prefix { min-width: 65px; font-size: 12.4pt; }
+  body.student-print:not(.show-zhuyin) .q-fig img { max-width: 132px; max-height: 102px; }
+  body.student-print:not(.show-zhuyin) .q-fig.fig-wide img { max-width: 186px; max-height: 82px; }
+  body.student-print:not(.show-zhuyin) .q-fig.fig-compact img { max-width: 86px; max-height: 82px; }
+  body.student-print:not(.show-zhuyin) .q-fig.fig-chart img { max-width: 178px; max-height: 130px; }
+  body.student-print:not(.show-zhuyin) .img-grid-4 .opt-img { max-height: 74px; }
+  body.student-print:not(.show-zhuyin) .img-grid-2 .opt-img { max-height: 184px; }
+  /* 與教師版紅框完全相同邊框厚度，確保逐頁翻頁題號 100% 同步 */
+  body.student-print:not(.show-zhuyin) .choice, body.teacher-print .choice { border-width: 1.6px !important; }
+  body.student-print:not(.show-zhuyin) .img-choice { border-width: 2px !important; }
+}
+/* === STUDENT_TEACHER_SYNC_END === */
+</style>
+
+<style>
+.options.opt-1col { grid-template-columns: 1fr; }
+.q-fig img { background: #fff; }
+.q-preamble { margin: 2px 0 6px; padding: 7px 11px; border: 1px solid #cbd5e1; border-left: 3.5px solid #123f77; border-radius: 6px; background: #f8fafc; font-size: 0.96em; line-height: 1.55; color: #1e293b; }
+@media print {
+  .options.opt-1col { grid-template-columns: 1fr !important; }
+  .q-fig img { max-height: 112px; width: auto; }
+  .q-preamble { background: #fff !important; border: 1px solid #64748b !important; border-left: 3px solid #111827 !important; padding: 4px 8px !important; margin: 2px 0 4px !important; font-size: 0.92em !important; line-height: 1.4 !important; }
+}
+</style>
+</head>
+<body id="top">
+
+<header class="toolbar">
+  <div class="toolbar-brand">
+    <span class="year-pill">模擬 第 02 回</span>
+    <strong>基本學習能力評估｜互動模擬試題講義</strong>
+  </div>
+  <button id="ttsToggle" type="button" aria-pressed="false" title="雙語點讀：點題目朗讀；選項請長按點讀">🔇 TTS</button>
+  <button id="zhuyinToggle" type="button" aria-pressed="false" title="切換中文注音顯示／隱藏（列印時亦會套用）">ㄅ 注音</button>
+  <button id="inkToggle" type="button" aria-pressed="false" aria-controls="inkTools">✎ 手寫</button>
+  <div class="zoom-tools" role="group" aria-label="紙面縮放">
+    <button id="zoomOut" type="button" title="縮小紙面" aria-label="縮小紙面">－</button>
+    <button id="zoomReset" type="button" title="回到 100%" aria-label="回到 100%">100%</button>
+    <button id="zoomIn" type="button" title="放大紙面" aria-label="放大紙面">＋</button>
+  </div>
+  <button id="navBtn" type="button" aria-expanded="false" aria-controls="nav">章節目錄</button>
+  <div class="print-wrap">
+    <button id="printBtn" type="button" aria-expanded="false" aria-controls="printMenu">列印 ▾</button>
+    <div id="printMenu" class="print-menu" hidden>
+      <button type="button" data-print="student">學生版<small>空白試卷・無注音</small></button>
+      <button type="button" data-print="zhuyin">注音版<small>學生版含注音</small></button>
+      <button type="button" data-print="teacher">教師版<small>紅框解答＋表格式詳解・無注音</small></button>
+    </div>
+  </div>
+</header>
+
+<nav id="nav" class="nav" hidden aria-label="章節目錄">
+  <p class="nav-title">模擬 第 02 回｜章節目錄</p>
+  <div id="navList"></div>
+  <p class="nav-note">每 5～10 題為一組，可獨立批改、查看提示與詳解。</p>
+</nav>
+
+<main class="book">
+  <article class="paper">
+    <header class="pagehead">
+      <div>
+        <h1>模擬試題 第 02 回｜基本學習能力評估</h1>
+      </div>
+      <div class="student">班級：________　姓名：____________</div>
+    </header>
+
+    <section class="section intro-box no-print" id="sec-intro" aria-labelledby="intro-heading">
+  <div class="section-head intro-head">
+    <h2 id="intro-heading">作答說明</h2>
+    <span class="badge-meta">共 50 題・國 10／英 5／數 15／社 20・每題 4 選 1</span>
+  </div>
+  <p class="instruction zh-bpmf">本份為模擬試題，依全國基本學習能力評估題型比例編排；每 5～10 題為一組，可依大題標題列進行批改、提示、詳解與原位解答。</p>
+</section><section class="section quiz allow-split" id="sec-zh" data-type="choice" aria-labelledby="sec-zh-h">
+  <div class="section-head">
+    <h2 id="sec-zh-h" data-nav-label="第一部分｜實用語文－中文（第 1～10 題）">第一部分｜實用語文－中文<span class="sec-range">（第 1～10 題）</span></h2>
+    <div class="actions">
+      <span class="score" aria-live="polite"></span>
+      <button type="button" data-act="grade">批改</button>
+      <button type="button" data-act="hint" aria-pressed="false">提示</button>
+      <button type="button" data-act="explain" aria-pressed="false">詳解</button>
+      <button type="button" data-act="clear">清空</button>
+      <button type="button" data-act="answer" aria-pressed="false">解答</button>
+    </div>
+  </div>
+  <div class="q" id="q-1" data-no="1" data-correct="2">
+  <span class="q-prefix response">（ <span class="chosen">　</span> ）01.</span>
+  <div class="q-main">
+    <div class="q-preamble zh-bpmf">工作中發現機器發出異常聲音時，小林先停止操作，接著通知負責人，並在機器旁放置警示牌，避免其他人誤用。</div>
+    <div class="q-text zh-bpmf">這段文字最適合用哪一句話概括？</div>
+    <div class="options opt-2col"><button type="button" class="choice" data-value="1" aria-pressed="false"><span class="opt-num">(1)</span> <span class="zh-bpmf">發現異常不必告知別人</span></button><button type="button" class="choice" data-value="2" aria-pressed="false"><span class="opt-num">(2)</span> <span class="zh-bpmf">發現設備異常要停止使用並通報</span></button><button type="button" class="choice" data-value="3" aria-pressed="false"><span class="opt-num">(3)</span> <span class="zh-bpmf">只要離開現場就好</span></button><button type="button" class="choice" data-value="4" aria-pressed="false"><span class="opt-num">(4)</span> <span class="zh-bpmf">機器有聲音仍可繼續使用</span></button></div>
+    <div class="q-hint zh-bpmf" role="note"><strong>💡 提示：</strong>圈出題目中的關鍵詞，再把四個選項代入句子或情境中比較。</div>
+    <div class="q-explain zh-bpmf" role="note"><strong>📝 詳解：</strong>短文依序描述停止操作、通知負責人與放置警示牌，重點是發現異常要停用並通報。</div>
+  </div>
+</div><div class="q" id="q-2" data-no="2" data-correct="1">
+  <span class="q-prefix response">（ <span class="chosen">　</span> ）02.</span>
+  <div class="q-main">
+    <div class="q-text zh-bpmf">「太好了□我們終於完成工作了□」兩個方框最適合依序填入哪一組標點符號？</div>
+    <div class="options"><button type="button" class="choice" data-value="1" aria-pressed="false"><span class="opt-num">(1)</span> <span class="zh-bpmf">！、！</span></button><button type="button" class="choice" data-value="2" aria-pressed="false"><span class="opt-num">(2)</span> <span class="zh-bpmf">：、？</span></button><button type="button" class="choice" data-value="3" aria-pressed="false"><span class="opt-num">(3)</span> <span class="zh-bpmf">，、。</span></button><button type="button" class="choice" data-value="4" aria-pressed="false"><span class="opt-num">(4)</span> <span class="zh-bpmf">？、。</span></button></div>
+    <div class="q-hint zh-bpmf" role="note"><strong>💡 提示：</strong>判斷這句話是陳述、疑問還是感嘆語氣，再對照逗號、句號、問號與驚嘆號的用法。</div>
+    <div class="q-explain zh-bpmf" role="note"><strong>📝 詳解：</strong>兩句都表達強烈喜悅，使用驚嘆號最合適。</div>
+  </div>
+</div><div class="q" id="q-3" data-no="3" data-correct="2">
+  <span class="q-prefix response">（ <span class="chosen">　</span> ）03.</span>
+  <div class="q-main">
+    <div class="q-text zh-bpmf">下列哪一個字的注音以「ㄍ」為首音？</div>
+    <div class="options"><button type="button" class="choice" data-value="1" aria-pressed="false"><span class="opt-num">(1)</span> <span class="zh-bpmf">口</span></button><button type="button" class="choice" data-value="2" aria-pressed="false"><span class="opt-num">(2)</span> <span class="zh-bpmf">狗</span></button><button type="button" class="choice" data-value="3" aria-pressed="false"><span class="opt-num">(3)</span> <span class="zh-bpmf">手</span></button><button type="button" class="choice" data-value="4" aria-pressed="false"><span class="opt-num">(4)</span> <span class="zh-bpmf">走</span></button></div>
+    <div class="q-hint zh-bpmf" role="note"><strong>💡 提示：</strong>先把每個詞語輕聲念一遍，仔細比較引號內或題目指定的字音是否相同。</div>
+    <div class="q-explain zh-bpmf" role="note"><strong>📝 詳解：</strong>「狗」讀作ㄍㄡˇ，首音是ㄍ；其餘分別以ㄎ、ㄗ或ㄕ為首音。</div>
+  </div>
+</div><div class="q" id="q-4" data-no="4" data-correct="4">
+  <span class="q-prefix response">（ <span class="chosen">　</span> ）04.</span>
+  <div class="q-main">
+    <div class="q-text zh-bpmf">「老師寄來一□電子郵件。」方框內最適合填入哪一個量詞？</div>
+    <div class="options"><button type="button" class="choice" data-value="1" aria-pressed="false"><span class="opt-num">(1)</span> <span class="zh-bpmf">本</span></button><button type="button" class="choice" data-value="2" aria-pressed="false"><span class="opt-num">(2)</span> <span class="zh-bpmf">條</span></button><button type="button" class="choice" data-value="3" aria-pressed="false"><span class="opt-num">(3)</span> <span class="zh-bpmf">台</span></button><button type="button" class="choice" data-value="4" aria-pressed="false"><span class="opt-num">(4)</span> <span class="zh-bpmf">封</span></button></div>
+    <div class="q-hint zh-bpmf" role="note"><strong>💡 提示：</strong>把選項裡的量詞套回物品名稱念念看，哪一個聽起來最符合日常習慣？</div>
+    <div class="q-explain zh-bpmf" role="note"><strong>📝 詳解：</strong>郵件和信件常使用量詞「封」。</div>
+  </div>
+</div><div class="q" id="q-5" data-no="5" data-correct="4">
+  <span class="q-prefix response">（ <span class="chosen">　</span> ）05.</span>
+  <div class="q-main">
+    <div class="q-text zh-bpmf">下列哪一個句子的標點符號使用正確？</div>
+    <div class="options opt-2col"><button type="button" class="choice" data-value="1" aria-pressed="false"><span class="opt-num">(1)</span> <span class="zh-bpmf">媽媽說：「吃飯前要先洗手」？</span></button><button type="button" class="choice" data-value="2" aria-pressed="false"><span class="opt-num">(2)</span> <span class="zh-bpmf">媽媽說，「吃飯前要先洗手」。</span></button><button type="button" class="choice" data-value="3" aria-pressed="false"><span class="opt-num">(3)</span> <span class="zh-bpmf">媽媽說。『吃飯前要先洗手。』</span></button><button type="button" class="choice" data-value="4" aria-pressed="false"><span class="opt-num">(4)</span> <span class="zh-bpmf">媽媽說：「吃飯前要先洗手。」</span></button></div>
+    <div class="q-hint zh-bpmf" role="note"><strong>💡 提示：</strong>判斷這句話是陳述、疑問還是感嘆語氣，再對照逗號、句號、問號與驚嘆號的用法。</div>
+    <div class="q-explain zh-bpmf" role="note"><strong>📝 詳解：</strong>提示說話內容時可用冒號，直接引語放在引號內，句末句號也置於引號內。</div>
+  </div>
+</div><div class="q" id="q-6" data-no="6" data-correct="1">
+  <span class="q-prefix response">（ <span class="chosen">　</span> ）06.</span>
+  <div class="q-main">
+    <div class="q-text zh-bpmf">下列哪一個句子的標點符號使用正確？</div>
+    <div class="options opt-2col"><button type="button" class="choice" data-value="1" aria-pressed="false"><span class="opt-num">(1)</span> <span class="zh-bpmf">姐姐問：「你把鑰匙放在哪裡？」</span></button><button type="button" class="choice" data-value="2" aria-pressed="false"><span class="opt-num">(2)</span> <span class="zh-bpmf">姐姐問。『你把鑰匙放在哪裡？』</span></button><button type="button" class="choice" data-value="3" aria-pressed="false"><span class="opt-num">(3)</span> <span class="zh-bpmf">姐姐問：「你把鑰匙放在哪裡」。</span></button><button type="button" class="choice" data-value="4" aria-pressed="false"><span class="opt-num">(4)</span> <span class="zh-bpmf">姐姐問，「你把鑰匙放在哪裡？」</span></button></div>
+    <div class="q-hint zh-bpmf" role="note"><strong>💡 提示：</strong>判斷這句話是陳述、疑問還是感嘆語氣，再對照逗號、句號、問號與驚嘆號的用法。</div>
+    <div class="q-explain zh-bpmf" role="note"><strong>📝 詳解：</strong>引出直接問句時使用冒號，問句放在引號內，問號也置於引號內。</div>
+  </div>
+</div><div class="q" id="q-7" data-no="7" data-correct="1">
+  <span class="q-prefix response">（ <span class="chosen">　</span> ）07.</span>
+  <div class="q-main">
+    <div class="q-text zh-bpmf">看圖回答：筆袋在水壺的哪一邊？</div>
+    <figure class="q-fig fig-wide"><img src="data:image/jpeg;base64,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" alt="第 07 題附圖"></figure>
+    <div class="options"><button type="button" class="choice" data-value="1" aria-pressed="false"><span class="opt-num">(1)</span> <span class="zh-bpmf">右邊</span></button><button type="button" class="choice" data-value="2" aria-pressed="false"><span class="opt-num">(2)</span> <span class="zh-bpmf">前面</span></button><button type="button" class="choice" data-value="3" aria-pressed="false"><span class="opt-num">(3)</span> <span class="zh-bpmf">左邊</span></button><button type="button" class="choice" data-value="4" aria-pressed="false"><span class="opt-num">(4)</span> <span class="zh-bpmf">後面</span></button></div>
+    <div class="q-hint zh-bpmf" role="note"><strong>💡 提示：</strong>先找到題目提到的基準物品，再看另一樣東西在它的左手邊還是右手邊。</div>
+    <div class="q-explain zh-bpmf" role="note"><strong>📝 詳解：</strong>從圖中可見，長方形筆袋位在水壺的右邊；不需要依靠顏色辨識。</div>
+  </div>
+</div><div class="q" id="q-8" data-no="8" data-correct="4">
+  <span class="q-prefix response">（ <span class="chosen">　</span> ）08.</span>
+  <div class="q-main">
+    <div class="q-text zh-bpmf">將「①按下沖水鈕　②使用完洗手間　③用肥皂洗手」排列成合理順序。</div>
+    <div class="options"><button type="button" class="choice" data-value="1" aria-pressed="false"><span class="opt-num">(1)</span> <span class="zh-bpmf">③①②</span></button><button type="button" class="choice" data-value="2" aria-pressed="false"><span class="opt-num">(2)</span> <span class="zh-bpmf">①②③</span></button><button type="button" class="choice" data-value="3" aria-pressed="false"><span class="opt-num">(3)</span> <span class="zh-bpmf">②③①</span></button><button type="button" class="choice" data-value="4" aria-pressed="false"><span class="opt-num">(4)</span> <span class="zh-bpmf">②①③</span></button></div>
+    <div class="q-hint zh-bpmf" role="note"><strong>💡 提示：</strong>先找出句子的開頭（誰、什麼時候）和結尾，再把動作或結果連成通順的話。</div>
+    <div class="q-explain zh-bpmf" role="note"><strong>📝 詳解：</strong>使用完洗手間後先沖水，最後用肥皂洗手。</div>
+  </div>
+</div><div class="q" id="q-9" data-no="9" data-correct="4">
+  <span class="q-prefix response">（ <span class="chosen">　</span> ）09.</span>
+  <div class="q-main">
+    <div class="q-text zh-bpmf">老師一按下警鈴，大家「立刻」停止說話。「立刻」可以用哪一個詞替換？</div>
+    <div class="options"><button type="button" class="choice" data-value="1" aria-pressed="false"><span class="opt-num">(1)</span> <span class="zh-bpmf">終於</span></button><button type="button" class="choice" data-value="2" aria-pressed="false"><span class="opt-num">(2)</span> <span class="zh-bpmf">慢慢</span></button><button type="button" class="choice" data-value="3" aria-pressed="false"><span class="opt-num">(3)</span> <span class="zh-bpmf">偶爾</span></button><button type="button" class="choice" data-value="4" aria-pressed="false"><span class="opt-num">(4)</span> <span class="zh-bpmf">馬上</span></button></div>
+    <div class="q-hint zh-bpmf" role="note"><strong>💡 提示：</strong>圈出題目中的關鍵詞，再把四個選項代入句子或情境中比較。</div>
+    <div class="q-explain zh-bpmf" role="note"><strong>📝 詳解：</strong>「立刻」表示緊接著、沒有等待，與「馬上」意思最接近。</div>
+  </div>
+</div><div class="q" id="q-10" data-no="10" data-correct="3">
+  <span class="q-prefix response">（ <span class="chosen">　</span> ）10.</span>
+  <div class="q-main">
+    <div class="q-text zh-bpmf">下列哪一個句子最適合使用「小心翼翼」？</div>
+    <div class="options opt-2col"><button type="button" class="choice" data-value="1" aria-pressed="false"><span class="opt-num">(1)</span> <span class="zh-bpmf">弟弟開心地在操場跑步。</span></button><button type="button" class="choice" data-value="2" aria-pressed="false"><span class="opt-num">(2)</span> <span class="zh-bpmf">哥哥大聲唱著歌曲。</span></button><button type="button" class="choice" data-value="3" aria-pressed="false"><span class="opt-num">(3)</span> <span class="zh-bpmf">阿芳捧著易碎的玻璃杯慢慢走。</span></button><button type="button" class="choice" data-value="4" aria-pressed="false"><span class="opt-num">(4)</span> <span class="zh-bpmf">大家熱烈地拍手歡迎。</span></button></div>
+    <div class="q-hint zh-bpmf" role="note"><strong>💡 提示：</strong>圈出題目中的關鍵詞，再把四個選項代入句子或情境中比較。</div>
+    <div class="q-explain zh-bpmf" role="note"><strong>📝 詳解：</strong>「小心翼翼」形容非常謹慎，適合形容捧著易碎物品慢慢行走。</div>
+  </div>
+</div>
+</section><section class="section quiz allow-split" id="sec-en" data-type="choice" aria-labelledby="sec-en-h">
+  <div class="section-head">
+    <h2 id="sec-en-h" data-nav-label="第二部分｜實用語文－英文（第 11～15 題）">第二部分｜實用語文－英文<span class="sec-range">（第 11～15 題）</span></h2>
+    <div class="actions">
+      <span class="score" aria-live="polite"></span>
+      <button type="button" data-act="grade">批改</button>
+      <button type="button" data-act="hint" aria-pressed="false">提示</button>
+      <button type="button" data-act="explain" aria-pressed="false">詳解</button>
+      <button type="button" data-act="clear">清空</button>
+      <button type="button" data-act="answer" aria-pressed="false">解答</button>
+    </div>
+  </div>
+  <div class="q" id="q-11" data-no="11" data-correct="2">
+  <span class="q-prefix response">（ <span class="chosen">　</span> ）11.</span>
+  <div class="q-main">
+    <div class="q-text">結帳時，如果看到價錢牌寫著「SALE」，通常是指？</div>
+    <div class="options"><button type="button" class="choice" data-value="1" aria-pressed="false"><span class="opt-num">(1)</span> <span class="zh-bpmf">剛賣完</span></button><button type="button" class="choice" data-value="2" aria-pressed="false"><span class="opt-num">(2)</span> <span class="zh-bpmf">打折/特價</span></button><button type="button" class="choice" data-value="3" aria-pressed="false"><span class="opt-num">(3)</span> <span class="zh-bpmf">請勿購買</span></button><button type="button" class="choice" data-value="4" aria-pressed="false"><span class="opt-num">(4)</span> <span class="zh-bpmf">漲價</span></button></div>
+    <div class="q-hint zh-bpmf" role="note"><strong>💡 提示：</strong>先回想「SALE」平常出現的生活情境，再看看哪個中文意思最貼近。</div>
+    <div class="q-explain zh-bpmf" role="note"><strong>📝 詳解：</strong>SALE 意為「特價、拍賣、促銷」。</div>
+  </div>
+</div><div class="q" id="q-12" data-no="12" data-correct="4">
+  <span class="q-prefix response">（ <span class="chosen">　</span> ）12.</span>
+  <div class="q-main">
+    <div class="q-text">請問下列哪個數字的英文是「TWO」？</div>
+    <div class="options"><button type="button" class="choice" data-value="1" aria-pressed="false"><span class="opt-num">(1)</span> <span class="zh-bpmf">3</span></button><button type="button" class="choice" data-value="2" aria-pressed="false"><span class="opt-num">(2)</span> <span class="zh-bpmf">4</span></button><button type="button" class="choice" data-value="3" aria-pressed="false"><span class="opt-num">(3)</span> <span class="zh-bpmf">1</span></button><button type="button" class="choice" data-value="4" aria-pressed="false"><span class="opt-num">(4)</span> <span class="zh-bpmf">2</span></button></div>
+    <div class="q-hint zh-bpmf" role="note"><strong>💡 提示：</strong>把每個英文數字單字依序對應到 0～9，避免漏看或排反。</div>
+    <div class="q-explain zh-bpmf" role="note"><strong>📝 詳解：</strong>TWO 代表數字 2。</div>
+  </div>
+</div><div class="q" id="q-13" data-no="13" data-correct="1">
+  <span class="q-prefix response">（ <span class="chosen">　</span> ）13.</span>
+  <div class="q-main">
+    <div class="q-text">不喜歡某張照片想將它「DELETE」。請問 DELETE 是什麼？</div>
+    <div class="options"><button type="button" class="choice" data-value="1" aria-pressed="false"><span class="opt-num">(1)</span> <span class="zh-bpmf">刪除</span></button><button type="button" class="choice" data-value="2" aria-pressed="false"><span class="opt-num">(2)</span> <span class="zh-bpmf">儲存</span></button><button type="button" class="choice" data-value="3" aria-pressed="false"><span class="opt-num">(3)</span> <span class="zh-bpmf">放大</span></button><button type="button" class="choice" data-value="4" aria-pressed="false"><span class="opt-num">(4)</span> <span class="zh-bpmf">分享</span></button></div>
+    <div class="q-hint zh-bpmf" role="note"><strong>💡 提示：</strong>先回想「DELETE」平常出現的生活情境，再看看哪個中文意思最貼近。</div>
+    <div class="q-explain zh-bpmf" role="note"><strong>📝 詳解：</strong>DELETE 代表「刪除」。</div>
+  </div>
+</div><div class="q" id="q-14" data-no="14" data-correct="1">
+  <span class="q-prefix response">（ <span class="chosen">　</span> ）14.</span>
+  <div class="q-main">
+    <div class="q-text">在商場走道看到黃色的立牌寫著「WET FLOOR」。這是什麼意思？</div>
+    <div class="options opt-2col"><button type="button" class="choice" data-value="1" aria-pressed="false"><span class="opt-num">(1)</span> <span class="zh-bpmf">小心地滑/地板濕滑</span></button><button type="button" class="choice" data-value="2" aria-pressed="false"><span class="opt-num">(2)</span> <span class="zh-bpmf">可以跳舞</span></button><button type="button" class="choice" data-value="3" aria-pressed="false"><span class="opt-num">(3)</span> <span class="zh-bpmf">正在清洗</span></button><button type="button" class="choice" data-value="4" aria-pressed="false"><span class="opt-num">(4)</span> <span class="zh-bpmf">地板很燙</span></button></div>
+    <div class="q-hint zh-bpmf" role="note"><strong>💡 提示：</strong>先回想「WET FLOOR」平常出現的生活情境，再看看哪個中文意思最貼近。</div>
+    <div class="q-explain zh-bpmf" role="note"><strong>📝 詳解：</strong>WET FLOOR 意指「地板濕滑，請小心慢行」。</div>
+  </div>
+</div><div class="q" id="q-15" data-no="15" data-correct="2">
+  <span class="q-prefix response">（ <span class="chosen">　</span> ）15.</span>
+  <div class="q-main">
+    <div class="q-text">請問下列哪個數字的英文是「NINE」？</div>
+    <div class="options"><button type="button" class="choice" data-value="1" aria-pressed="false"><span class="opt-num">(1)</span> <span class="zh-bpmf">11</span></button><button type="button" class="choice" data-value="2" aria-pressed="false"><span class="opt-num">(2)</span> <span class="zh-bpmf">9</span></button><button type="button" class="choice" data-value="3" aria-pressed="false"><span class="opt-num">(3)</span> <span class="zh-bpmf">10</span></button><button type="button" class="choice" data-value="4" aria-pressed="false"><span class="opt-num">(4)</span> <span class="zh-bpmf">8</span></button></div>
+    <div class="q-hint zh-bpmf" role="note"><strong>💡 提示：</strong>把每個英文數字單字依序對應到 0～9，避免漏看或排反。</div>
+    <div class="q-explain zh-bpmf" role="note"><strong>📝 詳解：</strong>NINE 代表數字 9。</div>
+  </div>
+</div>
+</section><section class="section quiz allow-split" id="sec-math-1" data-type="choice" aria-labelledby="sec-math-1-h">
+  <div class="section-head">
+    <h2 id="sec-math-1-h" data-nav-label="第三部分｜實用數學（一）（第 16～25 題）"><span class="screen-only-title">第三部分｜實用數學（一）<span class="sec-range">（第 16～25 題）</span></span><span class="print-only-title">第三部分｜實用數學<span class="sec-range">（第 16～30 題）</span></span></h2>
+    <div class="actions">
+      <span class="score" aria-live="polite"></span>
+      <button type="button" data-act="grade">批改</button>
+      <button type="button" data-act="hint" aria-pressed="false">提示</button>
+      <button type="button" data-act="explain" aria-pressed="false">詳解</button>
+      <button type="button" data-act="clear">清空</button>
+      <button type="button" data-act="answer" aria-pressed="false">解答</button>
+    </div>
+  </div>
+  <div class="q" id="q-16" data-no="16" data-correct="2">
+  <span class="q-prefix response">（ <span class="chosen">　</span> ）16.</span>
+  <div class="q-main">
+    <div class="q-text zh-bpmf">802－397 的答案最接近哪個數？</div>
+    <div class="options"><button type="button" class="choice" data-value="1" aria-pressed="false"><span class="opt-num">(1)</span> <span class="zh-bpmf">600</span></button><button type="button" class="choice" data-value="2" aria-pressed="false"><span class="opt-num">(2)</span> <span class="zh-bpmf">400</span></button><button type="button" class="choice" data-value="3" aria-pressed="false"><span class="opt-num">(3)</span> <span class="zh-bpmf">500</span></button><button type="button" class="choice" data-value="4" aria-pressed="false"><span class="opt-num">(4)</span> <span class="zh-bpmf">300</span></button></div>
+    <div class="q-hint zh-bpmf" role="note"><strong>💡 提示：</strong>先圈出題目裡的數字和關鍵字，決定要用加、減、乘還是除，算完再驗算一次。</div>
+    <div class="q-explain zh-bpmf" role="note"><strong>📝 詳解：</strong>802 約 800、397 約 400，差約 400；精確值為 405。</div>
+  </div>
+</div><div class="q" id="q-17" data-no="17" data-correct="4">
+  <span class="q-prefix response">（ <span class="chosen">　</span> ）17.</span>
+  <div class="q-main">
+    <div class="q-text zh-bpmf">上午賣出 48 份便當，下午比上午少賣 17 份。全天共賣出多少份？</div>
+    <div class="options"><button type="button" class="choice" data-value="1" aria-pressed="false"><span class="opt-num">(1)</span> <span class="zh-bpmf">65</span></button><button type="button" class="choice" data-value="2" aria-pressed="false"><span class="opt-num">(2)</span> <span class="zh-bpmf">113</span></button><button type="button" class="choice" data-value="3" aria-pressed="false"><span class="opt-num">(3)</span> <span class="zh-bpmf">83</span></button><button type="button" class="choice" data-value="4" aria-pressed="false"><span class="opt-num">(4)</span> <span class="zh-bpmf">79</span></button></div>
+    <div class="q-hint zh-bpmf" role="note"><strong>💡 提示：</strong>把開始與結束的日期列出來，注意大月小月或一星期有 7 天。</div>
+    <div class="q-explain zh-bpmf" role="note"><strong>📝 詳解：</strong>下午賣 48－17＝31 份，全天 48＋31＝79 份。</div>
+  </div>
+</div><div class="q" id="q-18" data-no="18" data-correct="4">
+  <span class="q-prefix response">（ <span class="chosen">　</span> ）18.</span>
+  <div class="q-main">
+    <div class="q-text zh-bpmf">804－267＝多少？</div>
+    <div class="options"><button type="button" class="choice" data-value="1" aria-pressed="false"><span class="opt-num">(1)</span> <span class="zh-bpmf">437</span></button><button type="button" class="choice" data-value="2" aria-pressed="false"><span class="opt-num">(2)</span> <span class="zh-bpmf">547</span></button><button type="button" class="choice" data-value="3" aria-pressed="false"><span class="opt-num">(3)</span> <span class="zh-bpmf">527</span></button><button type="button" class="choice" data-value="4" aria-pressed="false"><span class="opt-num">(4)</span> <span class="zh-bpmf">537</span></button></div>
+    <div class="q-hint zh-bpmf" role="note"><strong>💡 提示：</strong>先圈出題目裡的數字和關鍵字，決定要用加、減、乘還是除，算完再驗算一次。</div>
+    <div class="q-explain zh-bpmf" role="note"><strong>📝 詳解：</strong>804－267＝537。</div>
+  </div>
+</div><div class="q" id="q-19" data-no="19" data-correct="4">
+  <span class="q-prefix response">（ <span class="chosen">　</span> ）19.</span>
+  <div class="q-main">
+    <div class="q-text zh-bpmf">145 顆雞蛋每 12 顆裝一盒，最多裝滿幾盒？還剩幾顆？</div>
+    <div class="options opt-2col"><button type="button" class="choice" data-value="1" aria-pressed="false"><span class="opt-num">(1)</span> <span class="zh-bpmf">12盒，剩12顆</span></button><button type="button" class="choice" data-value="2" aria-pressed="false"><span class="opt-num">(2)</span> <span class="zh-bpmf">11盒，剩13顆</span></button><button type="button" class="choice" data-value="3" aria-pressed="false"><span class="opt-num">(3)</span> <span class="zh-bpmf">13盒，剩1顆</span></button><button type="button" class="choice" data-value="4" aria-pressed="false"><span class="opt-num">(4)</span> <span class="zh-bpmf">12盒，剩1顆</span></button></div>
+    <div class="q-hint zh-bpmf" role="note"><strong>💡 提示：</strong>先圈出題目裡的數字和關鍵字，決定要用加、減、乘還是除，算完再驗算一次。</div>
+    <div class="q-explain zh-bpmf" role="note"><strong>📝 詳解：</strong>12×12＝144，因此可裝滿 12 盒，剩 1 顆。</div>
+  </div>
+</div><div class="q" id="q-20" data-no="20" data-correct="1">
+  <span class="q-prefix response">（ <span class="chosen">　</span> ）20.</span>
+  <div class="q-main">
+    <div class="q-text zh-bpmf">下列哪一個數是偶數？</div>
+    <div class="options"><button type="button" class="choice" data-value="1" aria-pressed="false"><span class="opt-num">(1)</span> <span class="zh-bpmf">248</span></button><button type="button" class="choice" data-value="2" aria-pressed="false"><span class="opt-num">(2)</span> <span class="zh-bpmf">317</span></button><button type="button" class="choice" data-value="3" aria-pressed="false"><span class="opt-num">(3)</span> <span class="zh-bpmf">135</span></button><button type="button" class="choice" data-value="4" aria-pressed="false"><span class="opt-num">(4)</span> <span class="zh-bpmf">529</span></button></div>
+    <div class="q-hint zh-bpmf" role="note"><strong>💡 提示：</strong>先圈出題目裡的數字和關鍵字，決定要用加、減、乘還是除，算完再驗算一次。</div>
+    <div class="q-explain zh-bpmf" role="note"><strong>📝 詳解：</strong>248 的個位數是 8，可以被 2 整除。</div>
+  </div>
+</div><div class="q" id="q-21" data-no="21" data-correct="2">
+  <span class="q-prefix response">（ <span class="chosen">　</span> ）21.</span>
+  <div class="q-main">
+    <div class="q-text zh-bpmf">圓形圖中閱讀占 35%、運動占 25%，其餘是休息。休息占多少？</div>
+    <figure class="q-fig fig-wide"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzNjAgMTQwIiB3aWR0aD0iMzYwIiBoZWlnaHQ9IjE0MCIgZm9udC1mYW1pbHk9IidOb3RvIFNhbnMgVEMnLCdNaWNyb3NvZnQgSmhlbmdIZWknLHNhbnMtc2VyaWYiPjxyZWN0IHdpZHRoPSIzNjAiIGhlaWdodD0iMTQwIiBmaWxsPSIjZmZmZmZmIi8+PGRlZnM+PHBhdHRlcm4gaWQ9ImgxIiB3aWR0aD0iOCIgaGVpZ2h0PSI4IiBwYXR0ZXJuVW5pdHM9InVzZXJTcGFjZU9uVXNlIiBwYXR0ZXJuVHJhbnNmb3JtPSJyb3RhdGUoNDUpIj48cmVjdCB3aWR0aD0iOCIgaGVpZ2h0PSI4IiBmaWxsPSIjY2JkNWUxIi8+PGxpbmUgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjgiIHN0cm9rZT0iIzQ3NTU2OSIgc3Ryb2tlLXdpZHRoPSIyIi8+PC9wYXR0ZXJuPjxwYXR0ZXJuIGlkPSJoMiIgd2lkdGg9IjYiIGhlaWdodD0iNiIgcGF0dGVyblVuaXRzPSJ1c2VyU3BhY2VPblVzZSIgcGF0dGVyblRyYW5zZm9ybT0icm90YXRlKC00NSkiPjxyZWN0IHdpZHRoPSI2IiBoZWlnaHQ9IjYiIGZpbGw9IiNmZmZmZmYiLz48bGluZSB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iNiIgc3Ryb2tlPSIjMzM0MTU1IiBzdHJva2Utd2lkdGg9IjEuNCIvPjwvcGF0dGVybj48L2RlZnM+CiAgPHBhdGggZD0iTTExOCw3MCBMMTE4LjAsMTYuMCBBNTQsNTQgMCAwLDEgMTcyLjAsNzAuMCBaIiBmaWxsPSIjNDc1NTY5IiBzdHJva2U9IiMxMTE4MjciIHN0cm9rZS13aWR0aD0iMi4yIi8+CiAgPHBhdGggZD0iTTExOCw3MCBMMTcyLjAsNzAuMCBBNTQsNTQgMCAwLDEgODYuMywxMTMuNyBaIiBmaWxsPSJ1cmwoI2gxKSIgc3Ryb2tlPSIjMTExODI3IiBzdHJva2Utd2lkdGg9IjIuMiIvPgogIDxwYXRoIGQ9Ik0xMTgsNzAgTDg2LjMsMTEzLjcgQTU0LDU0IDAgMCwxIDExOC4wLDE2LjAgWiIgZmlsbD0iI2ZmZmZmZiIgc3Ryb2tlPSIjMTExODI3IiBzdHJva2Utd2lkdGg9IjIuMiIvPgogIDx0ZXh0IHg9IjE0MiIgeT0iNDkiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtc2l6ZT0iMTEuNSIgZm9udC13ZWlnaHQ9IjgwMCIgZmlsbD0iI2ZmZmZmZiI+MjUlPC90ZXh0PgogIDx0ZXh0IHg9IjEzMSIgeT0iMTAyIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjExLjUiIGZvbnQtd2VpZ2h0PSI4MDAiIGZpbGw9IiMxMTE4MjciPjM1JTwvdGV4dD4KICA8dGV4dCB4PSI4OCIgeT0iNjUiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtc2l6ZT0iMTQiIGZvbnQtd2VpZ2h0PSI4MDAiIGZpbGw9IiMxMTE4MjciPu+8nzwvdGV4dD4KICA8cmVjdCB4PSIyMDgiIHk9IjM0IiB3aWR0aD0iMTQiIGhlaWdodD0iMTQiIGZpbGw9IiM0NzU1NjkiIHN0cm9rZT0iIzExMTgyNyIgc3Ryb2tlLXdpZHRoPSIxLjQiLz4KICA8dGV4dCB4PSIyMjgiIHk9IjQ2IiBmb250LXNpemU9IjEzLjUiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiMxMTE4MjciPumBi+WLlSAyNSU8L3RleHQ+CiAgPHJlY3QgeD0iMjA4IiB5PSI2MiIgd2lkdGg9IjE0IiBoZWlnaHQ9IjE0IiBmaWxsPSJ1cmwoI2gxKSIgc3Ryb2tlPSIjMTExODI3IiBzdHJva2Utd2lkdGg9IjEuNCIvPgogIDx0ZXh0IHg9IjIyOCIgeT0iNzQiIGZvbnQtc2l6ZT0iMTMuNSIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iIzExMTgyNyI+6Zax6K6AIDM1JTwvdGV4dD4KICA8cmVjdCB4PSIyMDgiIHk9IjkwIiB3aWR0aD0iMTQiIGhlaWdodD0iMTQiIGZpbGw9IiNmZmZmZmYiIHN0cm9rZT0iIzExMTgyNyIgc3Ryb2tlLXdpZHRoPSIxLjQiLz4KICA8dGV4dCB4PSIyMjgiIHk9IjEwMiIgZm9udC1zaXplPSIxMy41IiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjMTExODI3Ij7kvJHmga8g77yfPC90ZXh0Pgo8L3N2Zz4=" alt="第 21 題附圖"></figure>
+    <div class="options"><button type="button" class="choice" data-value="1" aria-pressed="false"><span class="opt-num">(1)</span> <span class="zh-bpmf">60%</span></button><button type="button" class="choice" data-value="2" aria-pressed="false"><span class="opt-num">(2)</span> <span class="zh-bpmf">40%</span></button><button type="button" class="choice" data-value="3" aria-pressed="false"><span class="opt-num">(3)</span> <span class="zh-bpmf">50%</span></button><button type="button" class="choice" data-value="4" aria-pressed="false"><span class="opt-num">(4)</span> <span class="zh-bpmf">65%</span></button></div>
+    <div class="q-hint zh-bpmf" role="note"><strong>💡 提示：</strong>整個圓形圖合計是 100%；求數量時，把「總數 × 百分比」算出來。</div>
+    <div class="q-explain zh-bpmf" role="note"><strong>📝 詳解：</strong>100%－35%－25%＝40%。</div>
+  </div>
+</div><div class="q" id="q-22" data-no="22" data-correct="4">
+  <span class="q-prefix response">（ <span class="chosen">　</span> ）22.</span>
+  <div class="q-main">
+    <div class="q-text zh-bpmf">4 個人各喝 2 瓶 600 毫升的水，共喝了多少？</div>
+    <div class="options opt-2col"><button type="button" class="choice" data-value="1" aria-pressed="false"><span class="opt-num">(1)</span> <span class="zh-bpmf">2公升400毫升</span></button><button type="button" class="choice" data-value="2" aria-pressed="false"><span class="opt-num">(2)</span> <span class="zh-bpmf">4公升200毫升</span></button><button type="button" class="choice" data-value="3" aria-pressed="false"><span class="opt-num">(3)</span> <span class="zh-bpmf">3公升600毫升</span></button><button type="button" class="choice" data-value="4" aria-pressed="false"><span class="opt-num">(4)</span> <span class="zh-bpmf">4公升800毫升</span></button></div>
+    <div class="q-hint zh-bpmf" role="note"><strong>💡 提示：</strong>計算前先檢查兩個數量的單位是不是一樣，不一樣要先換算再計算。</div>
+    <div class="q-explain zh-bpmf" role="note"><strong>📝 詳解：</strong>4×2×600＝4,800 毫升，也就是 4 公升 800 毫升。</div>
+  </div>
+</div><div class="q" id="q-23" data-no="23" data-correct="1">
+  <span class="q-prefix response">（ <span class="chosen">　</span> ）23.</span>
+  <div class="q-main">
+    <div class="q-text zh-bpmf">資料 2、3、3、4、5 中，出現次數最多的數是多少？</div>
+    <div class="options"><button type="button" class="choice" data-value="1" aria-pressed="false"><span class="opt-num">(1)</span> <span class="zh-bpmf">3</span></button><button type="button" class="choice" data-value="2" aria-pressed="false"><span class="opt-num">(2)</span> <span class="zh-bpmf">4</span></button><button type="button" class="choice" data-value="3" aria-pressed="false"><span class="opt-num">(3)</span> <span class="zh-bpmf">2</span></button><button type="button" class="choice" data-value="4" aria-pressed="false"><span class="opt-num">(4)</span> <span class="zh-bpmf">5</span></button></div>
+    <div class="q-hint zh-bpmf" role="note"><strong>💡 提示：</strong>先圈出題目裡的數字和關鍵字，決定要用加、減、乘還是除，算完再驗算一次。</div>
+    <div class="q-explain zh-bpmf" role="note"><strong>📝 詳解：</strong>3 出現 2 次，其他數各出現 1 次。</div>
+  </div>
+</div><div class="q" id="q-24" data-no="24" data-correct="3">
+  <span class="q-prefix response">（ <span class="chosen">　</span> ）24.</span>
+  <div class="q-main">
+    <div class="q-text zh-bpmf">120 度的角是哪一種角？</div>
+    <div class="options"><button type="button" class="choice" data-value="1" aria-pressed="false"><span class="opt-num">(1)</span> <span class="zh-bpmf">銳角</span></button><button type="button" class="choice" data-value="2" aria-pressed="false"><span class="opt-num">(2)</span> <span class="zh-bpmf">直角</span></button><button type="button" class="choice" data-value="3" aria-pressed="false"><span class="opt-num">(3)</span> <span class="zh-bpmf">鈍角</span></button><button type="button" class="choice" data-value="4" aria-pressed="false"><span class="opt-num">(4)</span> <span class="zh-bpmf">平角</span></button></div>
+    <div class="q-hint zh-bpmf" role="note"><strong>💡 提示：</strong>先圈出題目裡的數字和關鍵字，決定要用加、減、乘還是除，算完再驗算一次。</div>
+    <div class="q-explain zh-bpmf" role="note"><strong>📝 詳解：</strong>120 度大於 90 度且小於 180 度，是鈍角。</div>
+  </div>
+</div><div class="q" id="q-25" data-no="25" data-correct="1">
+  <span class="q-prefix response">（ <span class="chosen">　</span> ）25.</span>
+  <div class="q-main">
+    <div class="q-text zh-bpmf">一個長方形平均分成 8 份，其中 3 份塗色。塗色部分占全部的多少？</div>
+    <figure class="q-fig fig-wide"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzNjAgMTIwIiB3aWR0aD0iMzYwIiBoZWlnaHQ9IjEyMCIgZm9udC1mYW1pbHk9IidOb3RvIFNhbnMgVEMnLCdNaWNyb3NvZnQgSmhlbmdIZWknLHNhbnMtc2VyaWYiPjxyZWN0IHdpZHRoPSIzNjAiIGhlaWdodD0iMTIwIiBmaWxsPSIjZmZmZmZmIi8+PGRlZnM+PHBhdHRlcm4gaWQ9ImgxIiB3aWR0aD0iOCIgaGVpZ2h0PSI4IiBwYXR0ZXJuVW5pdHM9InVzZXJTcGFjZU9uVXNlIiBwYXR0ZXJuVHJhbnNmb3JtPSJyb3RhdGUoNDUpIj48cmVjdCB3aWR0aD0iOCIgaGVpZ2h0PSI4IiBmaWxsPSIjY2JkNWUxIi8+PGxpbmUgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjgiIHN0cm9rZT0iIzQ3NTU2OSIgc3Ryb2tlLXdpZHRoPSIyIi8+PC9wYXR0ZXJuPjxwYXR0ZXJuIGlkPSJoMiIgd2lkdGg9IjYiIGhlaWdodD0iNiIgcGF0dGVyblVuaXRzPSJ1c2VyU3BhY2VPblVzZSIgcGF0dGVyblRyYW5zZm9ybT0icm90YXRlKC00NSkiPjxyZWN0IHdpZHRoPSI2IiBoZWlnaHQ9IjYiIGZpbGw9IiNmZmZmZmYiLz48bGluZSB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iNiIgc3Ryb2tlPSIjMzM0MTU1IiBzdHJva2Utd2lkdGg9IjEuNCIvPjwvcGF0dGVybj48L2RlZnM+PHJlY3QgeD0iMjAiIHk9IjMwIiB3aWR0aD0iNDAiIGhlaWdodD0iNTgiIGZpbGw9InVybCgjaDEpIiBzdHJva2U9IiMxMTE4MjciIHN0cm9rZS13aWR0aD0iMiIvPjxyZWN0IHg9IjYwIiB5PSIzMCIgd2lkdGg9IjQwIiBoZWlnaHQ9IjU4IiBmaWxsPSJ1cmwoI2gxKSIgc3Ryb2tlPSIjMTExODI3IiBzdHJva2Utd2lkdGg9IjIiLz48cmVjdCB4PSIxMDAiIHk9IjMwIiB3aWR0aD0iNDAiIGhlaWdodD0iNTgiIGZpbGw9InVybCgjaDEpIiBzdHJva2U9IiMxMTE4MjciIHN0cm9rZS13aWR0aD0iMiIvPjxyZWN0IHg9IjE0MCIgeT0iMzAiIHdpZHRoPSI0MCIgaGVpZ2h0PSI1OCIgZmlsbD0iI2ZmZmZmZiIgc3Ryb2tlPSIjMTExODI3IiBzdHJva2Utd2lkdGg9IjIiLz48cmVjdCB4PSIxODAiIHk9IjMwIiB3aWR0aD0iNDAiIGhlaWdodD0iNTgiIGZpbGw9IiNmZmZmZmYiIHN0cm9rZT0iIzExMTgyNyIgc3Ryb2tlLXdpZHRoPSIyIi8+PHJlY3QgeD0iMjIwIiB5PSIzMCIgd2lkdGg9IjQwIiBoZWlnaHQ9IjU4IiBmaWxsPSIjZmZmZmZmIiBzdHJva2U9IiMxMTE4MjciIHN0cm9rZS13aWR0aD0iMiIvPjxyZWN0IHg9IjI2MCIgeT0iMzAiIHdpZHRoPSI0MCIgaGVpZ2h0PSI1OCIgZmlsbD0iI2ZmZmZmZiIgc3Ryb2tlPSIjMTExODI3IiBzdHJva2Utd2lkdGg9IjIiLz48cmVjdCB4PSIzMDAiIHk9IjMwIiB3aWR0aD0iNDAiIGhlaWdodD0iNTgiIGZpbGw9IiNmZmZmZmYiIHN0cm9rZT0iIzExMTgyNyIgc3Ryb2tlLXdpZHRoPSIyIi8+PHRleHQgeD0iMTgwIiB5PSIxMDkiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtc2l6ZT0iMTQiIGZpbGw9IiMxMTE4MjciIGZvbnQtd2VpZ2h0PSI3MDAiPuWhl+iJsumDqOWIhuWNoOWFqOmDqOeahOWkmuWwke+8nzwvdGV4dD48L3N2Zz4=" alt="第 25 題附圖"></figure>
+    <div class="options"><button type="button" class="choice" data-value="1" aria-pressed="false"><span class="opt-num">(1)</span> <span class="zh-bpmf">3/8</span></button><button type="button" class="choice" data-value="2" aria-pressed="false"><span class="opt-num">(2)</span> <span class="zh-bpmf">8/3</span></button><button type="button" class="choice" data-value="3" aria-pressed="false"><span class="opt-num">(3)</span> <span class="zh-bpmf">5/8</span></button><button type="button" class="choice" data-value="4" aria-pressed="false"><span class="opt-num">(4)</span> <span class="zh-bpmf">3/5</span></button></div>
+    <div class="q-hint zh-bpmf" role="note"><strong>💡 提示：</strong>分數的分母是「全部等分」，分子是「塗色等分」，看圖數清楚再寫。</div>
+    <div class="q-explain zh-bpmf" role="note"><strong>📝 詳解：</strong>全部有 8 等份，其中 3 份塗色，所以是 3/8。</div>
+  </div>
+</div>
+</section><section class="section quiz allow-split sub-split-sec" id="sec-math-2" data-type="choice" aria-labelledby="sec-math-2-h">
+  <div class="section-head sub-split-head">
+    <h2 id="sec-math-2-h" data-nav-label="第三部分｜實用數學（二）（第 26～30 題）">第三部分｜實用數學（二）<span class="sec-range">（第 26～30 題）</span></h2>
+    <div class="actions">
+      <span class="score" aria-live="polite"></span>
+      <button type="button" data-act="grade">批改</button>
+      <button type="button" data-act="hint" aria-pressed="false">提示</button>
+      <button type="button" data-act="explain" aria-pressed="false">詳解</button>
+      <button type="button" data-act="clear">清空</button>
+      <button type="button" data-act="answer" aria-pressed="false">解答</button>
+    </div>
+  </div>
+  <div class="q" id="q-26" data-no="26" data-correct="3">
+  <span class="q-prefix response">（ <span class="chosen">　</span> ）26.</span>
+  <div class="q-main">
+    <div class="q-text zh-bpmf">折線圖顯示週一 12 度、週二 16 度，溫度上升幾度？</div>
+    <figure class="q-fig fig-wide"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzNjAgMTM2IiB3aWR0aD0iMzYwIiBoZWlnaHQ9IjEzNiIgZm9udC1mYW1pbHk9IidOb3RvIFNhbnMgVEMnLCdNaWNyb3NvZnQgSmhlbmdIZWknLHNhbnMtc2VyaWYiPjxyZWN0IHdpZHRoPSIzNjAiIGhlaWdodD0iMTM2IiBmaWxsPSIjZmZmZmZmIi8+CiAgPGxpbmUgeDE9IjY4IiB5MT0iMTgiIHgyPSI2OCIgeTI9IjEwOCIgc3Ryb2tlPSIjMTExODI3IiBzdHJva2Utd2lkdGg9IjIiLz4KICA8bGluZSB4MT0iNjgiIHkxPSIxMDgiIHgyPSIzMTAiIHkyPSIxMDgiIHN0cm9rZT0iIzExMTgyNyIgc3Ryb2tlLXdpZHRoPSIyIi8+CiAgPGxpbmUgeDE9IjY0IiB5MT0iNzgiIHgyPSIzMDAiIHkyPSI3OCIgc3Ryb2tlPSIjY2JkNWUxIiBzdHJva2Utd2lkdGg9IjEiIHN0cm9rZS1kYXNoYXJyYXk9IjMsMyIvPgogIDxsaW5lIHgxPSI2NCIgeTE9IjM4IiB4Mj0iMzAwIiB5Mj0iMzgiIHN0cm9rZT0iI2NiZDVlMSIgc3Ryb2tlLXdpZHRoPSIxIiBzdHJva2UtZGFzaGFycmF5PSIzLDMiLz4KICA8dGV4dCB4PSI1OCIgeT0iODIiIHRleHQtYW5jaG9yPSJlbmQiIGZvbnQtc2l6ZT0iMTEiIGZpbGw9IiMzMzQxNTUiPjEywrA8L3RleHQ+CiAgPHRleHQgeD0iNTgiIHk9IjQyIiB0ZXh0LWFuY2hvcj0iZW5kIiBmb250LXNpemU9IjExIiBmaWxsPSIjMzM0MTU1Ij4xNsKwPC90ZXh0PgogIDxsaW5lIHgxPSIxMjgiIHkxPSI3OCIgeDI9IjI0OCIgeTI9IjM4IiBzdHJva2U9IiMxMTE4MjciIHN0cm9rZS13aWR0aD0iMy4yIi8+CiAgPGNpcmNsZSBjeD0iMTI4IiBjeT0iNzgiIHI9IjYiIGZpbGw9IiMxMTE4MjciLz4KICA8Y2lyY2xlIGN4PSIyNDgiIGN5PSIzOCIgcj0iNiIgZmlsbD0iIzExMTgyNyIvPgogIDx0ZXh0IHg9IjEyOCIgeT0iNjYiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtc2l6ZT0iMTIiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiMxMTE4MjciPjEywrBDPC90ZXh0PgogIDx0ZXh0IHg9IjI0OCIgeT0iMjgiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtc2l6ZT0iMTIiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiMxMTE4MjciPjE2wrBDPC90ZXh0PgogIDx0ZXh0IHg9IjEyOCIgeT0iMTI2IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjEzIiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjMTExODI3Ij7pgLHkuIA8L3RleHQ+CiAgPHRleHQgeD0iMjQ4IiB5PSIxMjYiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtc2l6ZT0iMTMiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiMxMTE4MjciPumAseS6jDwvdGV4dD4KPC9zdmc+" alt="第 26 題附圖"></figure>
+    <div class="options"><button type="button" class="choice" data-value="1" aria-pressed="false"><span class="opt-num">(1)</span> <span class="zh-bpmf">3</span></button><button type="button" class="choice" data-value="2" aria-pressed="false"><span class="opt-num">(2)</span> <span class="zh-bpmf">5</span></button><button type="button" class="choice" data-value="3" aria-pressed="false"><span class="opt-num">(3)</span> <span class="zh-bpmf">4</span></button><button type="button" class="choice" data-value="4" aria-pressed="false"><span class="opt-num">(4)</span> <span class="zh-bpmf">2</span></button></div>
+    <div class="q-hint zh-bpmf" role="note"><strong>💡 提示：</strong>分別讀出週一與週二的溫度刻度，再用比較大的數減比較小的數。</div>
+    <div class="q-explain zh-bpmf" role="note"><strong>📝 詳解：</strong>16－12＝4 度。</div>
+  </div>
+</div><div class="q" id="q-27" data-no="27" data-correct="1">
+  <span class="q-prefix response">（ <span class="chosen">　</span> ）27.</span>
+  <div class="q-main">
+    <div class="q-text zh-bpmf">全班有 40 人，其中 25% 戴眼鏡。戴眼鏡的有幾人？</div>
+    <div class="options"><button type="button" class="choice" data-value="1" aria-pressed="false"><span class="opt-num">(1)</span> <span class="zh-bpmf">10</span></button><button type="button" class="choice" data-value="2" aria-pressed="false"><span class="opt-num">(2)</span> <span class="zh-bpmf">25</span></button><button type="button" class="choice" data-value="3" aria-pressed="false"><span class="opt-num">(3)</span> <span class="zh-bpmf">15</span></button><button type="button" class="choice" data-value="4" aria-pressed="false"><span class="opt-num">(4)</span> <span class="zh-bpmf">5</span></button></div>
+    <div class="q-hint zh-bpmf" role="note"><strong>💡 提示：</strong>整個圓形圖合計是 100%；求數量時，把「總數 × 百分比」算出來。</div>
+    <div class="q-explain zh-bpmf" role="note"><strong>📝 詳解：</strong>40×25%＝10 人。</div>
+  </div>
+</div><div class="q" id="q-28" data-no="28" data-correct="2">
+  <span class="q-prefix response">（ <span class="chosen">　</span> ）28.</span>
+  <div class="q-main">
+    <div class="q-text zh-bpmf">甲組 15 人錄取 12 人；乙組 20 人錄取 14 人；丙組 20 人錄取 18 人。哪一組錄取率最高？</div>
+    <div class="options"><button type="button" class="choice" data-value="1" aria-pressed="false"><span class="opt-num">(1)</span> <span class="zh-bpmf">甲組</span></button><button type="button" class="choice" data-value="2" aria-pressed="false"><span class="opt-num">(2)</span> <span class="zh-bpmf">丙組</span></button><button type="button" class="choice" data-value="3" aria-pressed="false"><span class="opt-num">(3)</span> <span class="zh-bpmf">三組相同</span></button><button type="button" class="choice" data-value="4" aria-pressed="false"><span class="opt-num">(4)</span> <span class="zh-bpmf">乙組</span></button></div>
+    <div class="q-hint zh-bpmf" role="note"><strong>💡 提示：</strong>先圈出題目裡的數字和關鍵字，決定要用加、減、乘還是除，算完再驗算一次。</div>
+    <div class="q-explain zh-bpmf" role="note"><strong>📝 詳解：</strong>甲組 80%，乙組 70%，丙組 90%，所以丙組最高。</div>
+  </div>
+</div><div class="q" id="q-29" data-no="29" data-correct="2">
+  <span class="q-prefix response">（ <span class="chosen">　</span> ）29.</span>
+  <div class="q-main">
+    <div class="q-text zh-bpmf">調果汁時，果汁和水的杯數比是 2：3。用了 10 杯果汁，應加入幾杯水？</div>
+    <div class="options"><button type="button" class="choice" data-value="1" aria-pressed="false"><span class="opt-num">(1)</span> <span class="zh-bpmf">30</span></button><button type="button" class="choice" data-value="2" aria-pressed="false"><span class="opt-num">(2)</span> <span class="zh-bpmf">15</span></button><button type="button" class="choice" data-value="3" aria-pressed="false"><span class="opt-num">(3)</span> <span class="zh-bpmf">10</span></button><button type="button" class="choice" data-value="4" aria-pressed="false"><span class="opt-num">(4)</span> <span class="zh-bpmf">6</span></button></div>
+    <div class="q-hint zh-bpmf" role="note"><strong>💡 提示：</strong>先圈出題目裡的數字和關鍵字，決定要用加、減、乘還是除，算完再驗算一次。</div>
+    <div class="q-explain zh-bpmf" role="note"><strong>📝 詳解：</strong>10 是 2 的 5 倍，因此水是 3×5＝15 杯。</div>
+  </div>
+</div><div class="q" id="q-30" data-no="30" data-correct="1">
+  <span class="q-prefix response">（ <span class="chosen">　</span> ）30.</span>
+  <div class="q-main">
+    <div class="q-text zh-bpmf">下列哪一個物品最接近直角？</div>
+    <div class="options opt-2col"><button type="button" class="choice" data-value="1" aria-pressed="false"><span class="opt-num">(1)</span> <span class="zh-bpmf">課本封面的角</span></button><button type="button" class="choice" data-value="2" aria-pressed="false"><span class="opt-num">(2)</span> <span class="zh-bpmf">張開的扇子形成的角</span></button><button type="button" class="choice" data-value="3" aria-pressed="false"><span class="opt-num">(3)</span> <span class="zh-bpmf">斜放梯子與地面的夾角</span></button><button type="button" class="choice" data-value="4" aria-pressed="false"><span class="opt-num">(4)</span> <span class="zh-bpmf">時鐘一點鐘的兩指針夾角</span></button></div>
+    <div class="q-hint zh-bpmf" role="note"><strong>💡 提示：</strong>先圈出題目裡的數字和關鍵字，決定要用加、減、乘還是除，算完再驗算一次。</div>
+    <div class="q-explain zh-bpmf" role="note"><strong>📝 詳解：</strong>課本封面的角通常是 90 度直角。</div>
+  </div>
+</div>
+</section><section class="section quiz allow-split" id="sec-soc-1" data-type="choice" aria-labelledby="sec-soc-1-h">
+  <div class="section-head">
+    <h2 id="sec-soc-1-h" data-nav-label="第四部分｜社會適應（一）（第 31～40 題）"><span class="screen-only-title">第四部分｜社會適應（一）<span class="sec-range">（第 31～40 題）</span></span><span class="print-only-title">第四部分｜社會適應<span class="sec-range">（第 31～50 題）</span></span></h2>
+    <div class="actions">
+      <span class="score" aria-live="polite"></span>
+      <button type="button" data-act="grade">批改</button>
+      <button type="button" data-act="hint" aria-pressed="false">提示</button>
+      <button type="button" data-act="explain" aria-pressed="false">詳解</button>
+      <button type="button" data-act="clear">清空</button>
+      <button type="button" data-act="answer" aria-pressed="false">解答</button>
+    </div>
+  </div>
+  <div class="q" id="q-31" data-no="31" data-correct="3">
+  <span class="q-prefix response">（ <span class="chosen">　</span> ）31.</span>
+  <div class="q-main">
+    <div class="q-text zh-bpmf">到朋友家做客時，下列哪一種行為是符合禮儀的？</div>
+    <div class="options opt-1col"><button type="button" class="choice" data-value="1" aria-pressed="false"><span class="opt-num">(1)</span> <span class="zh-bpmf">隨意翻看主人的房間與抽屜</span></button><button type="button" class="choice" data-value="2" aria-pressed="false"><span class="opt-num">(2)</span> <span class="zh-bpmf">隨便拿走主人的東西</span></button><button type="button" class="choice" data-value="3" aria-pressed="false"><span class="opt-num">(3)</span> <span class="zh-bpmf">進門前脫鞋，並愛護主人的家裡環境</span></button><button type="button" class="choice" data-value="4" aria-pressed="false"><span class="opt-num">(4)</span> <span class="zh-bpmf">把垃圾丟在沙發上</span></button></div>
+    <div class="q-hint zh-bpmf" role="note"><strong>💡 提示：</strong>把自己代入題目中的生活情境，比較四個選項中哪一個最安全、合理且有責任感。</div>
+    <div class="q-explain zh-bpmf" role="note"><strong>📝 詳解：</strong>作客應尊重主人家規，不隨意翻動隱私物品。</div>
+  </div>
+</div><div class="q" id="q-32" data-no="32" data-correct="4">
+  <span class="q-prefix response">（ <span class="chosen">　</span> ）32.</span>
+  <div class="q-main">
+    <div class="q-text zh-bpmf">醫生開立的抗生素或感冒藥，正確的服用觀念是什麼？</div>
+    <div class="options opt-2col"><button type="button" class="choice" data-value="1" aria-pressed="false"><span class="opt-num">(1)</span> <span class="zh-bpmf">一次吃兩倍劑量</span></button><button type="button" class="choice" data-value="2" aria-pressed="false"><span class="opt-num">(2)</span> <span class="zh-bpmf">症狀稍微好轉就自己停藥</span></button><button type="button" class="choice" data-value="3" aria-pressed="false"><span class="opt-num">(3)</span> <span class="zh-bpmf">跟家人交換藥吃</span></button><button type="button" class="choice" data-value="4" aria-pressed="false"><span class="opt-num">(4)</span> <span class="zh-bpmf">遵照醫囑按時吃完整個療程</span></button></div>
+    <div class="q-hint zh-bpmf" role="note"><strong>💡 提示：</strong>把自己代入題目中的生活情境，比較四個選項中哪一個最安全、合理且有責任感。</div>
+    <div class="q-explain zh-bpmf" role="note"><strong>📝 詳解：</strong>醫師開立之藥物應遵照醫囑按時服完，切勿自行停藥。</div>
+  </div>
+</div><div class="q" id="q-33" data-no="33" data-correct="4">
+  <span class="q-prefix response">（ <span class="chosen">　</span> ）33.</span>
+  <div class="q-main">
+    <div class="q-text zh-bpmf">下列哪一種行為,屬於職場中不專業、不負責任的表現?</div>
+    <div class="options opt-2col"><button type="button" class="choice" data-value="1" aria-pressed="false"><span class="opt-num">(1)</span> <span class="zh-bpmf">準時上班</span></button><button type="button" class="choice" data-value="2" aria-pressed="false"><span class="opt-num">(2)</span> <span class="zh-bpmf">衣著整潔</span></button><button type="button" class="choice" data-value="3" aria-pressed="false"><span class="opt-num">(3)</span> <span class="zh-bpmf">主動解決問題</span></button><button type="button" class="choice" data-value="4" aria-pressed="false"><span class="opt-num">(4)</span> <span class="zh-bpmf">隨意請假不交代</span></button></div>
+    <div class="q-hint zh-bpmf" role="note"><strong>💡 提示：</strong>站在職場禮貌與正當工作規範的角度，想想負責任且合法的員工會怎麼做。</div>
+    <div class="q-explain zh-bpmf" role="note"><strong>📝 詳解：</strong>隨意請假不交代。</div>
+  </div>
+</div><div class="q" id="q-34" data-no="34" data-correct="3">
+  <span class="q-prefix response">（ <span class="chosen">　</span> ）34.</span>
+  <div class="q-main">
+    <div class="q-text zh-bpmf">家中有過期的藥品時,正確的處理方式是什麼?</div>
+    <div class="options opt-2col"><button type="button" class="choice" data-value="1" aria-pressed="false"><span class="opt-num">(1)</span> <span class="zh-bpmf">沖馬桶</span></button><button type="button" class="choice" data-value="2" aria-pressed="false"><span class="opt-num">(2)</span> <span class="zh-bpmf">餵豬</span></button><button type="button" class="choice" data-value="3" aria-pressed="false"><span class="opt-num">(3)</span> <span class="zh-bpmf">拿至回收箱處理</span></button><button type="button" class="choice" data-value="4" aria-pressed="false"><span class="opt-num">(4)</span> <span class="zh-bpmf">丟垃圾桶</span></button></div>
+    <div class="q-hint zh-bpmf" role="note"><strong>💡 提示：</strong>回想日常健康與食安習慣，哪一個做法對身體最安全、衛生且有幫助？</div>
+    <div class="q-explain zh-bpmf" role="note"><strong>📝 詳解：</strong>拿至回收箱處理。</div>
+  </div>
+</div><div class="q" id="q-35" data-no="35" data-correct="4">
+  <span class="q-prefix response">（ <span class="chosen">　</span> ）35.</span>
+  <div class="q-main">
+    <div class="q-text zh-bpmf">如果看到商品標價「買一送一」，意思是？</div>
+    <div class="options opt-2col"><button type="button" class="choice" data-value="1" aria-pressed="false"><span class="opt-num">(1)</span> <span class="zh-bpmf">付兩件的錢拿一件</span></button><button type="button" class="choice" data-value="2" aria-pressed="false"><span class="opt-num">(2)</span> <span class="zh-bpmf">打五折但只給一件</span></button><button type="button" class="choice" data-value="3" aria-pressed="false"><span class="opt-num">(3)</span> <span class="zh-bpmf">免費贈送兩件</span></button><button type="button" class="choice" data-value="4" aria-pressed="false"><span class="opt-num">(4)</span> <span class="zh-bpmf">付一件的錢可以獲得兩件商品</span></button></div>
+    <div class="q-hint zh-bpmf" role="note"><strong>💡 提示：</strong>把自己代入題目中的生活情境，比較四個選項中哪一個最安全、合理且有責任感。</div>
+    <div class="q-explain zh-bpmf" role="note"><strong>📝 詳解：</strong>買一送一指支付一件商品的費用即可獲得兩件。</div>
+  </div>
+</div><div class="q" id="q-36" data-no="36" data-correct="4">
+  <span class="q-prefix response">（ <span class="chosen">　</span> ）36.</span>
+  <div class="q-main">
+    <div class="q-text zh-bpmf">去參加文書工作的面試時,我穿著哪一種服裝比較適合?</div>
+    <div class="options opt-2col"><button type="button" class="choice" data-value="1" aria-pressed="false"><span class="opt-num">(1)</span> <span class="zh-bpmf">睡衣拖鞋</span></button><button type="button" class="choice" data-value="2" aria-pressed="false"><span class="opt-num">(2)</span> <span class="zh-bpmf">運動裝</span></button><button type="button" class="choice" data-value="3" aria-pressed="false"><span class="opt-num">(3)</span> <span class="zh-bpmf">迷你裙</span></button><button type="button" class="choice" data-value="4" aria-pressed="false"><span class="opt-num">(4)</span> <span class="zh-bpmf">素色有領上衣長褲</span></button></div>
+    <div class="q-hint zh-bpmf" role="note"><strong>💡 提示：</strong>站在職場禮貌與正當工作規範的角度，想想負責任且合法的員工會怎麼做。</div>
+    <div class="q-explain zh-bpmf" role="note"><strong>📝 詳解：</strong>素色有領上衣長褲。</div>
+  </div>
+</div><div class="q" id="q-37" data-no="37" data-correct="2">
+  <span class="q-prefix response">（ <span class="chosen">　</span> ）37.</span>
+  <div class="q-main">
+    <div class="q-text zh-bpmf">當發生燙傷意外時,正確的急救步驟順序應該是?</div>
+    <div class="options"><button type="button" class="choice" data-value="1" aria-pressed="false"><span class="opt-num">(1)</span> <span class="zh-bpmf">塗抹牙膏</span></button><button type="button" class="choice" data-value="2" aria-pressed="false"><span class="opt-num">(2)</span> <span class="zh-bpmf">沖脫泡蓋送</span></button><button type="button" class="choice" data-value="3" aria-pressed="false"><span class="opt-num">(3)</span> <span class="zh-bpmf">脫泡蓋沖送</span></button><button type="button" class="choice" data-value="4" aria-pressed="false"><span class="opt-num">(4)</span> <span class="zh-bpmf">泡蓋沖脫送</span></button></div>
+    <div class="q-hint zh-bpmf" role="note"><strong>💡 提示：</strong>回想正確的防災、急救或求助專線常識，第一時間要以人身安全為優先。</div>
+    <div class="q-explain zh-bpmf" role="note"><strong>📝 詳解：</strong>沖脫泡蓋送。</div>
+  </div>
+</div><div class="q" id="q-38" data-no="38" data-correct="3">
+  <span class="q-prefix response">（ <span class="chosen">　</span> ）38.</span>
+  <div class="q-main">
+    <div class="q-text zh-bpmf">在超市買東西時，發現「大包裝」與「小包裝」商品，應該如何選擇最省錢？</div>
+    <div class="options opt-2col"><button type="button" class="choice" data-value="1" aria-pressed="false"><span class="opt-num">(1)</span> <span class="zh-bpmf">挑包裝漂亮的</span></button><button type="button" class="choice" data-value="2" aria-pressed="false"><span class="opt-num">(2)</span> <span class="zh-bpmf">挑名字長的</span></button><button type="button" class="choice" data-value="3" aria-pressed="false"><span class="opt-num">(3)</span> <span class="zh-bpmf">看清楚「單位售價」進行比價</span></button><button type="button" class="choice" data-value="4" aria-pressed="false"><span class="opt-num">(4)</span> <span class="zh-bpmf">一律買大包裝</span></button></div>
+    <div class="q-hint zh-bpmf" role="note"><strong>💡 提示：</strong>把自己代入題目中的生活情境，比較四個選項中哪一個最安全、合理且有責任感。</div>
+    <div class="q-explain zh-bpmf" role="note"><strong>📝 詳解：</strong>比較商品的「單位售價」能判斷哪種包裝最划算。</div>
+  </div>
+</div><div class="q" id="q-39" data-no="39" data-correct="2">
+  <span class="q-prefix response">（ <span class="chosen">　</span> ）39.</span>
+  <div class="q-main">
+    <div class="q-text zh-bpmf">拿著水費、電費單到便利商店繳費，繳完錢後店員蓋章的「收據」該怎麼辦？</div>
+    <div class="options opt-2col"><button type="button" class="choice" data-value="1" aria-pressed="false"><span class="opt-num">(1)</span> <span class="zh-bpmf">當場丟進垃圾桶</span></button><button type="button" class="choice" data-value="2" aria-pressed="false"><span class="opt-num">(2)</span> <span class="zh-bpmf">攜回妥善保存證明已繳費</span></button><button type="button" class="choice" data-value="3" aria-pressed="false"><span class="opt-num">(3)</span> <span class="zh-bpmf">丟給朋友</span></button><button type="button" class="choice" data-value="4" aria-pressed="false"><span class="opt-num">(4)</span> <span class="zh-bpmf">撕成碎片</span></button></div>
+    <div class="q-hint zh-bpmf" role="note"><strong>💡 提示：</strong>把自己代入題目中的生活情境，比較四個選項中哪一個最安全、合理且有責任感。</div>
+    <div class="q-explain zh-bpmf" role="note"><strong>📝 詳解：</strong>蓋章收據是已繳費的憑證，應妥善保存備查。</div>
+  </div>
+</div><div class="q" id="q-40" data-no="40" data-correct="3">
+  <span class="q-prefix response">（ <span class="chosen">　</span> ）40.</span>
+  <div class="q-main">
+    <div class="q-text zh-bpmf">在搭乘手扶梯時,通常大家會遵守什麼樣的搭乘習慣?</div>
+    <div class="options opt-2col"><button type="button" class="choice" data-value="1" aria-pressed="false"><span class="opt-num">(1)</span> <span class="zh-bpmf">亂站</span></button><button type="button" class="choice" data-value="2" aria-pressed="false"><span class="opt-num">(2)</span> <span class="zh-bpmf">跑跳</span></button><button type="button" class="choice" data-value="3" aria-pressed="false"><span class="opt-num">(3)</span> <span class="zh-bpmf">靠右站立空出左側</span></button><button type="button" class="choice" data-value="4" aria-pressed="false"><span class="opt-num">(4)</span> <span class="zh-bpmf">包包佔位</span></button></div>
+    <div class="q-hint zh-bpmf" role="note"><strong>💡 提示：</strong>把自己代入題目中的生活情境，比較四個選項中哪一個最安全、合理且有責任感。</div>
+    <div class="q-explain zh-bpmf" role="note"><strong>📝 詳解：</strong>靠右站立空出左側。</div>
+  </div>
+</div>
+</section><section class="section quiz allow-split sub-split-sec" id="sec-soc-2" data-type="choice" aria-labelledby="sec-soc-2-h">
+  <div class="section-head sub-split-head">
+    <h2 id="sec-soc-2-h" data-nav-label="第四部分｜社會適應（二）（第 41～50 題）">第四部分｜社會適應（二）<span class="sec-range">（第 41～50 題）</span></h2>
+    <div class="actions">
+      <span class="score" aria-live="polite"></span>
+      <button type="button" data-act="grade">批改</button>
+      <button type="button" data-act="hint" aria-pressed="false">提示</button>
+      <button type="button" data-act="explain" aria-pressed="false">詳解</button>
+      <button type="button" data-act="clear">清空</button>
+      <button type="button" data-act="answer" aria-pressed="false">解答</button>
+    </div>
+  </div>
+  <div class="q" id="q-41" data-no="41" data-correct="3">
+  <span class="q-prefix response">（ <span class="chosen">　</span> ）41.</span>
+  <div class="q-main">
+    <div class="q-text zh-bpmf">關於「幽默感」，下列哪一種行為是<u>錯誤</u>的開玩笑？</div>
+    <div class="options opt-2col"><button type="button" class="choice" data-value="1" aria-pressed="false"><span class="opt-num">(1)</span> <span class="zh-bpmf">說溫馨的吉祥話</span></button><button type="button" class="choice" data-value="2" aria-pressed="false"><span class="opt-num">(2)</span> <span class="zh-bpmf">講一個有趣的笑話</span></button><button type="button" class="choice" data-value="3" aria-pressed="false"><span class="opt-num">(3)</span> <span class="zh-bpmf">拿對方的外表或身體缺陷開玩笑</span></button><button type="button" class="choice" data-value="4" aria-pressed="false"><span class="opt-num">(4)</span> <span class="zh-bpmf">分享開心的事</span></button></div>
+    <div class="q-hint zh-bpmf" role="note"><strong>💡 提示：</strong>注意題目問的是「錯誤／不適當」的選項！找出三項安全或正確的做法，剩下的就是答案。</div>
+    <div class="q-explain zh-bpmf" role="note"><strong>📝 詳解：</strong>拿他人身體缺陷或外表開玩笑屬於不尊重與霸凌。</div>
+  </div>
+</div><div class="q" id="q-42" data-no="42" data-correct="3">
+  <span class="q-prefix response">（ <span class="chosen">　</span> ）42.</span>
+  <div class="q-main">
+    <div class="q-text zh-bpmf">在社區中發現路燈不亮或道路破損，可以撥打哪一個縣市民政專線通報？</div>
+    <div class="options opt-2col"><button type="button" class="choice" data-value="1" aria-pressed="false"><span class="opt-num">(1)</span> <span class="zh-bpmf">113</span></button><button type="button" class="choice" data-value="2" aria-pressed="false"><span class="opt-num">(2)</span> <span class="zh-bpmf">165</span></button><button type="button" class="choice" data-value="3" aria-pressed="false"><span class="opt-num">(3)</span> <span class="zh-bpmf">1999 縣市民專線</span></button><button type="button" class="choice" data-value="4" aria-pressed="false"><span class="opt-num">(4)</span> <span class="zh-bpmf">104</span></button></div>
+    <div class="q-hint zh-bpmf" role="note"><strong>💡 提示：</strong>回想正確的防災、急救或求助專線常識，第一時間要以人身安全為優先。</div>
+    <div class="q-explain zh-bpmf" role="note"><strong>📝 詳解：</strong>1999 為縣市民服務專線，可通報各類社區設施維修。</div>
+  </div>
+</div><div class="q" id="q-43" data-no="43" data-correct="2">
+  <span class="q-prefix response">（ <span class="chosen">　</span> ）43.</span>
+  <div class="q-main">
+    <div class="q-text zh-bpmf">在進入主管或其他人的辦公室之前,我應該先做什麼動作?</div>
+    <div class="options"><button type="button" class="choice" data-value="1" aria-pressed="false"><span class="opt-num">(1)</span> <span class="zh-bpmf">等半小時</span></button><button type="button" class="choice" data-value="2" aria-pressed="false"><span class="opt-num">(2)</span> <span class="zh-bpmf">先敲門</span></button><button type="button" class="choice" data-value="3" aria-pressed="false"><span class="opt-num">(3)</span> <span class="zh-bpmf">直接衝進去</span></button><button type="button" class="choice" data-value="4" aria-pressed="false"><span class="opt-num">(4)</span> <span class="zh-bpmf">嚇別人</span></button></div>
+    <div class="q-hint zh-bpmf" role="note"><strong>💡 提示：</strong>把自己代入題目中的生活情境，比較四個選項中哪一個最安全、合理且有責任感。</div>
+    <div class="q-explain zh-bpmf" role="note"><strong>📝 詳解：</strong>先敲門。</div>
+  </div>
+</div><div class="q" id="q-44" data-no="44" data-correct="2">
+  <span class="q-prefix response">（ <span class="chosen">　</span> ）44.</span>
+  <div class="q-main">
+    <div class="q-text zh-bpmf">在路邊看到有人受傷時,最恰當的協助方式是什麼?</div>
+    <div class="options opt-2col"><button type="button" class="choice" data-value="1" aria-pressed="false"><span class="opt-num">(1)</span> <span class="zh-bpmf">把人搬到路邊</span></button><button type="button" class="choice" data-value="2" aria-pressed="false"><span class="opt-num">(2)</span> <span class="zh-bpmf">撥打119 在安全處等待</span></button><button type="button" class="choice" data-value="3" aria-pressed="false"><span class="opt-num">(3)</span> <span class="zh-bpmf">直接離開</span></button><button type="button" class="choice" data-value="4" aria-pressed="false"><span class="opt-num">(4)</span> <span class="zh-bpmf">拍下來發網路上</span></button></div>
+    <div class="q-hint zh-bpmf" role="note"><strong>💡 提示：</strong>把自己代入題目中的生活情境，比較四個選項中哪一個最安全、合理且有責任感。</div>
+    <div class="q-explain zh-bpmf" role="note"><strong>📝 詳解：</strong>撥打119 在安全處等待。</div>
+  </div>
+</div><div class="q" id="q-45" data-no="45" data-correct="1">
+  <span class="q-prefix response">（ <span class="chosen">　</span> ）45.</span>
+  <div class="q-main">
+    <div class="q-text zh-bpmf">在網路上看到便宜得離譜的名牌球鞋，最可能的風險是？</div>
+    <div class="options opt-2col"><button type="button" class="choice" data-value="1" aria-pressed="false"><span class="opt-num">(1)</span> <span class="zh-bpmf">買到假貨或遇到網路購物詐騙</span></button><button type="button" class="choice" data-value="2" aria-pressed="false"><span class="opt-num">(2)</span> <span class="zh-bpmf">一定是正品</span></button><button type="button" class="choice" data-value="3" aria-pressed="false"><span class="opt-num">(3)</span> <span class="zh-bpmf">賺到大便宜</span></button><button type="button" class="choice" data-value="4" aria-pressed="false"><span class="opt-num">(4)</span> <span class="zh-bpmf">賣家大方送禮</span></button></div>
+    <div class="q-hint zh-bpmf" role="note"><strong>💡 提示：</strong>想想哪一種做法最能保護自己與他人的隱私和安全，並避免衝突擴大。</div>
+    <div class="q-explain zh-bpmf" role="note"><strong>📝 詳解：</strong>價格遠低於市價的商品極可能是假貨或購物詐騙。</div>
+  </div>
+</div><div class="q" id="q-46" data-no="46" data-correct="3">
+  <span class="q-prefix response">（ <span class="chosen">　</span> ）46.</span>
+  <div class="q-main">
+    <div class="q-text zh-bpmf">到垃圾車停靠點丟垃圾時，下列哪一項做法是正確的？</div>
+    <div class="options opt-2col"><button type="button" class="choice" data-value="1" aria-pressed="false"><span class="opt-num">(1)</span> <span class="zh-bpmf">將廚餘混在一般垃圾</span></button><button type="button" class="choice" data-value="2" aria-pressed="false"><span class="opt-num">(2)</span> <span class="zh-bpmf">隨意丟在路邊就走</span></button><button type="button" class="choice" data-value="3" aria-pressed="false"><span class="opt-num">(3)</span> <span class="zh-bpmf">配合垃圾車時間並做好垃圾分類</span></button><button type="button" class="choice" data-value="4" aria-pressed="false"><span class="opt-num">(4)</span> <span class="zh-bpmf">拿大塑膠袋追跑車子</span></button></div>
+    <div class="q-hint zh-bpmf" role="note"><strong>💡 提示：</strong>從「分類正確、減少汙染、愛護資源」的原則判斷哪一個做法最環保。</div>
+    <div class="q-explain zh-bpmf" role="note"><strong>📝 詳解：</strong>應於定點定時配合垃圾車，並做妥資源分類。</div>
+  </div>
+</div><div class="q" id="q-47" data-no="47" data-correct="1">
+  <span class="q-prefix response">（ <span class="chosen">　</span> ）47.</span>
+  <div class="q-main">
+    <div class="q-text zh-bpmf">關於垃圾分類,下列哪一項物品應該丟入「資源回收桶」?</div>
+    <div class="options"><button type="button" class="choice" data-value="1" aria-pressed="false"><span class="opt-num">(1)</span> <span class="zh-bpmf">洗過的寶特瓶</span></button><button type="button" class="choice" data-value="2" aria-pressed="false"><span class="opt-num">(2)</span> <span class="zh-bpmf">雞骨頭</span></button><button type="button" class="choice" data-value="3" aria-pressed="false"><span class="opt-num">(3)</span> <span class="zh-bpmf">油汙餐盒</span></button><button type="button" class="choice" data-value="4" aria-pressed="false"><span class="opt-num">(4)</span> <span class="zh-bpmf">衛生紙</span></button></div>
+    <div class="q-hint zh-bpmf" role="note"><strong>💡 提示：</strong>從「分類正確、減少汙染、愛護資源」的原則判斷哪一個做法最環保。</div>
+    <div class="q-explain zh-bpmf" role="note"><strong>📝 詳解：</strong>洗過的寶特瓶。</div>
+  </div>
+</div><div class="q" id="q-48" data-no="48" data-correct="2">
+  <span class="q-prefix response">（ <span class="chosen">　</span> ）48.</span>
+  <div class="q-main">
+    <div class="q-text zh-bpmf">如果陌生人靠你太近，讓你感到很不舒服，你應該怎麼做？</div>
+    <div class="options opt-1col"><button type="button" class="choice" data-value="1" aria-pressed="false"><span class="opt-num">(1)</span> <span class="zh-bpmf">大聲嘲笑對方</span></button><button type="button" class="choice" data-value="2" aria-pressed="false"><span class="opt-num">(2)</span> <span class="zh-bpmf">禮貌退後保持距離，並明確表達拒絕</span></button><button type="button" class="choice" data-value="3" aria-pressed="false"><span class="opt-num">(3)</span> <span class="zh-bpmf">打自己</span></button><button type="button" class="choice" data-value="4" aria-pressed="false"><span class="opt-num">(4)</span> <span class="zh-bpmf">忍耐不敢動</span></button></div>
+    <div class="q-hint zh-bpmf" role="note"><strong>💡 提示：</strong>把自己代入題目中的生活情境，比較四個選項中哪一個最安全、合理且有責任感。</div>
+    <div class="q-explain zh-bpmf" role="note"><strong>📝 詳解：</strong>感到不舒服時應保持安全個人距離並明確表達拒絕。</div>
+  </div>
+</div><div class="q" id="q-49" data-no="49" data-correct="3">
+  <span class="q-prefix response">（ <span class="chosen">　</span> ）49.</span>
+  <div class="q-main">
+    <div class="q-text zh-bpmf">關於設定網路帳號密碼,下列哪種做法最安全?</div>
+    <div class="options opt-1col"><button type="button" class="choice" data-value="1" aria-pressed="false"><span class="opt-num">(1)</span> <span class="zh-bpmf">使用身分證字號或生日當密碼</span></button><button type="button" class="choice" data-value="2" aria-pressed="false"><span class="opt-num">(2)</span> <span class="zh-bpmf">把密碼寫在貼紙上並黏在螢幕邊框</span></button><button type="button" class="choice" data-value="3" aria-pressed="false"><span class="opt-num">(3)</span> <span class="zh-bpmf">設定包含大小寫英文字母與數字的組合</span></button><button type="button" class="choice" data-value="4" aria-pressed="false"><span class="opt-num">(4)</span> <span class="zh-bpmf">所有的網站都用同一組密碼</span></button></div>
+    <div class="q-hint zh-bpmf" role="note"><strong>💡 提示：</strong>遇到要求「匯款、操作 ATM、點擊不明連結或先繳錢」的訊息，先保持懷疑並透過官方管道查證。</div>
+    <div class="q-explain zh-bpmf" role="note"><strong>📝 詳解：</strong>設定包含大小寫英文字母與數字的組合。</div>
+  </div>
+</div><div class="q" id="q-50" data-no="50" data-correct="3">
+  <span class="q-prefix response">（ <span class="chosen">　</span> ）50.</span>
+  <div class="q-main">
+    <div class="q-text zh-bpmf">看到廣告說「只要提供帳戶供公司節稅就能月領2萬」,這屬於什麼行為?</div>
+    <div class="options opt-2col"><button type="button" class="choice" data-value="1" aria-pressed="false"><span class="opt-num">(1)</span> <span class="zh-bpmf">額外收入</span></button><button type="button" class="choice" data-value="2" aria-pressed="false"><span class="opt-num">(2)</span> <span class="zh-bpmf">合法節稅</span></button><button type="button" class="choice" data-value="3" aria-pressed="false"><span class="opt-num">(3)</span> <span class="zh-bpmf">洗錢詐騙共犯(人頭帳戶)</span></button><button type="button" class="choice" data-value="4" aria-pressed="false"><span class="opt-num">(4)</span> <span class="zh-bpmf">投資理財</span></button></div>
+    <div class="q-hint zh-bpmf" role="note"><strong>💡 提示：</strong>把自己代入題目中的生活情境，比較四個選項中哪一個最安全、合理且有責任感。</div>
+    <div class="q-explain zh-bpmf" role="note"><strong>📝 詳解：</strong>洗錢詐騙共犯(人頭帳戶)</div>
+  </div>
+</div>
+</section>
+    <section class="teacher-explain-sheet" aria-label="模擬試題 第 02 回｜基本學習能力評估完整詳解總表">
+  <div class="texp-head">
+    <h2>模擬試題 第 02 回｜基本學習能力評估　教師用完整詳解表（第 1～50 題）</h2>
+    <span class="texp-sub">中文 1–10・英文 11–15・數學 16–30・社會適應 31–50</span>
+  </div>
+  <table class="texp-table">
+    <thead>
+      <tr><th class="col-no">題號</th><th class="col-ans">答案</th><th class="col-exp">詳解</th></tr>
+    </thead>
+    <tbody>
+      <tr><td class="col-no">01</td><td class="col-ans">2</td><td class="col-exp">短文依序描述停止操作、通知負責人與放置警示牌，重點是發現異常要停用並通報。</td></tr><tr><td class="col-no">02</td><td class="col-ans">1</td><td class="col-exp">兩句都表達強烈喜悅，使用驚嘆號最合適。</td></tr><tr><td class="col-no">03</td><td class="col-ans">2</td><td class="col-exp">「狗」讀作ㄍㄡˇ，首音是ㄍ；其餘分別以ㄎ、ㄗ或ㄕ為首音。</td></tr><tr><td class="col-no">04</td><td class="col-ans">4</td><td class="col-exp">郵件和信件常使用量詞「封」。</td></tr><tr class="every-5"><td class="col-no">05</td><td class="col-ans">4</td><td class="col-exp">提示說話內容時可用冒號，直接引語放在引號內，句末句號也置於引號內。</td></tr><tr><td class="col-no">06</td><td class="col-ans">1</td><td class="col-exp">引出直接問句時使用冒號，問句放在引號內，問號也置於引號內。</td></tr><tr><td class="col-no">07</td><td class="col-ans">1</td><td class="col-exp">從圖中可見，長方形筆袋位在水壺的右邊；不需要依靠顏色辨識。</td></tr><tr><td class="col-no">08</td><td class="col-ans">4</td><td class="col-exp">使用完洗手間後先沖水，最後用肥皂洗手。</td></tr><tr><td class="col-no">09</td><td class="col-ans">4</td><td class="col-exp">「立刻」表示緊接著、沒有等待，與「馬上」意思最接近。</td></tr><tr class="every-5"><td class="col-no">10</td><td class="col-ans">3</td><td class="col-exp">「小心翼翼」形容非常謹慎，適合形容捧著易碎物品慢慢行走。</td></tr><tr><td class="col-no">11</td><td class="col-ans">2</td><td class="col-exp">SALE 意為「特價、拍賣、促銷」。</td></tr><tr><td class="col-no">12</td><td class="col-ans">4</td><td class="col-exp">TWO 代表數字 2。</td></tr><tr><td class="col-no">13</td><td class="col-ans">1</td><td class="col-exp">DELETE 代表「刪除」。</td></tr><tr><td class="col-no">14</td><td class="col-ans">1</td><td class="col-exp">WET FLOOR 意指「地板濕滑，請小心慢行」。</td></tr><tr class="every-5"><td class="col-no">15</td><td class="col-ans">2</td><td class="col-exp">NINE 代表數字 9。</td></tr><tr><td class="col-no">16</td><td class="col-ans">2</td><td class="col-exp">802 約 800、397 約 400，差約 400；精確值為 405。</td></tr><tr><td class="col-no">17</td><td class="col-ans">4</td><td class="col-exp">下午賣 48－17＝31 份，全天 48＋31＝79 份。</td></tr><tr><td class="col-no">18</td><td class="col-ans">4</td><td class="col-exp">804－267＝537。</td></tr><tr><td class="col-no">19</td><td class="col-ans">4</td><td class="col-exp">12×12＝144，因此可裝滿 12 盒，剩 1 顆。</td></tr><tr class="every-5"><td class="col-no">20</td><td class="col-ans">1</td><td class="col-exp">248 的個位數是 8，可以被 2 整除。</td></tr><tr><td class="col-no">21</td><td class="col-ans">2</td><td class="col-exp">100%－35%－25%＝40%。</td></tr><tr><td class="col-no">22</td><td class="col-ans">4</td><td class="col-exp">4×2×600＝4,800 毫升，也就是 4 公升 800 毫升。</td></tr><tr><td class="col-no">23</td><td class="col-ans">1</td><td class="col-exp">3 出現 2 次，其他數各出現 1 次。</td></tr><tr><td class="col-no">24</td><td class="col-ans">3</td><td class="col-exp">120 度大於 90 度且小於 180 度，是鈍角。</td></tr><tr class="every-5"><td class="col-no">25</td><td class="col-ans">1</td><td class="col-exp">全部有 8 等份，其中 3 份塗色，所以是 3/8。</td></tr><tr><td class="col-no">26</td><td class="col-ans">3</td><td class="col-exp">16－12＝4 度。</td></tr><tr><td class="col-no">27</td><td class="col-ans">1</td><td class="col-exp">40×25%＝10 人。</td></tr><tr><td class="col-no">28</td><td class="col-ans">2</td><td class="col-exp">甲組 80%，乙組 70%，丙組 90%，所以丙組最高。</td></tr><tr><td class="col-no">29</td><td class="col-ans">2</td><td class="col-exp">10 是 2 的 5 倍，因此水是 3×5＝15 杯。</td></tr><tr class="every-5"><td class="col-no">30</td><td class="col-ans">1</td><td class="col-exp">課本封面的角通常是 90 度直角。</td></tr><tr><td class="col-no">31</td><td class="col-ans">3</td><td class="col-exp">作客應尊重主人家規，不隨意翻動隱私物品。</td></tr><tr><td class="col-no">32</td><td class="col-ans">4</td><td class="col-exp">醫師開立之藥物應遵照醫囑按時服完，切勿自行停藥。</td></tr><tr><td class="col-no">33</td><td class="col-ans">4</td><td class="col-exp">隨意請假不交代。</td></tr><tr><td class="col-no">34</td><td class="col-ans">3</td><td class="col-exp">拿至回收箱處理。</td></tr><tr class="every-5"><td class="col-no">35</td><td class="col-ans">4</td><td class="col-exp">買一送一指支付一件商品的費用即可獲得兩件。</td></tr><tr><td class="col-no">36</td><td class="col-ans">4</td><td class="col-exp">素色有領上衣長褲。</td></tr><tr><td class="col-no">37</td><td class="col-ans">2</td><td class="col-exp">沖脫泡蓋送。</td></tr><tr><td class="col-no">38</td><td class="col-ans">3</td><td class="col-exp">比較商品的「單位售價」能判斷哪種包裝最划算。</td></tr><tr><td class="col-no">39</td><td class="col-ans">2</td><td class="col-exp">蓋章收據是已繳費的憑證，應妥善保存備查。</td></tr><tr class="every-5"><td class="col-no">40</td><td class="col-ans">3</td><td class="col-exp">靠右站立空出左側。</td></tr><tr><td class="col-no">41</td><td class="col-ans">3</td><td class="col-exp">拿他人身體缺陷或外表開玩笑屬於不尊重與霸凌。</td></tr><tr><td class="col-no">42</td><td class="col-ans">3</td><td class="col-exp">1999 為縣市民服務專線，可通報各類社區設施維修。</td></tr><tr><td class="col-no">43</td><td class="col-ans">2</td><td class="col-exp">先敲門。</td></tr><tr><td class="col-no">44</td><td class="col-ans">2</td><td class="col-exp">撥打119 在安全處等待。</td></tr><tr class="every-5"><td class="col-no">45</td><td class="col-ans">1</td><td class="col-exp">價格遠低於市價的商品極可能是假貨或購物詐騙。</td></tr><tr><td class="col-no">46</td><td class="col-ans">3</td><td class="col-exp">應於定點定時配合垃圾車，並做妥資源分類。</td></tr><tr><td class="col-no">47</td><td class="col-ans">1</td><td class="col-exp">洗過的寶特瓶。</td></tr><tr><td class="col-no">48</td><td class="col-ans">2</td><td class="col-exp">感到不舒服時應保持安全個人距離並明確表達拒絕。</td></tr><tr><td class="col-no">49</td><td class="col-ans">3</td><td class="col-exp">設定包含大小寫英文字母與數字的組合。</td></tr><tr class="every-5"><td class="col-no">50</td><td class="col-ans">3</td><td class="col-exp">洗錢詐騙共犯(人頭帳戶)</td></tr>
+    </tbody>
+  </table>
+</section>
+
+    <p class="footer">模擬試題 第 02 回｜基本學習能力評估互動電子講義｜依 Sinny Spedu Labs 能力評估母版規格設計。</p>
+  </article>
+</main>
+
+<aside id="inkTools" class="ink-tools" hidden aria-label="手寫工具">
+  <button type="button" data-ink="close" title="關閉手寫" aria-label="關閉手寫">×</button>
+  <button type="button" data-ink="pen" aria-pressed="true" title="紅筆" aria-label="紅筆">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 16 16 5l3 3L8 19l-4 1z" fill="none" stroke="#d62828" stroke-width="2.5"/></svg>
+  </button>
+  <button type="button" data-ink="highlight" aria-pressed="false" title="螢光筆" aria-label="螢光筆">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 14 8-10 6 5-8 10z" fill="#fde047" stroke="#806700"/><path d="M4 21h13" stroke="#e5bd00" stroke-width="3"/></svg>
+  </button>
+  <button type="button" data-ink="eraser" aria-pressed="false" title="橡皮擦" aria-label="橡皮擦">▱</button>
+  <button type="button" data-ink="undo" title="復原上一步" aria-label="復原上一步">↶</button>
+  <button type="button" data-ink="clear" title="全部清除筆跡" aria-label="全部清除筆跡">⌫</button>
+</aside>
+<svg id="inkLayer" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"></svg>
+<div id="moduleNotice" class="module-notice" role="status" hidden></div>
+
+<script>
+(() => {
+  'use strict';
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+
+  const nav = $('#nav');
+  const navBtn = $('#navBtn');
+  const navList = $('#navList');
+  const printBtn = $('#printBtn');
+  const printMenu = $('#printMenu');
+  const zhuyinBtn = $('#zhuyinToggle');
+
+  /* ===== TOC Menu ===== */
+  $$('.section-head h2').forEach(h => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.textContent = h.dataset.navLabel || h.textContent;
+    btn.addEventListener('click', () => {
+      (h.closest('.section') || h).scrollIntoView({ behavior: 'smooth', block: 'start' });
+      nav.hidden = true;
+      navBtn.setAttribute('aria-expanded', 'false');
+    });
+    navList.append(btn);
+  });
+
+  navBtn.addEventListener('click', () => {
+    nav.hidden = !nav.hidden;
+    navBtn.setAttribute('aria-expanded', String(!nav.hidden));
+    if (!nav.hidden) {
+      printMenu.hidden = true;
+      printBtn.setAttribute('aria-expanded', 'false');
+    }
+  });
+
+  printBtn.addEventListener('click', () => {
+    printMenu.hidden = !printMenu.hidden;
+    printBtn.setAttribute('aria-expanded', String(!printMenu.hidden));
+    if (!printMenu.hidden) {
+      nav.hidden = true;
+      navBtn.setAttribute('aria-expanded', 'false');
+    }
+  });
+
+  document.addEventListener('click', e => {
+    if (!nav.hidden && !nav.contains(e.target) && e.target !== navBtn) {
+      nav.hidden = true;
+      navBtn.setAttribute('aria-expanded', 'false');
+    }
+    if (!printMenu.hidden && !printMenu.contains(e.target) && e.target !== printBtn) {
+      printMenu.hidden = true;
+      printBtn.setAttribute('aria-expanded', 'false');
+    }
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      nav.hidden = true;
+      navBtn.setAttribute('aria-expanded', 'false');
+      printMenu.hidden = true;
+      printBtn.setAttribute('aria-expanded', 'false');
+    }
+  });
+
+  /* ===== Bopomofo Toggle ===== */
+  zhuyinBtn.addEventListener('click', () => {
+    const on = document.body.classList.toggle('show-zhuyin');
+    zhuyinBtn.setAttribute('aria-pressed', String(on));
+    zhuyinBtn.textContent = on ? 'ㄅ 注音：開' : 'ㄅ 注音';
+    if (on && document.fonts && document.fonts.load) {
+      document.fonts.load('400 16px "Bpmf GenSen Rounded"', '中ㄅ').catch(() => {});
+    }
+  });
+
+  /* ===== Quiz Core (per-section controls only) ===== */
+  function resetGrade(sec) {
+    $$('.correct', sec).forEach(el => el.classList.remove('correct'));
+    const s = $('.score', sec);
+    if (s) s.textContent = '';
+  }
+
+  function choose(q, b) {
+    const sec = q.closest('.quiz');
+    if (sec.classList.contains('answer-on')) showAnswer(sec, false);
+    $$('.choice', q).forEach(x => {
+      x.classList.remove('selected', 'answer', 'correct');
+      x.setAttribute('aria-pressed', 'false');
+    });
+    b.classList.add('selected');
+    b.setAttribute('aria-pressed', 'true');
+    const c = $('.chosen', q);
+    if (c) c.textContent = b.dataset.value;
+    resetGrade(sec);
+  }
+
+  $$('.q .choice').forEach(b => {
+    b.addEventListener('click', () => choose(b.closest('.q'), b));
+  });
+
+  function grade(sec) {
+    if (sec.classList.contains('answer-on')) showAnswer(sec, false);
+    let right = 0, total = 0;
+    $$('.q[data-correct]', sec).forEach(q => {
+      const selected = $('.choice.selected', q);
+      if (!selected) return;
+      total++;
+      if (selected.dataset.value === q.dataset.correct) {
+        right++;
+        selected.classList.add('correct');
+      } else {
+        selected.classList.remove('selected', 'correct');
+        selected.setAttribute('aria-pressed', 'false');
+        const c = $('.chosen', q);
+        if (c) c.textContent = '　';
+      }
+    });
+    const s = $('.score', sec);
+    if (s) s.textContent = total ? `正確 ${right}／${total}` : '尚未作答';
+  }
+
+  function showAnswer(sec, force) {
+    const on = force === undefined ? !sec.classList.contains('answer-on') : force;
+    if (sec.classList.contains('answer-on') === on) return;
+    sec.classList.toggle('answer-on', on);
+    $$('.q[data-correct]', sec).forEach(q => {
+      $$('.choice', q).forEach(b => b.classList.toggle('answer', on && b.dataset.value === q.dataset.correct));
+      const c = $('.chosen', q);
+      if (c) {
+        if (on) {
+          c.dataset.previous = c.textContent;
+          c.textContent = q.dataset.correct;
+        } else if (c.hasAttribute('data-previous')) {
+          c.textContent = c.dataset.previous;
+          delete c.dataset.previous;
+        }
+      }
+    });
+    const btn = $('[data-act="answer"]', sec);
+    if (btn) {
+      btn.textContent = on ? '隱藏解答' : '解答';
+      btn.setAttribute('aria-pressed', String(on));
+    }
+  }
+
+  function toggleHint(sec, force) {
+    const on = force === undefined ? !sec.classList.contains('hint-on') : force;
+    sec.classList.toggle('hint-on', on);
+    const btn = $('[data-act="hint"]', sec);
+    if (btn) {
+      btn.textContent = on ? '隱藏提示' : '提示';
+      btn.setAttribute('aria-pressed', String(on));
+    }
+  }
+
+  function toggleExplain(sec, force) {
+    const on = force === undefined ? !sec.classList.contains('explain-on') : force;
+    sec.classList.toggle('explain-on', on);
+    const btn = $('[data-act="explain"]', sec);
+    if (btn) {
+      btn.textContent = on ? '隱藏詳解' : '詳解';
+      btn.setAttribute('aria-pressed', String(on));
+    }
+  }
+
+  function clear(sec) {
+    if (sec.classList.contains('answer-on')) showAnswer(sec, false);
+    toggleHint(sec, false);
+    toggleExplain(sec, false);
+    $$('.choice', sec).forEach(b => {
+      b.classList.remove('selected', 'correct', 'answer');
+      b.setAttribute('aria-pressed', 'false');
+    });
+    $$('.chosen', sec).forEach(x => {
+      x.textContent = '　';
+      delete x.dataset.previous;
+    });
+    resetGrade(sec);
+  }
+
+  $$('.quiz').forEach(sec => {
+    sec.addEventListener('click', e => {
+      const b = e.target.closest('[data-act]');
+      if (!b) return;
+      const a = b.dataset.act;
+      if (a === 'grade') grade(sec);
+      if (a === 'clear') clear(sec);
+      if (a === 'answer') showAnswer(sec);
+      if (a === 'hint') toggleHint(sec);
+      if (a === 'explain') toggleExplain(sec);
+    });
+  });
+
+  /* ===== Print (固定三模式：學生版／注音版／教師版；教師版一律無注音) ===== */
+  let printing = false;
+  async function printExam(mode) {
+    if (printing) return;
+    printing = true;
+    printMenu.hidden = true;
+    printBtn.setAttribute('aria-expanded', 'false');
+    const prevZhuyin = document.body.classList.contains('show-zhuyin');
+    const state = $$('.quiz').map(sec => ({ sec, on: sec.classList.contains('answer-on') }));
+    document.body.classList.remove('student-print', 'teacher-print');
+    if (mode === 'zhuyin') {
+      document.body.classList.add('show-zhuyin', 'student-print');
+      if (document.fonts && document.fonts.load) {
+        try { await document.fonts.load('400 16px "Bpmf GenSen Rounded"', '中ㄅ'); } catch {}
+      }
+      $$('.quiz').forEach(sec => showAnswer(sec, false));
+    } else if (mode === 'teacher') {
+      document.body.classList.remove('show-zhuyin');
+      document.body.classList.add('teacher-print');
+      $$('.quiz').forEach(sec => showAnswer(sec, true));
+    } else {
+      document.body.classList.remove('show-zhuyin');
+      document.body.classList.add('student-print');
+      $$('.quiz').forEach(sec => showAnswer(sec, false));
+    }
+    let done = false;
+    const restore = () => {
+      if (done) return;
+      done = true;
+      state.forEach(({ sec, on }) => showAnswer(sec, on));
+      document.body.classList.toggle('show-zhuyin', prevZhuyin);
+      document.body.classList.remove('student-print', 'teacher-print');
+      printing = false;
+      window.removeEventListener('afterprint', restore);
+    };
+    window.addEventListener('afterprint', restore);
+    try {
+      window.print();
+    } catch (err) {
+      restore();
+      throw err;
+    }
+    setTimeout(() => {
+      if (printing && !window.matchMedia('print').matches) restore();
+    }, 2000);
+  }
+  $$('[data-print]').forEach(b => b.addEventListener('click', () => printExam(b.dataset.print)));
+
+  /* ===== Bilingual TTS + Ink + Zoom ===== */
+  const tts = $('#ttsToggle');
+  const inkButton = $('#inkToggle');
+  const notice = $('#moduleNotice');
+  const paper = $('.paper');
+  const book = $('.book');
+  let noticeTimer;
+  function inform(text) {
+    notice.textContent = text;
+    notice.hidden = false;
+    clearTimeout(noticeTimer);
+    noticeTimer = setTimeout(() => { notice.hidden = true; }, 4200);
+  }
+
+  let speechOn = false, hold = null, holdStart = null, suppressClick = null;
+  const interactive = 'button,input,select,textarea,summary,a';
+
+  function textAt(target) {
+    const btn = target.closest('button.choice');
+    if (btn) {
+      return (btn.innerText || btn.textContent || '').replace(/^\s*\([1-4]\)\s*/, '').trim();
+    }
+    const base = target.closest('.en, .q-text, .passage-body, .q-hint, .q-explain, .instruction');
+    if (!base || !paper.contains(base)) return '';
+    return (base.innerText || base.textContent || '').replace(/\s+/g, ' ').trim();
+  }
+
+  function speak(target) {
+    if (!speechOn) return;
+    const text = textAt(target);
+    if (!text) return;
+    try {
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      const enChars = (text.match(/[A-Za-z]/g) || []).length;
+      const zhChars = (text.match(/[\u4e00-\u9fff]/g) || []).length;
+      const isEn = enChars > zhChars;
+      u.lang = isEn ? 'en-US' : 'zh-TW';
+      const voices = speechSynthesis.getVoices();
+      u.voice = voices.find(v => v.lang.toLowerCase() === u.lang.toLowerCase())
+        || voices.find(v => v.lang.toLowerCase().startsWith(isEn ? 'en' : 'zh'))
+        || null;
+      u.onerror = e => {
+        if (!['canceled', 'interrupted'].includes(e.error)) inform('目前無法播放語音，請檢查裝置語音服務。');
+      };
+      speechSynthesis.speak(u);
+    } catch {
+      inform('目前無法使用語音點讀。');
+    }
+  }
+
+  tts.addEventListener('click', () => {
+    if (!('speechSynthesis' in window) || !('SpeechSynthesisUtterance' in window)) {
+      inform('此瀏覽器無法使用語音點讀。');
+      return;
+    }
+    clearTimeout(hold); hold = null; holdStart = null; suppressClick = null;
+    speechOn = !speechOn;
+    speechSynthesis.cancel();
+    tts.setAttribute('aria-pressed', String(speechOn));
+    tts.textContent = speechOn ? '🔊 TTS' : '🔇 TTS';
+    if (speechOn) inform('點讀已開啟：點擊題幹或詳解即可朗讀（中英自動辨識）；選項請長按朗讀。');
+  });
+
+  paper.addEventListener('pointerdown', ev => {
+    if (!speechOn || document.body.classList.contains('ink-enabled') || !ev.target.closest('button.choice')) return;
+    holdStart = { x: ev.clientX, y: ev.clientY };
+    const target = ev.target;
+    hold = setTimeout(() => {
+      hold = null;
+      suppressClick = { target, time: Date.now() };
+      speak(target);
+    }, 600);
+  }, true);
+  paper.addEventListener('pointermove', ev => {
+    if (holdStart && Math.hypot(ev.clientX - holdStart.x, ev.clientY - holdStart.y) > 8) {
+      clearTimeout(hold); hold = null;
+    }
+  }, true);
+  for (const evName of ['pointerup', 'pointercancel', 'pointerleave']) {
+    paper.addEventListener(evName, () => { clearTimeout(hold); hold = null; holdStart = null; }, true);
+  }
+  paper.addEventListener('click', ev => {
+    if (suppressClick && Date.now() - suppressClick.time < 1000 && suppressClick.target === ev.target) {
+      ev.preventDefault(); ev.stopImmediatePropagation(); suppressClick = null; return;
+    }
+    if (speechOn && !ev.target.closest(interactive)) speak(ev.target);
+  }, true);
+
+  /* Ink overlay */
+  const layer = $('#inkLayer'), tools = $('#inkTools'), NS = 'http://www.w3.org/2000/svg';
+  let enabled = false, tool = 'pen', strokes = [], history = [], active = null, frame = 0, inkPrinting = false, zoom = 1;
+  const createSvg = (tag, attrs = {}) => {
+    const node = document.createElementNS(NS, tag);
+    Object.entries(attrs).forEach(([k, v]) => node.setAttribute(k, v));
+    return node;
+  };
+  function snapshot() { history.push(strokes.slice()); if (history.length > 60) history.shift(); }
+  function chooseTool(v) {
+    tool = v;
+    tools.querySelectorAll('[aria-pressed]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.ink === v)));
+  }
+  function inkMode(on) {
+    if (active) finishStroke();
+    enabled = on; tools.hidden = !on;
+    inkButton.setAttribute('aria-pressed', String(on));
+    document.body.classList.toggle('ink-enabled', on);
+    if (on) chooseTool('pen');
+    schedule();
+  }
+  inkButton.addEventListener('click', () => inkMode(!enabled));
+  tools.addEventListener('click', ev => {
+    const act = ev.target.closest('[data-ink]')?.dataset.ink;
+    if (!act) return;
+    if (act === 'close') inkMode(false);
+    else if (act === 'undo') { if (active) finishStroke(); if (history.length) { strokes = history.pop(); schedule(); } }
+    else if (act === 'clear') { if (active) finishStroke(); if (strokes.length) { snapshot(); strokes = []; schedule(); } }
+    else chooseTool(act);
+  });
+  const anchorSel = '.q, .passage-box, .section-head, .pagehead, p';
+  function stableText(el) {
+    const clone = el.cloneNode(true);
+    clone.querySelectorAll('.chosen, .score').forEach(x => x.remove());
+    return clone.textContent;
+  }
+  function sig(el) { const r = el.getBoundingClientRect(); return { width: r.width / zoom, height: r.height / zoom, text: stableText(el) }; }
+  function valid(s) {
+    if (!s.anchor.isConnected) return false;
+    const r = s.anchor.getBoundingClientRect();
+    return Math.abs(r.width / zoom - s.layout.width) < Math.max(2, s.layout.width * 0.015)
+      && Math.abs(r.height / zoom - s.layout.height) < Math.max(4, s.layout.height * 0.02);
+  }
+  function pathFor(s) {
+    const r = s.anchor.getBoundingClientRect();
+    const pts = s.points.map(p => ({ x: r.left + scrollX + p.x * zoom, y: r.top + scrollY + p.y * zoom }));
+    if (pts.length === 1) return 'M' + pts[0].x + ' ' + pts[0].y + ' l.01 .01';
+    let d = 'M' + pts[0].x + ' ' + pts[0].y;
+    for (let i = 1; i < pts.length - 1; i++) {
+      const a = pts[i], b = pts[i + 1];
+      d += ' Q' + a.x + ' ' + a.y + ' ' + (a.x + b.x) / 2 + ' ' + (a.y + b.y) / 2;
+    }
+    const last = pts[pts.length - 1];
+    return d + ' L' + last.x + ' ' + last.y;
+  }
+  function renderInk() {
+    frame = 0;
+    if (inkPrinting) return;
+    const br = book.getBoundingClientRect();
+    layer.style.width = Math.max(document.documentElement.clientWidth, Math.ceil(br.right + scrollX)) + 'px';
+    layer.setAttribute('height', Math.ceil(br.bottom + scrollY + 60));
+    layer.replaceChildren();
+    const yellow = createSvg('g', { opacity: '.24' }), red = createSvg('g');
+    layer.append(yellow, red);
+    for (const s of strokes) {
+      if (!valid(s)) continue;
+      const path = createSvg('path', {
+        d: pathFor(s), fill: 'none',
+        stroke: s.tool === 'highlight' ? '#facc15' : '#d62828',
+        'stroke-width': (s.tool === 'highlight' ? 18 : 3) * zoom,
+        'stroke-linecap': 'round', 'stroke-linejoin': 'round'
+      });
+      (s.tool === 'highlight' ? yellow : red).append(path);
+    }
+  }
+  function schedule() { if (!frame) frame = requestAnimationFrame(renderInk); }
+  function pt(ev, anchor) { const r = anchor.getBoundingClientRect(); return { x: (ev.clientX - r.left) / zoom, y: (ev.clientY - r.top) / zoom }; }
+  function hit(s, x, y) {
+    if (!valid(s)) return false;
+    const r = s.anchor.getBoundingClientRect();
+    const p = { x: (x - r.left) / zoom, y: (y - r.top) / zoom };
+    const rad = (s.tool === 'highlight' ? 16 : 10) / zoom;
+    for (let i = 0; i < s.points.length; i++) {
+      const a = s.points[Math.max(0, i - 1)], b = s.points[i];
+      const dx = b.x - a.x, dy = b.y - a.y;
+      const t = Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / (dx * dx + dy * dy || 1)));
+      if (Math.hypot(p.x - a.x - t * dx, p.y - a.y - t * dy) < rad) return true;
+    }
+    return false;
+  }
+  function erase(ev) { strokes = strokes.filter(s => !hit(s, ev.clientX, ev.clientY)); schedule(); }
+  layer.addEventListener('pointerdown', ev => {
+    if (!enabled || ev.button !== 0) return;
+    ev.preventDefault();
+    layer.style.pointerEvents = 'none';
+    const under = document.elementFromPoint(ev.clientX, ev.clientY);
+    layer.style.pointerEvents = '';
+    if (!under || !paper.contains(under)) return;
+    const anchor = under.closest(anchorSel) || under.closest('.section') || paper;
+    snapshot();
+    layer.setPointerCapture(ev.pointerId);
+    active = { pointer: ev.pointerId, tool };
+    if (tool === 'eraser') erase(ev);
+    else {
+      const stroke = { anchor, layout: sig(anchor), tool, points: [pt(ev, anchor)] };
+      strokes.push(stroke);
+      active.stroke = stroke;
+      schedule();
+    }
+  });
+  layer.addEventListener('pointermove', ev => {
+    if (!active || active.pointer !== ev.pointerId) return;
+    ev.preventDefault();
+    if (active.tool === 'eraser') erase(ev);
+    else {
+      const evs = ev.getCoalescedEvents?.() || [];
+      for (const e of (evs.length ? evs : [ev])) active.stroke.points.push(pt(e, active.stroke.anchor));
+      schedule();
+    }
+  });
+  function finishStroke() {
+    if (!active) return;
+    if (active.stroke) active.stroke.points = active.stroke.points.slice();
+    active = null;
+    schedule();
+  }
+  layer.addEventListener('pointerup', finishStroke);
+  layer.addEventListener('pointercancel', finishStroke);
+  new ResizeObserver(schedule).observe(paper);
+  addEventListener('scroll', schedule, { passive: true });
+  addEventListener('beforeprint', () => { inkPrinting = true; clearTimeout(hold); if ('speechSynthesis' in window) speechSynthesis.cancel(); });
+  addEventListener('afterprint', () => { inkPrinting = false; schedule(); });
+
+  /* Zoom */
+  const steps = [1, 1.25, 1.5, 1.75, 2, 2.5];
+  let step = 0, baseWidth = 0;
+  const outBtn = $('#zoomOut'), resetBtn = $('#zoomReset'), inBtn = $('#zoomIn');
+  function setZoom(next) {
+    if (active) finishStroke();
+    if (!step) baseWidth = book.getBoundingClientRect().width;
+    step = next;
+    zoom = steps[step];
+    book.style.width = step ? baseWidth + 'px' : '';
+    book.style.zoom = step ? zoom : '';
+    document.body.classList.toggle('zoomed', step > 0);
+    resetBtn.textContent = Math.round(zoom * 100) + '%';
+    outBtn.disabled = step === 0;
+    inBtn.disabled = step === steps.length - 1;
+    schedule();
+  }
+  outBtn.addEventListener('click', () => setZoom(Math.max(0, step - 1)));
+  inBtn.addEventListener('click', () => setZoom(Math.min(steps.length - 1, step + 1)));
+  resetBtn.addEventListener('click', () => setZoom(0));
+  setZoom(0);
+})();
+</script>
+</body>
+</html>

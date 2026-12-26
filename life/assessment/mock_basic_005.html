@@ -1,0 +1,1618 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>【模擬・筆試】第 05 回｜基本學習能力評估</title>
+<style>
+/* 注音字型：與 Sinny Spedu Labs shared/css/fonts.css 一致 */
+@font-face {
+  font-family: "Bpmf GenSen Rounded";
+  src: local("Bpmf GenSen Rounded R"), local("ㄅ源泉注音圓體 R"), local("Bpmf GenSen Rounded"), local("ㄅ源泉注音圓體"),
+       url("https://cdn.jsdelivr.net/gh/tadlearn/webfonts/BpmfGenSenRounded-R.woff2") format("woff2");
+  font-display: swap;
+}
+:root {
+  --ink: #253345;
+  --navy: #123f77;
+  --muted: #64748b;
+  --line: #cbd5e1;
+  --blue: #2563eb;
+  --green: #15803d;
+  --red: #be123c;
+  --paper: #ffffff;
+  --bg: #eef2f7;
+  --en: "Comic Sans MS", "Comic Sans", "Trebuchet MS", sans-serif;
+  --zh: "Microsoft JhengHei", "Noto Sans TC", "PingFang TC", sans-serif;
+  --font-bpmf: "Bpmf GenSen Rounded", "BpmfIansui", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  font: 15.5px/1.62 var(--zh);
+  color: var(--ink);
+}
+button { font: inherit; cursor: pointer; }
+button:focus-visible, summary:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+[hidden] { display: none !important; }
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: normal; border: 0;
+}
+.en { font-family: var(--en) !important; }
+.print-only-title { display: none; }
+.teacher-explain-sheet { display: none; }
+
+/* 注音顯示切換：僅作用於中文題幹、選項、短文、提示與詳解，不影響題號與英文 */
+body.show-zhuyin .zh-bpmf {
+  font-family: var(--font-bpmf) !important;
+  font-weight: 400 !important;
+  letter-spacing: -0.02em;
+}
+body.show-zhuyin .q-text { line-height: 1.72; }
+body.show-zhuyin .choice { line-height: 1.62; }
+body.show-zhuyin .passage-body { line-height: 1.78; }
+
+/* ===== Toolbar ===== */
+.toolbar {
+  position: sticky; top: 0; z-index: 30;
+  display: flex; align-items: center; gap: 7px; flex-wrap: nowrap;
+  background: #fffffff2;
+  backdrop-filter: blur(6px);
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--line);
+  box-shadow: 0 2px 8px #0001;
+}
+.toolbar-brand {
+  margin-right: auto; display: flex; align-items: center; gap: 8px; min-width: 0;
+}
+.year-pill {
+  display: inline-flex; align-items: center;
+  background: var(--navy); color: #fff;
+  font-size: 12px; font-weight: 800; padding: 2px 9px; border-radius: 999px;
+  white-space: normal;
+}
+.toolbar-brand strong {
+  font-size: 15px; white-space: normal; overflow: hidden; text-overflow: ellipsis;
+}
+.toolbar button, .actions button, .nav button, .print-menu button {
+  border: 1px solid #b9c5d4; background: #fff; color: var(--ink);
+  border-radius: 8px; padding: 5px 10px; font-weight: 700; font-size: 13.5px;
+  transition: background .12s, border-color .12s;
+}
+.toolbar button:hover, .actions button:hover {
+  background: #f1f5f9; border-color: #94a3b8;
+}
+#ttsToggle[aria-pressed="true"],
+#zhuyinToggle[aria-pressed="true"],
+#inkToggle[aria-pressed="true"],
+.ink-tools button[aria-pressed="true"],
+.actions button[aria-pressed="true"] {
+  background: #dbeafe; border-color: #60a5fa; color: #163f78;
+}
+.zoom-tools { display: flex; gap: 3px; }
+.zoom-tools button:nth-child(2) { min-width: 54px; }
+.zoom-tools button:disabled { opacity: .4; cursor: default; }
+.print-wrap { position: relative; }
+.print-menu {
+  position: absolute; right: 0; top: calc(100% + 6px); width: 240px;
+  background: #fff; border: 1px solid var(--line); border-radius: 10px;
+  box-shadow: 0 8px 20px #0002; padding: 6px; z-index: 50;
+}
+.print-menu button {
+  display: block; width: 100%; margin: 3px 0; text-align: left; padding: 7px 10px;
+}
+.print-menu small { display: block; font-weight: 400; font-size: 11.5px; color: var(--muted); margin-top: 1px; }
+.nav {
+  position: fixed; right: 15px; top: 54px; z-index: 45;
+  width: min(320px, calc(100% - 30px)); max-height: 75vh; overflow: auto;
+  background: #fff; border: 1px solid var(--line); box-shadow: 0 8px 24px #0002;
+  padding: 12px; border-radius: 10px;
+}
+.nav-title { font-weight: 800; font-size: 14px; color: var(--navy); margin: 0 0 6px; }
+.nav button { display: block; width: 100%; margin: 4px 0; text-align: left; padding: 6px 10px; }
+.nav-note {
+  margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--line);
+  font-size: 12px; color: var(--muted); line-height: 1.5;
+}
+
+/* ===== Ink overlay ===== */
+.ink-tools {
+  position: fixed; left: 6px; top: 50%; transform: translateY(-50%); z-index: 60;
+  display: grid; gap: 5px; padding: 5px;
+  background: #fffffff2; border: 1px solid var(--line); border-radius: 9px;
+  box-shadow: 0 3px 12px #0002;
+}
+.ink-tools button {
+  display: grid; place-items: center; width: 36px; height: 38px;
+  border: 1px solid var(--line); border-radius: 6px; background: #fff; font-size: 19px;
+}
+.ink-tools button svg { width: 21px; height: 21px; }
+#inkLayer {
+  position: absolute; left: 0; top: 0; width: 100%; z-index: 20;
+  pointer-events: none; overflow: hidden;
+}
+body.ink-enabled #inkLayer { pointer-events: auto; touch-action: none; cursor: crosshair; }
+.module-notice {
+  position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%);
+  max-width: calc(100% - 24px); padding: 8px 14px; border-radius: 8px;
+  background: #253345; color: #fff; z-index: 80; font-size: 14px; pointer-events: none;
+  box-shadow: 0 4px 14px #0003;
+}
+
+/* ===== A4 Book & Paper ===== */
+.book {
+  width: min(210mm, calc(100% - 22px));
+  margin: 16px auto 60px;
+}
+.paper {
+  padding: 11mm 12mm;
+  background: var(--paper);
+  border: 1px solid #d8dee8;
+  box-shadow: 0 5px 18px #0001;
+}
+.pagehead {
+  display: flex; align-items: end; justify-content: space-between; gap: 12px;
+  border-bottom: 2px solid #475569; padding-bottom: 7px; margin-bottom: 12px;
+}
+.kicker { color: var(--muted); font-size: 12.5px; font-weight: 700; }
+.pagehead h1 { font-size: 22px; line-height: 1.3; margin: 2px 0 0; color: var(--navy); }
+.student { white-space: normal; font-size: 13px; color: var(--ink); }
+
+/* ===== Intro Box ===== */
+.intro-box { margin: 0 0 14px; }
+.intro-head { padding: 6px 10px !important; }
+.intro-head h2 { font-size: 16px; margin: 0 auto 0 0; }
+.badge-meta {
+  font-size: 12px; font-weight: 700; color: var(--navy);
+  background: #e8f0fe; border-radius: 999px; padding: 2px 9px;
+}
+.instruction { font-weight: 600; color: #475569; margin: 5px 0 6px; font-size: 14px; }
+.sample-disclosure {
+  border: 1px solid #e2e8f0; border-radius: 8px; background: #fbfdff; padding: 6px 10px;
+  font-size: 14px;
+}
+.sample-disclosure summary {
+  font-weight: 700; color: var(--navy); cursor: pointer; list-style: none;
+  display: flex; align-items: center; gap: 6px;
+}
+.sample-disclosure summary::before {
+  content: "▸"; display: inline-block; transition: transform .15s; color: var(--navy);
+}
+.sample-disclosure[open] summary::before { transform: rotate(90deg); }
+.sample-body { margin-top: 6px; display: grid; gap: 6px; }
+.sample-item { padding-top: 5px; border-top: 1px dashed #e2e8f0; }
+.sample-opts { color: #475569; margin-top: 2px; }
+.sample-ans { color: var(--red); font-weight: 700; }
+
+/* ===== Sections ===== */
+.section {
+  margin: 14px 0 18px;
+  scroll-margin-top: 64px;
+}
+.section-head {
+  display: flex; align-items: center; gap: 8px;
+  padding: 6px 10px; background: #f8fafc;
+  border: 1px solid #aab8ca; border-left: 5px solid var(--navy);
+  border-radius: 8px; margin-bottom: 8px;
+}
+.section-head h2 {
+  font-size: 17px; margin: 0 auto 0 0; color: var(--navy);
+}
+.sec-range { font-size: 13.5px; font-weight: 600; color: var(--muted); }
+.actions { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+.actions button { font-size: 12px; padding: 3.5px 8.5px; }
+.score { font-size: 12.5px; font-weight: 800; color: var(--green); min-width: 54px; text-align: right; }
+
+/* ===== Reading Passage Box ===== */
+.passage-box {
+  border: 1px solid #cbd5e1; border-left: 4px solid #64748b;
+  background: #f8fafc; border-radius: 7px;
+  padding: 8px 12px; margin: 8px 0 10px;
+  break-inside: avoid; page-break-inside: avoid;
+}
+.passage-intro { font-size: 13.5px; font-weight: 700; color: #475569; margin-bottom: 4px; }
+.passage-title { text-align: center; font-weight: 800; font-size: 15.5px; margin-bottom: 3px; }
+.passage-body { margin: 0; text-indent: 2em; line-height: 1.65; }
+
+/* ===== Questions & Choices ===== */
+.q {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  align-items: start;
+  gap: 2px 7px;
+  padding: 6px 0;
+  border-bottom: 1px dotted #e2e8f0;
+  break-inside: avoid; page-break-inside: avoid;
+}
+.q:last-child { border-bottom: 0; }
+.q-prefix { font-weight: 800; white-space: pre; min-width: 66px; }
+.response { display: inline-block; color: #334155; }
+.chosen {
+  display: inline-block; min-width: 1.3em; line-height: 1.35;
+  border-radius: 4px; text-align: center;
+}
+.q:has(.choice.selected) .chosen { color: #1d4ed8; background: #dbeafe; }
+.q:has(.choice.correct) .chosen { color: var(--green); background: #dcfce7; }
+.answer-on .q .chosen { color: var(--red); background: #fff1f2; }
+
+.q-main { min-width: 0; }
+.q-text { min-width: 0; line-height: 1.58; }
+.q-text u { text-underline-offset: 3px; text-decoration-thickness: 1.6px; }
+
+.q-split {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px 12px; align-items: start;
+}
+.q-left { min-width: 0; }
+.q-fig {
+  margin: 0; padding: 3px; border: 1px solid #e2e8f0; border-radius: 6px;
+  background: #fff; display: flex; align-items: center; justify-content: center;
+}
+.q-fig img { display: block; height: auto; max-width: 142px; max-height: 122px; width: auto; }
+.q-fig.fig-wide img { max-width: 188px; max-height: 96px; }
+.q-fig.fig-compact img { max-width: 96px; max-height: 92px; }
+.q-fig.fig-chart img { max-width: 188px; max-height: 150px; }
+
+.options {
+  display: flex; flex-wrap: wrap; gap: 3px 12px;
+  align-items: center; margin-top: 3px;
+}
+.options.opt-2col {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px 10px;
+}
+.options.opt-1col {
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px;
+}
+.choice {
+  padding: 2px 6px; border: 1px solid transparent; background: transparent;
+  border-radius: 6px; font-size: inherit; font-weight: 400; color: inherit;
+  line-height: 1.5; text-align: left;
+}
+.choice:hover { background: #eff6ff; }
+.choice.selected { background: #dbeafe; border-color: #93c5fd; color: #1d4ed8; font-weight: 700; }
+.choice.correct { background: #dcfce7; border-color: #86efac; color: var(--green); font-weight: 700; }
+.choice.answer { background: #fff1f2; border-color: #e11d48; color: var(--red); font-weight: 700; }
+
+/* Image options */
+.img-options { display: grid; gap: 8px; margin-top: 5px; }
+.img-options.img-grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.img-options.img-grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.img-choice {
+  display: flex; flex-direction: column; align-items: center; gap: 3px;
+  padding: 5px; border: 1.5px solid #e2e8f0; border-radius: 8px; background: #fff;
+}
+.img-choice .opt-tag { font-weight: 800; align-self: flex-start; font-size: 14px; }
+.img-choice .opt-img { display: block; max-width: 100%; height: auto; }
+.img-grid-4 .opt-img { max-height: 88px; width: auto; }
+.img-grid-2 .opt-img { max-height: 168px; width: auto; }
+
+/* Section-level Hint & Explanation */
+.hint-word { border-radius: 3px; transition: background .15s; }
+.hint-on .hint-word {
+  background: #fde68a; box-shadow: 0 0 0 2px #fde68a;
+}
+.q-hint, .q-explain {
+  display: none; margin-top: 5px; padding: 5px 9px; border-radius: 6px;
+  font-size: 13.5px; line-height: 1.55;
+}
+.q-hint {
+  background: #fffbeb; border: 1px solid #f5d898; border-left: 4px solid #f59e0b; color: #78350f;
+}
+.q-explain {
+  background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid var(--navy); color: #1e293b;
+}
+.hint-on .q-hint { display: block; }
+.explain-on .q-explain { display: block; }
+
+.footer { color: var(--muted); font-size: 12px; margin-top: 18px; text-align: center; }
+
+/* ===== Responsive (Mobile <= 650px) ===== */
+@media (max-width: 650px) {
+  .toolbar { padding: 6px 8px; flex-wrap: wrap; gap: 5px; }
+  .toolbar-brand { width: 100%; }
+  .toolbar button { padding: 4px 7px; font-size: 12.5px; }
+  .book { width: 100%; margin: 8px auto; }
+  .paper { padding: 14px 10px; }
+  .pagehead { flex-direction: column; align-items: flex-start; gap: 4px; }
+  .pagehead h1 { font-size: 19px; }
+  .section-head { flex-wrap: wrap; }
+  .actions { width: 100%; justify-content: flex-end; }
+  .q-prefix { min-width: 58px; font-size: 14px; }
+  .q-split { grid-template-columns: minmax(0, 1fr); }
+  .q-fig { justify-self: start; }
+  .options.opt-2col { grid-template-columns: minmax(0, 1fr); }
+  .img-options.img-grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .img-options.img-grid-2 { grid-template-columns: minmax(0, 1fr); }
+  .ink-tools { left: 3px; }
+}
+
+/* ===== A4 Portrait Print Layout =====
+   - Student (default, no zhuyin): 7 pages (relaxed, legible)
+   - Student + Zhuyin: <= 8 pages
+   - Teacher: 6 pages questions (red boxed answer + red bracket code) + 2 pages explanation table = 8 pages
+     OR 7 pages questions + 1 page explanation table = 8 pages (tuned via CSS below)
+*/
+@page {
+  size: A4 portrait;
+  margin: 10mm 11mm 12mm;
+  @bottom-right {
+    content: "104 學年度｜基本學習能力評估　P" counter(page);
+    font: 8.5pt "Microsoft JhengHei", Arial, sans-serif;
+    color: #64748b;
+  }
+}
+@media print {
+  html, body {
+    background: #fff !important;
+    font-size: 13.2pt;
+    line-height: 1.56;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  .toolbar, .nav, .actions, .footer, .no-print,
+  #inkLayer, .ink-tools, .module-notice,
+  .sub-split-head, .screen-only-title {
+    display: none !important;
+  }
+  .print-only-title { display: inline !important; }
+  .book { width: auto !important; margin: 0 !important; zoom: 1 !important; }
+  .paper { border: 0; box-shadow: none; padding: 0; }
+
+  /* 最大大標題底下保留橫線 */
+  .pagehead {
+    padding-bottom: 6px; margin-bottom: 10px;
+    border-bottom: 1.8px solid #475569;
+    break-inside: avoid;
+  }
+  .kicker { font-size: 10pt; }
+  .pagehead h1 { font-size: 18pt !important; color: #000; }
+  .student { font-size: 11.5pt; }
+
+  /* 次標題（中文／英文／數學／社會）加粗、不加底線橫線 */
+  .section { margin: 10px 0 8px; break-inside: auto; page-break-inside: auto; }
+  .section.sub-split-sec { margin-top: 0; }
+  .section-head {
+    border: 0 !important;
+    border-bottom: 0 !important;
+    border-left: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    padding: 4px 0 2px !important;
+    margin-bottom: 4px !important;
+    break-after: avoid; page-break-after: avoid;
+  }
+  .section-head h2 { font-size: 14.5pt; font-weight: 800; color: #000; }
+  .sec-range { font-size: 11pt; font-weight: 600; color: #475569; }
+
+  .passage-box {
+    padding: 7px 10px; margin: 6px 0 8px;
+    border: 1px solid #94a3b8; border-left: 3px solid #475569; background: #fff;
+    font-size: 12.2pt; line-height: 1.54;
+  }
+  .passage-intro { font-size: 11pt; margin-bottom: 2px; }
+  .passage-title { font-size: 13pt; margin-bottom: 2px; }
+
+  .q {
+    padding: 7.2px 0; gap: 2px 6px; border-bottom: 0;
+    break-inside: avoid; page-break-inside: avoid;
+  }
+  .q-prefix { min-width: 68px; font-size: 12.8pt; }
+  .q-text { line-height: 1.52; }
+  .options { gap: 3px 12px; margin-top: 3px; }
+  .options.opt-2col { gap: 3px 10px; }
+  .choice {
+    padding: 1px 5px; line-height: 1.48;
+    border: 1.2px solid transparent !important;
+    background: transparent !important; color: inherit !important;
+    font-weight: 400 !important; border-radius: 5px;
+  }
+
+  /* 圖片尺寸：清晰好讀 */
+  .q-split { gap: 6px 10px; }
+  .q-fig { padding: 2px; border-color: #cbd5e1; }
+  .q-fig img { max-width: 146px; max-height: 118px; }
+  .q-fig.fig-wide img { max-width: 205px; max-height: 92px; }
+  .q-fig.fig-compact img { max-width: 96px; max-height: 92px; }
+  .q-fig.fig-chart img { max-width: 196px; max-height: 146px; }
+  .img-options { gap: 7px; margin-top: 5px; }
+  .img-choice { padding: 4px; border-width: 1px; border-color: #cbd5e1 !important; }
+  .img-choice .opt-tag { font-size: 11.8pt; }
+  .img-grid-4 .opt-img { max-height: 84px; }
+  .img-grid-2 .opt-img { max-height: 190px; }
+
+  /* 開啟注音列印：維持 13pt 大字寬鬆好讀，自然膨脹至 8 頁以內 */
+  body.show-zhuyin {
+    font-size: 13pt;
+    line-height: 1.58;
+  }
+  body.show-zhuyin .q { padding: 6.2px 0; }
+  body.show-zhuyin .q-text { line-height: 1.58; }
+  body.show-zhuyin .choice { line-height: 1.52; }
+  body.show-zhuyin .img-grid-2 .opt-img { max-height: 184px; }
+
+  /* 列印隱藏提示與題內詳解（教師版改印頁尾集中表格式詳解） */
+  .hint-word { background: transparent !important; box-shadow: none !important; }
+  .q-hint, .q-explain { display: none !important; }
+
+  /* 學生版：隱藏作答與答案 */
+  .student-print .chosen { visibility: hidden !important; background: transparent !important; }
+  .student-print .choice.selected,
+  .student-print .choice.correct,
+  .student-print .choice.answer {
+    border-color: transparent !important; background: transparent !important; color: inherit !important;
+  }
+  .student-print .img-choice { border-color: #cbd5e1 !important; }
+
+  /* 教師版：前段題目＋紅框正確答案＋紅字括號代號＋集中表格式詳解 */
+  .teacher-print .chosen {
+    visibility: visible !important;
+    color: var(--red) !important; background: #fff1f2 !important; font-weight: 800 !important;
+  }
+  .teacher-print .choice.answer {
+    color: var(--red) !important;
+    background: #fff1f2 !important;
+    border: 1.6px solid #dc2626 !important;
+    font-weight: 700 !important;
+  }
+  .teacher-print .img-choice.answer {
+    border: 2px solid #dc2626 !important;
+    background: #fff1f2 !important;
+  }
+
+  /* 教師版集中表格式詳解頁 */
+  .teacher-print .teacher-explain-sheet {
+    display: block !important;
+    break-before: page; page-break-before: always;
+  }
+  .texp-head {
+    display: flex; align-items: baseline; justify-content: space-between;
+    border-bottom: 1.6px solid #334155; padding-bottom: 3px; margin-bottom: 5px;
+  }
+  .texp-head h2 { font-size: 12.5pt; margin: 0; color: #000; }
+  .texp-sub { font-size: 8.8pt; color: #475569; }
+  .texp-table {
+    width: 100%; border-collapse: collapse; table-layout: fixed;
+    font-size: 9pt; line-height: 1.35;
+  }
+  .texp-table thead { display: table-header-group; }
+  .texp-table th {
+    background: #edf2f8 !important; color: #0f172a; font-weight: 800;
+    border: 1px solid #94a3b8; border-bottom: 1.6px solid #334155;
+    padding: 3px 5px; text-align: center;
+  }
+  .texp-table td {
+    border: 1px solid #cbd5e1; padding: 3px 5px; vertical-align: top;
+  }
+  .texp-table tr { break-inside: avoid; page-break-inside: avoid; }
+  .texp-table tr.every-5 td {
+    border-bottom: 2px solid #334155 !important;
+  }
+  .texp-table .col-no { width: 38px; text-align: center; }
+  .texp-table td.col-no { vertical-align: middle; font-weight: 800; color: #334155; }
+  .texp-table .col-ans { width: 42px; text-align: center; }
+  .texp-table td.col-ans { vertical-align: middle; font-size: 11.5pt; line-height: 1.1; font-weight: 900; color: #000 !important; }
+  .texp-table .col-exp { text-align: left; color: #1e293b; }
+
+  /* 教師版 6+2 頁最佳化：前 6 頁完整題目與紅框原位解答，第 7～8 頁為寬敞易讀之 50 題詳解表格（共 8 頁） */
+  body.teacher-print, body.teacher-print html {
+    font-size: 12.8pt !important;
+    line-height: 1.52 !important;
+  }
+  body.teacher-print .pagehead { padding-bottom: 5px; margin-bottom: 7px; }
+  body.teacher-print .pagehead h1 { font-size: 16.5pt !important; }
+  body.teacher-print .section { margin: 7px 0 6px; }
+  body.teacher-print .section.sub-split-sec { margin-top: 0; }
+  body.teacher-print .section-head h2 { font-size: 13.5pt; }
+  body.teacher-print .q { padding: 6.2px 0; }
+  body.teacher-print .q-prefix { min-width: 65px; font-size: 12.4pt; }
+  body.teacher-print .q-fig img { max-width: 132px; max-height: 102px; }
+  body.teacher-print .q-fig.fig-wide img { max-width: 186px; max-height: 82px; }
+  body.teacher-print .q-fig.fig-compact img { max-width: 86px; max-height: 82px; }
+  body.teacher-print .q-fig.fig-chart img { max-width: 178px; max-height: 130px; }
+  body.teacher-print .img-grid-4 .opt-img { max-height: 74px; }
+  body.teacher-print .img-grid-2 .opt-img { max-height: 184px; }
+  body.teacher-print .texp-head {
+    padding-bottom: 4px; margin-bottom: 6px; gap: 8px;
+  }
+  body.teacher-print .texp-head h2 { font-size: 11pt; }
+  body.teacher-print .texp-sub { font-size: 8.2pt; }
+  body.teacher-print .texp-table { font-size: 9.4pt; line-height: 1.4; }
+  body.teacher-print .texp-table th { padding: 4px 5px; }
+  body.teacher-print .texp-table td { padding: 3.3px 5px; }
+  body.teacher-print .texp-table .col-no { width: 40px; }
+  body.teacher-print .texp-table .col-ans { width: 44px; }
+}
+
+/* === STUDENT_TEACHER_SYNC_START === */
+@media print {
+  body.student-print:not(.show-zhuyin), body.student-print:not(.show-zhuyin) html {
+    font-size: 12.8pt !important;
+    line-height: 1.52 !important;
+  }
+  body.student-print:not(.show-zhuyin) .pagehead { padding-bottom: 5px; margin-bottom: 7px; }
+  body.student-print:not(.show-zhuyin) .pagehead h1 { font-size: 16.5pt !important; }
+  body.student-print:not(.show-zhuyin) .section { margin: 7px 0 6px; }
+  body.student-print:not(.show-zhuyin) .section.sub-split-sec { margin-top: 0; }
+  body.student-print:not(.show-zhuyin) .section-head h2 { font-size: 13.5pt; }
+  body.student-print:not(.show-zhuyin) .q { padding: 6.2px 0; }
+  body.student-print:not(.show-zhuyin) .q-prefix { min-width: 65px; font-size: 12.4pt; }
+  body.student-print:not(.show-zhuyin) .q-fig img { max-width: 132px; max-height: 102px; }
+  body.student-print:not(.show-zhuyin) .q-fig.fig-wide img { max-width: 186px; max-height: 82px; }
+  body.student-print:not(.show-zhuyin) .q-fig.fig-compact img { max-width: 86px; max-height: 82px; }
+  body.student-print:not(.show-zhuyin) .q-fig.fig-chart img { max-width: 178px; max-height: 130px; }
+  body.student-print:not(.show-zhuyin) .img-grid-4 .opt-img { max-height: 74px; }
+  body.student-print:not(.show-zhuyin) .img-grid-2 .opt-img { max-height: 184px; }
+  /* 與教師版紅框完全相同邊框厚度，確保逐頁翻頁題號 100% 同步 */
+  body.student-print:not(.show-zhuyin) .choice, body.teacher-print .choice { border-width: 1.6px !important; }
+  body.student-print:not(.show-zhuyin) .img-choice { border-width: 2px !important; }
+}
+/* === STUDENT_TEACHER_SYNC_END === */
+</style>
+
+<style>
+.options.opt-1col { grid-template-columns: 1fr; }
+.q-fig img { background: #fff; }
+.q-preamble { margin: 2px 0 6px; padding: 7px 11px; border: 1px solid #cbd5e1; border-left: 3.5px solid #123f77; border-radius: 6px; background: #f8fafc; font-size: 0.96em; line-height: 1.55; color: #1e293b; }
+@media print {
+  .options.opt-1col { grid-template-columns: 1fr !important; }
+  .q-fig img { max-height: 112px; width: auto; }
+  .q-preamble { background: #fff !important; border: 1px solid #64748b !important; border-left: 3px solid #111827 !important; padding: 4px 8px !important; margin: 2px 0 4px !important; font-size: 0.92em !important; line-height: 1.4 !important; }
+}
+</style>
+</head>
+<body id="top">
+
+<header class="toolbar">
+  <div class="toolbar-brand">
+    <span class="year-pill">模擬 第 05 回</span>
+    <strong>基本學習能力評估｜互動模擬試題講義</strong>
+  </div>
+  <button id="ttsToggle" type="button" aria-pressed="false" title="雙語點讀：點題目朗讀；選項請長按點讀">🔇 TTS</button>
+  <button id="zhuyinToggle" type="button" aria-pressed="false" title="切換中文注音顯示／隱藏（列印時亦會套用）">ㄅ 注音</button>
+  <button id="inkToggle" type="button" aria-pressed="false" aria-controls="inkTools">✎ 手寫</button>
+  <div class="zoom-tools" role="group" aria-label="紙面縮放">
+    <button id="zoomOut" type="button" title="縮小紙面" aria-label="縮小紙面">－</button>
+    <button id="zoomReset" type="button" title="回到 100%" aria-label="回到 100%">100%</button>
+    <button id="zoomIn" type="button" title="放大紙面" aria-label="放大紙面">＋</button>
+  </div>
+  <button id="navBtn" type="button" aria-expanded="false" aria-controls="nav">章節目錄</button>
+  <div class="print-wrap">
+    <button id="printBtn" type="button" aria-expanded="false" aria-controls="printMenu">列印 ▾</button>
+    <div id="printMenu" class="print-menu" hidden>
+      <button type="button" data-print="student">學生版<small>空白試卷・無注音</small></button>
+      <button type="button" data-print="zhuyin">注音版<small>學生版含注音</small></button>
+      <button type="button" data-print="teacher">教師版<small>紅框解答＋表格式詳解・無注音</small></button>
+    </div>
+  </div>
+</header>
+
+<nav id="nav" class="nav" hidden aria-label="章節目錄">
+  <p class="nav-title">模擬 第 05 回｜章節目錄</p>
+  <div id="navList"></div>
+  <p class="nav-note">每 5～10 題為一組，可獨立批改、查看提示與詳解。</p>
+</nav>
+
+<main class="book">
+  <article class="paper">
+    <header class="pagehead">
+      <div>
+        <h1>模擬試題 第 05 回｜基本學習能力評估</h1>
+      </div>
+      <div class="student">班級：________　姓名：____________</div>
+    </header>
+
+    <section class="section intro-box no-print" id="sec-intro" aria-labelledby="intro-heading">
+  <div class="section-head intro-head">
+    <h2 id="intro-heading">作答說明</h2>
+    <span class="badge-meta">共 50 題・國 10／英 5／數 15／社 20・每題 4 選 1</span>
+  </div>
+  <p class="instruction zh-bpmf">本份為模擬試題，依全國基本學習能力評估題型比例編排；每 5～10 題為一組，可依大題標題列進行批改、提示、詳解與原位解答。</p>
+</section><section class="section quiz allow-split" id="sec-zh" data-type="choice" aria-labelledby="sec-zh-h">
+  <div class="section-head">
+    <h2 id="sec-zh-h" data-nav-label="第一部分｜實用語文－中文（第 1～10 題）">第一部分｜實用語文－中文<span class="sec-range">（第 1～10 題）</span></h2>
+    <div class="actions">
+      <span class="score" aria-live="polite"></span>
+      <button type="button" data-act="grade">批改</button>
+      <button type="button" data-act="hint" aria-pressed="false">提示</button>
+      <button type="button" data-act="explain" aria-pressed="false">詳解</button>
+      <button type="button" data-act="clear">清空</button>
+      <button type="button" data-act="answer" aria-pressed="false">解答</button>
+    </div>
+  </div>
+  <div class="q" id="q-1" data-no="1" data-correct="2">
+  <span class="q-prefix response">（ <span class="chosen">　</span> ）01.</span>
+  <div class="q-main">
+    <div class="q-preamble zh-bpmf">幸福早餐店營業時間：星期一至星期六，上午六點半到十點半；星期日休息。</div>
+    <div class="q-text zh-bpmf">根據營業時間，下列哪一項正確？</div>
+    <div class="options opt-2col"><button type="button" class="choice" data-value="1" aria-pressed="false"><span class="opt-num">(1)</span> <span class="zh-bpmf">每天營業到下午十點半</span></button><button type="button" class="choice" data-value="2" aria-pressed="false"><span class="opt-num">(2)</span> <span class="zh-bpmf">星期六上午八點正在營業</span></button><button type="button" class="choice" data-value="3" aria-pressed="false"><span class="opt-num">(3)</span> <span class="zh-bpmf">星期一上午六點以前已經營業</span></button><button type="button" class="choice" data-value="4" aria-pressed="false"><span class="opt-num">(4)</span> <span class="zh-bpmf">星期日早上可以買早餐</span></button></div>
+    <div class="q-hint zh-bpmf" role="note"><strong>💡 提示：</strong>圈出題目中的關鍵詞，再把四個選項代入句子或情境中比較。</div>
+    <div class="q-explain zh-bpmf" role="note"><strong>📝 詳解：</strong>星期六屬於營業日，上午八點也在六點半至十點半之間。</div>
+  </div>
+</div><div class="q" id="q-2" data-no="2" data-correct="3">
+  <span class="q-prefix response">（ <span class="chosen">　</span> ）02.</span>
+  <div class="q-main">
+    <div class="q-text zh-bpmf">下列哪一個句子的用字完全正確？</div>
+    <div class="options opt-2col"><button type="button" class="choice" data-value="1" aria-pressed="false"><span class="opt-num">(1)</span> <span class="zh-bpmf">公車即將進占。</span></button><button type="button" class="choice" data-value="2" aria-pressed="false"><span class="opt-num">(2)</span> <span class="zh-bpmf">進入圖書館要保遲安靜。</span></button><button type="button" class="choice" data-value="3" aria-pressed="false"><span class="opt-num">(3)</span> <span class="zh-bpmf">請依照順序排隊等候。</span></button><button type="button" class="choice" data-value="4" aria-pressed="false"><span class="opt-num">(4)</span> <span class="zh-bpmf">這部機器發生故章。</span></button></div>
+    <div class="q-hint zh-bpmf" role="note"><strong>💡 提示：</strong>逐句慢慢讀，把每個詞語的字形檢查一遍，特別留意同音字與形近字。</div>
+    <div class="q-explain zh-bpmf" role="note"><strong>📝 詳解：</strong>（3） 用字正確；（1）「進占」應為「進站」，（2）「保遲」應為「保持」，（4）「故章」應為「故障」。</div>
+  </div>
+</div><div class="q" id="q-3" data-no="3" data-correct="3">
+  <span class="q-prefix response">（ <span class="chosen">　</span> ）03.</span>
+  <div class="q-main">
+    <div class="q-text zh-bpmf">「這件工作□不困難，□需要仔細完成。」應填入哪一組連接詞？</div>
+    <div class="options"><button type="button" class="choice" data-value="1" aria-pressed="false"><span class="opt-num">(1)</span> <span class="zh-bpmf">只要、就</span></button><button type="button" class="choice" data-value="2" aria-pressed="false"><span class="opt-num">(2)</span> <span class="zh-bpmf">一邊、一邊</span></button><button type="button" class="choice" data-value="3" aria-pressed="false"><span class="opt-num">(3)</span> <span class="zh-bpmf">雖然、但是</span></button><button type="button" class="choice" data-value="4" aria-pressed="false"><span class="opt-num">(4)</span> <span class="zh-bpmf">因為、所以</span></button></div>
+    <div class="q-hint zh-bpmf" role="note"><strong>💡 提示：</strong>把四個選項分別代入「□」裡讀一讀，看看哪一個組成最合理的常用詞語。</div>
+    <div class="q-explain zh-bpmf" role="note"><strong>📝 詳解：</strong>前後句有轉折關係，適合使用「雖然……但是……」。</div>
+  </div>
+</div><div class="q" id="q-4" data-no="4" data-correct="2">
+  <span class="q-prefix response">（ <span class="chosen">　</span> ）04.</span>
+  <div class="q-main">
+    <div class="q-text zh-bpmf">小哲每天練習摺紙，現在很快就能摺出漂亮的作品。下列哪一個成語最適合形容這個情形？</div>
+    <div class="options"><button type="button" class="choice" data-value="1" aria-pressed="false"><span class="opt-num">(1)</span> <span class="zh-bpmf">半途而廢</span></button><button type="button" class="choice" data-value="2" aria-pressed="false"><span class="opt-num">(2)</span> <span class="zh-bpmf">熟能生巧</span></button><button type="button" class="choice" data-value="3" aria-pressed="false"><span class="opt-num">(3)</span> <span class="zh-bpmf">一竅不通</span></button><button type="button" class="choice" data-value="4" aria-pressed="false"><span class="opt-num">(4)</span> <span class="zh-bpmf">手忙腳亂</span></button></div>
+    <div class="q-hint zh-bpmf" role="note"><strong>💡 提示：</strong>先想一想題幹中引號詞語在句子裡的情境，再判斷選項的意思是否相符。</div>
+    <div class="q-explain zh-bpmf" role="note"><strong>📝 詳解：</strong>經常練習後，技巧會變得熟練，最適合用「熟能生巧」形容。</div>
+  </div>
+</div><div class="q" id="q-5" data-no="5" data-correct="4">
+  <span class="q-prefix response">（ <span class="chosen">　</span> ）05.</span>
+  <div class="q-main">
+    <div class="q-text zh-bpmf">「出門前請檢□門窗，並攜帶身分證□。」兩個方框應依序填入哪一組字？</div>
+    <div class="options"><button type="button" class="choice" data-value="1" aria-pressed="false"><span class="opt-num">(1)</span> <span class="zh-bpmf">察、名</span></button><button type="button" class="choice" data-value="2" aria-pressed="false"><span class="opt-num">(2)</span> <span class="zh-bpmf">查、名</span></button><button type="button" class="choice" data-value="3" aria-pressed="false"><span class="opt-num">(3)</span> <span class="zh-bpmf">察、明</span></button><button type="button" class="choice" data-value="4" aria-pressed="false"><span class="opt-num">(4)</span> <span class="zh-bpmf">查、明</span></button></div>
+    <div class="q-hint zh-bpmf" role="note"><strong>💡 提示：</strong>把四個選項分別代入「□」裡讀一讀，看看哪一個組成最合理的常用詞語。</div>
+    <div class="q-explain zh-bpmf" role="note"><strong>📝 詳解：</strong>正確詞語是「檢查」與「身分證明」。</div>
+  </div>
+</div><div class="q" id="q-6" data-no="6" data-correct="2">
+  <span class="q-prefix response">（ <span class="chosen">　</span> ）06.</span>
+  <div class="q-main">
+    <div class="q-text zh-bpmf">「跑」字和腳的動作有關，它的部首是哪一個？</div>
+    <div class="options"><button type="button" class="choice" data-value="1" aria-pressed="false"><span class="opt-num">(1)</span> <span class="zh-bpmf">口部</span></button><button type="button" class="choice" data-value="2" aria-pressed="false"><span class="opt-num">(2)</span> <span class="zh-bpmf">足部</span></button><button type="button" class="choice" data-value="3" aria-pressed="false"><span class="opt-num">(3)</span> <span class="zh-bpmf">木部</span></button><button type="button" class="choice" data-value="4" aria-pressed="false"><span class="opt-num">(4)</span> <span class="zh-bpmf">火部</span></button></div>
+    <div class="q-hint zh-bpmf" role="note"><strong>💡 提示：</strong>圈出題目中的關鍵詞，再把四個選項代入句子或情境中比較。</div>
+    <div class="q-explain zh-bpmf" role="note"><strong>📝 詳解：</strong>「跑」的左側是足部，與腳的動作有關。</div>
+  </div>
+</div><div class="q" id="q-7" data-no="7" data-correct="1">
+  <span class="q-prefix response">（ <span class="chosen">　</span> ）07.</span>
+  <div class="q-main">
+    <div class="q-text zh-bpmf">□□每天按時練習，□□能慢慢進步。方框內應依序填入哪一組關聯詞？</div>
+    <div class="options opt-2col"><button type="button" class="choice" data-value="1" aria-pressed="false"><span class="opt-num">(1)</span> <span class="zh-bpmf">只要……就……</span></button><button type="button" class="choice" data-value="2" aria-pressed="false"><span class="opt-num">(2)</span> <span class="zh-bpmf">不但……反而……</span></button><button type="button" class="choice" data-value="3" aria-pressed="false"><span class="opt-num">(3)</span> <span class="zh-bpmf">雖然……但是……</span></button><button type="button" class="choice" data-value="4" aria-pressed="false"><span class="opt-num">(4)</span> <span class="zh-bpmf">因為……可是……</span></button></div>
+    <div class="q-hint zh-bpmf" role="note"><strong>💡 提示：</strong>把四個選項分別代入「□」裡讀一讀，看看哪一個組成最合理的常用詞語。</div>
+    <div class="q-explain zh-bpmf" role="note"><strong>📝 詳解：</strong>前句是條件，後句是結果，應使用「只要……就……」。</div>
+  </div>
+</div><div class="q" id="q-8" data-no="8" data-correct="1">
+  <span class="q-prefix response">（ <span class="chosen">　</span> ）08.</span>
+  <div class="q-main">
+    <div class="q-text zh-bpmf">「我□經把作業完成了，現在可以輕鬆休息。」方框內應填入哪一個字？</div>
+    <div class="options"><button type="button" class="choice" data-value="1" aria-pressed="false"><span class="opt-num">(1)</span> <span class="zh-bpmf">已</span></button><button type="button" class="choice" data-value="2" aria-pressed="false"><span class="opt-num">(2)</span> <span class="zh-bpmf">以</span></button><button type="button" class="choice" data-value="3" aria-pressed="false"><span class="opt-num">(3)</span> <span class="zh-bpmf">己</span></button><button type="button" class="choice" data-value="4" aria-pressed="false"><span class="opt-num">(4)</span> <span class="zh-bpmf">巳</span></button></div>
+    <div class="q-hint zh-bpmf" role="note"><strong>💡 提示：</strong>把四個選項分別代入「□」裡讀一讀，看看哪一個組成最合理的常用詞語。</div>
+    <div class="q-explain zh-bpmf" role="note"><strong>📝 詳解：</strong>正確詞語是「已經」，表示事情完成或成為過去。</div>
+  </div>
+</div><div class="q" id="q-9" data-no="9" data-correct="3">
+  <span class="q-prefix response">（ <span class="chosen">　</span> ）09.</span>
+  <div class="q-main">
+    <div class="q-text zh-bpmf">小安向店長詢問打工機會，卻「碰了釘子」。句中的「碰了釘子」是什麼意思？</div>
+    <div class="options opt-2col"><button type="button" class="choice" data-value="1" aria-pressed="false"><span class="opt-num">(1)</span> <span class="zh-bpmf">找到合適的工具</span></button><button type="button" class="choice" data-value="2" aria-pressed="false"><span class="opt-num">(2)</span> <span class="zh-bpmf">順利完成工作</span></button><button type="button" class="choice" data-value="3" aria-pressed="false"><span class="opt-num">(3)</span> <span class="zh-bpmf">遭到拒絕或遇到阻礙</span></button><button type="button" class="choice" data-value="4" aria-pressed="false"><span class="opt-num">(4)</span> <span class="zh-bpmf">不小心受傷</span></button></div>
+    <div class="q-hint zh-bpmf" role="note"><strong>💡 提示：</strong>先想一想題幹中引號詞語在句子裡的情境，再判斷選項的意思是否相符。</div>
+    <div class="q-explain zh-bpmf" role="note"><strong>📝 詳解：</strong>「碰釘子」比喻遭到拒絕，或事情受到阻礙。</div>
+  </div>
+</div><div class="q" id="q-10" data-no="10" data-correct="3">
+  <span class="q-prefix response">（ <span class="chosen">　</span> ）10.</span>
+  <div class="q-main">
+    <div class="q-text zh-bpmf">聽到集合鈴聲後，同學「迅速」回到教室。「迅速」是什麼意思？</div>
+    <div class="options"><button type="button" class="choice" data-value="1" aria-pressed="false"><span class="opt-num">(1)</span> <span class="zh-bpmf">非常小心</span></button><button type="button" class="choice" data-value="2" aria-pressed="false"><span class="opt-num">(2)</span> <span class="zh-bpmf">十分安靜</span></button><button type="button" class="choice" data-value="3" aria-pressed="false"><span class="opt-num">(3)</span> <span class="zh-bpmf">速度很快</span></button><button type="button" class="choice" data-value="4" aria-pressed="false"><span class="opt-num">(4)</span> <span class="zh-bpmf">排得整齊</span></button></div>
+    <div class="q-hint zh-bpmf" role="note"><strong>💡 提示：</strong>先想一想題幹中引號詞語在句子裡的情境，再判斷選項的意思是否相符。</div>
+    <div class="q-explain zh-bpmf" role="note"><strong>📝 詳解：</strong>「迅速」表示速度很快、動作沒有拖延。</div>
+  </div>
+</div>
+</section><section class="section quiz allow-split" id="sec-en" data-type="choice" aria-labelledby="sec-en-h">
+  <div class="section-head">
+    <h2 id="sec-en-h" data-nav-label="第二部分｜實用語文－英文（第 11～15 題）">第二部分｜實用語文－英文<span class="sec-range">（第 11～15 題）</span></h2>
+    <div class="actions">
+      <span class="score" aria-live="polite"></span>
+      <button type="button" data-act="grade">批改</button>
+      <button type="button" data-act="hint" aria-pressed="false">提示</button>
+      <button type="button" data-act="explain" aria-pressed="false">詳解</button>
+      <button type="button" data-act="clear">清空</button>
+      <button type="button" data-act="answer" aria-pressed="false">解答</button>
+    </div>
+  </div>
+  <div class="q" id="q-11" data-no="11" data-correct="2">
+  <span class="q-prefix response">（ <span class="chosen">　</span> ）11.</span>
+  <div class="q-main">
+    <div class="q-text">玩遊戲時，要開始遊戲通常會點擊哪個按鈕？</div>
+    <div class="options"><button type="button" class="choice" data-value="1" aria-pressed="false"><span class="opt-num">(1)</span> <span class="zh-bpmf">End</span></button><button type="button" class="choice" data-value="2" aria-pressed="false"><span class="opt-num">(2)</span> <span class="zh-bpmf">Start</span></button><button type="button" class="choice" data-value="3" aria-pressed="false"><span class="opt-num">(3)</span> <span class="zh-bpmf">Cancel</span></button><button type="button" class="choice" data-value="4" aria-pressed="false"><span class="opt-num">(4)</span> <span class="zh-bpmf">Stop</span></button></div>
+    <div class="q-hint zh-bpmf" role="note"><strong>💡 提示：</strong>先找句子裡的英文關鍵字，回想它在日常生活中的用途或情境。</div>
+    <div class="q-explain zh-bpmf" role="note"><strong>📝 詳解：</strong>START 代表「開始」。</div>
+  </div>
+</div><div class="q" id="q-12" data-no="12" data-correct="2">
+  <span class="q-prefix response">（ <span class="chosen">　</span> ）12.</span>
+  <div class="q-main">
+    <div class="q-text">請問下列哪一個字母排在字母「R」的後面？</div>
+    <div class="options"><button type="button" class="choice" data-value="1" aria-pressed="false"><span class="opt-num">(1)</span> <span class="zh-bpmf">T</span></button><button type="button" class="choice" data-value="2" aria-pressed="false"><span class="opt-num">(2)</span> <span class="zh-bpmf">S</span></button><button type="button" class="choice" data-value="3" aria-pressed="false"><span class="opt-num">(3)</span> <span class="zh-bpmf">Q</span></button><button type="button" class="choice" data-value="4" aria-pressed="false"><span class="opt-num">(4)</span> <span class="zh-bpmf">P</span></button></div>
+    <div class="q-hint zh-bpmf" role="note"><strong>💡 提示：</strong>先回想「R」平常出現的生活情境，再看看哪個中文意思最貼近。</div>
+    <div class="q-explain zh-bpmf" role="note"><strong>📝 詳解：</strong>字母順序為：P, Q, R, S...。</div>
+  </div>
+</div><div class="q" id="q-13" data-no="13" data-correct="2">
+  <span class="q-prefix response">（ <span class="chosen">　</span> ）13.</span>
+  <div class="q-main">
+    <div class="q-text">想找服務台詢問，他應該找寫著「INFO」的地方。請問 INFO 是指？</div>
+    <div class="options"><button type="button" class="choice" data-value="1" aria-pressed="false"><span class="opt-num">(1)</span> <span class="zh-bpmf">廁所</span></button><button type="button" class="choice" data-value="2" aria-pressed="false"><span class="opt-num">(2)</span> <span class="zh-bpmf">資訊/服務</span></button><button type="button" class="choice" data-value="3" aria-pressed="false"><span class="opt-num">(3)</span> <span class="zh-bpmf">停車場</span></button><button type="button" class="choice" data-value="4" aria-pressed="false"><span class="opt-num">(4)</span> <span class="zh-bpmf">提款機</span></button></div>
+    <div class="q-hint zh-bpmf" role="note"><strong>💡 提示：</strong>先回想「INFO」平常出現的生活情境，再看看哪個中文意思最貼近。</div>
+    <div class="q-explain zh-bpmf" role="note"><strong>📝 詳解：</strong>INFO 是 Information 的縮寫，代表「資訊、詢問處或服務台」。</div>
+  </div>
+</div><div class="q" id="q-14" data-no="14" data-correct="1">
+  <span class="q-prefix response">（ <span class="chosen">　</span> ）14.</span>
+  <div class="q-main">
+    <div class="q-text">請問下列哪一組英文字母是按照正確順序排列的？</div>
+    <div class="options opt-2col"><button type="button" class="choice" data-value="1" aria-pressed="false"><span class="opt-num">(1)</span> <span class="zh-bpmf">A, B, C</span></button><button type="button" class="choice" data-value="2" aria-pressed="false"><span class="opt-num">(2)</span> <span class="zh-bpmf">C, B, A</span></button><button type="button" class="choice" data-value="3" aria-pressed="false"><span class="opt-num">(3)</span> <span class="zh-bpmf">D, C, B</span></button><button type="button" class="choice" data-value="4" aria-pressed="false"><span class="opt-num">(4)</span> <span class="zh-bpmf">B, A, C</span></button></div>
+    <div class="q-hint zh-bpmf" role="note"><strong>💡 提示：</strong>在心裡默背 A 到 Z 的順序，逐一比對四個選項哪一組沒有跳號或顛倒。</div>
+    <div class="q-explain zh-bpmf" role="note"><strong>📝 詳解：</strong>英文字母開頭順序為 A、B、C。</div>
+  </div>
+</div><div class="q" id="q-15" data-no="15" data-correct="1">
+  <span class="q-prefix response">（ <span class="chosen">　</span> ）15.</span>
+  <div class="q-main">
+    <div class="q-text">請問下列哪一個字母排在字母「V」的前面？</div>
+    <div class="options"><button type="button" class="choice" data-value="1" aria-pressed="false"><span class="opt-num">(1)</span> <span class="zh-bpmf">U</span></button><button type="button" class="choice" data-value="2" aria-pressed="false"><span class="opt-num">(2)</span> <span class="zh-bpmf">W</span></button><button type="button" class="choice" data-value="3" aria-pressed="false"><span class="opt-num">(3)</span> <span class="zh-bpmf">X</span></button><button type="button" class="choice" data-value="4" aria-pressed="false"><span class="opt-num">(4)</span> <span class="zh-bpmf">T</span></button></div>
+    <div class="q-hint zh-bpmf" role="note"><strong>💡 提示：</strong>先回想「V」平常出現的生活情境，再看看哪個中文意思最貼近。</div>
+    <div class="q-explain zh-bpmf" role="note"><strong>📝 詳解：</strong>字母順序為：T, U, V, W...。</div>
+  </div>
+</div>
+</section><section class="section quiz allow-split" id="sec-math-1" data-type="choice" aria-labelledby="sec-math-1-h">
+  <div class="section-head">
+    <h2 id="sec-math-1-h" data-nav-label="第三部分｜實用數學（一）（第 16～25 題）"><span class="screen-only-title">第三部分｜實用數學（一）<span class="sec-range">（第 16～25 題）</span></span><span class="print-only-title">第三部分｜實用數學<span class="sec-range">（第 16～30 題）</span></span></h2>
+    <div class="actions">
+      <span class="score" aria-live="polite"></span>
+      <button type="button" data-act="grade">批改</button>
+      <button type="button" data-act="hint" aria-pressed="false">提示</button>
+      <button type="button" data-act="explain" aria-pressed="false">詳解</button>
+      <button type="button" data-act="clear">清空</button>
+      <button type="button" data-act="answer" aria-pressed="false">解答</button>
+    </div>
+  </div>
+  <div class="q" id="q-16" data-no="16" data-correct="2">
+  <span class="q-prefix response">（ <span class="chosen">　</span> ）16.</span>
+  <div class="q-main">
+    <div class="q-text zh-bpmf">運動會在 11 月 23 日，今天是 11 月 8 日，再過幾天舉行？</div>
+    <div class="options"><button type="button" class="choice" data-value="1" aria-pressed="false"><span class="opt-num">(1)</span> <span class="zh-bpmf">13</span></button><button type="button" class="choice" data-value="2" aria-pressed="false"><span class="opt-num">(2)</span> <span class="zh-bpmf">15</span></button><button type="button" class="choice" data-value="3" aria-pressed="false"><span class="opt-num">(3)</span> <span class="zh-bpmf">31</span></button><button type="button" class="choice" data-value="4" aria-pressed="false"><span class="opt-num">(4)</span> <span class="zh-bpmf">21</span></button></div>
+    <div class="q-hint zh-bpmf" role="note"><strong>💡 提示：</strong>把開始與結束的日期列出來，注意大月小月或一星期有 7 天。</div>
+    <div class="q-explain zh-bpmf" role="note"><strong>📝 詳解：</strong>23－8＝15 天。</div>
+  </div>
+</div><div class="q" id="q-17" data-no="17" data-correct="3">
+  <span class="q-prefix response">（ <span class="chosen">　</span> ）17.</span>
+  <div class="q-main">
+    <div class="q-text zh-bpmf">下列哪一個圖形只有一組對邊平行？</div>
+    <figure class="q-fig fig-wide"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MjAgMTIyIiB3aWR0aD0iNDIwIiBoZWlnaHQ9IjEyMiIgZm9udC1mYW1pbHk9IidOb3RvIFNhbnMgVEMnLCdNaWNyb3NvZnQgSmhlbmdIZWknLHNhbnMtc2VyaWYiPjxyZWN0IHdpZHRoPSI0MjAiIGhlaWdodD0iMTIyIiBmaWxsPSIjZmZmZmZmIi8+CiAgPHRleHQgeD0iNTIiIHk9IjI0IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjE1IiBmb250LXdlaWdodD0iODAwIiBmaWxsPSIjMTExODI3Ij5BPC90ZXh0PgogIDxyZWN0IHg9IjI0IiB5PSI0MiIgd2lkdGg9IjU2IiBoZWlnaHQ9IjU2IiBmaWxsPSIjZjhmYWZjIiBzdHJva2U9IiMxMTE4MjciIHN0cm9rZS13aWR0aD0iMi41Ii8+CgogIDx0ZXh0IHg9IjE1NCIgeT0iMjQiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtc2l6ZT0iMTUiIGZvbnQtd2VpZ2h0PSI4MDAiIGZpbGw9IiMxMTE4MjciPkI8L3RleHQ+CiAgPHJlY3QgeD0iMTE0IiB5PSI0OCIgd2lkdGg9IjgwIiBoZWlnaHQ9IjQ0IiBmaWxsPSIjZjhmYWZjIiBzdHJva2U9IiMxMTE4MjciIHN0cm9rZS13aWR0aD0iMi41Ii8+CgogIDx0ZXh0IHg9IjI2MCIgeT0iMjQiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtc2l6ZT0iMTUiIGZvbnQtd2VpZ2h0PSI4MDAiIGZpbGw9IiMxMTE4MjciPkM8L3RleHQ+CiAgPHBvbHlnb24gcG9pbnRzPSIyMzYsNDQgMjg0LDQ0IDMwMCw5NiAyMjAsOTYiIGZpbGw9IiNmOGZhZmMiIHN0cm9rZT0iIzExMTgyNyIgc3Ryb2tlLXdpZHRoPSIyLjUiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KCiAgPHRleHQgeD0iMzY2IiB5PSIyNCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1zaXplPSIxNSIgZm9udC13ZWlnaHQ9IjgwMCIgZmlsbD0iIzExMTgyNyI+RDwvdGV4dD4KICA8cG9seWdvbiBwb2ludHM9IjM0MCw0NCA0MDIsNDQgMzg4LDk2IDMyNiw5NiIgZmlsbD0iI2Y4ZmFmYyIgc3Ryb2tlPSIjMTExODI3IiBzdHJva2Utd2lkdGg9IjIuNSIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgo8L3N2Zz4=" alt="第 17 題附圖"></figure>
+    <div class="options"><button type="button" class="choice" data-value="1" aria-pressed="false"><span class="opt-num">(1)</span> <span class="zh-bpmf">正方形</span></button><button type="button" class="choice" data-value="2" aria-pressed="false"><span class="opt-num">(2)</span> <span class="zh-bpmf">長方形</span></button><button type="button" class="choice" data-value="3" aria-pressed="false"><span class="opt-num">(3)</span> <span class="zh-bpmf">梯形</span></button><button type="button" class="choice" data-value="4" aria-pressed="false"><span class="opt-num">(4)</span> <span class="zh-bpmf">平行四邊形</span></button></div>
+    <div class="q-hint zh-bpmf" role="note"><strong>💡 提示：</strong>數數看每個圖形各有幾組對邊平行，梯形和長方形、正方形哪裡不一樣？</div>
+    <div class="q-explain zh-bpmf" role="note"><strong>📝 詳解：</strong>梯形只有一組對邊平行。</div>
+  </div>
+</div><div class="q" id="q-18" data-no="18" data-correct="2">
+  <span class="q-prefix response">（ <span class="chosen">　</span> ）18.</span>
+  <div class="q-main">
+    <div class="q-text zh-bpmf">下列哪個分數和 1/2 相等？</div>
+    <div class="options"><button type="button" class="choice" data-value="1" aria-pressed="false"><span class="opt-num">(1)</span> <span class="zh-bpmf">2/3</span></button><button type="button" class="choice" data-value="2" aria-pressed="false"><span class="opt-num">(2)</span> <span class="zh-bpmf">4/8</span></button><button type="button" class="choice" data-value="3" aria-pressed="false"><span class="opt-num">(3)</span> <span class="zh-bpmf">3/5</span></button><button type="button" class="choice" data-value="4" aria-pressed="false"><span class="opt-num">(4)</span> <span class="zh-bpmf">1/3</span></button></div>
+    <div class="q-hint zh-bpmf" role="note"><strong>💡 提示：</strong>先圈出題目裡的數字和關鍵字，決定要用加、減、乘還是除，算完再驗算一次。</div>
+    <div class="q-explain zh-bpmf" role="note"><strong>📝 詳解：</strong>4/8 約分後是 1/2。</div>
+  </div>
+</div><div class="q" id="q-19" data-no="19" data-correct="4">
+  <span class="q-prefix response">（ <span class="chosen">　</span> ）19.</span>
+  <div class="q-main">
+    <div class="q-text zh-bpmf">小美上午工作 3 小時，下午工作 4 小時 30 分鐘，全天工作多久？</div>
+    <div class="options"><button type="button" class="choice" data-value="1" aria-pressed="false"><span class="opt-num">(1)</span> <span class="zh-bpmf">8小時</span></button><button type="button" class="choice" data-value="2" aria-pressed="false"><span class="opt-num">(2)</span> <span class="zh-bpmf">8小時30分</span></button><button type="button" class="choice" data-value="3" aria-pressed="false"><span class="opt-num">(3)</span> <span class="zh-bpmf">6小時30分</span></button><button type="button" class="choice" data-value="4" aria-pressed="false"><span class="opt-num">(4)</span> <span class="zh-bpmf">7小時30分</span></button></div>
+    <div class="q-hint zh-bpmf" role="note"><strong>💡 提示：</strong>記得 1 小時＝60 分鐘，先處理小時再處理分鐘，滿 60 就進位。</div>
+    <div class="q-explain zh-bpmf" role="note"><strong>📝 詳解：</strong>3 小時＋4 小時 30 分＝7 小時 30 分。</div>
+  </div>
+</div><div class="q" id="q-20" data-no="20" data-correct="1">
+  <span class="q-prefix response">（ <span class="chosen">　</span> ）20.</span>
+  <div class="q-main">
+    <div class="q-text zh-bpmf">將 0.8、0.08、0.88 由小到大排列，何者正確？</div>
+    <div class="options opt-2col"><button type="button" class="choice" data-value="1" aria-pressed="false"><span class="opt-num">(1)</span> <span class="zh-bpmf">0.08、0.8、0.88</span></button><button type="button" class="choice" data-value="2" aria-pressed="false"><span class="opt-num">(2)</span> <span class="zh-bpmf">0.8、0.08、0.88</span></button><button type="button" class="choice" data-value="3" aria-pressed="false"><span class="opt-num">(3)</span> <span class="zh-bpmf">0.88、0.8、0.08</span></button><button type="button" class="choice" data-value="4" aria-pressed="false"><span class="opt-num">(4)</span> <span class="zh-bpmf">0.08、0.88、0.8</span></button></div>
+    <div class="q-hint zh-bpmf" role="note"><strong>💡 提示：</strong>先找出重複出現的一組規律（幾個一循環），再往後數到第 8 個。</div>
+    <div class="q-explain zh-bpmf" role="note"><strong>📝 詳解：</strong>補成相同位數後為 0.80、0.08、0.88，因此順序是 0.08、0.8、0.88。</div>
+  </div>
+</div><div class="q" id="q-21" data-no="21" data-correct="1">
+  <span class="q-prefix response">（ <span class="chosen">　</span> ）21.</span>
+  <div class="q-main">
+    <div class="q-text zh-bpmf">要付 185 元，下列哪一種付法剛好？</div>
+    <div class="options opt-1col"><button type="button" class="choice" data-value="1" aria-pressed="false"><span class="opt-num">(1)</span> <span class="zh-bpmf">1張100元、4個20元和1個5元</span></button><button type="button" class="choice" data-value="2" aria-pressed="false"><span class="opt-num">(2)</span> <span class="zh-bpmf">2張100元</span></button><button type="button" class="choice" data-value="3" aria-pressed="false"><span class="opt-num">(3)</span> <span class="zh-bpmf">9個20元</span></button><button type="button" class="choice" data-value="4" aria-pressed="false"><span class="opt-num">(4)</span> <span class="zh-bpmf">1張100元和4個20元</span></button></div>
+    <div class="q-hint zh-bpmf" role="note"><strong>💡 提示：</strong>先算清楚總共要花多少錢，若問「找回」就用付的錢減掉總金額。</div>
+    <div class="q-explain zh-bpmf" role="note"><strong>📝 詳解：</strong>100＋80＋5＝185 元。</div>
+  </div>
+</div><div class="q" id="q-22" data-no="22" data-correct="4">
+  <span class="q-prefix response">（ <span class="chosen">　</span> ）22.</span>
+  <div class="q-main">
+    <div class="q-text zh-bpmf">正方形邊長 6 公分，面積是多少平方公分？</div>
+    <div class="options"><button type="button" class="choice" data-value="1" aria-pressed="false"><span class="opt-num">(1)</span> <span class="zh-bpmf">24</span></button><button type="button" class="choice" data-value="2" aria-pressed="false"><span class="opt-num">(2)</span> <span class="zh-bpmf">12</span></button><button type="button" class="choice" data-value="3" aria-pressed="false"><span class="opt-num">(3)</span> <span class="zh-bpmf">6</span></button><button type="button" class="choice" data-value="4" aria-pressed="false"><span class="opt-num">(4)</span> <span class="zh-bpmf">36</span></button></div>
+    <div class="q-hint zh-bpmf" role="note"><strong>💡 提示：</strong>計算前先檢查兩個數量的單位是不是一樣，不一樣要先換算再計算。</div>
+    <div class="q-explain zh-bpmf" role="note"><strong>📝 詳解：</strong>6×6＝36 平方公分。</div>
+  </div>
+</div><div class="q" id="q-23" data-no="23" data-correct="3">
+  <span class="q-prefix response">（ <span class="chosen">　</span> ）23.</span>
+  <div class="q-main">
+    <div class="q-text zh-bpmf">下列哪一組錢<u>不是</u> 100 元？</div>
+    <div class="options opt-2col"><button type="button" class="choice" data-value="1" aria-pressed="false"><span class="opt-num">(1)</span> <span class="zh-bpmf">5個20元</span></button><button type="button" class="choice" data-value="2" aria-pressed="false"><span class="opt-num">(2)</span> <span class="zh-bpmf">10個10元</span></button><button type="button" class="choice" data-value="3" aria-pressed="false"><span class="opt-num">(3)</span> <span class="zh-bpmf">3個20元加3個10元</span></button><button type="button" class="choice" data-value="4" aria-pressed="false"><span class="opt-num">(4)</span> <span class="zh-bpmf">2個50元</span></button></div>
+    <div class="q-hint zh-bpmf" role="note"><strong>💡 提示：</strong>先算清楚總共要花多少錢，若問「找回」就用付的錢減掉總金額。</div>
+    <div class="q-explain zh-bpmf" role="note"><strong>📝 詳解：</strong>3×20＋3×10＝90 元，其餘都是 100 元。</div>
+  </div>
+</div><div class="q" id="q-24" data-no="24" data-correct="3">
+  <span class="q-prefix response">（ <span class="chosen">　</span> ）24.</span>
+  <div class="q-main">
+    <div class="q-text zh-bpmf">1.5×4＝多少？</div>
+    <div class="options"><button type="button" class="choice" data-value="1" aria-pressed="false"><span class="opt-num">(1)</span> <span class="zh-bpmf">60</span></button><button type="button" class="choice" data-value="2" aria-pressed="false"><span class="opt-num">(2)</span> <span class="zh-bpmf">6.5</span></button><button type="button" class="choice" data-value="3" aria-pressed="false"><span class="opt-num">(3)</span> <span class="zh-bpmf">6</span></button><button type="button" class="choice" data-value="4" aria-pressed="false"><span class="opt-num">(4)</span> <span class="zh-bpmf">4.5</span></button></div>
+    <div class="q-hint zh-bpmf" role="note"><strong>💡 提示：</strong>可以拆成整十與個位分別相乘，再把兩部分加起來比較不容易算錯。</div>
+    <div class="q-explain zh-bpmf" role="note"><strong>📝 詳解：</strong>1.5×4＝6。</div>
+  </div>
+</div><div class="q" id="q-25" data-no="25" data-correct="2">
+  <span class="q-prefix response">（ <span class="chosen">　</span> ）25.</span>
+  <div class="q-main">
+    <div class="q-text zh-bpmf">一個正方形的周長是 36 公分，一邊長多少公分？</div>
+    <div class="options"><button type="button" class="choice" data-value="1" aria-pressed="false"><span class="opt-num">(1)</span> <span class="zh-bpmf">8</span></button><button type="button" class="choice" data-value="2" aria-pressed="false"><span class="opt-num">(2)</span> <span class="zh-bpmf">9</span></button><button type="button" class="choice" data-value="3" aria-pressed="false"><span class="opt-num">(3)</span> <span class="zh-bpmf">12</span></button><button type="button" class="choice" data-value="4" aria-pressed="false"><span class="opt-num">(4)</span> <span class="zh-bpmf">18</span></button></div>
+    <div class="q-hint zh-bpmf" role="note"><strong>💡 提示：</strong>計算前先檢查兩個數量的單位是不是一樣，不一樣要先換算再計算。</div>
+    <div class="q-explain zh-bpmf" role="note"><strong>📝 詳解：</strong>正方形四邊等長，36÷4＝9 公分。</div>
+  </div>
+</div>
+</section><section class="section quiz allow-split sub-split-sec" id="sec-math-2" data-type="choice" aria-labelledby="sec-math-2-h">
+  <div class="section-head sub-split-head">
+    <h2 id="sec-math-2-h" data-nav-label="第三部分｜實用數學（二）（第 26～30 題）">第三部分｜實用數學（二）<span class="sec-range">（第 26～30 題）</span></h2>
+    <div class="actions">
+      <span class="score" aria-live="polite"></span>
+      <button type="button" data-act="grade">批改</button>
+      <button type="button" data-act="hint" aria-pressed="false">提示</button>
+      <button type="button" data-act="explain" aria-pressed="false">詳解</button>
+      <button type="button" data-act="clear">清空</button>
+      <button type="button" data-act="answer" aria-pressed="false">解答</button>
+    </div>
+  </div>
+  <div class="q" id="q-26" data-no="26" data-correct="1">
+  <span class="q-prefix response">（ <span class="chosen">　</span> ）26.</span>
+  <div class="q-main">
+    <div class="q-text zh-bpmf">一盒彩球送出 28 顆後還剩 47 顆，原來有幾顆？</div>
+    <div class="options"><button type="button" class="choice" data-value="1" aria-pressed="false"><span class="opt-num">(1)</span> <span class="zh-bpmf">75</span></button><button type="button" class="choice" data-value="2" aria-pressed="false"><span class="opt-num">(2)</span> <span class="zh-bpmf">85</span></button><button type="button" class="choice" data-value="3" aria-pressed="false"><span class="opt-num">(3)</span> <span class="zh-bpmf">65</span></button><button type="button" class="choice" data-value="4" aria-pressed="false"><span class="opt-num">(4)</span> <span class="zh-bpmf">19</span></button></div>
+    <div class="q-hint zh-bpmf" role="note"><strong>💡 提示：</strong>先圈出題目裡的數字和關鍵字，決定要用加、減、乘還是除，算完再驗算一次。</div>
+    <div class="q-explain zh-bpmf" role="note"><strong>📝 詳解：</strong>28＋47＝75 顆。</div>
+  </div>
+</div><div class="q" id="q-27" data-no="27" data-correct="3">
+  <span class="q-prefix response">（ <span class="chosen">　</span> ）27.</span>
+  <div class="q-main">
+    <div class="q-text zh-bpmf">一雙鞋原價 800 元，特價是原價的 75%，特價多少元？</div>
+    <div class="options"><button type="button" class="choice" data-value="1" aria-pressed="false"><span class="opt-num">(1)</span> <span class="zh-bpmf">200</span></button><button type="button" class="choice" data-value="2" aria-pressed="false"><span class="opt-num">(2)</span> <span class="zh-bpmf">625</span></button><button type="button" class="choice" data-value="3" aria-pressed="false"><span class="opt-num">(3)</span> <span class="zh-bpmf">600</span></button><button type="button" class="choice" data-value="4" aria-pressed="false"><span class="opt-num">(4)</span> <span class="zh-bpmf">875</span></button></div>
+    <div class="q-hint zh-bpmf" role="note"><strong>💡 提示：</strong>整個圓形圖合計是 100%；求數量時，把「總數 × 百分比」算出來。</div>
+    <div class="q-explain zh-bpmf" role="note"><strong>📝 詳解：</strong>800×75%＝600 元。</div>
+  </div>
+</div><div class="q" id="q-28" data-no="28" data-correct="3">
+  <span class="q-prefix response">（ <span class="chosen">　</span> ）28.</span>
+  <div class="q-main">
+    <div class="q-text zh-bpmf">阿安比小北高，小北比小成高。三人中誰最高？</div>
+    <div class="options"><button type="button" class="choice" data-value="1" aria-pressed="false"><span class="opt-num">(1)</span> <span class="zh-bpmf">小成</span></button><button type="button" class="choice" data-value="2" aria-pressed="false"><span class="opt-num">(2)</span> <span class="zh-bpmf">小北</span></button><button type="button" class="choice" data-value="3" aria-pressed="false"><span class="opt-num">(3)</span> <span class="zh-bpmf">阿安</span></button><button type="button" class="choice" data-value="4" aria-pressed="false"><span class="opt-num">(4)</span> <span class="zh-bpmf">無法判斷</span></button></div>
+    <div class="q-hint zh-bpmf" role="note"><strong>💡 提示：</strong>先圈出題目裡的數字和關鍵字，決定要用加、減、乘還是除，算完再驗算一次。</div>
+    <div class="q-explain zh-bpmf" role="note"><strong>📝 詳解：</strong>阿安＞小北＞小成，所以阿安最高。</div>
+  </div>
+</div><div class="q" id="q-29" data-no="29" data-correct="4">
+  <span class="q-prefix response">（ <span class="chosen">　</span> ）29.</span>
+  <div class="q-main">
+    <div class="q-text zh-bpmf">方格圖上，從起點向右 3 格、再向上 2 格，終點位在起點的哪個方向？</div>
+    <figure class="q-fig fig-wide"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzNjAgMTQyIiB3aWR0aD0iMzYwIiBoZWlnaHQ9IjE0MiIgZm9udC1mYW1pbHk9IidOb3RvIFNhbnMgVEMnLCdNaWNyb3NvZnQgSmhlbmdIZWknLHNhbnMtc2VyaWYiPjxyZWN0IHdpZHRoPSIzNjAiIGhlaWdodD0iMTQyIiBmaWxsPSIjZmZmZmZmIi8+PGxpbmUgeDE9IjM2IiB5MT0iMTYiIHgyPSIyMDQiIHkyPSIxNiIgc3Ryb2tlPSIjOTRhM2I4IiBzdHJva2Utd2lkdGg9IjEuMiIvPjxsaW5lIHgxPSIzNiIgeTE9IjQ0IiB4Mj0iMjA0IiB5Mj0iNDQiIHN0cm9rZT0iIzk0YTNiOCIgc3Ryb2tlLXdpZHRoPSIxLjIiLz48bGluZSB4MT0iMzYiIHkxPSI3MiIgeDI9IjIwNCIgeTI9IjcyIiBzdHJva2U9IiM5NGEzYjgiIHN0cm9rZS13aWR0aD0iMS4yIi8+PGxpbmUgeDE9IjM2IiB5MT0iMTAwIiB4Mj0iMjA0IiB5Mj0iMTAwIiBzdHJva2U9IiM5NGEzYjgiIHN0cm9rZS13aWR0aD0iMS4yIi8+PGxpbmUgeDE9IjM2IiB5MT0iMTI4IiB4Mj0iMjA0IiB5Mj0iMTI4IiBzdHJva2U9IiM5NGEzYjgiIHN0cm9rZS13aWR0aD0iMS4yIi8+PGxpbmUgeDE9IjM2IiB5MT0iMTYiIHgyPSIzNiIgeTI9IjEyOCIgc3Ryb2tlPSIjOTRhM2I4IiBzdHJva2Utd2lkdGg9IjEuMiIvPjxsaW5lIHgxPSI2NCIgeTE9IjE2IiB4Mj0iNjQiIHkyPSIxMjgiIHN0cm9rZT0iIzk0YTNiOCIgc3Ryb2tlLXdpZHRoPSIxLjIiLz48bGluZSB4MT0iOTIiIHkxPSIxNiIgeDI9IjkyIiB5Mj0iMTI4IiBzdHJva2U9IiM5NGEzYjgiIHN0cm9rZS13aWR0aD0iMS4yIi8+PGxpbmUgeDE9IjEyMCIgeTE9IjE2IiB4Mj0iMTIwIiB5Mj0iMTI4IiBzdHJva2U9IiM5NGEzYjgiIHN0cm9rZS13aWR0aD0iMS4yIi8+PGxpbmUgeDE9IjE0OCIgeTE9IjE2IiB4Mj0iMTQ4IiB5Mj0iMTI4IiBzdHJva2U9IiM5NGEzYjgiIHN0cm9rZS13aWR0aD0iMS4yIi8+PGxpbmUgeDE9IjE3NiIgeTE9IjE2IiB4Mj0iMTc2IiB5Mj0iMTI4IiBzdHJva2U9IiM5NGEzYjgiIHN0cm9rZS13aWR0aD0iMS4yIi8+PGxpbmUgeDE9IjIwNCIgeTE9IjE2IiB4Mj0iMjA0IiB5Mj0iMTI4IiBzdHJva2U9IiM5NGEzYjgiIHN0cm9rZS13aWR0aD0iMS4yIi8+PGNpcmNsZSBjeD0iNjQiIGN5PSIxMDAiIHI9IjUuNSIgZmlsbD0iIzExMTgyNyIvPjx0ZXh0IHg9IjY0IiB5PSIxMTkiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtc2l6ZT0iMTEiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiMxMTE4MjciPui1t+m7njwvdGV4dD48cG9seWxpbmUgcG9pbnRzPSI2NCwxMDAgMTQ4LDEwMCAxNDgsNDQiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzExMTgyNyIgc3Ryb2tlLXdpZHRoPSIzLjYiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48cG9seWdvbiBwb2ludHM9IjE0OCwzNiAxNDEsNDkgMTU1LDQ5IiBmaWxsPSIjMTExODI3Ii8+PHRleHQgeD0iMjg2IiB5PSI0MiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1zaXplPSIxNCIgZm9udC13ZWlnaHQ9IjgwMCIgZmlsbD0iIzExMTgyNyI+5YyXPC90ZXh0PjxsaW5lIHgxPSIyODYiIHkxPSI4NCIgeDI9IjI4NiIgeTI9IjUyIiBzdHJva2U9IiMxMTE4MjciIHN0cm9rZS13aWR0aD0iMi40Ii8+PHBvbHlnb24gcG9pbnRzPSIyODYsNDggMjgwLDU5IDI5Miw1OSIgZmlsbD0iIzExMTgyNyIvPjwvc3ZnPg==" alt="第 29 題附圖"></figure>
+    <div class="options"><button type="button" class="choice" data-value="1" aria-pressed="false"><span class="opt-num">(1)</span> <span class="zh-bpmf">西北方</span></button><button type="button" class="choice" data-value="2" aria-pressed="false"><span class="opt-num">(2)</span> <span class="zh-bpmf">東南方</span></button><button type="button" class="choice" data-value="3" aria-pressed="false"><span class="opt-num">(3)</span> <span class="zh-bpmf">西南方</span></button><button type="button" class="choice" data-value="4" aria-pressed="false"><span class="opt-num">(4)</span> <span class="zh-bpmf">東北方</span></button></div>
+    <div class="q-hint zh-bpmf" role="note"><strong>💡 提示：</strong>先看好圖上的「北」箭頭朝上，再依「上北、下南、左西、右東」判斷終點位置。</div>
+    <div class="q-explain zh-bpmf" role="note"><strong>📝 詳解：</strong>向右是東、向上是北，因此終點在東北方。</div>
+  </div>
+</div><div class="q" id="q-30" data-no="30" data-correct="3">
+  <span class="q-prefix response">（ <span class="chosen">　</span> ）30.</span>
+  <div class="q-main">
+    <div class="q-text zh-bpmf">96 顆糖果平均裝成 8 袋，每袋有幾顆？</div>
+    <div class="options"><button type="button" class="choice" data-value="1" aria-pressed="false"><span class="opt-num">(1)</span> <span class="zh-bpmf">14</span></button><button type="button" class="choice" data-value="2" aria-pressed="false"><span class="opt-num">(2)</span> <span class="zh-bpmf">8</span></button><button type="button" class="choice" data-value="3" aria-pressed="false"><span class="opt-num">(3)</span> <span class="zh-bpmf">12</span></button><button type="button" class="choice" data-value="4" aria-pressed="false"><span class="opt-num">(4)</span> <span class="zh-bpmf">10</span></button></div>
+    <div class="q-hint zh-bpmf" role="note"><strong>💡 提示：</strong>先圈出題目裡的數字和關鍵字，決定要用加、減、乘還是除，算完再驗算一次。</div>
+    <div class="q-explain zh-bpmf" role="note"><strong>📝 詳解：</strong>96÷8＝12。</div>
+  </div>
+</div>
+</section><section class="section quiz allow-split" id="sec-soc-1" data-type="choice" aria-labelledby="sec-soc-1-h">
+  <div class="section-head">
+    <h2 id="sec-soc-1-h" data-nav-label="第四部分｜社會適應（一）（第 31～40 題）"><span class="screen-only-title">第四部分｜社會適應（一）<span class="sec-range">（第 31～40 題）</span></span><span class="print-only-title">第四部分｜社會適應<span class="sec-range">（第 31～50 題）</span></span></h2>
+    <div class="actions">
+      <span class="score" aria-live="polite"></span>
+      <button type="button" data-act="grade">批改</button>
+      <button type="button" data-act="hint" aria-pressed="false">提示</button>
+      <button type="button" data-act="explain" aria-pressed="false">詳解</button>
+      <button type="button" data-act="clear">清空</button>
+      <button type="button" data-act="answer" aria-pressed="false">解答</button>
+    </div>
+  </div>
+  <div class="q" id="q-31" data-no="31" data-correct="1">
+  <span class="q-prefix response">（ <span class="chosen">　</span> ）31.</span>
+  <div class="q-main">
+    <div class="q-text zh-bpmf">當我們手頭資金有限時，買東西應該優先考慮什麼？</div>
+    <div class="options opt-2col"><button type="button" class="choice" data-value="1" aria-pressed="false"><span class="opt-num">(1)</span> <span class="zh-bpmf">生活「需要的」食物與用品</span></button><button type="button" class="choice" data-value="2" aria-pressed="false"><span class="opt-num">(2)</span> <span class="zh-bpmf">自己「想要的」玩具或零食</span></button><button type="button" class="choice" data-value="3" aria-pressed="false"><span class="opt-num">(3)</span> <span class="zh-bpmf">朋友推薦的昂貴奢侈品</span></button><button type="button" class="choice" data-value="4" aria-pressed="false"><span class="opt-num">(4)</span> <span class="zh-bpmf">廣告打最大的商品</span></button></div>
+    <div class="q-hint zh-bpmf" role="note"><strong>💡 提示：</strong>把自己代入題目中的生活情境，比較四個選項中哪一個最安全、合理且有責任感。</div>
+    <div class="q-explain zh-bpmf" role="note"><strong>📝 詳解：</strong>理財時應優先滿足生活「需要」，再考慮「想要」。</div>
+  </div>
+</div><div class="q" id="q-32" data-no="32" data-correct="1">
+  <span class="q-prefix response">（ <span class="chosen">　</span> ）32.</span>
+  <div class="q-main">
+    <div class="q-text zh-bpmf">在職場遇到影印機不會使用時,我應該怎麼做比較好?</div>
+    <div class="options opt-2col"><button type="button" class="choice" data-value="1" aria-pressed="false"><span class="opt-num">(1)</span> <span class="zh-bpmf">禮貌向同事請教</span></button><button type="button" class="choice" data-value="2" aria-pressed="false"><span class="opt-num">(2)</span> <span class="zh-bpmf">偷偷哭</span></button><button type="button" class="choice" data-value="3" aria-pressed="false"><span class="opt-num">(3)</span> <span class="zh-bpmf">放棄不做</span></button><button type="button" class="choice" data-value="4" aria-pressed="false"><span class="opt-num">(4)</span> <span class="zh-bpmf">隨便按</span></button></div>
+    <div class="q-hint zh-bpmf" role="note"><strong>💡 提示：</strong>站在職場禮貌與正當工作規範的角度，想想負責任且合法的員工會怎麼做。</div>
+    <div class="q-explain zh-bpmf" role="note"><strong>📝 詳解：</strong>禮貌向同事請教。</div>
+  </div>
+</div><div class="q" id="q-33" data-no="33" data-correct="4">
+  <span class="q-prefix response">（ <span class="chosen">　</span> ）33.</span>
+  <div class="q-main">
+    <div class="q-text zh-bpmf">當我在家裡聞到濃重的瓦斯味時,最正確的動作是?</div>
+    <div class="options opt-2col"><button type="button" class="choice" data-value="1" aria-pressed="false"><span class="opt-num">(1)</span> <span class="zh-bpmf">點火檢查</span></button><button type="button" class="choice" data-value="2" aria-pressed="false"><span class="opt-num">(2)</span> <span class="zh-bpmf">開抽油煙機</span></button><button type="button" class="choice" data-value="3" aria-pressed="false"><span class="opt-num">(3)</span> <span class="zh-bpmf">開電風扇</span></button><button type="button" class="choice" data-value="4" aria-pressed="false"><span class="opt-num">(4)</span> <span class="zh-bpmf">禁止火源輕開窗</span></button></div>
+    <div class="q-hint zh-bpmf" role="note"><strong>💡 提示：</strong>把自己代入題目中的生活情境，比較四個選項中哪一個最安全、合理且有責任感。</div>
+    <div class="q-explain zh-bpmf" role="note"><strong>📝 詳解：</strong>禁止火源輕開窗。</div>
+  </div>
+</div><div class="q" id="q-34" data-no="34" data-correct="2">
+  <span class="q-prefix response">（ <span class="chosen">　</span> ）34.</span>
+  <div class="q-main">
+    <div class="q-text zh-bpmf">居家垃圾中的「生鮮廚餘」（如菜葉、果皮）應該如何處理？</div>
+    <div class="options opt-1col"><button type="button" class="choice" data-value="1" aria-pressed="false"><span class="opt-num">(1)</span> <span class="zh-bpmf">沖入馬桶</span></button><button type="button" class="choice" data-value="2" aria-pressed="false"><span class="opt-num">(2)</span> <span class="zh-bpmf">瀝乾水分後倒入廚餘回收桶或專用袋</span></button><button type="button" class="choice" data-value="3" aria-pressed="false"><span class="opt-num">(3)</span> <span class="zh-bpmf">隨意堆放在客廳</span></button><button type="button" class="choice" data-value="4" aria-pressed="false"><span class="opt-num">(4)</span> <span class="zh-bpmf">丟出窗外</span></button></div>
+    <div class="q-hint zh-bpmf" role="note"><strong>💡 提示：</strong>從「分類正確、減少汙染、愛護資源」的原則判斷哪一個做法最環保。</div>
+    <div class="q-explain zh-bpmf" role="note"><strong>📝 詳解：</strong>廚餘應先瀝乾水分，再放入廚餘桶分類回收。</div>
+  </div>
+</div><div class="q" id="q-35" data-no="35" data-correct="4">
+  <span class="q-prefix response">（ <span class="chosen">　</span> ）35.</span>
+  <div class="q-main">
+    <div class="q-text zh-bpmf">領到人生第一份薪水時,我應該具備什麼樣的理財觀念?</div>
+    <div class="options opt-2col"><button type="button" class="choice" data-value="1" aria-pressed="false"><span class="opt-num">(1)</span> <span class="zh-bpmf">借給網友</span></button><button type="button" class="choice" data-value="2" aria-pressed="false"><span class="opt-num">(2)</span> <span class="zh-bpmf">一次花光</span></button><button type="button" class="choice" data-value="3" aria-pressed="false"><span class="opt-num">(3)</span> <span class="zh-bpmf">買點數</span></button><button type="button" class="choice" data-value="4" aria-pressed="false"><span class="opt-num">(4)</span> <span class="zh-bpmf">規劃存入銀行與支出</span></button></div>
+    <div class="q-hint zh-bpmf" role="note"><strong>💡 提示：</strong>站在職場禮貌與正當工作規範的角度，想想負責任且合法的員工會怎麼做。</div>
+    <div class="q-explain zh-bpmf" role="note"><strong>📝 詳解：</strong>規劃存入銀行與支出。</div>
+  </div>
+</div><div class="q" id="q-36" data-no="36" data-correct="1">
+  <span class="q-prefix response">（ <span class="chosen">　</span> ）36.</span>
+  <div class="q-main">
+    <div class="q-text zh-bpmf">在游泳池游泳時,下列哪一項行為才是正確且安全的?</div>
+    <div class="options opt-2col"><button type="button" class="choice" data-value="1" aria-pressed="false"><span class="opt-num">(1)</span> <span class="zh-bpmf">做暖身操並淋浴</span></button><button type="button" class="choice" data-value="2" aria-pressed="false"><span class="opt-num">(2)</span> <span class="zh-bpmf">池邊奔跑</span></button><button type="button" class="choice" data-value="3" aria-pressed="false"><span class="opt-num">(3)</span> <span class="zh-bpmf">身體不適堅持游</span></button><button type="button" class="choice" data-value="4" aria-pressed="false"><span class="opt-num">(4)</span> <span class="zh-bpmf">飯後立刻下水</span></button></div>
+    <div class="q-hint zh-bpmf" role="note"><strong>💡 提示：</strong>把自己代入題目中的生活情境，比較四個選項中哪一個最安全、合理且有責任感。</div>
+    <div class="q-explain zh-bpmf" role="note"><strong>📝 詳解：</strong>做暖身操並淋浴。</div>
+  </div>
+</div><div class="q" id="q-37" data-no="37" data-correct="4">
+  <span class="q-prefix response">（ <span class="chosen">　</span> ）37.</span>
+  <div class="q-main">
+    <div class="q-text zh-bpmf">想到醫院看診，但不知道該掛哪一科時，可以怎麼辦？</div>
+    <div class="options opt-2col"><button type="button" class="choice" data-value="1" aria-pressed="false"><span class="opt-num">(1)</span> <span class="zh-bpmf">回家不看病</span></button><button type="button" class="choice" data-value="2" aria-pressed="false"><span class="opt-num">(2)</span> <span class="zh-bpmf">隨便掛號</span></button><button type="button" class="choice" data-value="3" aria-pressed="false"><span class="opt-num">(3)</span> <span class="zh-bpmf">直接進診室問醫生</span></button><button type="button" class="choice" data-value="4" aria-pressed="false"><span class="opt-num">(4)</span> <span class="zh-bpmf">向醫院服務台或諮詢櫃檯詢問</span></button></div>
+    <div class="q-hint zh-bpmf" role="note"><strong>💡 提示：</strong>把自己代入題目中的生活情境，比較四個選項中哪一個最安全、合理且有責任感。</div>
+    <div class="q-explain zh-bpmf" role="note"><strong>📝 詳解：</strong>不確定診別時可向醫院服務台或諮詢人員尋求指引。</div>
+  </div>
+</div><div class="q" id="q-38" data-no="38" data-correct="1">
+  <span class="q-prefix response">（ <span class="chosen">　</span> ）38.</span>
+  <div class="q-main">
+    <div class="q-text zh-bpmf">感覺自己體溫升高、頭痛不適時，第一步自我檢測應該怎麼做？</div>
+    <div class="options opt-2col"><button type="button" class="choice" data-value="1" aria-pressed="false"><span class="opt-num">(1)</span> <span class="zh-bpmf">使用體溫計量測體溫</span></button><button type="button" class="choice" data-value="2" aria-pressed="false"><span class="opt-num">(2)</span> <span class="zh-bpmf">吃一顆糖果</span></button><button type="button" class="choice" data-value="3" aria-pressed="false"><span class="opt-num">(3)</span> <span class="zh-bpmf">喝冰水</span></button><button type="button" class="choice" data-value="4" aria-pressed="false"><span class="opt-num">(4)</span> <span class="zh-bpmf">去操場跑步</span></button></div>
+    <div class="q-hint zh-bpmf" role="note"><strong>💡 提示：</strong>把自己代入題目中的生活情境，比較四個選項中哪一個最安全、合理且有責任感。</div>
+    <div class="q-explain zh-bpmf" role="note"><strong>📝 詳解：</strong>懷疑發燒時應先使用體溫計量測體溫確認狀況。</div>
+  </div>
+</div><div class="q" id="q-39" data-no="39" data-correct="3">
+  <span class="q-prefix response">（ <span class="chosen">　</span> ）39.</span>
+  <div class="q-main">
+    <div class="q-text zh-bpmf">發現家中有老鼠或蟑螂出沒，最根本的環境清潔做法是？</div>
+    <div class="options opt-1col"><button type="button" class="choice" data-value="1" aria-pressed="false"><span class="opt-num">(1)</span> <span class="zh-bpmf">在床上吃零食</span></button><button type="button" class="choice" data-value="2" aria-pressed="false"><span class="opt-num">(2)</span> <span class="zh-bpmf">堆積大量空盒垃圾</span></button><button type="button" class="choice" data-value="3" aria-pressed="false"><span class="opt-num">(3)</span> <span class="zh-bpmf">妥善封存食物，保持環境乾淨無積水</span></button><button type="button" class="choice" data-value="4" aria-pressed="false"><span class="opt-num">(4)</span> <span class="zh-bpmf">不清理廚餘</span></button></div>
+    <div class="q-hint zh-bpmf" role="note"><strong>💡 提示：</strong>把自己代入題目中的生活情境，比較四個選項中哪一個最安全、合理且有責任感。</div>
+    <div class="q-explain zh-bpmf" role="note"><strong>📝 詳解：</strong>封存食物、清理廚餘與保持乾燥是防病媒蚊蠅之本。</div>
+  </div>
+</div><div class="q" id="q-40" data-no="40" data-correct="4">
+  <span class="q-prefix response">（ <span class="chosen">　</span> ）40.</span>
+  <div class="q-main">
+    <div class="q-text zh-bpmf">關於詐騙常見的「一頁式廣告」,下列敘述何者正確?</div>
+    <div class="options opt-2col"><button type="button" class="choice" data-value="1" aria-pressed="false"><span class="opt-num">(1)</span> <span class="zh-bpmf">適合手機閱讀</span></button><button type="button" class="choice" data-value="2" aria-pressed="false"><span class="opt-num">(2)</span> <span class="zh-bpmf">只有一頁的優惠廣告</span></button><button type="button" class="choice" data-value="3" aria-pressed="false"><span class="opt-num">(3)</span> <span class="zh-bpmf">著名的官方網頁</span></button><button type="button" class="choice" data-value="4" aria-pressed="false"><span class="opt-num">(4)</span> <span class="zh-bpmf">常見的詐騙網頁,貨不對盤</span></button></div>
+    <div class="q-hint zh-bpmf" role="note"><strong>💡 提示：</strong>遇到要求「匯款、操作 ATM、點擊不明連結或先繳錢」的訊息，先保持懷疑並透過官方管道查證。</div>
+    <div class="q-explain zh-bpmf" role="note"><strong>📝 詳解：</strong>常見的詐騙網頁，貨不對盤。</div>
+  </div>
+</div>
+</section><section class="section quiz allow-split sub-split-sec" id="sec-soc-2" data-type="choice" aria-labelledby="sec-soc-2-h">
+  <div class="section-head sub-split-head">
+    <h2 id="sec-soc-2-h" data-nav-label="第四部分｜社會適應（二）（第 41～50 題）">第四部分｜社會適應（二）<span class="sec-range">（第 41～50 題）</span></h2>
+    <div class="actions">
+      <span class="score" aria-live="polite"></span>
+      <button type="button" data-act="grade">批改</button>
+      <button type="button" data-act="hint" aria-pressed="false">提示</button>
+      <button type="button" data-act="explain" aria-pressed="false">詳解</button>
+      <button type="button" data-act="clear">清空</button>
+      <button type="button" data-act="answer" aria-pressed="false">解答</button>
+    </div>
+  </div>
+  <div class="q" id="q-41" data-no="41" data-correct="4">
+  <span class="q-prefix response">（ <span class="chosen">　</span> ）41.</span>
+  <div class="q-main">
+    <div class="q-text zh-bpmf">搭乘捷運或公車時,下列哪一項安全守則才是正確的?</div>
+    <div class="options opt-2col"><button type="button" class="choice" data-value="1" aria-pressed="false"><span class="opt-num">(1)</span> <span class="zh-bpmf">衝入即將關閉的門</span></button><button type="button" class="choice" data-value="2" aria-pressed="false"><span class="opt-num">(2)</span> <span class="zh-bpmf">車廂內嬉戲</span></button><button type="button" class="choice" data-value="3" aria-pressed="false"><span class="opt-num">(3)</span> <span class="zh-bpmf">擋住車門</span></button><button type="button" class="choice" data-value="4" aria-pressed="false"><span class="opt-num">(4)</span> <span class="zh-bpmf">緊握扶手站穩</span></button></div>
+    <div class="q-hint zh-bpmf" role="note"><strong>💡 提示：</strong>從「遵守交通規則、禮讓與保護自己安全」的角度來判斷最合適的選項。</div>
+    <div class="q-explain zh-bpmf" role="note"><strong>📝 詳解：</strong>緊握扶手站穩。</div>
+  </div>
+</div><div class="q" id="q-42" data-no="42" data-correct="2">
+  <span class="q-prefix response">（ <span class="chosen">　</span> ）42.</span>
+  <div class="q-main">
+    <div class="q-text zh-bpmf">需要辦理戶籍謄本或身分證換發，應該去哪一個政府機關？</div>
+    <div class="options"><button type="button" class="choice" data-value="1" aria-pressed="false"><span class="opt-num">(1)</span> <span class="zh-bpmf">警察局</span></button><button type="button" class="choice" data-value="2" aria-pressed="false"><span class="opt-num">(2)</span> <span class="zh-bpmf">戶政事務所</span></button><button type="button" class="choice" data-value="3" aria-pressed="false"><span class="opt-num">(3)</span> <span class="zh-bpmf">地政事務所</span></button><button type="button" class="choice" data-value="4" aria-pressed="false"><span class="opt-num">(4)</span> <span class="zh-bpmf">衛生所</span></button></div>
+    <div class="q-hint zh-bpmf" role="note"><strong>💡 提示：</strong>想想公民生活常識：這件事歸哪一個單位管理，或哪一種做法符合法律規定？</div>
+    <div class="q-explain zh-bpmf" role="note"><strong>📝 詳解：</strong>辦理戶籍與身分證件相關業務應至「戶政事務所」。</div>
+  </div>
+</div><div class="q" id="q-43" data-no="43" data-correct="2">
+  <span class="q-prefix response">（ <span class="chosen">　</span> ）43.</span>
+  <div class="q-main">
+    <div class="q-text zh-bpmf">如果在深夜大聲吵鬧影響鄰居,可能會違反哪一項法律?</div>
+    <div class="options opt-2col"><button type="button" class="choice" data-value="1" aria-pressed="false"><span class="opt-num">(1)</span> <span class="zh-bpmf">海關緝私</span></button><button type="button" class="choice" data-value="2" aria-pressed="false"><span class="opt-num">(2)</span> <span class="zh-bpmf">社會秩序維護法</span></button><button type="button" class="choice" data-value="3" aria-pressed="false"><span class="opt-num">(3)</span> <span class="zh-bpmf">專利</span></button><button type="button" class="choice" data-value="4" aria-pressed="false"><span class="opt-num">(4)</span> <span class="zh-bpmf">商業登記</span></button></div>
+    <div class="q-hint zh-bpmf" role="note"><strong>💡 提示：</strong>想想公民生活常識：這件事歸哪一個單位管理，或哪一種做法符合法律規定？</div>
+    <div class="q-explain zh-bpmf" role="note"><strong>📝 詳解：</strong>社會秩序維護法。</div>
+  </div>
+</div><div class="q" id="q-44" data-no="44" data-correct="1">
+  <span class="q-prefix response">（ <span class="chosen">　</span> ）44.</span>
+  <div class="q-main">
+    <div class="q-text zh-bpmf">當朋友跟你分享他的秘密，並請你幫忙保密時，你應該？</div>
+    <div class="options opt-2col"><button type="button" class="choice" data-value="1" aria-pressed="false"><span class="opt-num">(1)</span> <span class="zh-bpmf">守信用，不隨意洩露朋友的秘密</span></button><button type="button" class="choice" data-value="2" aria-pressed="false"><span class="opt-num">(2)</span> <span class="zh-bpmf">發在網路社群上</span></button><button type="button" class="choice" data-value="3" aria-pressed="false"><span class="opt-num">(3)</span> <span class="zh-bpmf">立刻告訴所有同學</span></button><button type="button" class="choice" data-value="4" aria-pressed="false"><span class="opt-num">(4)</span> <span class="zh-bpmf">拿秘密威脅朋友</span></button></div>
+    <div class="q-hint zh-bpmf" role="note"><strong>💡 提示：</strong>把自己代入題目中的生活情境，比較四個選項中哪一個最安全、合理且有責任感。</div>
+    <div class="q-explain zh-bpmf" role="note"><strong>📝 詳解：</strong>尊重朋友的信任，恪守信用不隨意散播秘密。</div>
+  </div>
+</div><div class="q" id="q-45" data-no="45" data-correct="1">
+  <span class="q-prefix response">（ <span class="chosen">　</span> ）45.</span>
+  <div class="q-main">
+    <div class="q-text zh-bpmf">使用微波爐加熱食物時，下列哪一種容器是「絕對<u>不能</u>」放入的？</div>
+    <div class="options opt-2col"><button type="button" class="choice" data-value="1" aria-pressed="false"><span class="opt-num">(1)</span> <span class="zh-bpmf">金屬碗盤或帶有金屬邊框的餐具</span></button><button type="button" class="choice" data-value="2" aria-pressed="false"><span class="opt-num">(2)</span> <span class="zh-bpmf">微波專用塑膠盒</span></button><button type="button" class="choice" data-value="3" aria-pressed="false"><span class="opt-num">(3)</span> <span class="zh-bpmf">可微波玻璃碗</span></button><button type="button" class="choice" data-value="4" aria-pressed="false"><span class="opt-num">(4)</span> <span class="zh-bpmf">可微波陶瓷盤</span></button></div>
+    <div class="q-hint zh-bpmf" role="note"><strong>💡 提示：</strong>把自己代入題目中的生活情境，比較四個選項中哪一個最安全、合理且有責任感。</div>
+    <div class="q-explain zh-bpmf" role="note"><strong>📝 詳解：</strong>金屬容器放入微波爐會產生火花引發火災危險。</div>
+  </div>
+</div><div class="q" id="q-46" data-no="46" data-correct="4">
+  <span class="q-prefix response">（ <span class="chosen">　</span> ）46.</span>
+  <div class="q-main">
+    <div class="q-text zh-bpmf">為何<u>不應</u>該將自己的銀行存摺或提款卡「租借」給他人？</div>
+    <div class="options opt-1col"><button type="button" class="choice" data-value="1" aria-pressed="false"><span class="opt-num">(1)</span> <span class="zh-bpmf">只會被扣50元</span></button><button type="button" class="choice" data-value="2" aria-pressed="false"><span class="opt-num">(2)</span> <span class="zh-bpmf">沒什麼大不了</span></button><button type="button" class="choice" data-value="3" aria-pressed="false"><span class="opt-num">(3)</span> <span class="zh-bpmf">會被沒收紅利</span></button><button type="button" class="choice" data-value="4" aria-pressed="false"><span class="opt-num">(4)</span> <span class="zh-bpmf">會變成詐騙人頭帳戶而負擔刑事責任</span></button></div>
+    <div class="q-hint zh-bpmf" role="note"><strong>💡 提示：</strong>注意題目問的是「錯誤／不適當」的選項！找出三項安全或正確的做法，剩下的就是答案。</div>
+    <div class="q-explain zh-bpmf" role="note"><strong>📝 詳解：</strong>出租或提供帳戶給他人會淪為詐騙共犯，承擔刑責。</div>
+  </div>
+</div><div class="q" id="q-47" data-no="47" data-correct="4">
+  <span class="q-prefix response">（ <span class="chosen">　</span> ）47.</span>
+  <div class="q-main">
+    <div class="q-text zh-bpmf">網購時賣家要求「私下匯款」不透過平台交易,這可能是?</div>
+    <div class="options opt-2col"><button type="button" class="choice" data-value="1" aria-pressed="false"><span class="opt-num">(1)</span> <span class="zh-bpmf">賣家是好心人</span></button><button type="button" class="choice" data-value="2" aria-pressed="false"><span class="opt-num">(2)</span> <span class="zh-bpmf">省下手續費的好辦法</span></button><button type="button" class="choice" data-value="3" aria-pressed="false"><span class="opt-num">(3)</span> <span class="zh-bpmf">誠信交易</span></button><button type="button" class="choice" data-value="4" aria-pressed="false"><span class="opt-num">(4)</span> <span class="zh-bpmf">網路購物詐騙</span></button></div>
+    <div class="q-hint zh-bpmf" role="note"><strong>💡 提示：</strong>把自己代入題目中的生活情境，比較四個選項中哪一個最安全、合理且有責任感。</div>
+    <div class="q-explain zh-bpmf" role="note"><strong>📝 詳解：</strong>網路購物詐騙。</div>
+  </div>
+</div><div class="q" id="q-48" data-no="48" data-correct="3">
+  <span class="q-prefix response">（ <span class="chosen">　</span> ）48.</span>
+  <div class="q-main">
+    <div class="q-text zh-bpmf">面試時老闆要求「存摺正本與提款卡密碼」,你該怎麼辦?</div>
+    <div class="options opt-2col"><button type="button" class="choice" data-value="1" aria-pressed="false"><span class="opt-num">(1)</span> <span class="zh-bpmf">密碼給錯的就好</span></button><button type="button" class="choice" data-value="2" aria-pressed="false"><span class="opt-num">(2)</span> <span class="zh-bpmf">乖乖交出</span></button><button type="button" class="choice" data-value="3" aria-pressed="false"><span class="opt-num">(3)</span> <span class="zh-bpmf">堅定拒絕,這是不合理的要求</span></button><button type="button" class="choice" data-value="4" aria-pressed="false"><span class="opt-num">(4)</span> <span class="zh-bpmf">先回家問朋友要不要一起交</span></button></div>
+    <div class="q-hint zh-bpmf" role="note"><strong>💡 提示：</strong>遇到要求「匯款、操作 ATM、點擊不明連結或先繳錢」的訊息，先保持懷疑並透過官方管道查證。</div>
+    <div class="q-explain zh-bpmf" role="note"><strong>📝 詳解：</strong>堅定拒絕，這是不合理的要求。</div>
+  </div>
+</div><div class="q" id="q-49" data-no="49" data-correct="4">
+  <span class="q-prefix response">（ <span class="chosen">　</span> ）49.</span>
+  <div class="q-main">
+    <div class="q-text zh-bpmf">所謂的職場「團隊合作」,真正的意思是指什麼?</div>
+    <div class="options opt-2col"><button type="button" class="choice" data-value="1" aria-pressed="false"><span class="opt-num">(1)</span> <span class="zh-bpmf">一起偷懶</span></button><button type="button" class="choice" data-value="2" aria-pressed="false"><span class="opt-num">(2)</span> <span class="zh-bpmf">推工作給強者</span></button><button type="button" class="choice" data-value="3" aria-pressed="false"><span class="opt-num">(3)</span> <span class="zh-bpmf">只管自己</span></button><button type="button" class="choice" data-value="4" aria-pressed="false"><span class="opt-num">(4)</span> <span class="zh-bpmf">各揮所長互相配合</span></button></div>
+    <div class="q-hint zh-bpmf" role="note"><strong>💡 提示：</strong>站在職場禮貌與正當工作規範的角度，想想負責任且合法的員工會怎麼做。</div>
+    <div class="q-explain zh-bpmf" role="note"><strong>📝 詳解：</strong>各揮所長互相配合。</div>
+  </div>
+</div><div class="q" id="q-50" data-no="50" data-correct="4">
+  <span class="q-prefix response">（ <span class="chosen">　</span> ）50.</span>
+  <div class="q-main">
+    <div class="q-text zh-bpmf">當你承諾幫朋友一個忙，但後來發現自己做不到時，該怎麼辦？</div>
+    <div class="options opt-2col"><button type="button" class="choice" data-value="1" aria-pressed="false"><span class="opt-num">(1)</span> <span class="zh-bpmf">假裝沒這回事</span></button><button type="button" class="choice" data-value="2" aria-pressed="false"><span class="opt-num">(2)</span> <span class="zh-bpmf">推給別人做</span></button><button type="button" class="choice" data-value="3" aria-pressed="false"><span class="opt-num">(3)</span> <span class="zh-bpmf">躲起來不接電話</span></button><button type="button" class="choice" data-value="4" aria-pressed="false"><span class="opt-num">(4)</span> <span class="zh-bpmf">提早誠實說明並表達抱歉</span></button></div>
+    <div class="q-hint zh-bpmf" role="note"><strong>💡 提示：</strong>把自己代入題目中的生活情境，比較四個選項中哪一個最安全、合理且有責任感。</div>
+    <div class="q-explain zh-bpmf" role="note"><strong>📝 詳解：</strong>無法完成承諾時應提早說明原因並表達歉意。</div>
+  </div>
+</div>
+</section>
+    <section class="teacher-explain-sheet" aria-label="模擬試題 第 05 回｜基本學習能力評估完整詳解總表">
+  <div class="texp-head">
+    <h2>模擬試題 第 05 回｜基本學習能力評估　教師用完整詳解表（第 1～50 題）</h2>
+    <span class="texp-sub">中文 1–10・英文 11–15・數學 16–30・社會適應 31–50</span>
+  </div>
+  <table class="texp-table">
+    <thead>
+      <tr><th class="col-no">題號</th><th class="col-ans">答案</th><th class="col-exp">詳解</th></tr>
+    </thead>
+    <tbody>
+      <tr><td class="col-no">01</td><td class="col-ans">2</td><td class="col-exp">星期六屬於營業日，上午八點也在六點半至十點半之間。</td></tr><tr><td class="col-no">02</td><td class="col-ans">3</td><td class="col-exp">（3） 用字正確；（1）「進占」應為「進站」，（2）「保遲」應為「保持」，（4）「故章」應為「故障」。</td></tr><tr><td class="col-no">03</td><td class="col-ans">3</td><td class="col-exp">前後句有轉折關係，適合使用「雖然……但是……」。</td></tr><tr><td class="col-no">04</td><td class="col-ans">2</td><td class="col-exp">經常練習後，技巧會變得熟練，最適合用「熟能生巧」形容。</td></tr><tr class="every-5"><td class="col-no">05</td><td class="col-ans">4</td><td class="col-exp">正確詞語是「檢查」與「身分證明」。</td></tr><tr><td class="col-no">06</td><td class="col-ans">2</td><td class="col-exp">「跑」的左側是足部，與腳的動作有關。</td></tr><tr><td class="col-no">07</td><td class="col-ans">1</td><td class="col-exp">前句是條件，後句是結果，應使用「只要……就……」。</td></tr><tr><td class="col-no">08</td><td class="col-ans">1</td><td class="col-exp">正確詞語是「已經」，表示事情完成或成為過去。</td></tr><tr><td class="col-no">09</td><td class="col-ans">3</td><td class="col-exp">「碰釘子」比喻遭到拒絕，或事情受到阻礙。</td></tr><tr class="every-5"><td class="col-no">10</td><td class="col-ans">3</td><td class="col-exp">「迅速」表示速度很快、動作沒有拖延。</td></tr><tr><td class="col-no">11</td><td class="col-ans">2</td><td class="col-exp">START 代表「開始」。</td></tr><tr><td class="col-no">12</td><td class="col-ans">2</td><td class="col-exp">字母順序為：P, Q, R, S...。</td></tr><tr><td class="col-no">13</td><td class="col-ans">2</td><td class="col-exp">INFO 是 Information 的縮寫，代表「資訊、詢問處或服務台」。</td></tr><tr><td class="col-no">14</td><td class="col-ans">1</td><td class="col-exp">英文字母開頭順序為 A、B、C。</td></tr><tr class="every-5"><td class="col-no">15</td><td class="col-ans">1</td><td class="col-exp">字母順序為：T, U, V, W...。</td></tr><tr><td class="col-no">16</td><td class="col-ans">2</td><td class="col-exp">23－8＝15 天。</td></tr><tr><td class="col-no">17</td><td class="col-ans">3</td><td class="col-exp">梯形只有一組對邊平行。</td></tr><tr><td class="col-no">18</td><td class="col-ans">2</td><td class="col-exp">4/8 約分後是 1/2。</td></tr><tr><td class="col-no">19</td><td class="col-ans">4</td><td class="col-exp">3 小時＋4 小時 30 分＝7 小時 30 分。</td></tr><tr class="every-5"><td class="col-no">20</td><td class="col-ans">1</td><td class="col-exp">補成相同位數後為 0.80、0.08、0.88，因此順序是 0.08、0.8、0.88。</td></tr><tr><td class="col-no">21</td><td class="col-ans">1</td><td class="col-exp">100＋80＋5＝185 元。</td></tr><tr><td class="col-no">22</td><td class="col-ans">4</td><td class="col-exp">6×6＝36 平方公分。</td></tr><tr><td class="col-no">23</td><td class="col-ans">3</td><td class="col-exp">3×20＋3×10＝90 元，其餘都是 100 元。</td></tr><tr><td class="col-no">24</td><td class="col-ans">3</td><td class="col-exp">1.5×4＝6。</td></tr><tr class="every-5"><td class="col-no">25</td><td class="col-ans">2</td><td class="col-exp">正方形四邊等長，36÷4＝9 公分。</td></tr><tr><td class="col-no">26</td><td class="col-ans">1</td><td class="col-exp">28＋47＝75 顆。</td></tr><tr><td class="col-no">27</td><td class="col-ans">3</td><td class="col-exp">800×75%＝600 元。</td></tr><tr><td class="col-no">28</td><td class="col-ans">3</td><td class="col-exp">阿安＞小北＞小成，所以阿安最高。</td></tr><tr><td class="col-no">29</td><td class="col-ans">4</td><td class="col-exp">向右是東、向上是北，因此終點在東北方。</td></tr><tr class="every-5"><td class="col-no">30</td><td class="col-ans">3</td><td class="col-exp">96÷8＝12。</td></tr><tr><td class="col-no">31</td><td class="col-ans">1</td><td class="col-exp">理財時應優先滿足生活「需要」，再考慮「想要」。</td></tr><tr><td class="col-no">32</td><td class="col-ans">1</td><td class="col-exp">禮貌向同事請教。</td></tr><tr><td class="col-no">33</td><td class="col-ans">4</td><td class="col-exp">禁止火源輕開窗。</td></tr><tr><td class="col-no">34</td><td class="col-ans">2</td><td class="col-exp">廚餘應先瀝乾水分，再放入廚餘桶分類回收。</td></tr><tr class="every-5"><td class="col-no">35</td><td class="col-ans">4</td><td class="col-exp">規劃存入銀行與支出。</td></tr><tr><td class="col-no">36</td><td class="col-ans">1</td><td class="col-exp">做暖身操並淋浴。</td></tr><tr><td class="col-no">37</td><td class="col-ans">4</td><td class="col-exp">不確定診別時可向醫院服務台或諮詢人員尋求指引。</td></tr><tr><td class="col-no">38</td><td class="col-ans">1</td><td class="col-exp">懷疑發燒時應先使用體溫計量測體溫確認狀況。</td></tr><tr><td class="col-no">39</td><td class="col-ans">3</td><td class="col-exp">封存食物、清理廚餘與保持乾燥是防病媒蚊蠅之本。</td></tr><tr class="every-5"><td class="col-no">40</td><td class="col-ans">4</td><td class="col-exp">常見的詐騙網頁，貨不對盤。</td></tr><tr><td class="col-no">41</td><td class="col-ans">4</td><td class="col-exp">緊握扶手站穩。</td></tr><tr><td class="col-no">42</td><td class="col-ans">2</td><td class="col-exp">辦理戶籍與身分證件相關業務應至「戶政事務所」。</td></tr><tr><td class="col-no">43</td><td class="col-ans">2</td><td class="col-exp">社會秩序維護法。</td></tr><tr><td class="col-no">44</td><td class="col-ans">1</td><td class="col-exp">尊重朋友的信任，恪守信用不隨意散播秘密。</td></tr><tr class="every-5"><td class="col-no">45</td><td class="col-ans">1</td><td class="col-exp">金屬容器放入微波爐會產生火花引發火災危險。</td></tr><tr><td class="col-no">46</td><td class="col-ans">4</td><td class="col-exp">出租或提供帳戶給他人會淪為詐騙共犯，承擔刑責。</td></tr><tr><td class="col-no">47</td><td class="col-ans">4</td><td class="col-exp">網路購物詐騙。</td></tr><tr><td class="col-no">48</td><td class="col-ans">3</td><td class="col-exp">堅定拒絕，這是不合理的要求。</td></tr><tr><td class="col-no">49</td><td class="col-ans">4</td><td class="col-exp">各揮所長互相配合。</td></tr><tr class="every-5"><td class="col-no">50</td><td class="col-ans">4</td><td class="col-exp">無法完成承諾時應提早說明原因並表達歉意。</td></tr>
+    </tbody>
+  </table>
+</section>
+
+    <p class="footer">模擬試題 第 05 回｜基本學習能力評估互動電子講義｜依 Sinny Spedu Labs 能力評估母版規格設計。</p>
+  </article>
+</main>
+
+<aside id="inkTools" class="ink-tools" hidden aria-label="手寫工具">
+  <button type="button" data-ink="close" title="關閉手寫" aria-label="關閉手寫">×</button>
+  <button type="button" data-ink="pen" aria-pressed="true" title="紅筆" aria-label="紅筆">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 16 16 5l3 3L8 19l-4 1z" fill="none" stroke="#d62828" stroke-width="2.5"/></svg>
+  </button>
+  <button type="button" data-ink="highlight" aria-pressed="false" title="螢光筆" aria-label="螢光筆">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 14 8-10 6 5-8 10z" fill="#fde047" stroke="#806700"/><path d="M4 21h13" stroke="#e5bd00" stroke-width="3"/></svg>
+  </button>
+  <button type="button" data-ink="eraser" aria-pressed="false" title="橡皮擦" aria-label="橡皮擦">▱</button>
+  <button type="button" data-ink="undo" title="復原上一步" aria-label="復原上一步">↶</button>
+  <button type="button" data-ink="clear" title="全部清除筆跡" aria-label="全部清除筆跡">⌫</button>
+</aside>
+<svg id="inkLayer" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"></svg>
+<div id="moduleNotice" class="module-notice" role="status" hidden></div>
+
+<script>
+(() => {
+  'use strict';
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+
+  const nav = $('#nav');
+  const navBtn = $('#navBtn');
+  const navList = $('#navList');
+  const printBtn = $('#printBtn');
+  const printMenu = $('#printMenu');
+  const zhuyinBtn = $('#zhuyinToggle');
+
+  /* ===== TOC Menu ===== */
+  $$('.section-head h2').forEach(h => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.textContent = h.dataset.navLabel || h.textContent;
+    btn.addEventListener('click', () => {
+      (h.closest('.section') || h).scrollIntoView({ behavior: 'smooth', block: 'start' });
+      nav.hidden = true;
+      navBtn.setAttribute('aria-expanded', 'false');
+    });
+    navList.append(btn);
+  });
+
+  navBtn.addEventListener('click', () => {
+    nav.hidden = !nav.hidden;
+    navBtn.setAttribute('aria-expanded', String(!nav.hidden));
+    if (!nav.hidden) {
+      printMenu.hidden = true;
+      printBtn.setAttribute('aria-expanded', 'false');
+    }
+  });
+
+  printBtn.addEventListener('click', () => {
+    printMenu.hidden = !printMenu.hidden;
+    printBtn.setAttribute('aria-expanded', String(!printMenu.hidden));
+    if (!printMenu.hidden) {
+      nav.hidden = true;
+      navBtn.setAttribute('aria-expanded', 'false');
+    }
+  });
+
+  document.addEventListener('click', e => {
+    if (!nav.hidden && !nav.contains(e.target) && e.target !== navBtn) {
+      nav.hidden = true;
+      navBtn.setAttribute('aria-expanded', 'false');
+    }
+    if (!printMenu.hidden && !printMenu.contains(e.target) && e.target !== printBtn) {
+      printMenu.hidden = true;
+      printBtn.setAttribute('aria-expanded', 'false');
+    }
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      nav.hidden = true;
+      navBtn.setAttribute('aria-expanded', 'false');
+      printMenu.hidden = true;
+      printBtn.setAttribute('aria-expanded', 'false');
+    }
+  });
+
+  /* ===== Bopomofo Toggle ===== */
+  zhuyinBtn.addEventListener('click', () => {
+    const on = document.body.classList.toggle('show-zhuyin');
+    zhuyinBtn.setAttribute('aria-pressed', String(on));
+    zhuyinBtn.textContent = on ? 'ㄅ 注音：開' : 'ㄅ 注音';
+    if (on && document.fonts && document.fonts.load) {
+      document.fonts.load('400 16px "Bpmf GenSen Rounded"', '中ㄅ').catch(() => {});
+    }
+  });
+
+  /* ===== Quiz Core (per-section controls only) ===== */
+  function resetGrade(sec) {
+    $$('.correct', sec).forEach(el => el.classList.remove('correct'));
+    const s = $('.score', sec);
+    if (s) s.textContent = '';
+  }
+
+  function choose(q, b) {
+    const sec = q.closest('.quiz');
+    if (sec.classList.contains('answer-on')) showAnswer(sec, false);
+    $$('.choice', q).forEach(x => {
+      x.classList.remove('selected', 'answer', 'correct');
+      x.setAttribute('aria-pressed', 'false');
+    });
+    b.classList.add('selected');
+    b.setAttribute('aria-pressed', 'true');
+    const c = $('.chosen', q);
+    if (c) c.textContent = b.dataset.value;
+    resetGrade(sec);
+  }
+
+  $$('.q .choice').forEach(b => {
+    b.addEventListener('click', () => choose(b.closest('.q'), b));
+  });
+
+  function grade(sec) {
+    if (sec.classList.contains('answer-on')) showAnswer(sec, false);
+    let right = 0, total = 0;
+    $$('.q[data-correct]', sec).forEach(q => {
+      const selected = $('.choice.selected', q);
+      if (!selected) return;
+      total++;
+      if (selected.dataset.value === q.dataset.correct) {
+        right++;
+        selected.classList.add('correct');
+      } else {
+        selected.classList.remove('selected', 'correct');
+        selected.setAttribute('aria-pressed', 'false');
+        const c = $('.chosen', q);
+        if (c) c.textContent = '　';
+      }
+    });
+    const s = $('.score', sec);
+    if (s) s.textContent = total ? `正確 ${right}／${total}` : '尚未作答';
+  }
+
+  function showAnswer(sec, force) {
+    const on = force === undefined ? !sec.classList.contains('answer-on') : force;
+    if (sec.classList.contains('answer-on') === on) return;
+    sec.classList.toggle('answer-on', on);
+    $$('.q[data-correct]', sec).forEach(q => {
+      $$('.choice', q).forEach(b => b.classList.toggle('answer', on && b.dataset.value === q.dataset.correct));
+      const c = $('.chosen', q);
+      if (c) {
+        if (on) {
+          c.dataset.previous = c.textContent;
+          c.textContent = q.dataset.correct;
+        } else if (c.hasAttribute('data-previous')) {
+          c.textContent = c.dataset.previous;
+          delete c.dataset.previous;
+        }
+      }
+    });
+    const btn = $('[data-act="answer"]', sec);
+    if (btn) {
+      btn.textContent = on ? '隱藏解答' : '解答';
+      btn.setAttribute('aria-pressed', String(on));
+    }
+  }
+
+  function toggleHint(sec, force) {
+    const on = force === undefined ? !sec.classList.contains('hint-on') : force;
+    sec.classList.toggle('hint-on', on);
+    const btn = $('[data-act="hint"]', sec);
+    if (btn) {
+      btn.textContent = on ? '隱藏提示' : '提示';
+      btn.setAttribute('aria-pressed', String(on));
+    }
+  }
+
+  function toggleExplain(sec, force) {
+    const on = force === undefined ? !sec.classList.contains('explain-on') : force;
+    sec.classList.toggle('explain-on', on);
+    const btn = $('[data-act="explain"]', sec);
+    if (btn) {
+      btn.textContent = on ? '隱藏詳解' : '詳解';
+      btn.setAttribute('aria-pressed', String(on));
+    }
+  }
+
+  function clear(sec) {
+    if (sec.classList.contains('answer-on')) showAnswer(sec, false);
+    toggleHint(sec, false);
+    toggleExplain(sec, false);
+    $$('.choice', sec).forEach(b => {
+      b.classList.remove('selected', 'correct', 'answer');
+      b.setAttribute('aria-pressed', 'false');
+    });
+    $$('.chosen', sec).forEach(x => {
+      x.textContent = '　';
+      delete x.dataset.previous;
+    });
+    resetGrade(sec);
+  }
+
+  $$('.quiz').forEach(sec => {
+    sec.addEventListener('click', e => {
+      const b = e.target.closest('[data-act]');
+      if (!b) return;
+      const a = b.dataset.act;
+      if (a === 'grade') grade(sec);
+      if (a === 'clear') clear(sec);
+      if (a === 'answer') showAnswer(sec);
+      if (a === 'hint') toggleHint(sec);
+      if (a === 'explain') toggleExplain(sec);
+    });
+  });
+
+  /* ===== Print (固定三模式：學生版／注音版／教師版；教師版一律無注音) ===== */
+  let printing = false;
+  async function printExam(mode) {
+    if (printing) return;
+    printing = true;
+    printMenu.hidden = true;
+    printBtn.setAttribute('aria-expanded', 'false');
+    const prevZhuyin = document.body.classList.contains('show-zhuyin');
+    const state = $$('.quiz').map(sec => ({ sec, on: sec.classList.contains('answer-on') }));
+    document.body.classList.remove('student-print', 'teacher-print');
+    if (mode === 'zhuyin') {
+      document.body.classList.add('show-zhuyin', 'student-print');
+      if (document.fonts && document.fonts.load) {
+        try { await document.fonts.load('400 16px "Bpmf GenSen Rounded"', '中ㄅ'); } catch {}
+      }
+      $$('.quiz').forEach(sec => showAnswer(sec, false));
+    } else if (mode === 'teacher') {
+      document.body.classList.remove('show-zhuyin');
+      document.body.classList.add('teacher-print');
+      $$('.quiz').forEach(sec => showAnswer(sec, true));
+    } else {
+      document.body.classList.remove('show-zhuyin');
+      document.body.classList.add('student-print');
+      $$('.quiz').forEach(sec => showAnswer(sec, false));
+    }
+    let done = false;
+    const restore = () => {
+      if (done) return;
+      done = true;
+      state.forEach(({ sec, on }) => showAnswer(sec, on));
+      document.body.classList.toggle('show-zhuyin', prevZhuyin);
+      document.body.classList.remove('student-print', 'teacher-print');
+      printing = false;
+      window.removeEventListener('afterprint', restore);
+    };
+    window.addEventListener('afterprint', restore);
+    try {
+      window.print();
+    } catch (err) {
+      restore();
+      throw err;
+    }
+    setTimeout(() => {
+      if (printing && !window.matchMedia('print').matches) restore();
+    }, 2000);
+  }
+  $$('[data-print]').forEach(b => b.addEventListener('click', () => printExam(b.dataset.print)));
+
+  /* ===== Bilingual TTS + Ink + Zoom ===== */
+  const tts = $('#ttsToggle');
+  const inkButton = $('#inkToggle');
+  const notice = $('#moduleNotice');
+  const paper = $('.paper');
+  const book = $('.book');
+  let noticeTimer;
+  function inform(text) {
+    notice.textContent = text;
+    notice.hidden = false;
+    clearTimeout(noticeTimer);
+    noticeTimer = setTimeout(() => { notice.hidden = true; }, 4200);
+  }
+
+  let speechOn = false, hold = null, holdStart = null, suppressClick = null;
+  const interactive = 'button,input,select,textarea,summary,a';
+
+  function textAt(target) {
+    const btn = target.closest('button.choice');
+    if (btn) {
+      return (btn.innerText || btn.textContent || '').replace(/^\s*\([1-4]\)\s*/, '').trim();
+    }
+    const base = target.closest('.en, .q-text, .passage-body, .q-hint, .q-explain, .instruction');
+    if (!base || !paper.contains(base)) return '';
+    return (base.innerText || base.textContent || '').replace(/\s+/g, ' ').trim();
+  }
+
+  function speak(target) {
+    if (!speechOn) return;
+    const text = textAt(target);
+    if (!text) return;
+    try {
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      const enChars = (text.match(/[A-Za-z]/g) || []).length;
+      const zhChars = (text.match(/[\u4e00-\u9fff]/g) || []).length;
+      const isEn = enChars > zhChars;
+      u.lang = isEn ? 'en-US' : 'zh-TW';
+      const voices = speechSynthesis.getVoices();
+      u.voice = voices.find(v => v.lang.toLowerCase() === u.lang.toLowerCase())
+        || voices.find(v => v.lang.toLowerCase().startsWith(isEn ? 'en' : 'zh'))
+        || null;
+      u.onerror = e => {
+        if (!['canceled', 'interrupted'].includes(e.error)) inform('目前無法播放語音，請檢查裝置語音服務。');
+      };
+      speechSynthesis.speak(u);
+    } catch {
+      inform('目前無法使用語音點讀。');
+    }
+  }
+
+  tts.addEventListener('click', () => {
+    if (!('speechSynthesis' in window) || !('SpeechSynthesisUtterance' in window)) {
+      inform('此瀏覽器無法使用語音點讀。');
+      return;
+    }
+    clearTimeout(hold); hold = null; holdStart = null; suppressClick = null;
+    speechOn = !speechOn;
+    speechSynthesis.cancel();
+    tts.setAttribute('aria-pressed', String(speechOn));
+    tts.textContent = speechOn ? '🔊 TTS' : '🔇 TTS';
+    if (speechOn) inform('點讀已開啟：點擊題幹或詳解即可朗讀（中英自動辨識）；選項請長按朗讀。');
+  });
+
+  paper.addEventListener('pointerdown', ev => {
+    if (!speechOn || document.body.classList.contains('ink-enabled') || !ev.target.closest('button.choice')) return;
+    holdStart = { x: ev.clientX, y: ev.clientY };
+    const target = ev.target;
+    hold = setTimeout(() => {
+      hold = null;
+      suppressClick = { target, time: Date.now() };
+      speak(target);
+    }, 600);
+  }, true);
+  paper.addEventListener('pointermove', ev => {
+    if (holdStart && Math.hypot(ev.clientX - holdStart.x, ev.clientY - holdStart.y) > 8) {
+      clearTimeout(hold); hold = null;
+    }
+  }, true);
+  for (const evName of ['pointerup', 'pointercancel', 'pointerleave']) {
+    paper.addEventListener(evName, () => { clearTimeout(hold); hold = null; holdStart = null; }, true);
+  }
+  paper.addEventListener('click', ev => {
+    if (suppressClick && Date.now() - suppressClick.time < 1000 && suppressClick.target === ev.target) {
+      ev.preventDefault(); ev.stopImmediatePropagation(); suppressClick = null; return;
+    }
+    if (speechOn && !ev.target.closest(interactive)) speak(ev.target);
+  }, true);
+
+  /* Ink overlay */
+  const layer = $('#inkLayer'), tools = $('#inkTools'), NS = 'http://www.w3.org/2000/svg';
+  let enabled = false, tool = 'pen', strokes = [], history = [], active = null, frame = 0, inkPrinting = false, zoom = 1;
+  const createSvg = (tag, attrs = {}) => {
+    const node = document.createElementNS(NS, tag);
+    Object.entries(attrs).forEach(([k, v]) => node.setAttribute(k, v));
+    return node;
+  };
+  function snapshot() { history.push(strokes.slice()); if (history.length > 60) history.shift(); }
+  function chooseTool(v) {
+    tool = v;
+    tools.querySelectorAll('[aria-pressed]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.ink === v)));
+  }
+  function inkMode(on) {
+    if (active) finishStroke();
+    enabled = on; tools.hidden = !on;
+    inkButton.setAttribute('aria-pressed', String(on));
+    document.body.classList.toggle('ink-enabled', on);
+    if (on) chooseTool('pen');
+    schedule();
+  }
+  inkButton.addEventListener('click', () => inkMode(!enabled));
+  tools.addEventListener('click', ev => {
+    const act = ev.target.closest('[data-ink]')?.dataset.ink;
+    if (!act) return;
+    if (act === 'close') inkMode(false);
+    else if (act === 'undo') { if (active) finishStroke(); if (history.length) { strokes = history.pop(); schedule(); } }
+    else if (act === 'clear') { if (active) finishStroke(); if (strokes.length) { snapshot(); strokes = []; schedule(); } }
+    else chooseTool(act);
+  });
+  const anchorSel = '.q, .passage-box, .section-head, .pagehead, p';
+  function stableText(el) {
+    const clone = el.cloneNode(true);
+    clone.querySelectorAll('.chosen, .score').forEach(x => x.remove());
+    return clone.textContent;
+  }
+  function sig(el) { const r = el.getBoundingClientRect(); return { width: r.width / zoom, height: r.height / zoom, text: stableText(el) }; }
+  function valid(s) {
+    if (!s.anchor.isConnected) return false;
+    const r = s.anchor.getBoundingClientRect();
+    return Math.abs(r.width / zoom - s.layout.width) < Math.max(2, s.layout.width * 0.015)
+      && Math.abs(r.height / zoom - s.layout.height) < Math.max(4, s.layout.height * 0.02);
+  }
+  function pathFor(s) {
+    const r = s.anchor.getBoundingClientRect();
+    const pts = s.points.map(p => ({ x: r.left + scrollX + p.x * zoom, y: r.top + scrollY + p.y * zoom }));
+    if (pts.length === 1) return 'M' + pts[0].x + ' ' + pts[0].y + ' l.01 .01';
+    let d = 'M' + pts[0].x + ' ' + pts[0].y;
+    for (let i = 1; i < pts.length - 1; i++) {
+      const a = pts[i], b = pts[i + 1];
+      d += ' Q' + a.x + ' ' + a.y + ' ' + (a.x + b.x) / 2 + ' ' + (a.y + b.y) / 2;
+    }
+    const last = pts[pts.length - 1];
+    return d + ' L' + last.x + ' ' + last.y;
+  }
+  function renderInk() {
+    frame = 0;
+    if (inkPrinting) return;
+    const br = book.getBoundingClientRect();
+    layer.style.width = Math.max(document.documentElement.clientWidth, Math.ceil(br.right + scrollX)) + 'px';
+    layer.setAttribute('height', Math.ceil(br.bottom + scrollY + 60));
+    layer.replaceChildren();
+    const yellow = createSvg('g', { opacity: '.24' }), red = createSvg('g');
+    layer.append(yellow, red);
+    for (const s of strokes) {
+      if (!valid(s)) continue;
+      const path = createSvg('path', {
+        d: pathFor(s), fill: 'none',
+        stroke: s.tool === 'highlight' ? '#facc15' : '#d62828',
+        'stroke-width': (s.tool === 'highlight' ? 18 : 3) * zoom,
+        'stroke-linecap': 'round', 'stroke-linejoin': 'round'
+      });
+      (s.tool === 'highlight' ? yellow : red).append(path);
+    }
+  }
+  function schedule() { if (!frame) frame = requestAnimationFrame(renderInk); }
+  function pt(ev, anchor) { const r = anchor.getBoundingClientRect(); return { x: (ev.clientX - r.left) / zoom, y: (ev.clientY - r.top) / zoom }; }
+  function hit(s, x, y) {
+    if (!valid(s)) return false;
+    const r = s.anchor.getBoundingClientRect();
+    const p = { x: (x - r.left) / zoom, y: (y - r.top) / zoom };
+    const rad = (s.tool === 'highlight' ? 16 : 10) / zoom;
+    for (let i = 0; i < s.points.length; i++) {
+      const a = s.points[Math.max(0, i - 1)], b = s.points[i];
+      const dx = b.x - a.x, dy = b.y - a.y;
+      const t = Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / (dx * dx + dy * dy || 1)));
+      if (Math.hypot(p.x - a.x - t * dx, p.y - a.y - t * dy) < rad) return true;
+    }
+    return false;
+  }
+  function erase(ev) { strokes = strokes.filter(s => !hit(s, ev.clientX, ev.clientY)); schedule(); }
+  layer.addEventListener('pointerdown', ev => {
+    if (!enabled || ev.button !== 0) return;
+    ev.preventDefault();
+    layer.style.pointerEvents = 'none';
+    const under = document.elementFromPoint(ev.clientX, ev.clientY);
+    layer.style.pointerEvents = '';
+    if (!under || !paper.contains(under)) return;
+    const anchor = under.closest(anchorSel) || under.closest('.section') || paper;
+    snapshot();
+    layer.setPointerCapture(ev.pointerId);
+    active = { pointer: ev.pointerId, tool };
+    if (tool === 'eraser') erase(ev);
+    else {
+      const stroke = { anchor, layout: sig(anchor), tool, points: [pt(ev, anchor)] };
+      strokes.push(stroke);
+      active.stroke = stroke;
+      schedule();
+    }
+  });
+  layer.addEventListener('pointermove', ev => {
+    if (!active || active.pointer !== ev.pointerId) return;
+    ev.preventDefault();
+    if (active.tool === 'eraser') erase(ev);
+    else {
+      const evs = ev.getCoalescedEvents?.() || [];
+      for (const e of (evs.length ? evs : [ev])) active.stroke.points.push(pt(e, active.stroke.anchor));
+      schedule();
+    }
+  });
+  function finishStroke() {
+    if (!active) return;
+    if (active.stroke) active.stroke.points = active.stroke.points.slice();
+    active = null;
+    schedule();
+  }
+  layer.addEventListener('pointerup', finishStroke);
+  layer.addEventListener('pointercancel', finishStroke);
+  new ResizeObserver(schedule).observe(paper);
+  addEventListener('scroll', schedule, { passive: true });
+  addEventListener('beforeprint', () => { inkPrinting = true; clearTimeout(hold); if ('speechSynthesis' in window) speechSynthesis.cancel(); });
+  addEventListener('afterprint', () => { inkPrinting = false; schedule(); });
+
+  /* Zoom */
+  const steps = [1, 1.25, 1.5, 1.75, 2, 2.5];
+  let step = 0, baseWidth = 0;
+  const outBtn = $('#zoomOut'), resetBtn = $('#zoomReset'), inBtn = $('#zoomIn');
+  function setZoom(next) {
+    if (active) finishStroke();
+    if (!step) baseWidth = book.getBoundingClientRect().width;
+    step = next;
+    zoom = steps[step];
+    book.style.width = step ? baseWidth + 'px' : '';
+    book.style.zoom = step ? zoom : '';
+    document.body.classList.toggle('zoomed', step > 0);
+    resetBtn.textContent = Math.round(zoom * 100) + '%';
+    outBtn.disabled = step === 0;
+    inBtn.disabled = step === steps.length - 1;
+    schedule();
+  }
+  outBtn.addEventListener('click', () => setZoom(Math.max(0, step - 1)));
+  inBtn.addEventListener('click', () => setZoom(Math.min(steps.length - 1, step + 1)));
+  resetBtn.addEventListener('click', () => setZoom(0));
+  setZoom(0);
+})();
+</script>
+</body>
+</html>
