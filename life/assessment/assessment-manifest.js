@@ -14,6 +14,7 @@ window.ASSESSMENT_MANIFEST = [
   {"file":"mock_basic_004.html","title":"【模擬・筆試】第 04 回｜基本學習能力評估"},
   {"file":"mock_basic_005.html","title":"【模擬・筆試】第 05 回｜基本學習能力評估"},
   {"file":"mock_basic_006.html","title":"【模擬・筆試】第 06 回｜基本學習能力評估"},
+  {"file":"tpe_basic_111.html","title":"【臺北・筆試】111 學年度｜學習能力評估"},
   {"file":"tpe_basic_112.html","title":"【臺北・筆試】112 學年度｜學習能力評估"},
   {"file":"tpe_basic_113.html","title":"【臺北・筆試】113 學年度｜學習能力評估"}
 ];
