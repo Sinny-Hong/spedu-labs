@@ -3,123 +3,697 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>能力評估互動講義</title>
+  <title>能力評估筆試｜目錄與檢視</title>
   <style>
-    :root{--navy:#17324d;--blue:#214d70;--line:#cbd8e1;--paper:#f4f7f9;--text:#20374d;--bar-height:54px}
+    :root{
+      --navy:#0B3768;
+      --blue:#174b85;
+      --accent:#2879BA;
+      --accent-soft:#EAF4FC;
+      --gold:#F5B942;
+      --teal:#0f766e;
+      --teal-soft:#ecfdf5;
+      --amber:#b45309;
+      --amber-soft:#fffbeb;
+      --line:#cbd8e1;
+      --paper:#f4f7f9;
+      --text:#173552;
+      --muted:#5b7083;
+      --bar-height:54px;
+    }
     *{box-sizing:border-box}
     html,body{width:100%;height:100%;margin:0;overflow:hidden}
-    body{display:grid;grid-template-rows:var(--bar-height) minmax(0,1fr);background:var(--paper);color:var(--text);font-family:"Noto Sans TC","Microsoft JhengHei",Arial,sans-serif}
-    .shell-bar{display:grid;grid-template-columns:minmax(230px,380px) minmax(130px,1fr) auto;align-items:center;gap:12px;min-width:0;padding:6px 12px;background:linear-gradient(135deg,var(--navy),var(--blue));color:#fff}
+    body{
+      display:grid;
+      grid-template-rows:var(--bar-height) minmax(0,1fr);
+      background:var(--paper);
+      color:var(--text);
+      font-family:"Noto Sans TC","Microsoft JhengHei",Arial,sans-serif;
+    }
+
+    /* 頂部工具列（不含列印鈕，列印鈕放在目錄頁各欄內） */
+    .shell-bar{
+      display:grid;
+      grid-template-columns:minmax(220px,360px) minmax(120px,1fr) auto;
+      align-items:center;
+      gap:12px;
+      min-width:0;
+      padding:6px 12px;
+      background:linear-gradient(135deg,var(--navy),var(--blue));
+      color:#fff;
+    }
     .picker-wrap{position:relative;min-width:0}
-    .picker-label{position:absolute;top:-7px;left:11px;padding:0 5px;background:var(--navy);color:#c9d9e6;font-size:11px;font-weight:800}
-    #assessment-picker{width:100%;height:38px;min-width:0;padding:0 36px 0 12px;border:1px solid #8fb1c8;border-radius:9px;background:#fff;color:var(--navy);font:800 15px/1.2 inherit;cursor:pointer}
-    .current-title{min-width:0;overflow:hidden;font-size:clamp(14px,1.45vw,20px);font-weight:900;text-overflow:ellipsis;white-space:nowrap}
+    .picker-label{
+      position:absolute;top:-7px;left:11px;
+      padding:0 5px;background:var(--navy);color:#c9d9e6;
+      font-size:11px;font-weight:800;
+    }
+    #assessment-picker{
+      width:100%;height:38px;min-width:0;
+      padding:0 30px 0 12px;
+      border:1px solid #8fb1c8;border-radius:9px;
+      background:#fff;color:var(--navy);
+      font:800 14.5px/1.2 inherit;cursor:pointer;
+    }
+    .current-title{
+      min-width:0;overflow:hidden;
+      font-size:clamp(14px,1.4vw,19px);font-weight:900;
+      text-overflow:ellipsis;white-space:nowrap;
+    }
     .current-title small{display:block;color:#c2d3df;font-size:10px;letter-spacing:.08em}
     .shell-actions{display:flex;align-items:center;gap:7px}
-    .shell-action{height:36px;padding:0 10px;border:1px solid #ffffff60;border-radius:9px;background:#ffffff1c;color:#fff;font:800 13px/1 inherit;white-space:nowrap;cursor:pointer}
+    .shell-action{
+      height:36px;padding:0 10px;
+      border:1px solid #ffffff60;border-radius:9px;
+      background:#ffffff1c;color:#fff;
+      font:800 13px/1 inherit;white-space:nowrap;cursor:pointer;
+    }
     .shell-action:hover{background:#ffffff33}
-    #assessment-picker:focus-visible,.shell-action:focus-visible{outline:3px solid #ffd27a;outline-offset:2px}
-    .viewer{position:relative;min-width:0;min-height:0;margin:4px;overflow:hidden;border:1px solid var(--line);background:#fff}
+    .shell-action.is-active{background:var(--gold);color:var(--navy);border-color:var(--gold)}
+    #assessment-picker:focus-visible,.shell-action:focus-visible,.paper-btn:focus-visible,.col-print-btn:focus-visible{
+      outline:3px solid #ffd27a;outline-offset:2px;
+    }
+
+    /* 主內容容器 */
+    .viewer{
+      position:relative;min-width:0;min-height:0;
+      margin:0;overflow:hidden;background:var(--paper);
+    }
+
+    /* 三欄總覽目錄（預設顯示） */
+    .dir-view{
+      width:100%;height:100%;overflow-y:auto;overflow-x:hidden;
+      padding:22px 18px 36px;
+    }
+    .dir-view[hidden]{display:none}
+    .dir-inner{width:100%;max-width:1160px;margin:0 auto}
+    .dir-head{
+      display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;
+      gap:6px 14px;margin-bottom:16px;
+    }
+    .dir-title{
+      margin:0;
+      font-size:clamp(20px,2.2vw,26px);
+      color:var(--navy);
+      font-weight:900;
+    }
+    .dir-sub{
+      margin:0;
+      color:var(--muted);
+      font-size:13.5px;
+      font-weight:700;
+    }
+    .batch-status{
+      margin:0 0 12px;padding:9px 13px;border-radius:9px;
+      background:var(--accent-soft);border:1px solid #9ec5e8;
+      color:var(--navy);font-size:13px;font-weight:800;
+    }
+    .batch-status[hidden]{display:none}
+
+    /* 左中右三欄網格 */
+    .col-grid{
+      display:grid;
+      grid-template-columns:repeat(3,minmax(0,1fr));
+      gap:16px;
+      align-items:start;
+    }
+    .col-card{
+      background:#fff;
+      border:1.5px solid #c5d4e2;
+      border-top:5px solid var(--navy);
+      border-radius:14px;
+      padding:16px;
+      box-shadow:0 6px 18px rgba(11,55,104,.06);
+      display:flex;
+      flex-direction:column;
+      gap:14px;
+    }
+    .col-card[data-col="tpe"]{border-top-color:var(--teal)}
+    .col-card[data-col="mock"]{border-top-color:#d97706}
+
+    .col-head{
+      display:flex;
+      align-items:flex-start;
+      justify-content:space-between;
+      gap:10px;
+      padding-bottom:11px;
+      border-bottom:1.5px solid #e2eaf1;
+    }
+    .col-title{
+      margin:0;
+      font-size:18px;
+      font-weight:900;
+      color:var(--navy);
+      line-height:1.25;
+    }
+    .col-card[data-col="tpe"] .col-title{color:var(--teal)}
+    .col-card[data-col="mock"] .col-title{color:#b45309}
+    .col-meta{
+      display:block;
+      margin-top:3px;
+      font-size:12.5px;
+      font-weight:700;
+      color:var(--muted);
+    }
+
+    /* 每欄一顆列印鈕 */
+    .col-print-wrap{position:relative;flex-shrink:0}
+    .col-print-btn{
+      height:34px;padding:0 11px;
+      border:1.5px solid var(--navy);border-radius:8px;
+      background:var(--navy);color:#fff;
+      font:800 13px/1 inherit;white-space:nowrap;cursor:pointer;
+      display:inline-flex;align-items:center;gap:4px;
+      transition:background .15s,opacity .15s;
+    }
+    .col-card[data-col="tpe"] .col-print-btn{background:var(--teal);border-color:var(--teal)}
+    .col-card[data-col="mock"] .col-print-btn{background:#d97706;border-color:#d97706}
+    .col-print-btn:hover:not(:disabled){filter:brightness(1.08)}
+    .col-card .col-print-btn:disabled{
+      background:#e2e8f0;border-color:#cbd5e1;color:#64748b;
+      cursor:not-allowed;opacity:.9;
+    }
+    .col-print-menu{
+      position:absolute;right:0;top:40px;z-index:250;
+      min-width:205px;background:#fff;
+      border:1.5px solid #c5d4e2;border-radius:10px;
+      box-shadow:0 10px 28px rgba(11,55,104,.18);
+      padding:6px;display:flex;flex-direction:column;gap:4px;
+    }
+    .col-print-menu[hidden]{display:none}
+    .col-print-menu button{
+      border:0;background:transparent;color:var(--navy);
+      font:800 13.5px/1.3 inherit;text-align:left;
+      padding:8px 10px;border-radius:7px;cursor:pointer;
+    }
+    .col-print-menu button:hover{background:var(--accent-soft);color:var(--accent)}
+    .col-print-menu button small{display:block;font-weight:500;color:var(--muted);font-size:11px;margin-top:2px}
+
+    /* 試卷按鈕群組 */
+    .btn-grid{
+      display:grid;
+      grid-template-columns:repeat(2,minmax(0,1fr));
+      gap:9px;
+    }
+    .paper-btn{
+      display:flex;flex-direction:column;align-items:center;justify-content:center;
+      min-height:54px;padding:8px 10px;
+      border:1.5px solid #9ec5e8;border-radius:10px;
+      background:var(--accent-soft);color:var(--navy);
+      font:900 14.5px/1.2 inherit;
+      cursor:pointer;text-align:center;
+      transition:transform .1s,background .12s,color .12s,border-color .12s;
+    }
+    .paper-btn small{
+      display:block;margin-top:3px;
+      font-size:11px;font-weight:700;opacity:.82;
+    }
+    .paper-btn:hover:not(:disabled){
+      background:var(--navy);color:#fff;border-color:var(--navy);
+      transform:translateY(-1px);
+    }
+    .col-card[data-col="tpe"] .paper-btn:not(:disabled){
+      background:var(--teal-soft);border-color:#86efac;color:var(--teal);
+    }
+    .col-card[data-col="tpe"] .paper-btn:hover:not(:disabled){
+      background:var(--teal);border-color:var(--teal);color:#fff;
+    }
+    .col-card[data-col="mock"] .paper-btn:not(:disabled){
+      background:var(--amber-soft);border-color:#fcd34d;color:#92400e;
+    }
+    .col-card[data-col="mock"] .paper-btn:hover:not(:disabled){
+      background:#d97706;border-color:#d97706;color:#fff;
+    }
+    .paper-btn.is-pending,
+    .paper-btn:disabled{
+      background:#f8fafc;
+      border:1.5px dashed #cbd5e1;
+      color:#94a3b8;
+      cursor:not-allowed;
+      font-weight:700;
+    }
+    .paper-btn.is-pending small{color:#94a3b8;font-weight:600}
+
+    /* 單卷 iframe 檢視 */
     #assessment-frame{display:block;width:100%;height:100%;border:0;background:#fff}
-    .notice{position:absolute;inset:50% auto auto 50%;width:min(510px,calc(100% - 32px));transform:translate(-50%,-50%);padding:22px;border:1px solid var(--line);border-radius:12px;background:#fff;color:#607386;text-align:center;font-weight:800;box-shadow:0 12px 32px #1f374b20}
+    #assessment-frame[hidden]{display:none}
+    .notice{
+      position:absolute;inset:50% auto auto 50%;
+      width:min(510px,calc(100% - 32px));transform:translate(-50%,-50%);
+      padding:22px;border:1px solid var(--line);border-radius:12px;
+      background:#fff;color:#607386;text-align:center;font-weight:800;
+      box-shadow:0 12px 32px #1f374b20;
+    }
     .notice[hidden]{display:none}
-    @media(max-width:820px){:root{--bar-height:88px}.shell-bar{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:38px 30px;gap:5px 8px;padding:6px 8px}.picker-wrap{grid-column:1;grid-row:1}.current-title{grid-column:1/-1;grid-row:2;font-size:14px;padding-right:148px}.current-title small{display:none}.shell-actions{grid-column:2;grid-row:1/3;align-self:end;gap:4px}.shell-action{width:36px;padding:0;font-size:0}.shell-action::before{font-size:19px}.shell-action[data-action="home"]::before{content:"⌂"}.shell-action[data-action="reload"]::before{content:"↻"}.shell-action[data-action="open"]::before{content:"↗"}}
-    @media(max-width:480px){.current-title{padding-right:0}.viewer{margin:2px}}
-    @media print{.shell-bar,.notice{display:none!important}body{display:block;height:auto;overflow:visible}.viewer{margin:0;border:0;overflow:visible}#assessment-frame{height:100vh}}
+
+    /* 批次列印容器 */
+    #batch-print-root{display:none}
+
+    /* 響應式：平板／手機改為直排單欄，避免水平溢出 */
+    @media(max-width:900px){
+      .col-grid{grid-template-columns:1fr}
+      .btn-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+    }
+    @media(max-width:820px){
+      :root{--bar-height:88px}
+      .shell-bar{
+        grid-template-columns:minmax(0,1fr) auto;
+        grid-template-rows:38px 30px;gap:5px 8px;padding:6px 8px;
+      }
+      .picker-wrap{grid-column:1;grid-row:1}
+      .current-title{grid-column:1/-1;grid-row:2;font-size:14px;padding-right:156px}
+      .current-title small{display:none}
+      .shell-actions{grid-column:2;grid-row:1/3;align-self:end;gap:4px}
+      .shell-action{width:34px;padding:0;font-size:0}
+      .shell-action::before{font-size:17px}
+      .shell-action[data-action="dir"]::before{content:"📋"}
+      .shell-action[data-action="home"]::before{content:"⌂"}
+      .shell-action[data-action="reload"]::before{content:"↻"}
+      .shell-action[data-action="open"]::before{content:"↗"}
+      .dir-view{padding:14px 12px 28px}
+    }
+    @media(max-width:480px){
+      .btn-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+    }
+
+    @media print{
+      html,body{display:block!important;height:auto!important;overflow:visible!important;background:#fff!important}
+      .shell-bar,.notice,.batch-status,.col-print-wrap{display:none!important}
+      .viewer{margin:0;border:0;overflow:visible;background:#fff}
+
+      body.batch-printing .dir-view,
+      body.batch-printing #assessment-frame{display:none!important}
+      body.batch-printing #batch-print-root{display:block!important;width:100%}
+
+      body.is-dir:not(.batch-printing) #assessment-frame{display:none!important}
+      body.is-dir:not(.batch-printing) .dir-view{display:block!important;height:auto!important;overflow:visible!important;padding:0!important}
+      body.is-dir:not(.batch-printing) .col-grid{grid-template-columns:repeat(3,1fr)!important;gap:10px}
+      body.is-dir:not(.batch-printing) .col-card{box-shadow:none;break-inside:avoid}
+
+      body:not(.is-dir):not(.batch-printing) .dir-view{display:none!important}
+      body:not(.is-dir):not(.batch-printing) #assessment-frame{display:block!important;height:100vh}
+    }
   </style>
 </head>
-<body>
-  <header class="shell-bar" aria-label="能力評估互動講義工具列">
-    <div class="picker-wrap"><label class="picker-label" for="assessment-picker">切換能力評估講義</label><select id="assessment-picker" aria-label="切換能力評估講義"></select></div>
-    <div class="current-title" id="current-title" aria-live="polite"><small>能力評估互動講義</small><span>正在建立目錄</span></div>
+<body class="is-dir">
+  <header class="shell-bar" aria-label="能力評估筆試工具列">
+    <div class="picker-wrap">
+      <label class="picker-label" for="assessment-picker">切換能力評估講義</label>
+      <select id="assessment-picker" aria-label="切換能力評估講義"></select>
+    </div>
+    <div class="current-title" id="current-title" aria-live="polite">
+      <small>能力評估筆試互動講義</small>
+      <span>總覽目錄</span>
+    </div>
     <nav class="shell-actions" aria-label="頁面操作">
+      <button class="shell-action is-active" type="button" data-action="dir" title="回到能力評估筆試總覽目錄" aria-label="回到能力評估筆試總覽目錄">📋 目錄</button>
       <button class="shell-action" type="button" data-action="home" title="返回生活教育首頁" aria-label="返回生活教育首頁">返回首頁</button>
       <button class="shell-action" type="button" data-action="reload" title="重新載入目前講義" aria-label="重新載入目前講義">重新載入</button>
       <button class="shell-action" type="button" data-action="open" title="在新視窗開啟原始講義" aria-label="在新視窗開啟原始講義">另開原頁</button>
     </nav>
   </header>
+
   <main class="viewer">
-    <div class="notice" id="notice">正在建立能力評估講義目錄……</div>
-    <iframe id="assessment-frame" title="能力評估互動講義內容"></iframe>
+    <section class="dir-view" id="dir-view" aria-label="能力評估筆試總覽目錄">
+      <div class="dir-inner">
+        <div class="dir-head">
+          <h1 class="dir-title">能力評估筆試總覽目錄</h1>
+          <p class="dir-sub">點擊任一試卷進入互動講義；已建置完成者可由各欄右上方列印整組</p>
+        </div>
+        <div class="batch-status" id="batchStatus" hidden></div>
+        <div class="col-grid" id="colGrid"></div>
+      </div>
+    </section>
+
+    <div id="batch-print-root" aria-hidden="true"></div>
+    <div class="notice" id="notice" hidden>正在載入講義……</div>
+    <iframe id="assessment-frame" title="能力評估互動講義內容" hidden></iframe>
   </main>
+
   <script src="assessment/assessment-manifest.js"></script>
   <script>
-    (()=>{
+    (() => {
       "use strict";
-      const API="https://api.github.com/repos/Sinny-Hong/spedu-labs/contents/life/assessment?ref=main";
-      const KEY="spedu-assessment-last-file";
-      const BASE="assessment/";
-      const GROUPS=[
-        {prefix:"nat_basic_",label:"全國｜基本能力（筆試）"},
-        {prefix:"tpe_basic_",label:"臺北｜學業能力（筆試）"},
-        {prefix:"mock_basic_",label:"模擬試題｜基本能力（筆試）"},
-        {prefix:"nat_voc_",label:"全國｜職業能力（操作）"},
-        {prefix:"tpe_voc_",label:"臺北｜職業能力（操作）"}
-      ];
-      const fallback=Array.isArray(window.ASSESSMENT_MANIFEST)?window.ASSESSMENT_MANIFEST:[];
-      const picker=document.getElementById("assessment-picker");
-      const frame=document.getElementById("assessment-frame");
-      const title=document.querySelector("#current-title span");
-      const notice=document.getElementById("notice");
-      let items=[];
-      const eligible=name=>/\.html$/i.test(name)&&!/^(index|library)/i.test(name)&&!/^[._~]/.test(name)&&!/(backup|bak|copy|temp|tmp|備份)/i.test(name);
-      const sort=(a,b)=>a.file.localeCompare(b.file,undefined,{numeric:true,sensitivity:"base"});
-      const itemByFile=file=>items.find(item=>item.file===file)||null;
-      function lastFile(){try{return localStorage.getItem(KEY)}catch{return null}}
-      function remember(file){try{localStorage.setItem(KEY,file)}catch{}}
-      async function readTitle(file){
-        try{const response=await fetch(BASE+encodeURIComponent(file),{cache:"no-store"});if(!response.ok)throw Error(response.status);const html=await response.text();return new DOMParser().parseFromString(html,"text/html").title.trim()||file.replace(/\.html$/i,"")}
-        catch{return fallback.find(item=>item.file===file)?.title||file.replace(/\.html$/i,"")}
-      }
-      async function discover(){
-        if(!/^https?:$/.test(location.protocol))return fallback.slice().sort(sort);
-        try{const response=await fetch(API,{cache:"no-store",headers:{Accept:"application/vnd.github+json"}});if(!response.ok)throw Error(response.status);const entries=await response.json();const files=entries.filter(entry=>entry.type==="file"&&eligible(entry.name)).map(entry=>entry.name);return(await Promise.all(files.map(async file=>({file,title:await readTitle(file)})))).sort(sort)}
-        catch(error){console.warn("能力評估即時目錄無法載入，改用備援清單。",error);return fallback.slice().sort(sort)}
-      }
-      function populatePicker(list){
-        picker.replaceChildren();
-        const buckets=new Map(GROUPS.map(g=>[g.label,[]]));
-        const others=[];
-        for(const item of list){
-          const lower=item.file.toLowerCase();
-          const grp=GROUPS.find(g=>lower.startsWith(g.prefix));
-          if(grp)buckets.get(grp.label).push(item);
-          else others.push(item);
+      const API = "https://api.github.com/repos/Sinny-Hong/spedu-labs/contents/life/assessment?ref=main";
+      const BASE = "assessment/";
+      const DIR_VALUE = "__directory__";
+
+      const COLUMNS = [
+        {
+          id: "nat",
+          prefix: "nat_basic_",
+          title: "全國｜基本能力（筆試）",
+          shortName: "全國",
+          slots: Array.from({ length: 8 }, (_, i) => {
+            const y = String(97 + i).padStart(3, "0");
+            return { file: `nat_basic_${y}.html`, label: `${y} 學年度` };
+          })
+        },
+        {
+          id: "tpe",
+          prefix: "tpe_basic_",
+          title: "臺北｜學業能力（筆試）",
+          shortName: "臺北",
+          slots: Array.from({ length: 18 }, (_, i) => {
+            const y = String(96 + i).padStart(3, "0");
+            return { file: `tpe_basic_${y}.html`, label: `${y} 學年度` };
+          })
+        },
+        {
+          id: "mock",
+          prefix: "mock_basic_",
+          title: "模擬試題｜基本能力（筆試）",
+          shortName: "模擬",
+          slots: Array.from({ length: 6 }, (_, i) => {
+            const n = String(i + 1).padStart(3, "0");
+            const n2 = String(i + 1).padStart(2, "0");
+            return { file: `mock_basic_${n}.html`, label: `第 ${n2} 回` };
+          })
         }
-        const nonEmpty=[...buckets.entries()].filter(([,arr])=>arr.length);
-        if(nonEmpty.length===0&&others.length===0)return;
-        for(const [label,arr] of nonEmpty){
-          const og=document.createElement("optgroup");
-          og.label=label;
-          for(const item of arr){
-            const option=document.createElement("option");
-            option.value=item.file;
-            option.textContent=item.title;
-            og.append(option);
+      ];
+
+      const fallback = Array.isArray(window.ASSESSMENT_MANIFEST) ? window.ASSESSMENT_MANIFEST : [];
+      const picker = document.getElementById("assessment-picker");
+      const frame = document.getElementById("assessment-frame");
+      const titleEl = document.querySelector("#current-title span");
+      const notice = document.getElementById("notice");
+      const dirView = document.getElementById("dir-view");
+      const colGrid = document.getElementById("colGrid");
+      const batchStatus = document.getElementById("batchStatus");
+      const batchRoot = document.getElementById("batch-print-root");
+      const btnDir = document.querySelector('[data-action="dir"]');
+
+      let items = [];
+      let itemMap = new Map();
+      let bpmfLoaded = false;
+
+      const eligible = name => /\.html$/i.test(name) && !/^(index|library)/i.test(name) && !/^[._~]/.test(name) && !/(backup|bak|copy|temp|tmp|備份)/i.test(name);
+      const sortFiles = (a, b) => a.file.localeCompare(b.file, undefined, { numeric: true, sensitivity: "base" });
+      const itemByFile = file => itemMap.get(file) || null;
+
+      function ensureBpmfFont() {
+        if (bpmfLoaded) return Promise.resolve();
+        bpmfLoaded = true;
+        const link = document.createElement("link");
+        link.rel = "stylesheet";
+        link.href = "https://fonts.googleapis.com/css2?family=Bpmf+GenSen+Rounded:wght@400;500;700&display=swap";
+        document.head.appendChild(link);
+        return document.fonts ? document.fonts.ready : Promise.resolve();
+      }
+
+      async function readTitle(file) {
+        try {
+          const response = await fetch(BASE + encodeURIComponent(file), { cache: "no-store" });
+          if (!response.ok) throw Error(response.status);
+          const html = await response.text();
+          return new DOMParser().parseFromString(html, "text/html").title.trim() || file.replace(/\.html$/i, "");
+        } catch {
+          return fallback.find(item => item.file === file)?.title || file.replace(/\.html$/i, "");
+        }
+      }
+
+      async function discover() {
+        if (!/^https?:$/.test(location.protocol)) return fallback.slice().sort(sortFiles);
+        try {
+          const response = await fetch(API, { cache: "no-store", headers: { Accept: "application/vnd.github+json" } });
+          if (!response.ok) throw Error(response.status);
+          const entries = await response.json();
+          const files = entries.filter(entry => entry.type === "file" && eligible(entry.name)).map(entry => entry.name);
+          return (await Promise.all(files.map(async file => ({ file, title: await readTitle(file) })))).sort(sortFiles);
+        } catch (error) {
+          console.warn("能力評估即時目錄無法載入，改用備援清單。", error);
+          return fallback.slice().sort(sortFiles);
+        }
+      }
+
+      function labelFromFile(col, file) {
+        const slot = col.slots.find(s => s.file.toLowerCase() === file.toLowerCase());
+        if (slot) return slot.label;
+        const m = file.match(/(\d+)\.html$/i);
+        if (!m) return file.replace(/\.html$/i, "");
+        if (col.id === "mock") return `第 ${m[1].padStart(2, "0")} 回`;
+        return `${m[1].padStart(3, "0")} 學年度`;
+      }
+
+      function populatePicker() {
+        picker.replaceChildren();
+        const dirOpt = document.createElement("option");
+        dirOpt.value = DIR_VALUE;
+        dirOpt.textContent = "📋 總覽目錄（全國・臺北・模擬）";
+        picker.append(dirOpt);
+
+        for (const col of COLUMNS) {
+          const arr = items.filter(it => it.file.toLowerCase().startsWith(col.prefix));
+          if (!arr.length) continue;
+          const og = document.createElement("optgroup");
+          og.label = col.title;
+          for (const item of arr) {
+            const opt = document.createElement("option");
+            opt.value = item.file;
+            opt.textContent = item.title;
+            og.append(opt);
           }
           picker.append(og);
         }
-        if(others.length){
-          const container=nonEmpty.length?Object.assign(document.createElement("optgroup"),{label:"其他講義"}):picker;
-          for(const item of others){
-            const option=document.createElement("option");
-            option.value=item.file;
-            option.textContent=item.title;
-            container.append(option);
+      }
+
+      function closeAllPrintMenus() {
+        colGrid.querySelectorAll(".col-print-menu").forEach(m => { m.hidden = true; });
+        colGrid.querySelectorAll(".col-print-btn").forEach(b => b.setAttribute("aria-expanded", "false"));
+      }
+
+      function renderDirectory() {
+        colGrid.replaceChildren();
+        for (const col of COLUMNS) {
+          const readyItems = items.filter(it => it.file.toLowerCase().startsWith(col.prefix)).sort(sortFiles);
+          const readyCount = readyItems.length;
+
+          const card = document.createElement("section");
+          card.className = "col-card";
+          card.dataset.col = col.id;
+          card.setAttribute("aria-label", col.title);
+
+          // 欄位標題 + 1 顆列印鈕
+          const head = document.createElement("div");
+          head.className = "col-head";
+
+          const titleWrap = document.createElement("div");
+          const h2 = document.createElement("h2");
+          h2.className = "col-title";
+          h2.textContent = col.title;
+          const meta = document.createElement("span");
+          meta.className = "col-meta";
+          const totalSlots = Math.max(col.slots.length, readyCount);
+          meta.textContent = readyCount > 0 ? `已建置 ${readyCount} / ${totalSlots} 份` : `尚未建置（預留 ${totalSlots} 份）`;
+          titleWrap.append(h2, meta);
+
+          const pWrap = document.createElement("div");
+          pWrap.className = "col-print-wrap";
+          const pBtn = document.createElement("button");
+          pBtn.type = "button";
+          pBtn.className = "col-print-btn";
+          pBtn.setAttribute("aria-expanded", "false");
+          pBtn.dataset.colPrint = col.id;
+          pBtn.textContent = "🖨 列印 ▾";
+          pBtn.disabled = readyCount === 0;
+          pBtn.title = readyCount > 0 ? `彙整列印${col.shortName}全部 ${readyCount} 份` : `${col.shortName}目前尚無可列印試卷`;
+
+          const pMenu = document.createElement("div");
+          pMenu.className = "col-print-menu";
+          pMenu.hidden = true;
+          const modes = [
+            { mode: "student", label: `學生版（${readyCount} 份）`, desc: "空白試卷・無注音" },
+            { mode: "zhuyin", label: `注音版（${readyCount} 份）`, desc: "學生版含注音" },
+            { mode: "teacher", label: `教師版（${readyCount} 份）`, desc: "紅框解答＋詳解表・無注音" }
+          ];
+          for (const m of modes) {
+            const mb = document.createElement("button");
+            mb.type = "button";
+            mb.dataset.batchCol = col.id;
+            mb.dataset.batchMode = m.mode;
+            mb.innerHTML = `${m.label}<small>${m.desc}</small>`;
+            mb.addEventListener("click", () => {
+              closeAllPrintMenus();
+              runColumnBatchPrint(col, readyItems, m.mode, pBtn);
+            });
+            pMenu.append(mb);
           }
-          if(container!==picker)picker.append(container);
+
+          pBtn.addEventListener("click", e => {
+            e.stopPropagation();
+            const willOpen = pMenu.hidden;
+            closeAllPrintMenus();
+            pMenu.hidden = !willOpen;
+            pBtn.setAttribute("aria-expanded", String(willOpen));
+          });
+
+          pWrap.append(pBtn, pMenu);
+          head.append(titleWrap, pWrap);
+
+          // 試卷按鈕清單（合併預留格與實際新增檔案）
+          const seen = new Set();
+          const orderedFiles = [];
+          for (const slot of col.slots) {
+            seen.add(slot.file.toLowerCase());
+            orderedFiles.push({ file: slot.file, label: slot.label });
+          }
+          for (const it of readyItems) {
+            if (!seen.has(it.file.toLowerCase())) {
+              seen.add(it.file.toLowerCase());
+              orderedFiles.push({ file: it.file, label: labelFromFile(col, it.file) });
+            }
+          }
+
+          const grid = document.createElement("div");
+          grid.className = "btn-grid";
+          for (const entry of orderedFiles) {
+            const found = itemByFile(entry.file);
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = found ? "paper-btn" : "paper-btn is-pending";
+            if (found) {
+              btn.innerHTML = `${entry.label}<small>互動講義</small>`;
+              btn.title = found.title;
+              btn.addEventListener("click", () => loadItem(found));
+            } else {
+              btn.disabled = true;
+              btn.innerHTML = `${entry.label}<small>待建置</small>`;
+            }
+            grid.append(btn);
+          }
+
+          card.append(head, grid);
+          colGrid.append(card);
         }
       }
-      function load(item){
-        if(!item){notice.textContent="assessment 資料夾目前沒有可顯示的 HTML 講義。";notice.hidden=false;title.textContent="尚無講義";return}
-        notice.textContent="正在載入講義……";notice.hidden=false;picker.value=item.file;title.textContent=item.title;frame.title=item.title;remember(item.file);frame.src=BASE+encodeURIComponent(item.file);
+
+      async function runColumnBatchPrint(col, list, mode, triggerBtn) {
+        if (!/^https?:$/.test(location.protocol)) {
+          batchStatus.textContent = "※ 整組列印需在網頁環境（GitHub Pages 或本機 HTTP 伺服器）下使用，file:// 模式受瀏覽器安全性限制無法自動讀取多份檔案。";
+          batchStatus.hidden = false;
+          return;
+        }
+        if (!list.length) return;
+
+        triggerBtn.disabled = true;
+        batchStatus.hidden = false;
+        batchStatus.textContent = `正在彙整「${col.shortName}」共 ${list.length} 份講義（0 / ${list.length}）……`;
+
+        try {
+          let styleCss = "";
+          const papers = [];
+          for (let i = 0; i < list.length; i++) {
+            const item = list[i];
+            batchStatus.textContent = `正在載入「${col.shortName}」${item.title}（${i + 1} / ${list.length}）……`;
+            const res = await fetch(BASE + encodeURIComponent(item.file), { cache: "no-store" });
+            if (!res.ok) throw new Error(`無法讀取 ${item.file}（HTTP ${res.status}）`);
+            const html = await res.text();
+            const doc = new DOMParser().parseFromString(html, "text/html");
+            if (!styleCss) {
+              styleCss = Array.from(doc.querySelectorAll("style")).map(s => s.textContent).join("\n");
+            }
+            const article = doc.querySelector("article.paper");
+            if (article) {
+              const imported = document.importNode(article, true);
+              imported.classList.add("batch-paper");
+              papers.push(imported);
+            }
+          }
+
+          if (mode === "zhuyin") {
+            batchStatus.textContent = "正在載入注音字型……";
+            await ensureBpmfFont();
+          }
+
+          const oldStyle = document.getElementById("batch-print-style");
+          if (oldStyle) oldStyle.remove();
+          const styleEl = document.createElement("style");
+          styleEl.id = "batch-print-style";
+          styleEl.textContent = styleCss + `\n@media print{
+            #batch-print-root .batch-paper{break-after:page;page-break-after:always;box-shadow:none!important;border:0!important;margin:0!important;padding:0!important;max-width:none!important}
+            #batch-print-root .batch-paper:last-child{break-after:auto;page-break-after:auto}
+          }`;
+          document.head.appendChild(styleEl);
+
+          batchRoot.replaceChildren(...papers);
+          document.body.classList.add("batch-printing");
+          document.body.classList.remove("student-print", "show-zhuyin", "teacher-print");
+          if (mode === "student") document.body.classList.add("student-print");
+          else if (mode === "zhuyin") document.body.classList.add("student-print", "show-zhuyin");
+          else document.body.classList.add("teacher-print");
+
+          batchStatus.textContent = `已彙整完成：「${col.shortName}」共 ${papers.length} 份，即將開啟列印預覽……`;
+
+          const cleanup = () => {
+            document.body.classList.remove("batch-printing", "student-print", "show-zhuyin", "teacher-print");
+            batchRoot.replaceChildren();
+            const s = document.getElementById("batch-print-style");
+            if (s) s.remove();
+            batchStatus.hidden = true;
+            triggerBtn.disabled = false;
+            window.removeEventListener("afterprint", cleanup);
+          };
+          window.addEventListener("afterprint", cleanup);
+          setTimeout(() => window.print(), 200);
+        } catch (err) {
+          batchStatus.textContent = `整組列印載入失敗：${err.message || err}`;
+          triggerBtn.disabled = false;
+        }
       }
-      picker.addEventListener("change",()=>load(itemByFile(picker.value)));
-      frame.addEventListener("load",()=>{notice.hidden=true});
-      document.querySelector('[data-action="home"]').addEventListener("click",()=>{location.href="index.html"});
-      document.querySelector('[data-action="reload"]').addEventListener("click",()=>{const item=itemByFile(picker.value);if(item)load(item)});
-      document.querySelector('[data-action="open"]').addEventListener("click",()=>{const item=itemByFile(picker.value);if(item)window.open(BASE+encodeURIComponent(item.file),"_blank","noopener")});
-      (async()=>{items=await discover();populatePicker(items);load(itemByFile(lastFile())||items[0]||null)})();
+
+      function showDirectory() {
+        document.body.classList.add("is-dir");
+        dirView.hidden = false;
+        frame.hidden = true;
+        notice.hidden = true;
+        picker.value = DIR_VALUE;
+        titleEl.textContent = "總覽目錄";
+        btnDir.classList.add("is-active");
+      }
+
+      function loadItem(item) {
+        if (!item) return;
+        document.body.classList.remove("is-dir");
+        dirView.hidden = true;
+        frame.hidden = false;
+        notice.textContent = "正在載入講義……";
+        notice.hidden = false;
+        picker.value = item.file;
+        titleEl.textContent = item.title;
+        frame.title = item.title;
+        btnDir.classList.remove("is-active");
+        frame.src = BASE + encodeURIComponent(item.file);
+      }
+
+      picker.addEventListener("change", () => {
+        if (picker.value === DIR_VALUE) showDirectory();
+        else loadItem(itemByFile(picker.value));
+      });
+      frame.addEventListener("load", () => { notice.hidden = true; });
+      btnDir.addEventListener("click", showDirectory);
+      document.addEventListener("click", e => {
+        if (!e.target.closest(".col-print-wrap")) closeAllPrintMenus();
+      });
+      document.querySelector('[data-action="home"]').addEventListener("click", () => { location.href = "index.html"; });
+      document.querySelector('[data-action="reload"]').addEventListener("click", () => {
+        if (picker.value === DIR_VALUE) showDirectory();
+        else {
+          const item = itemByFile(picker.value);
+          if (item) frame.src = BASE + encodeURIComponent(item.file) + "?t=" + Date.now();
+        }
+      });
+      document.querySelector('[data-action="open"]').addEventListener("click", () => {
+        const item = itemByFile(picker.value);
+        if (item) window.open(BASE + encodeURIComponent(item.file), "_blank", "noopener");
+      });
+
+      (async () => {
+        items = await discover();
+        itemMap = new Map(items.map(it => [it.file, it]));
+        populatePicker();
+        renderDirectory();
+        showDirectory();
+      })();
     })();
   </script>
 </body>
