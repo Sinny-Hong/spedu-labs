@@ -3,7 +3,15 @@ name: exam-to-tts-js
 description: 將教師提供的 PDF、DOCX、圖片或文字考卷忠實轉為 spedu-labs 段考報讀母版可載入的單一題庫 JS。僅處理考卷轉換與題庫驗證，不製作 HTML 或修改朗讀引擎。
 ---
 
-# 段考報讀
+# 段考報讀｜網站 JS 題庫版（Sinny 自用）
+
+## 三種報讀 Skill 差別總表（務必區分）
+
+| 技能名稱 | 輸出形式 | 誰使用／適用情境 | 優點 | 對應路徑 |
+| :--- | :--- | :--- | :--- | :--- |
+| **`exam-to-tts-js`**（本技能｜網站 JS 題庫版） | 單一純資料 `.js` 檔（由共用母版載入） | **Sinny 自己製作、放上 `spedu-labs` 網站** | 改一次母版全站升級、檔案小、省 token | `classroom/tts-exam/SKILL.md` |
+| **`exam-to-tts-html-single`**（一題一頁獨立 HTML） | 單一獨立 `.html` 檔（內含題庫＋播放器） | **同事／他人協作製作**（無法上傳 JS 至網站）或**直接離線傳給學生** | 雙擊即開、不需網路與伺服器、可獨立分享 | `classroom/tts-exam/html-single/SKILL.md` |
+| **`exam-to-tts-layout-pdf`**（原卷排版 PDF 版） | `HTML + 圖片資料夾`（或 `--embed` 單檔） | **未來有文字型 PDF 考卷、想保留紙本原貌**（點哪句唸哪句） | 文字型 PDF 免重打整卷、圖表位置與紙本完全一致 | `classroom/tts-exam/layout-pdf/SKILL.md` |
 
 ## 角色與任務
 
