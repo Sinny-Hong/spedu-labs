@@ -188,6 +188,20 @@
     }
     .col-print-menu button:hover{background:var(--accent-soft);color:var(--accent)}
     .col-print-menu button small{display:block;font-weight:500;color:var(--muted);font-size:11px;margin-top:2px}
+    .col-print-scope{
+      display:grid;grid-template-columns:repeat(4,1fr);gap:4px;
+      padding:4px 4px 6px;margin-bottom:2px;border-bottom:1px solid #e2e8f0;
+    }
+    .col-print-scope-label{
+      grid-column:1 / -1;font-size:11px;font-weight:700;color:var(--muted);
+      padding:0 2px 2px;
+    }
+    .col-print-scope button{
+      border:1px solid #cbd5e1;background:#f8fafc;color:var(--navy);
+      font:700 12px/1.2 inherit;text-align:center;padding:5px 2px;border-radius:6px;cursor:pointer;
+    }
+    .col-print-scope button:hover{background:#e2e8f0;color:var(--navy)}
+    .col-print-scope button.is-active{background:var(--teal);border-color:var(--teal);color:#fff}
 
     /* 試卷按鈕群組 */
     .btn-grid{
@@ -501,23 +515,64 @@
           const pMenu = document.createElement("div");
           pMenu.className = "col-print-menu";
           pMenu.hidden = true;
+          const SUBJECT_SCOPES = [
+            { id: "all", label: "全部", full: "全部三科", prefix: "" },
+            { id: "zh", label: "國文", full: "國文科", prefix: "國" },
+            { id: "en", label: "英文", full: "英文科", prefix: "英" },
+            { id: "ma", label: "數學", full: "數學科", prefix: "數" }
+          ];
+          let selectedScope = SUBJECT_SCOPES[0];
+          const modeBtns = [];
+
+          const updateModeLabels = () => {
+            const suffix = selectedScope.id === "all" ? `${readyCount} 份` : `${readyCount} 份・${selectedScope.label}`;
+            for (const entry of modeBtns) {
+              entry.el.innerHTML = `${entry.base}（${suffix}）<small>${entry.desc}</small>`;
+            }
+          };
+
+          if (col.id === "tpe") {
+            const scopeWrap = document.createElement("div");
+            scopeWrap.className = "col-print-scope";
+            const scopeLabel = document.createElement("span");
+            scopeLabel.className = "col-print-scope-label";
+            scopeLabel.textContent = "列印範圍（可只印單科）";
+            scopeWrap.append(scopeLabel);
+            for (const sc of SUBJECT_SCOPES) {
+              const sb = document.createElement("button");
+              sb.type = "button";
+              sb.textContent = sc.label;
+              sb.dataset.scope = sc.id;
+              if (sc.id === "all") sb.classList.add("is-active");
+              sb.addEventListener("click", e => {
+                e.stopPropagation();
+                selectedScope = sc;
+                scopeWrap.querySelectorAll("button").forEach(b => b.classList.toggle("is-active", b === sb));
+                updateModeLabels();
+              });
+              scopeWrap.append(sb);
+            }
+            pMenu.append(scopeWrap);
+          }
+
           const modes = [
-            { mode: "student", label: `學生版（${readyCount} 份）`, desc: "空白試卷・無注音" },
-            { mode: "zhuyin", label: `注音版（${readyCount} 份）`, desc: "學生版含注音" },
-            { mode: "teacher", label: `教師版（${readyCount} 份）`, desc: "紅框解答＋詳解表・無注音" }
+            { mode: "student", base: "學生版", desc: "空白試卷・無注音" },
+            { mode: "zhuyin", base: "注音版", desc: "學生版含注音" },
+            { mode: "teacher", base: "教師版", desc: "紅框解答＋詳解表・無注音" }
           ];
           for (const m of modes) {
             const mb = document.createElement("button");
             mb.type = "button";
             mb.dataset.batchCol = col.id;
             mb.dataset.batchMode = m.mode;
-            mb.innerHTML = `${m.label}<small>${m.desc}</small>`;
             mb.addEventListener("click", () => {
               closeAllPrintMenus();
-              runColumnBatchPrint(col, readyItems, m.mode, pBtn);
+              runColumnBatchPrint(col, readyItems, m.mode, pBtn, selectedScope);
             });
+            modeBtns.push({ el: mb, base: m.base, desc: m.desc });
             pMenu.append(mb);
           }
+          updateModeLabels();
 
           pBtn.addEventListener("click", e => {
             e.stopPropagation();
@@ -567,7 +622,54 @@
         }
       }
 
-      async function runColumnBatchPrint(col, list, mode, triggerBtn) {
+      function filterPaperBySubject(article, scope, mode) {
+        if (!scope || scope.id === "all") return;
+        const targetId = `subj-${scope.id}`;
+        const children = Array.from(article.children);
+        let inTarget = false;
+        const keep = new Set();
+
+        for (const el of children) {
+          if (el.classList.contains("subject-pagehead")) {
+            inTarget = el.id === targetId;
+            if (inTarget) {
+              el.classList.add("first-subj");
+              keep.add(el);
+            }
+            continue;
+          }
+          if (el.classList.contains("teacher-explain-sheet")) {
+            inTarget = false;
+            if (mode === "teacher") {
+              const tbody = el.querySelector("tbody");
+              if (tbody) {
+                const rows = Array.from(tbody.querySelectorAll("tr"));
+                let kept = 0;
+                for (const tr of rows) {
+                  const no = (tr.querySelector(".col-no")?.textContent || "").trim();
+                  if (no.startsWith(scope.prefix)) {
+                    kept += 1;
+                    tr.classList.toggle("every-5", kept % 5 === 0);
+                  } else {
+                    tr.remove();
+                  }
+                }
+                const sub = el.querySelector(".texp-sub");
+                if (sub) sub.textContent = `${scope.full}（共 ${kept} 題）`;
+                if (kept > 0) keep.add(el);
+              }
+            }
+            continue;
+          }
+          if (inTarget) keep.add(el);
+        }
+
+        for (const el of children) {
+          if (!keep.has(el)) el.remove();
+        }
+      }
+
+      async function runColumnBatchPrint(col, list, mode, triggerBtn, scope) {
         if (!/^https?:$/.test(location.protocol)) {
           batchStatus.textContent = "※ 整組列印需在網頁環境（GitHub Pages 或本機 HTTP 伺服器）下使用，file:// 模式受瀏覽器安全性限制無法自動讀取多份檔案。";
           batchStatus.hidden = false;
@@ -575,16 +677,18 @@
         }
         if (!list.length) return;
 
+        const activeScope = scope || { id: "all", label: "全部", full: "全部三科", prefix: "" };
+        const scopeText = activeScope.id === "all" ? "" : `・${activeScope.full}`;
         triggerBtn.disabled = true;
         batchStatus.hidden = false;
-        batchStatus.textContent = `正在彙整「${col.shortName}」共 ${list.length} 份講義（0 / ${list.length}）……`;
+        batchStatus.textContent = `正在彙整「${col.shortName}${scopeText}」共 ${list.length} 份講義（0 / ${list.length}）……`;
 
         try {
           let styleCss = "";
           const papers = [];
           for (let i = 0; i < list.length; i++) {
             const item = list[i];
-            batchStatus.textContent = `正在載入「${col.shortName}」${item.title}（${i + 1} / ${list.length}）……`;
+            batchStatus.textContent = `正在載入「${col.shortName}${scopeText}」${item.title}（${i + 1} / ${list.length}）……`;
             const res = await fetch(BASE + encodeURIComponent(item.file), { cache: "no-store" });
             if (!res.ok) throw new Error(`無法讀取 ${item.file}（HTTP ${res.status}）`);
             const html = await res.text();
@@ -595,6 +699,7 @@
             const article = doc.querySelector("article.paper");
             if (article) {
               const imported = document.importNode(article, true);
+              filterPaperBySubject(imported, activeScope, mode);
               imported.classList.add("batch-paper");
               papers.push(imported);
             }
@@ -612,6 +717,7 @@
           styleEl.textContent = styleCss + `\n@media print{
             #batch-print-root .batch-paper{break-after:page;page-break-after:always;box-shadow:none!important;border:0!important;margin:0!important;padding:0!important;max-width:none!important}
             #batch-print-root .batch-paper:last-child{break-after:auto;page-break-after:auto}
+            #batch-print-root .batch-paper .subject-pagehead.first-subj{break-before:auto!important;page-break-before:auto!important}
           }`;
           document.head.appendChild(styleEl);
 
@@ -622,7 +728,7 @@
           else if (mode === "zhuyin") document.body.classList.add("student-print", "show-zhuyin");
           else document.body.classList.add("teacher-print");
 
-          batchStatus.textContent = `已彙整完成：「${col.shortName}」共 ${papers.length} 份，即將開啟列印預覽……`;
+          batchStatus.textContent = `已彙整完成：「${col.shortName}${scopeText}」共 ${papers.length} 份，即將開啟列印預覽……`;
 
           const cleanup = () => {
             document.body.classList.remove("batch-printing", "student-print", "show-zhuyin", "teacher-print");
