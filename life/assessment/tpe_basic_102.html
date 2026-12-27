@@ -1007,42 +1007,129 @@ body.ink-enabled #inkLayer { pointer-events: auto; touch-action: none; cursor: c
   .wb-static-item { font-size: 10.8pt; padding: 1.5px 6px; }
 }
 
+
+/* ===== Compatibility & layout polish for 099–102 ===== */
+span.blank {
+  display: inline-block;
+  min-width: 3.4em;
+  border-bottom: 1.5px solid #1e293b;
+  margin: 0 2px;
+  vertical-align: -2px;
+  height: 1.05em;
+}
+.passage-meta {
+  font-size: 13px;
+  color: #475569;
+  margin: 0 0 6px;
+}
+.q-blank {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+.wb-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.wb-prompt {
+  display: inline-block;
+  min-width: 112px;
+  font-weight: 700;
+}
+.wb-arrow {
+  color: #64748b;
+  font-weight: 700;
+}
+.wb-sentence {
+  line-height: 2.05;
+}
+.calc-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 24px;
+  margin-top: 6px;
+}
+.calc-card {
+  border-bottom: none;
+  padding: 6px 8px;
+  display: block;
+}
+.calc-expr {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 18px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.vcalc {
+  display: inline-grid;
+  grid-template-columns: auto;
+  justify-items: end;
+  line-height: 1.35;
+  min-width: 84px;
+}
+.vcalc .v-row {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  width: 100%;
+}
+.vcalc .v-op {
+  border-bottom: 1.8px solid #1e293b;
+  padding-bottom: 2px;
+  margin-bottom: 4px;
+}
+.vcalc .v-op .op {
+  margin-right: auto;
+}
+.vcalc .v-ans {
+  padding-top: 2px;
+}
+@media print {
+  span.blank { min-width: 3.1em; border-bottom-width: 1.2pt; }
+  .calc-grid { gap: 8px 18px; }
+  .calc-card { padding: 4px 6px; }
+  .calc-expr { font-size: 13.5pt; }
+  .wb-row { gap: 8px; }
+  .wb-prompt { min-width: 96px; }
+  .wb-sentence { line-height: 1.85; }
+}
+
 </style>
 </head>
 <body id="top">
-<nav class="toolbar" aria-label="講義操作列">
-  <div class="tb-top">
-    <div class="brand">
-      <div class="title">102 臺北市學習能力評估</div>
-      <div class="sub">國文・英文・數學整合電子講義</div>
-    </div>
-    <div class="tb-group">
-      <span class="tb-label">檢視</span>
-      <button type="button" class="tb-btn" id="btn-zhuyin" aria-pressed="false" title="切換注音顯示">注音</button>
-      <button type="button" class="tb-btn" id="btn-large-font" aria-pressed="false" title="放大字體">大字</button>
-    </div>
-    <div class="tb-group">
-      <span class="tb-label">全卷</span>
-      <button type="button" class="tb-btn" id="btn-all-hint" aria-pressed="false">全部提示</button>
-      <button type="button" class="tb-btn" id="btn-all-explain" aria-pressed="false">全部詳解</button>
-      <button type="button" class="tb-btn" id="btn-all-answer" aria-pressed="false">全部解答</button>
-      <button type="button" class="tb-btn" id="btn-all-clear">全部清空</button>
-    </div>
-    <div class="tb-group">
-      <span class="tb-label">列印</span>
-      <button type="button" class="tb-btn primary" id="btn-print-student">學生版</button>
-      <button type="button" class="tb-btn primary" id="btn-print-teacher">教師版</button>
+<header class="toolbar">
+  <div class="toolbar-brand"><span class="year-pill">臺北 102</span><strong>臺北市學習能力評估｜國・英・數整合講義</strong></div>
+  <button id="ttsToggle" type="button" aria-pressed="false" title="雙語點讀：點題目朗讀；選項請長按點讀">🔇 TTS</button>
+  <button id="zhuyinToggle" type="button" aria-pressed="false" title="切換中文注音顯示／隱藏（列印時亦會套用）">ㄅ 注音</button>
+  <button id="inkToggle" type="button" aria-pressed="false" aria-controls="inkTools">✎ 手寫</button>
+  <div class="zoom-tools" role="group" aria-label="紙面縮放">
+    <button id="zoomOut" type="button" title="縮小紙面" aria-label="縮小紙面">－</button>
+    <button id="zoomReset" type="button" title="回到 100%" aria-label="回到 100%">100%</button>
+    <button id="zoomIn" type="button" title="放大紙面" aria-label="放大紙面">＋</button>
+  </div>
+  <button id="navBtn" type="button" aria-expanded="false" aria-controls="nav">章節目錄</button>
+  <div class="print-wrap">
+    <button id="printBtn" type="button" aria-expanded="false" aria-controls="printMenu">列印 ▾</button>
+    <div id="printMenu" class="print-menu" hidden>
+      <button type="button" data-print="student">學生版<small>空白試卷・無注音</small></button>
+      <button type="button" data-print="zhuyin">注音版<small>學生版含注音</small></button>
+      <button type="button" data-print="teacher">教師版<small>紅框解答＋詳解表・無注音</small></button>
     </div>
   </div>
-  <div class="tb-nav" id="tb-nav" aria-label="大題導覽"></div>
-</nav>
-
-<main class="sheet">
+</header>
+<nav id="nav" class="nav" hidden aria-label="章節目錄"><p class="nav-title">102 學年度臺北｜章節目錄</p><div id="navList"></div><p class="nav-note">每科皆含獨立抬頭與班級姓名，可單科列印；英文配對題支援點擊字卡填入。</p></nav>
+<main class="book"><article class="paper">
+  <section class="section intro-box no-print" id="sec-intro" aria-labelledby="intro-heading">
+    <div class="section-head intro-head"><h2 id="intro-heading">試卷說明與快速跳轉</h2><span class="badge-meta">國文 25 題・英文 24 題・數學 35 題（共 84 題）</span></div>
+    <p class="instruction zh-bpmf">本電子講義整合臺北市 102 學年度高職綜合職能班入學鑑定之國文、英文、數學三科筆試，每科皆附獨立抬頭與班級姓名欄，方便單科列印。</p>
+    <div class="subject-jump-hint"><a href="#subj-zh">國文科（25 題）</a><a href="#subj-en">英文科（24 題）</a><a href="#subj-ma">數學科（35 題）</a></div>
+  </section>
   <!-- ===== 國文科 ===== -->
-  <div class="subject-pagehead" id="subj-ch">
-    <h1>102 臺北學習評估｜國文科</h1>
-    <div class="student-info">班級：______　姓名：__________</div>
-  </div>
+  <header class="subject-pagehead first-subj" id="subj-zh"><div><h2>102 臺北學習評估｜國文科</h2><div class="subj-sub">選擇 10 題・生活應用 15 題（共 25 題）</div></div><div class="student-meta">班級：______　姓名：__________</div></header>
 
   <section class="section quiz allow-split" id="sec-ch-1" data-type="choice" aria-labelledby="sec-ch-1-h">
     <div class="section-head"><h2 id="sec-ch-1-h" data-nav-label="國文｜一、選擇題">一、選擇題<span class="sec-range">（40％，每題 4 分）</span></h2><div class="actions"><span class="score" aria-live="polite"></span><button type="button" data-act="grade">批改</button><button type="button" data-act="hint" aria-pressed="false">提示</button><button type="button" data-act="explain" aria-pressed="false">詳解</button><button type="button" data-act="clear">清空</button><button type="button" data-act="answer" aria-pressed="false">解答</button></div></div>
@@ -1082,10 +1169,7 @@ body.ink-enabled #inkLayer { pointer-events: auto; touch-action: none; cursor: c
   </section>
 
   <!-- ===== 英文科 ===== -->
-  <div class="subject-pagehead" id="subj-en">
-    <h1>102 臺北學習評估｜英文科</h1>
-    <div class="student-info">班級：______　姓名：__________</div>
-  </div>
+  <header class="subject-pagehead en-head" id="subj-en"><div><h2>102 臺北學習評估｜英文科</h2><div class="subj-sub">選擇 10 題・對話閱讀 5 題・配對 5 題・分類選填 4 題（共 24 題）</div></div><div class="student-meta">班級：______　姓名：__________</div></header>
 
   <section class="section quiz allow-split" id="sec-en-1" data-type="choice" aria-labelledby="sec-en-1-h">
     <div class="section-head"><h2 id="sec-en-1-h" data-nav-label="英文｜一、選擇題">一、選擇題<span class="sec-range">（30％，每題 3 分）</span></h2><div class="actions"><span class="score" aria-live="polite"></span><button type="button" data-act="grade">批改</button><button type="button" data-act="hint" aria-pressed="false">提示</button><button type="button" data-act="explain" aria-pressed="false">詳解</button><button type="button" data-act="clear">清空</button><button type="button" data-act="answer" aria-pressed="false">解答</button></div></div>
@@ -1109,11 +1193,11 @@ body.ink-enabled #inkLayer { pointer-events: auto; touch-action: none; cursor: c
     <div class="q" id="en2-01" data-no="01" data-correct="3"><span class="q-prefix response">（ <span class="chosen">　</span> ）01.</span><div class="q-main"><div class="q-text zh-bpmf">他們談論的話題主要是與 <span class="blank"></span> 有關。</div><div class="options "><button type="button" class="choice" data-value="1" aria-pressed="false"><span class="opt-num">(1)</span> <span class="zh-bpmf">遲到</span></button><button type="button" class="choice" data-value="2" aria-pressed="false"><span class="opt-num">(2)</span> <span class="zh-bpmf">公園</span></button><button type="button" class="choice" data-value="3" aria-pressed="false"><span class="opt-num">(3)</span> <span class="zh-bpmf">要去哪裡約會</span></button></div><div class="q-hint zh-bpmf" role="note"><strong>💡 提示：</strong>看對話中 John 問與建議：Where to go today? Let's go to the movies.</div><div class="q-explain zh-bpmf" role="note"><strong>📝 詳解（答案 3）：</strong>兩人主要討論今天要去哪裡玩／約會（看電影或去公園），因此選（3）。</div></div></div><div class="q" id="en2-02" data-no="02" data-correct="1"><span class="q-prefix response">（ <span class="chosen">　</span> ）02.</span><div class="q-main"><div class="q-text zh-bpmf">先到的人是 <span class="blank"></span>。</div><div class="options "><button type="button" class="choice" data-value="1" aria-pressed="false"><span class="opt-num">(1)</span> <span class="zh-bpmf">John</span></button><button type="button" class="choice" data-value="2" aria-pressed="false"><span class="opt-num">(2)</span> <span class="zh-bpmf">Mary</span></button><button type="button" class="choice" data-value="3" aria-pressed="false"><span class="opt-num">(3)</span> <span class="zh-bpmf">他們一起到的</span></button></div><div class="q-hint zh-bpmf" role="note"><strong>💡 提示：</strong>Mary 說 Sorry, I am late.（對不起我遲到了），John 說 I just came too.</div><div class="q-explain zh-bpmf" role="note"><strong>📝 詳解（答案 1）：</strong>Mary 遲到，John 說「我也剛到」，所以先到的是 John，選（1）。</div></div></div><div class="q" id="en2-03" data-no="03" data-correct="2"><span class="q-prefix response">（ <span class="chosen">　</span> ）03.</span><div class="q-main"><div class="q-text zh-bpmf">談話中提到昨天他們去做了什麼事？</div><div class="options "><button type="button" class="choice" data-value="1" aria-pressed="false"><span class="opt-num">(1)</span> <span class="zh-bpmf">看電視</span></button><button type="button" class="choice" data-value="2" aria-pressed="false"><span class="opt-num">(2)</span> <span class="zh-bpmf">看電影</span></button><button type="button" class="choice" data-value="3" aria-pressed="false"><span class="opt-num">(3)</span> <span class="zh-bpmf">逛公園</span></button></div><div class="q-hint zh-bpmf" role="note"><strong>💡 提示：</strong>找 Yesterday（昨天）那一句：Yesterday we went to movies too.</div><div class="q-explain zh-bpmf" role="note"><strong>📝 詳解（答案 2）：</strong>原文寫「昨天我們也去看電影了」，因此選（2）。</div></div></div><div class="q" id="en2-04" data-no="04" data-correct="2"><span class="q-prefix response">（ <span class="chosen">　</span> ）04.</span><div class="q-main"><div class="q-text zh-bpmf">談話中提到今天他們要去做什麼事？</div><div class="options "><button type="button" class="choice" data-value="1" aria-pressed="false"><span class="opt-num">(1)</span> <span class="zh-bpmf">看電視</span></button><button type="button" class="choice" data-value="2" aria-pressed="false"><span class="opt-num">(2)</span> <span class="zh-bpmf">看電影</span></button><button type="button" class="choice" data-value="3" aria-pressed="false"><span class="opt-num">(3)</span> <span class="zh-bpmf">逛公園</span></button></div><div class="q-hint zh-bpmf" role="note"><strong>💡 提示：</strong>John 說 Let's go to the movies. Mary 最後說 Ok.</div><div class="q-explain zh-bpmf" role="note"><strong>📝 詳解（答案 2）：</strong>兩人同意今天仍要去看電影，因此選（2）。</div></div></div><div class="q" id="en2-05" data-no="05" data-correct="3"><span class="q-prefix response">（ <span class="chosen">　</span> ）05.</span><div class="q-main"><div class="q-text zh-bpmf">Mary 比較喜歡去做什麼？</div><div class="options "><button type="button" class="choice" data-value="1" aria-pressed="false"><span class="opt-num">(1)</span> <span class="zh-bpmf">看電視</span></button><button type="button" class="choice" data-value="2" aria-pressed="false"><span class="opt-num">(2)</span> <span class="zh-bpmf">看電影</span></button><button type="button" class="choice" data-value="3" aria-pressed="false"><span class="opt-num">(3)</span> <span class="zh-bpmf">逛公園</span></button></div><div class="q-hint zh-bpmf" role="note"><strong>💡 提示：</strong>看 Mary 最後一句：Hope tomorrow we can go to the park.</div><div class="q-explain zh-bpmf" role="note"><strong>📝 詳解（答案 3）：</strong>Mary 期待明天去公園（the park），表示她較喜歡逛公園，選（3）。</div></div></div>
   </section>
 
-  <section class="section quiz allow-split" id="sec-en-3" data-type="match" aria-labelledby="sec-en-3-h">
+  <section class="section quiz allow-split" id="sec-en-3" data-type="wordbank" aria-labelledby="sec-en-3-h">
     <div class="section-head"><h2 id="sec-en-3-h" data-nav-label="英文｜三、連連看配對">三、英文與中文配對（點字卡配對）<span class="sec-range">（20％，每題 4 分）</span></h2><div class="actions"><span class="score" aria-live="polite"></span><button type="button" data-act="grade">批改</button><button type="button" data-act="hint" aria-pressed="false">提示</button><button type="button" data-act="explain" aria-pressed="false">詳解</button><button type="button" data-act="clear">清空</button><button type="button" data-act="answer" aria-pressed="false">解答</button></div></div>
     <p class="instruction zh-bpmf">請將左邊英文與右邊的正確中文意思配對（點選字卡 → 再點空格填入；再點已填空格可退回）。例：girl → 女生。</p>
-    <div class="word-bank" data-group="en3"><div class="wb-label">中文意思字卡</div><button type="button" class="wb-chip" data-group="en3" data-val="社群網站" aria-pressed="false">社群網站</button><button type="button" class="wb-chip" data-group="en3" data-val="籃球聯盟" aria-pressed="false">籃球聯盟</button><button type="button" class="wb-chip" data-group="en3" data-val="停車" aria-pressed="false">停車</button><button type="button" class="wb-chip" data-group="en3" data-val="電話傳真" aria-pressed="false">電話傳真</button><button type="button" class="wb-chip" data-group="en3" data-val="流感病毒" aria-pressed="false">流感病毒</button></div>
-    <div class="q wb-q" id="en3-01" data-no="01" data-answer="電話傳真"><span class="q-num-only">01.</span><div class="q-main"><div class="q-text wb-row"><span class="wb-prompt">FAX</span><span class="wb-arrow">→</span><span class="wb-slot" data-slot="en3-01" data-answer="電話傳真" role="button" tabindex="0" aria-label="第 01 題空格"></span></div><div class="q-hint zh-bpmf" role="note"><strong>💡 提示：</strong>FAX 是傳真機與傳真文件。</div><div class="q-explain zh-bpmf" role="note"><strong>📝 詳解（答案 電話傳真）：</strong>FAX 對應中文「電話傳真」。</div></div></div><div class="q wb-q" id="en3-02" data-no="02" data-answer="社群網站"><span class="q-num-only">02.</span><div class="q-main"><div class="q-text wb-row"><span class="wb-prompt">Face Book</span><span class="wb-arrow">→</span><span class="wb-slot" data-slot="en3-02" data-answer="社群網站" role="button" tabindex="0" aria-label="第 02 題空格"></span></div><div class="q-hint zh-bpmf" role="note"><strong>💡 提示：</strong>大家常用 FB 發文和朋友互動。</div><div class="q-explain zh-bpmf" role="note"><strong>📝 詳解（答案 社群網站）：</strong>Facebook（臉書）為知名「社群網站」。</div></div></div><div class="q wb-q" id="en3-03" data-no="03" data-answer="流感病毒"><span class="q-num-only">03.</span><div class="q-main"><div class="q-text wb-row"><span class="wb-prompt">H1N1</span><span class="wb-arrow">→</span><span class="wb-slot" data-slot="en3-03" data-answer="流感病毒" role="button" tabindex="0" aria-label="第 03 題空格"></span></div><div class="q-hint zh-bpmf" role="note"><strong>💡 提示：</strong>一種常見的流行性感冒病毒名稱。</div><div class="q-explain zh-bpmf" role="note"><strong>📝 詳解（答案 流感病毒）：</strong>H1N1 對應「流感病毒」。</div></div></div><div class="q wb-q" id="en3-04" data-no="04" data-answer="停車"><span class="q-num-only">04.</span><div class="q-main"><div class="q-text wb-row"><span class="wb-prompt">Parking</span><span class="wb-arrow">→</span><span class="wb-slot" data-slot="en3-04" data-answer="停車" role="button" tabindex="0" aria-label="第 04 題空格"></span></div><div class="q-hint zh-bpmf" role="note"><strong>💡 提示：</strong>停車場標誌上常寫著大大的 P（Parking）。</div><div class="q-explain zh-bpmf" role="note"><strong>📝 詳解（答案 停車）：</strong>Parking 意思是「停車」。</div></div></div><div class="q wb-q" id="en3-05" data-no="05" data-answer="籃球聯盟"><span class="q-num-only">05.</span><div class="q-main"><div class="q-text wb-row"><span class="wb-prompt">NBA</span><span class="wb-arrow">→</span><span class="wb-slot" data-slot="en3-05" data-answer="籃球聯盟" role="button" tabindex="0" aria-label="第 05 題空格"></span></div><div class="q-hint zh-bpmf" role="note"><strong>💡 提示：</strong>美國職業籃球聯盟的簡稱。</div><div class="q-explain zh-bpmf" role="note"><strong>📝 詳解（答案 籃球聯盟）：</strong>NBA 為「籃球聯盟」。</div></div></div>
+    <div class="word-bank"><span class="word-bank-label">中文意思字卡（點字卡 → 再點空格即可顯示填入；再點已填空格可退回）</span><div class="word-bank-items"><button type="button" class="wb-chip" data-word="社群網站" aria-pressed="false">社群網站</button><button type="button" class="wb-chip" data-word="籃球聯盟" aria-pressed="false">籃球聯盟</button><button type="button" class="wb-chip" data-word="停車" aria-pressed="false">停車</button><button type="button" class="wb-chip" data-word="電話傳真" aria-pressed="false">電話傳真</button><button type="button" class="wb-chip" data-word="流感病毒" aria-pressed="false">流感病毒</button></div></div>
+    <div class="q wb-q" id="en3-01" data-no="01" data-answer="電話傳真"><span class="q-num-only">01.</span><div class="q-main"><div class="q-text wb-row"><span class="wb-prompt">FAX</span><span class="wb-arrow">→</span><button type="button" class="wb-slot" style="--bw:112px" data-ans="電話傳真" data-answers="電話傳真" aria-label="填空空格"></button></div><div class="q-hint zh-bpmf" role="note"><strong>💡 提示：</strong>FAX 是傳真機與傳真文件。</div><div class="q-explain zh-bpmf" role="note"><strong>📝 詳解（答案 電話傳真）：</strong>FAX 對應中文「電話傳真」。</div></div></div><div class="q wb-q" id="en3-02" data-no="02" data-answer="社群網站"><span class="q-num-only">02.</span><div class="q-main"><div class="q-text wb-row"><span class="wb-prompt">Face Book</span><span class="wb-arrow">→</span><button type="button" class="wb-slot" style="--bw:112px" data-ans="社群網站" data-answers="社群網站" aria-label="填空空格"></button></div><div class="q-hint zh-bpmf" role="note"><strong>💡 提示：</strong>大家常用 FB 發文和朋友互動。</div><div class="q-explain zh-bpmf" role="note"><strong>📝 詳解（答案 社群網站）：</strong>Facebook（臉書）為知名「社群網站」。</div></div></div><div class="q wb-q" id="en3-03" data-no="03" data-answer="流感病毒"><span class="q-num-only">03.</span><div class="q-main"><div class="q-text wb-row"><span class="wb-prompt">H1N1</span><span class="wb-arrow">→</span><button type="button" class="wb-slot" style="--bw:112px" data-ans="流感病毒" data-answers="流感病毒" aria-label="填空空格"></button></div><div class="q-hint zh-bpmf" role="note"><strong>💡 提示：</strong>一種常見的流行性感冒病毒名稱。</div><div class="q-explain zh-bpmf" role="note"><strong>📝 詳解（答案 流感病毒）：</strong>H1N1 對應「流感病毒」。</div></div></div><div class="q wb-q" id="en3-04" data-no="04" data-answer="停車"><span class="q-num-only">04.</span><div class="q-main"><div class="q-text wb-row"><span class="wb-prompt">Parking</span><span class="wb-arrow">→</span><button type="button" class="wb-slot" style="--bw:112px" data-ans="停車" data-answers="停車" aria-label="填空空格"></button></div><div class="q-hint zh-bpmf" role="note"><strong>💡 提示：</strong>停車場標誌上常寫著大大的 P（Parking）。</div><div class="q-explain zh-bpmf" role="note"><strong>📝 詳解（答案 停車）：</strong>Parking 意思是「停車」。</div></div></div><div class="q wb-q" id="en3-05" data-no="05" data-answer="籃球聯盟"><span class="q-num-only">05.</span><div class="q-main"><div class="q-text wb-row"><span class="wb-prompt">NBA</span><span class="wb-arrow">→</span><button type="button" class="wb-slot" style="--bw:112px" data-ans="籃球聯盟" data-answers="籃球聯盟" aria-label="填空空格"></button></div><div class="q-hint zh-bpmf" role="note"><strong>💡 提示：</strong>美國職業籃球聯盟的簡稱。</div><div class="q-explain zh-bpmf" role="note"><strong>📝 詳解（答案 籃球聯盟）：</strong>NBA 為「籃球聯盟」。</div></div></div>
   </section>
 
   <section class="section quiz allow-split" id="sec-en-4" data-type="display" aria-labelledby="sec-en-4-h">
@@ -1124,10 +1208,7 @@ body.ink-enabled #inkLayer { pointer-events: auto; touch-action: none; cursor: c
   </section>
 
   <!-- ===== 數學科 ===== -->
-  <div class="subject-pagehead" id="subj-ma">
-    <h1>102 臺北學習評估｜數學科</h1>
-    <div class="student-info">班級：______　姓名：__________</div>
-  </div>
+  <header class="subject-pagehead ma-head" id="subj-ma"><div><h2>102 臺北學習評估｜數學科</h2><div class="subj-sub">選擇 10 題・計算 5 題・生活應用 20 題（共 35 題）</div></div><div class="student-meta">班級：______　姓名：__________</div></header>
 
   <section class="section quiz allow-split" id="sec-ma-1" data-type="choice" aria-labelledby="sec-ma-1-h">
     <div class="section-head"><h2 id="sec-ma-1-h" data-nav-label="數學｜一、選擇題">一、選擇題<span class="sec-range">（25％，每題 2.5 分）</span></h2><div class="actions"><span class="score" aria-live="polite"></span><button type="button" data-act="grade">批改</button><button type="button" data-act="hint" aria-pressed="false">提示</button><button type="button" data-act="explain" aria-pressed="false">詳解</button><button type="button" data-act="clear">清空</button><button type="button" data-act="answer" aria-pressed="false">解答</button></div></div>
@@ -1198,7 +1279,7 @@ body.ink-enabled #inkLayer { pointer-events: auto; touch-action: none; cursor: c
   </section>
 
   <section class="teacher-explain-sheet" aria-label="教師版詳解表"><div class="texp-head"><h2>102 學年度臺北市學習能力評估｜教師版參考答案與詳解</h2><div class="texp-sub">共 84 題（國文 25・英文 24・數學 35）</div></div><table class="texp-table"><thead><tr><th class="col-no">題號</th><th class="col-ans">答案</th><th class="col-exp">詳解</th></tr></thead><tbody><tr><td class="col-no">國01</td><td class="col-ans">3</td><td class="col-exp">吳郭魚與淡菜屬於水產／海鮮類；杏鮑菇是蕈菇類，不是海鮮，因此選（3）。</td></tr><tr><td class="col-no">國02</td><td class="col-ans">3</td><td class="col-exp">2013 年世界棒球經典賽中華隊打進「八強賽」（前進東京巨蛋），因此選（3）。</td></tr><tr><td class="col-no">國03</td><td class="col-ans">3</td><td class="col-exp">當時最常見流行新聞提到的病毒是「諾羅病毒」，因此選（3）。</td></tr><tr><td class="col-no">國04</td><td class="col-ans">1</td><td class="col-exp">「人來瘋」形容一看到人多就特別興奮、愛表現的人，因此選（1）。</td></tr><tr class="every-5"><td class="col-no">國05</td><td class="col-ans">3</td><td class="col-exp">「貴人」比喻在關鍵時刻幫助自己很多忙的人，因此選（3）。</td></tr><tr><td class="col-no">國06</td><td class="col-ans">1</td><td class="col-exp">「大胃王」指非常會吃東西、食量驚人的人，因此選（1）。</td></tr><tr><td class="col-no">國07</td><td class="col-ans">3</td><td class="col-exp">預約應事先在用餐前（明天中午前）打電話向飯店訂位，因此選（3）。</td></tr><tr><td class="col-no">國08</td><td class="col-ans">2</td><td class="col-exp">語氣表達目前「很少」去他家，希望能更常去，因此選（2）。</td></tr><tr><td class="col-no">國09</td><td class="col-ans">3</td><td class="col-exp">高鐵早鳥票是指搭車前很早（提早數日）預購的優惠車票，因此選（3）。</td></tr><tr class="every-5"><td class="col-no">國10</td><td class="col-ans">2</td><td class="col-exp">102 年（2013 年）2 至 3 月在新竹縣盛大舉辦的是台灣「燈會」，因此選（2）。</td></tr><tr><td class="col-no">國11</td><td class="col-ans">1</td><td class="col-exp">內容分享吃早餐與喝茶提神的健康小知識，屬於生活「常識」，因此選（1）。</td></tr><tr><td class="col-no">國12</td><td class="col-ans">1</td><td class="col-exp">標題明寫「吃早餐精神好」，喝茶才是增注意力，因此選（1）。</td></tr><tr><td class="col-no">國13</td><td class="col-ans">3</td><td class="col-exp">一位是營養室主任、一位是診所院長，左上角總標為「專家說」，因此選（3）。</td></tr><tr><td class="col-no">國14</td><td class="col-ans">2</td><td class="col-exp">兩則內文開頭皆寫「上班族……」，主要對象是上班的人，因此選（2）。</td></tr><tr class="every-5"><td class="col-no">國15</td><td class="col-ans">3</td><td class="col-exp">文中指出咖啡可提神，茶也「同樣有提神作用」，因此選（3）。</td></tr><tr><td class="col-no">國16</td><td class="col-ans">3</td><td class="col-exp">全文舉出多種水果在生活中的實用小方法，屬於「日常生活知識」，因此選（3）。</td></tr><tr><td class="col-no">國17</td><td class="col-ans">2</td><td class="col-exp">原文寫「柳丁或橘子皮煮的水也是高超的清潔劑」，因此選（2）。</td></tr><tr><td class="col-no">國18</td><td class="col-ans">1</td><td class="col-exp">原文指出放片「檸檬」可保持三明治新鮮，因此選（1）。</td></tr><tr><td class="col-no">國19</td><td class="col-ans">3</td><td class="col-exp">文中有提鳳梨、柳丁、檸檬、蘋果、橘子、木瓜，沒提「柚子」，因此選（3）。</td></tr><tr class="every-5"><td class="col-no">國20</td><td class="col-ans">2</td><td class="col-exp">文中舉木瓜排骨湯、鳳梨苦瓜雞為例，即「煮熟的水果」，因此選（2）。</td></tr><tr><td class="col-no">國21</td><td class="col-ans">2</td><td class="col-exp">ETtoday 且含精確發文時間為網路新聞特徵，因此選（2）。</td></tr><tr><td class="col-no">國22</td><td class="col-ans">3</td><td class="col-exp">火箭、太陽、湖人、老鷹與 111 比 81 比分皆為 NBA 籃球賽，因此選（3）。</td></tr><tr><td class="col-no">國23</td><td class="col-ans">3</td><td class="col-exp">終場火箭隊以 111 比 81 大勝太陽隊，因此選（3）。</td></tr><tr><td class="col-no">國24</td><td class="col-ans">2</td><td class="col-exp">火箭第 7，湖人緊追在後且輸球讓勝差擴大，故湖人為第 8 名，選（2）。</td></tr><tr class="every-5"><td class="col-no">國25</td><td class="col-ans">1</td><td class="col-exp">文中署名「記者杜奕君／綜合報導」，因此選（1）。</td></tr><tr><td class="col-no">英01</td><td class="col-ans">1</td><td class="col-exp">Welcome! 意思是「歡迎！」，適合接待客人，因此選（1）。</td></tr><tr><td class="col-no">英02</td><td class="col-ans">1</td><td class="col-exp">DVD 為影音光碟，LED 為發光二極體、USB 為傳輸介面，因此選（1）。</td></tr><tr><td class="col-no">英03</td><td class="col-ans">3</td><td class="col-exp">Google 與 Yahoo 皆為知名搜尋入口網站，因此選（3）。</td></tr><tr><td class="col-no">英04</td><td class="col-ans">2</td><td class="col-exp">上樓要按向上的按鍵 up，因此選（2）。</td></tr><tr class="every-5"><td class="col-no">英05</td><td class="col-ans">3</td><td class="col-exp">Shampoo 中文為「洗髮精」，因此選（3）。</td></tr><tr><td class="col-no">英06</td><td class="col-ans">1</td><td class="col-exp">iPhone 是蘋果公司推出的智慧型手機，因此選（1）。</td></tr><tr><td class="col-no">英07</td><td class="col-ans">1</td><td class="col-exp">Nobody 意思是「沒有人」，因此選（1）。</td></tr><tr><td class="col-no">英08</td><td class="col-ans">2</td><td class="col-exp">Exit 是「出口」，Entrance 是入口，因此選（2）。</td></tr><tr><td class="col-no">英09</td><td class="col-ans">1</td><td class="col-exp">遇到危險應大喊 Help!（救命！），因此選（1）。</td></tr><tr class="every-5"><td class="col-no">英10</td><td class="col-ans">3</td><td class="col-exp">Happy New Year 意思是「新年快樂」，因此選（3）。</td></tr><tr><td class="col-no">英11</td><td class="col-ans">3</td><td class="col-exp">兩人主要討論今天要去哪裡玩／約會（看電影或去公園），因此選（3）。</td></tr><tr><td class="col-no">英12</td><td class="col-ans">1</td><td class="col-exp">Mary 遲到，John 說「我也剛到」，所以先到的是 John，選（1）。</td></tr><tr><td class="col-no">英13</td><td class="col-ans">2</td><td class="col-exp">原文寫「昨天我們也去看電影了」，因此選（2）。</td></tr><tr><td class="col-no">英14</td><td class="col-ans">2</td><td class="col-exp">兩人同意今天仍要去看電影，因此選（2）。</td></tr><tr class="every-5"><td class="col-no">英15</td><td class="col-ans">3</td><td class="col-exp">Mary 期待明天去公園（the park），表示她較喜歡逛公園，選（3）。</td></tr><tr><td class="col-no">英16</td><td class="col-ans">電話傳真</td><td class="col-exp">FAX 對應中文「電話傳真」。</td></tr><tr><td class="col-no">英17</td><td class="col-ans">社群網站</td><td class="col-exp">Facebook（臉書）為知名「社群網站」。</td></tr><tr><td class="col-no">英18</td><td class="col-ans">流感病毒</td><td class="col-exp">H1N1 對應「流感病毒」。</td></tr><tr><td class="col-no">英19</td><td class="col-ans">停車</td><td class="col-exp">Parking 意思是「停車」。</td></tr><tr class="every-5"><td class="col-no">英20</td><td class="col-ans">籃球聯盟</td><td class="col-exp">NBA 為「籃球聯盟」。</td></tr><tr><td class="col-no">英21</td><td class="col-ans">USB、DVD、TV</td><td class="col-exp">電子用品／視聽器材類為 USB、DVD、TV（填 MTV 亦可視情況給分）。</td></tr><tr><td class="col-no">英22</td><td class="col-ans">XL、Size、Cotton</td><td class="col-exp">衣物標籤常見：XL（特大號）、Size（尺寸）、Cotton（棉）。</td></tr><tr><td class="col-no">英23</td><td class="col-ans">taxi、MRT</td><td class="col-exp">交通工具類：taxi（計程車）、MRT（捷運）。</td></tr><tr><td class="col-no">英24</td><td class="col-ans">kg、cm（或 ml）</td><td class="col-exp">測量單位有 kg（公斤）、cm（公分）、ml（毫升），任選二個皆正確。</td></tr><tr class="every-5"><td class="col-no">數01</td><td class="col-ans">3</td><td class="col-exp">快與慢描述移動的「速度」，因此選（3）。</td></tr><tr><td class="col-no">數02</td><td class="col-ans">2</td><td class="col-exp">臺北搭高鐵至高雄直達約 1 小時半（約 96 分鐘），因此選（2）。</td></tr><tr><td class="col-no">數03</td><td class="col-ans">3</td><td class="col-exp">500cc × 2 ＝ 1000cc ＝ 1000ml，兩者容量「一樣多」，因此選（3）。</td></tr><tr><td class="col-no">數04</td><td class="col-ans">3</td><td class="col-exp">台北全新小套房總價至少需「數百萬元」，因此選（3）。</td></tr><tr><td class="col-no">數05</td><td class="col-ans">2</td><td class="col-exp">考試當日為 2013/3/23，故「昨天」是 2013/3/22，因此選（2）。</td></tr><tr class="every-5"><td class="col-no">數06</td><td class="col-ans">2</td><td class="col-exp">便當加飲料總金額約在「100 元」上下，因此選（2）。</td></tr><tr><td class="col-no">數07</td><td class="col-ans">2</td><td class="col-exp">台北夏季均溫約 28～31℃，最接近「30℃」，因此選（2）。</td></tr><tr><td class="col-no">數08</td><td class="col-ans">3</td><td class="col-exp">20,000 － 4,000 ＝ 16,000 元，因此選（3）。</td></tr><tr><td class="col-no">數09</td><td class="col-ans">1</td><td class="col-exp">防曬乳液約 200～400 元，遠高於雞蛋與衛生紙，因此選（1）。</td></tr><tr><td class="col-no">數10</td><td class="col-ans">2</td><td class="col-exp">（1）為電話、（3）為電子郵件，（2）A122356789 為身分證字號，選（2）。</td></tr><tr class="every-5"><td class="col-no">數11</td><td class="col-ans">198</td><td class="col-exp">284 － 86 ＝ 198。</td></tr><tr><td class="col-no">數12</td><td class="col-ans">280</td><td class="col-exp">202 ＋ 78 ＝ 280。</td></tr><tr><td class="col-no">數13</td><td class="col-ans">45</td><td class="col-exp">104 － 59 ＝ 45。</td></tr><tr><td class="col-no">數14</td><td class="col-ans">380</td><td class="col-exp">19 × 20 ＝ 380。</td></tr><tr><td class="col-no">數15</td><td class="col-ans">6</td><td class="col-exp">36 ÷ 6 ＝ 6。</td></tr><tr class="every-5"><td class="col-no">數16</td><td class="col-ans">2</td><td class="col-exp">印有影城地址、電話與各電影場次，屬於「廣告」，因此選（2）。</td></tr><tr><td class="col-no">數17</td><td class="col-ans">3</td><td class="col-exp">同時段多部電影同時放映（全天共 10 部），影廳數至少需「5 個」，選（3）。</td></tr><tr><td class="col-no">數18</td><td class="col-ans">1</td><td class="col-exp">大尾鱸鰻 15:10 開演，最符合下午 3 點馬上買票觀看（傑克 14:50 已開演、天后之戰 17:00），選（1）。</td></tr><tr><td class="col-no">數19</td><td class="col-ans">2</td><td class="col-exp">悲慘世界晚場為 21:20，故大約「下午 9 點」抵達即可，選（2）。</td></tr><tr><td class="col-no">數20</td><td class="col-ans">3</td><td class="col-exp">時刻表共列出 10 部不同的電影，因此選（3）。</td></tr><tr class="every-5"><td class="col-no">數21</td><td class="col-ans">2</td><td class="col-exp">圖中介紹坪數、地段與聯絡電話，為「售屋廣告」，因此選（2）。</td></tr><tr><td class="col-no">數22</td><td class="col-ans">1</td><td class="col-exp">文中寫木柵捷運站步行 3 分鐘即達，最靠近「捷運」，選（1）。</td></tr><tr><td class="col-no">數23</td><td class="col-ans">2</td><td class="col-exp">內文標明「五樓電梯質純大宅」，因此最高為「五樓」，選（2）。</td></tr><tr><td class="col-no">數24</td><td class="col-ans">1</td><td class="col-exp">坪數範圍為 45-57 坪，最小坪數是「45 坪」，選（1）。</td></tr><tr><td class="col-no">數25</td><td class="col-ans">2239-9000</td><td class="col-exp">廣告左下角電話號碼為 2239-9000。</td></tr><tr class="every-5"><td class="col-no">數26</td><td class="col-ans">95</td><td class="col-exp">39 ＋ 28 ＋ 28 ＝ 95 元。</td></tr><tr><td class="col-no">數27</td><td class="col-ans">3</td><td class="col-exp">汽水／茶品 $23 為選項中最便宜，因此選（3）。</td></tr><tr><td class="col-no">數28</td><td class="col-ans">2</td><td class="col-exp">39 × 2 ＝ 78 ≤ 100，39 × 3 ＝ 117 超過，故可買「2 個」，選（2）。</td></tr><tr><td class="col-no">數29</td><td class="col-ans">79</td><td class="col-exp">奶昔 $28 ＋ 玉米湯 $28 ＋ 汽水 $23 ＝ 79 元（若僅計冷飲奶昔＋汽水則為 51 元）。</td></tr><tr><td class="col-no">數30</td><td class="col-ans">3</td><td class="col-exp">麥香雞 $39、麥克雙牛堡 $39，價錢都相同，因此選（3）。</td></tr><tr class="every-5"><td class="col-no">數31</td><td class="col-ans">2</td><td class="col-exp">圖片販售「留茗傳沐茗三大名山典藏組」高山茶葉，因此選（2）。</td></tr><tr><td class="col-no">數32</td><td class="col-ans">1,810</td><td class="col-exp">3/10 前早鳥搶購價為 1,810 元。</td></tr><tr><td class="col-no">數33</td><td class="col-ans">2,260</td><td class="col-exp">3/11 起恢復東森原價 2,260 元。</td></tr><tr><td class="col-no">數34</td><td class="col-ans">753</td><td class="col-exp">2,260 ÷ 3 ≈ 753 元／期（若以早鳥價計算約 603 元／期）。</td></tr><tr><td class="col-no">數35</td><td class="col-ans">2</td><td class="col-exp">圖片左下角標示「共 2 斤」（4 組茶葉各 0.5 斤）。</td></tr></tbody></table></section>
-</main>
+</article></main>
 <script>
 
 (() => {

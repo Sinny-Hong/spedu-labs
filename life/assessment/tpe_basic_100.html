@@ -1007,42 +1007,129 @@ body.ink-enabled #inkLayer { pointer-events: auto; touch-action: none; cursor: c
   .print-break-before { break-before: page !important; page-break-before: always !important; }
 }
 
+
+/* ===== Compatibility & layout polish for 099–102 ===== */
+span.blank {
+  display: inline-block;
+  min-width: 3.4em;
+  border-bottom: 1.5px solid #1e293b;
+  margin: 0 2px;
+  vertical-align: -2px;
+  height: 1.05em;
+}
+.passage-meta {
+  font-size: 13px;
+  color: #475569;
+  margin: 0 0 6px;
+}
+.q-blank {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+.wb-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.wb-prompt {
+  display: inline-block;
+  min-width: 112px;
+  font-weight: 700;
+}
+.wb-arrow {
+  color: #64748b;
+  font-weight: 700;
+}
+.wb-sentence {
+  line-height: 2.05;
+}
+.calc-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 24px;
+  margin-top: 6px;
+}
+.calc-card {
+  border-bottom: none;
+  padding: 6px 8px;
+  display: block;
+}
+.calc-expr {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 18px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.vcalc {
+  display: inline-grid;
+  grid-template-columns: auto;
+  justify-items: end;
+  line-height: 1.35;
+  min-width: 84px;
+}
+.vcalc .v-row {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  width: 100%;
+}
+.vcalc .v-op {
+  border-bottom: 1.8px solid #1e293b;
+  padding-bottom: 2px;
+  margin-bottom: 4px;
+}
+.vcalc .v-op .op {
+  margin-right: auto;
+}
+.vcalc .v-ans {
+  padding-top: 2px;
+}
+@media print {
+  span.blank { min-width: 3.1em; border-bottom-width: 1.2pt; }
+  .calc-grid { gap: 8px 18px; }
+  .calc-card { padding: 4px 6px; }
+  .calc-expr { font-size: 13.5pt; }
+  .wb-row { gap: 8px; }
+  .wb-prompt { min-width: 96px; }
+  .wb-sentence { line-height: 1.85; }
+}
+
 </style>
 </head>
 <body id="top">
-<nav class="toolbar" aria-label="講義操作列">
-  <div class="tb-top">
-    <div class="brand">
-      <div class="title">100 臺北市學習能力評估</div>
-      <div class="sub">國文・英文・數學整合電子講義</div>
-    </div>
-    <div class="tb-group">
-      <span class="tb-label">檢視</span>
-      <button type="button" class="tb-btn" id="btn-zhuyin" aria-pressed="false" title="切換注音顯示">注音</button>
-      <button type="button" class="tb-btn" id="btn-large-font" aria-pressed="false" title="放大字體">大字</button>
-    </div>
-    <div class="tb-group">
-      <span class="tb-label">全卷</span>
-      <button type="button" class="tb-btn" id="btn-all-hint" aria-pressed="false">全部提示</button>
-      <button type="button" class="tb-btn" id="btn-all-explain" aria-pressed="false">全部詳解</button>
-      <button type="button" class="tb-btn" id="btn-all-answer" aria-pressed="false">全部解答</button>
-      <button type="button" class="tb-btn" id="btn-all-clear">全部清空</button>
-    </div>
-    <div class="tb-group">
-      <span class="tb-label">列印</span>
-      <button type="button" class="tb-btn primary" id="btn-print-student">學生版</button>
-      <button type="button" class="tb-btn primary" id="btn-print-teacher">教師版</button>
+<header class="toolbar">
+  <div class="toolbar-brand"><span class="year-pill">臺北 100</span><strong>臺北市學習能力評估｜國・英・數整合講義</strong></div>
+  <button id="ttsToggle" type="button" aria-pressed="false" title="雙語點讀：點題目朗讀；選項請長按點讀">🔇 TTS</button>
+  <button id="zhuyinToggle" type="button" aria-pressed="false" title="切換中文注音顯示／隱藏（列印時亦會套用）">ㄅ 注音</button>
+  <button id="inkToggle" type="button" aria-pressed="false" aria-controls="inkTools">✎ 手寫</button>
+  <div class="zoom-tools" role="group" aria-label="紙面縮放">
+    <button id="zoomOut" type="button" title="縮小紙面" aria-label="縮小紙面">－</button>
+    <button id="zoomReset" type="button" title="回到 100%" aria-label="回到 100%">100%</button>
+    <button id="zoomIn" type="button" title="放大紙面" aria-label="放大紙面">＋</button>
+  </div>
+  <button id="navBtn" type="button" aria-expanded="false" aria-controls="nav">章節目錄</button>
+  <div class="print-wrap">
+    <button id="printBtn" type="button" aria-expanded="false" aria-controls="printMenu">列印 ▾</button>
+    <div id="printMenu" class="print-menu" hidden>
+      <button type="button" data-print="student">學生版<small>空白試卷・無注音</small></button>
+      <button type="button" data-print="zhuyin">注音版<small>學生版含注音</small></button>
+      <button type="button" data-print="teacher">教師版<small>紅框解答＋詳解表・無注音</small></button>
     </div>
   </div>
-  <div class="tb-nav" id="tb-nav" aria-label="大題導覽"></div>
-</nav>
-
-<main class="sheet">
+</header>
+<nav id="nav" class="nav" hidden aria-label="章節目錄"><p class="nav-title">100 學年度臺北｜章節目錄</p><div id="navList"></div><p class="nav-note">每科皆含獨立抬頭與班級姓名，可單科列印；英文配對題支援點擊字卡填入。</p></nav>
+<main class="book"><article class="paper">
+  <section class="section intro-box no-print" id="sec-intro" aria-labelledby="intro-heading">
+    <div class="section-head intro-head"><h2 id="intro-heading">試卷說明與快速跳轉</h2><span class="badge-meta">國文 25 題・英文 29 題・數學 35 題（共 89 題）</span></div>
+    <p class="instruction zh-bpmf">本電子講義整合臺北市 100 學年度高職綜合職能班入學鑑定之國文、英文、數學三科筆試，每科皆附獨立抬頭與班級姓名欄，方便單科列印。</p>
+    <div class="subject-jump-hint"><a href="#subj-zh">國文科（25 題）</a><a href="#subj-en">英文科（29 題）</a><a href="#subj-ma">數學科（35 題）</a></div>
+  </section>
   <!-- ===== 國文科 ===== -->
-  <div class="subject-pagehead" id="subj-ch">
-    <h1>100 臺北學習評估｜國文科</h1>
-    <div class="student-info">班級：______　姓名：__________</div>
-  </div>
+  <header class="subject-pagehead first-subj" id="subj-zh"><div><h2>100 臺北學習評估｜國文科</h2><div class="subj-sub">選擇 10 題・生活應用 15 題（共 25 題）</div></div><div class="student-meta">班級：______　姓名：__________</div></header>
 
   <section class="section quiz allow-split" id="sec-ch-1" data-type="choice" aria-labelledby="sec-ch-1-h">
     <div class="section-head"><h2 id="sec-ch-1-h" data-nav-label="國文｜一、選擇題">一、選擇題<span class="sec-range">（40％，每題 4 分）</span></h2><div class="actions"><span class="score" aria-live="polite"></span><button type="button" data-act="grade">批改</button><button type="button" data-act="hint" aria-pressed="false">提示</button><button type="button" data-act="explain" aria-pressed="false">詳解</button><button type="button" data-act="clear">清空</button><button type="button" data-act="answer" aria-pressed="false">解答</button></div></div>
@@ -1073,10 +1160,7 @@ body.ink-enabled #inkLayer { pointer-events: auto; touch-action: none; cursor: c
   </section>
 
   <!-- ===== 英文科 ===== -->
-  <div class="subject-pagehead" id="subj-en">
-    <h1>100 臺北學習評估｜英文科</h1>
-    <div class="student-info">班級：______　姓名：__________</div>
-  </div>
+  <header class="subject-pagehead en-head" id="subj-en"><div><h2>100 臺北學習評估｜英文科</h2><div class="subj-sub">選擇 10 題・對話閱讀 5 題・單字選填 9 題・電子郵件閱讀 5 題（共 29 題）</div></div><div class="student-meta">班級：______　姓名：__________</div></header>
 
   <section class="section quiz allow-split" id="sec-en-1" data-type="choice" aria-labelledby="sec-en-1-h">
     <div class="section-head"><h2 id="sec-en-1-h" data-nav-label="英文｜一、選擇題">一、選擇題<span class="sec-range">（30％，每題 3 分）</span></h2><div class="actions"><span class="score" aria-live="polite"></span><button type="button" data-act="grade">批改</button><button type="button" data-act="hint" aria-pressed="false">提示</button><button type="button" data-act="explain" aria-pressed="false">詳解</button><button type="button" data-act="clear">清空</button><button type="button" data-act="answer" aria-pressed="false">解答</button></div></div>
@@ -1099,11 +1183,11 @@ body.ink-enabled #inkLayer { pointer-events: auto; touch-action: none; cursor: c
     <div class="q" id="en2-01" data-no="01" data-correct="3"><span class="q-prefix response">（ <span class="chosen">　</span> ）01.</span><div class="q-main"><div class="q-text zh-bpmf">這段會話交談的時間，是在 <span class="blank"></span>。</div><div class="options "><button type="button" class="choice" data-value="1" aria-pressed="false"><span class="opt-num">(1)</span> <span class="zh-bpmf">早上</span></button><button type="button" class="choice" data-value="2" aria-pressed="false"><span class="opt-num">(2)</span> <span class="zh-bpmf">中午</span></button><button type="button" class="choice" data-value="3" aria-pressed="false"><span class="opt-num">(3)</span> <span class="zh-bpmf">晚上</span></button></div><div class="q-hint zh-bpmf" role="note"><strong>💡 提示：</strong>第一句互道 Good evening.</div><div class="q-explain zh-bpmf" role="note"><strong>📝 詳解（答案 3）：</strong>Good evening 是「晚安／傍晚好」，時間在晚上，選（3）。</div></div></div><div class="q" id="en2-02" data-no="02" data-correct="2"><span class="q-prefix response">（ <span class="chosen">　</span> ）02.</span><div class="q-main"><div class="q-text zh-bpmf">Mary 跟 John 的關係是 <span class="blank"></span>。</div><div class="options "><button type="button" class="choice" data-value="1" aria-pressed="false"><span class="opt-num">(1)</span> <span class="zh-bpmf">密切交往的好朋友</span></button><button type="button" class="choice" data-value="2" aria-pressed="false"><span class="opt-num">(2)</span> <span class="zh-bpmf">一般朋友</span></button><button type="button" class="choice" data-value="3" aria-pressed="false"><span class="opt-num">(3)</span> <span class="zh-bpmf">第一次見面的朋友</span></button></div><div class="q-hint zh-bpmf" role="note"><strong>💡 提示：</strong>John 問 How are you lately?（你最近好嗎？），顯示是認識但一陣子沒見的普通朋友。</div><div class="q-explain zh-bpmf" role="note"><strong>📝 詳解（答案 2）：</strong>互相問候近況並客氣答謝邀請，較符合「一般朋友」，選（2）。</div></div></div><div class="q" id="en2-03" data-no="03" data-correct="2"><span class="q-prefix response">（ <span class="chosen">　</span> ）03.</span><div class="q-main"><div class="q-text zh-bpmf">從以上對話中可以知道他們在哪裡見面？</div><div class="options "><button type="button" class="choice" data-value="1" aria-pressed="false"><span class="opt-num">(1)</span> <span class="zh-bpmf">公園</span></button><button type="button" class="choice" data-value="2" aria-pressed="false"><span class="opt-num">(2)</span> <span class="zh-bpmf">餐廳</span></button><button type="button" class="choice" data-value="3" aria-pressed="false"><span class="opt-num">(3)</span> <span class="zh-bpmf">家裡</span></button></div><div class="q-hint zh-bpmf" role="note"><strong>💡 提示：</strong>John 問 What do you want to order?（你想點什麼？）。</div><div class="q-explain zh-bpmf" role="note"><strong>📝 詳解（答案 2）：</strong>點餐（order）炸雞與柳橙汁是在「餐廳」，因此選（2）。</div></div></div><div class="q" id="en2-04" data-no="04" data-correct="2"><span class="q-prefix response">（ <span class="chosen">　</span> ）04.</span><div class="q-main"><div class="q-text zh-bpmf">從以上對話中可以知道誰是主人？</div><div class="options "><button type="button" class="choice" data-value="1" aria-pressed="false"><span class="opt-num">(1)</span> <span class="zh-bpmf">Mary</span></button><button type="button" class="choice" data-value="2" aria-pressed="false"><span class="opt-num">(2)</span> <span class="zh-bpmf">John</span></button><button type="button" class="choice" data-value="3" aria-pressed="false"><span class="opt-num">(3)</span> <span class="zh-bpmf">對話中沒有提到</span></button></div><div class="q-hint zh-bpmf" role="note"><strong>💡 提示：</strong>Mary 說 Thank you for the invitation.（謝謝你的邀請）。</div><div class="q-explain zh-bpmf" role="note"><strong>📝 詳解（答案 2）：</strong>是 John 邀請 Mary，故 John 為做東的主人，選（2）。</div></div></div><div class="q" id="en2-05" data-no="05" data-correct="1"><span class="q-prefix response">（ <span class="chosen">　</span> ）05.</span><div class="q-main"><div class="q-text zh-bpmf">John 點了什麼？</div><div class="options "><button type="button" class="choice" data-value="1" aria-pressed="false"><span class="opt-num">(1)</span> <span class="zh-bpmf">fried chicken and orange juice</span></button><button type="button" class="choice" data-value="2" aria-pressed="false"><span class="opt-num">(2)</span> <span class="zh-bpmf">the same</span></button><button type="button" class="choice" data-value="3" aria-pressed="false"><span class="opt-num">(3)</span> <span class="zh-bpmf">對話中沒有提到</span></button></div><div class="q-hint zh-bpmf" role="note"><strong>💡 提示：</strong>John 說 The same.（一樣的），指跟 Mary 點的一樣。</div><div class="q-explain zh-bpmf" role="note"><strong>📝 詳解（答案 1）：</strong>Mary 點了炸雞和柳橙汁，John 說一樣，選（1）。</div></div></div>
   </section>
 
-  <section class="section quiz allow-split print-break-before" id="sec-en-3" data-type="match" aria-labelledby="sec-en-3-h">
+  <section class="section quiz allow-split print-break-before" id="sec-en-3" data-type="wordbank" aria-labelledby="sec-en-3-h">
     <div class="section-head"><h2 id="sec-en-3-h" data-nav-label="英文｜三、英文單字選填">三、英文單字或符號選填（點字卡配對）<span class="sec-range">（30％，每格 3 分）</span></h2><div class="actions"><span class="score" aria-live="polite"></span><button type="button" data-act="grade">批改</button><button type="button" data-act="hint" aria-pressed="false">提示</button><button type="button" data-act="explain" aria-pressed="false">詳解</button><button type="button" data-act="clear">清空</button><button type="button" data-act="answer" aria-pressed="false">解答</button></div></div>
     <p class="instruction zh-bpmf">請由下列字卡點選並填入適當空格內（點字卡 → 點空格直接填入；再點已填空格可退回）。</p>
-    <div class="word-bank" data-group="en3"><div class="wb-label">單字／符號字卡</div><button type="button" class="wb-chip" data-group="en3" data-val="on" aria-pressed="false">on</button><button type="button" class="wb-chip" data-group="en3" data-val="XL" aria-pressed="false">XL</button><button type="button" class="wb-chip" data-group="en3" data-val="S" aria-pressed="false">S</button><button type="button" class="wb-chip" data-group="en3" data-val="up" aria-pressed="false">up</button><button type="button" class="wb-chip" data-group="en3" data-val="down" aria-pressed="false">down</button><button type="button" class="wb-chip" data-group="en3" data-val="off" aria-pressed="false">off</button><button type="button" class="wb-chip" data-group="en3" data-val="happy" aria-pressed="false">happy</button><button type="button" class="wb-chip" data-group="en3" data-val="merry" aria-pressed="false">merry</button><button type="button" class="wb-chip" data-group="en3" data-val="hot" aria-pressed="false">hot</button><button type="button" class="wb-chip" data-group="en3" data-val="cold" aria-pressed="false">cold</button><button type="button" class="wb-chip" data-group="en3" data-val="ID" aria-pressed="false">ID</button><button type="button" class="wb-chip" data-group="en3" data-val="TEL" aria-pressed="false">TEL</button><button type="button" class="wb-chip" data-group="en3" data-val="player" aria-pressed="false">player</button><button type="button" class="wb-chip" data-group="en3" data-val="kg" aria-pressed="false">kg</button><button type="button" class="wb-chip" data-group="en3" data-val="cm" aria-pressed="false">cm</button><button type="button" class="wb-chip" data-group="en3" data-val="ml" aria-pressed="false">ml</button><button type="button" class="wb-chip" data-group="en3" data-val="girl" aria-pressed="false">girl</button><button type="button" class="wb-chip" data-group="en3" data-val="boy" aria-pressed="false">boy</button><button type="button" class="wb-chip" data-group="en3" data-val="MVP" aria-pressed="false">MVP</button><button type="button" class="wb-chip" data-group="en3" data-val="cup" aria-pressed="false">cup</button><button type="button" class="wb-chip" data-group="en3" data-val="MRT" aria-pressed="false">MRT</button><button type="button" class="wb-chip" data-group="en3" data-val="taxi" aria-pressed="false">taxi</button><button type="button" class="wb-chip" data-group="en3" data-val="KTV" aria-pressed="false">KTV</button></div>
-    <div class="q wb-q" id="en3-01" data-no="01"><span class="q-num-only">01.</span><div class="q-main"><div class="q-text wb-sentence">Summer is very <span class="wb-slot" data-slot="en3-1" data-answer="hot" role="button" tabindex="0" aria-label="第 1 題空格"></span> in Taipei.</div><div class="q-hint zh-bpmf" role="note"><strong>💡 提示：</strong>Summer 是夏天，台北的夏天很＿＿。</div><div class="q-explain zh-bpmf" role="note"><strong>📝 詳解（答案 hot）：</strong>hot 為「炎熱的」。</div></div></div><div class="q wb-q" id="en3-02" data-no="02"><span class="q-num-only">02.</span><div class="q-main"><div class="q-text wb-sentence">My <span class="wb-slot" data-slot="en3-2" data-answer="ID" role="button" tabindex="0" aria-label="第 2 題空格"></span> number is A123456789.</div><div class="q-hint zh-bpmf" role="note"><strong>💡 提示：</strong>A123456789 是台灣身分證字號格式。</div><div class="q-explain zh-bpmf" role="note"><strong>📝 詳解（答案 ID）：</strong>ID 為身分證（Identification）。</div></div></div><div class="q wb-q" id="en3-03" data-no="03"><span class="q-num-only">03.</span><div class="q-main"><div class="q-text wb-sentence">She is very small, so she wears <span class="wb-slot" data-slot="en3-3" data-answer="S" role="button" tabindex="0" aria-label="第 3 題空格"></span> size T-shirt.</div><div class="q-hint zh-bpmf" role="note"><strong>💡 提示：</strong>身材嬌小（small）要穿小號尺寸。</div><div class="q-explain zh-bpmf" role="note"><strong>📝 詳解（答案 S）：</strong>S 代表小號（Small）。</div></div></div><div class="q wb-q" id="en3-04" data-no="04"><span class="q-num-only">04.</span><div class="q-main"><div class="q-text wb-sentence">I wish you <span class="wb-slot" data-slot="en3-4" data-answer="happy" role="button" tabindex="0" aria-label="第 4 題空格"></span> new year.</div><div class="q-hint zh-bpmf" role="note"><strong>💡 提示：</strong>新年快樂的固定用法。</div><div class="q-explain zh-bpmf" role="note"><strong>📝 詳解（答案 happy）：</strong>happy new year（新年快樂）。</div></div></div><div class="q wb-q" id="en3-05" data-no="05"><span class="q-num-only">05.</span><div class="q-main"><div class="q-text wb-sentence">Bus is coming, please get <span class="wb-slot" data-slot="en3-5" data-answer="on" role="button" tabindex="0" aria-label="第 5 題空格"></span> the bus.</div><div class="q-hint zh-bpmf" role="note"><strong>💡 提示：</strong>「上公車」的英文片語是 get __ the bus。</div><div class="q-explain zh-bpmf" role="note"><strong>📝 詳解（答案 on）：</strong>get on the bus 為「上公車」。</div></div></div><div class="q wb-q" id="en3-06" data-no="06"><span class="q-num-only">06.</span><div class="q-main"><div class="q-text wb-sentence">I am 150 <span class="wb-slot" data-slot="en3-6" data-answer="cm" role="button" tabindex="0" aria-label="第 6 題空格"></span> tall.</div><div class="q-hint zh-bpmf" role="note"><strong>💡 提示：</strong>身高 150 用哪一個長度單位？</div><div class="q-explain zh-bpmf" role="note"><strong>📝 詳解（答案 cm）：</strong>cm 為「公分」。</div></div></div><div class="q wb-q" id="en3-07" data-no="07"><span class="q-num-only">07.</span><div class="q-main"><div class="q-text wb-sentence">He is a <span class="wb-slot" data-slot="en3-7a" data-answer="boy" role="button" tabindex="0" aria-label="第 7-1 題空格"></span> and goes to school by <span class="wb-slot" data-slot="en3-7b" data-answer="MRT" role="button" tabindex="0" aria-label="第 7-2 題空格"></span> everyday.</div><div class="q-hint zh-bpmf" role="note"><strong>💡 提示：</strong>主詞是 He（男生），搭捷運或計程車上學。</div><div class="q-explain zh-bpmf" role="note"><strong>📝 詳解（答案 boy、MRT）：</strong>boy（男孩）、MRT（捷運，填 taxi 亦可）。</div></div></div><div class="q wb-q" id="en3-08" data-no="08"><span class="q-num-only">08.</span><div class="q-main"><div class="q-text wb-sentence">The flight to Taichung will take <span class="wb-slot" data-slot="en3-8" data-answer="off" role="button" tabindex="0" aria-label="第 8 題空格"></span> very soon.</div><div class="q-hint zh-bpmf" role="note"><strong>💡 提示：</strong>飛機「起飛」的英文片語是 take __。</div><div class="q-explain zh-bpmf" role="note"><strong>📝 詳解（答案 off）：</strong>take off 為「（飛機）起飛」。</div></div></div><div class="q wb-q" id="en3-09" data-no="09"><span class="q-num-only">09.</span><div class="q-main"><div class="q-text wb-sentence">We go to <span class="wb-slot" data-slot="en3-9" data-answer="KTV" role="button" tabindex="0" aria-label="第 9 題空格"></span> for fun very often on weekends.</div><div class="q-hint zh-bpmf" role="note"><strong>💡 提示：</strong>週末常去哪裡唱歌娛樂？</div><div class="q-explain zh-bpmf" role="note"><strong>📝 詳解（答案 KTV）：</strong>KTV 為唱歌娛樂場所。</div></div></div>
+    <div class="word-bank"><span class="word-bank-label">單字／符號字卡（點字卡 → 再點空格即可顯示填入；再點已填空格可退回）</span><div class="word-bank-items"><button type="button" class="wb-chip" data-word="on" aria-pressed="false">on</button><button type="button" class="wb-chip" data-word="XL" aria-pressed="false">XL</button><button type="button" class="wb-chip" data-word="S" aria-pressed="false">S</button><button type="button" class="wb-chip" data-word="up" aria-pressed="false">up</button><button type="button" class="wb-chip" data-word="down" aria-pressed="false">down</button><button type="button" class="wb-chip" data-word="off" aria-pressed="false">off</button><button type="button" class="wb-chip" data-word="happy" aria-pressed="false">happy</button><button type="button" class="wb-chip" data-word="merry" aria-pressed="false">merry</button><button type="button" class="wb-chip" data-word="hot" aria-pressed="false">hot</button><button type="button" class="wb-chip" data-word="cold" aria-pressed="false">cold</button><button type="button" class="wb-chip" data-word="ID" aria-pressed="false">ID</button><button type="button" class="wb-chip" data-word="TEL" aria-pressed="false">TEL</button><button type="button" class="wb-chip" data-word="player" aria-pressed="false">player</button><button type="button" class="wb-chip" data-word="kg" aria-pressed="false">kg</button><button type="button" class="wb-chip" data-word="cm" aria-pressed="false">cm</button><button type="button" class="wb-chip" data-word="ml" aria-pressed="false">ml</button><button type="button" class="wb-chip" data-word="girl" aria-pressed="false">girl</button><button type="button" class="wb-chip" data-word="boy" aria-pressed="false">boy</button><button type="button" class="wb-chip" data-word="MVP" aria-pressed="false">MVP</button><button type="button" class="wb-chip" data-word="cup" aria-pressed="false">cup</button><button type="button" class="wb-chip" data-word="MRT" aria-pressed="false">MRT</button><button type="button" class="wb-chip" data-word="taxi" aria-pressed="false">taxi</button><button type="button" class="wb-chip" data-word="KTV" aria-pressed="false">KTV</button></div></div>
+    <div class="q wb-q" id="en3-01" data-no="01"><span class="q-num-only">01.</span><div class="q-main"><div class="q-text wb-sentence">Summer is very <button type="button" class="wb-slot" style="--bw:92px" data-ans="hot" data-answers="hot" aria-label="填空空格"></button> in Taipei.</div><div class="q-hint zh-bpmf" role="note"><strong>💡 提示：</strong>Summer 是夏天，台北的夏天很＿＿。</div><div class="q-explain zh-bpmf" role="note"><strong>📝 詳解（答案 hot）：</strong>hot 為「炎熱的」。</div></div></div><div class="q wb-q" id="en3-02" data-no="02"><span class="q-num-only">02.</span><div class="q-main"><div class="q-text wb-sentence">My <button type="button" class="wb-slot" style="--bw:92px" data-ans="ID" data-answers="ID" aria-label="填空空格"></button> number is A123456789.</div><div class="q-hint zh-bpmf" role="note"><strong>💡 提示：</strong>A123456789 是台灣身分證字號格式。</div><div class="q-explain zh-bpmf" role="note"><strong>📝 詳解（答案 ID）：</strong>ID 為身分證（Identification）。</div></div></div><div class="q wb-q" id="en3-03" data-no="03"><span class="q-num-only">03.</span><div class="q-main"><div class="q-text wb-sentence">She is very small, so she wears <button type="button" class="wb-slot" style="--bw:92px" data-ans="S" data-answers="S" aria-label="填空空格"></button> size T-shirt.</div><div class="q-hint zh-bpmf" role="note"><strong>💡 提示：</strong>身材嬌小（small）要穿小號尺寸。</div><div class="q-explain zh-bpmf" role="note"><strong>📝 詳解（答案 S）：</strong>S 代表小號（Small）。</div></div></div><div class="q wb-q" id="en3-04" data-no="04"><span class="q-num-only">04.</span><div class="q-main"><div class="q-text wb-sentence">I wish you <button type="button" class="wb-slot" style="--bw:92px" data-ans="happy" data-answers="happy" aria-label="填空空格"></button> new year.</div><div class="q-hint zh-bpmf" role="note"><strong>💡 提示：</strong>新年快樂的固定用法。</div><div class="q-explain zh-bpmf" role="note"><strong>📝 詳解（答案 happy）：</strong>happy new year（新年快樂）。</div></div></div><div class="q wb-q" id="en3-05" data-no="05"><span class="q-num-only">05.</span><div class="q-main"><div class="q-text wb-sentence">Bus is coming, please get <button type="button" class="wb-slot" style="--bw:92px" data-ans="on" data-answers="on" aria-label="填空空格"></button> the bus.</div><div class="q-hint zh-bpmf" role="note"><strong>💡 提示：</strong>「上公車」的英文片語是 get __ the bus。</div><div class="q-explain zh-bpmf" role="note"><strong>📝 詳解（答案 on）：</strong>get on the bus 為「上公車」。</div></div></div><div class="q wb-q" id="en3-06" data-no="06"><span class="q-num-only">06.</span><div class="q-main"><div class="q-text wb-sentence">I am 150 <button type="button" class="wb-slot" style="--bw:92px" data-ans="cm" data-answers="cm" aria-label="填空空格"></button> tall.</div><div class="q-hint zh-bpmf" role="note"><strong>💡 提示：</strong>身高 150 用哪一個長度單位？</div><div class="q-explain zh-bpmf" role="note"><strong>📝 詳解（答案 cm）：</strong>cm 為「公分」。</div></div></div><div class="q wb-q" id="en3-07" data-no="07"><span class="q-num-only">07.</span><div class="q-main"><div class="q-text wb-sentence">He is a <button type="button" class="wb-slot" style="--bw:92px" data-ans="boy" data-answers="boy" aria-label="填空空格"></button> and goes to school by <button type="button" class="wb-slot" style="--bw:92px" data-ans="MRT" data-answers="MRT" aria-label="填空空格"></button> everyday.</div><div class="q-hint zh-bpmf" role="note"><strong>💡 提示：</strong>主詞是 He（男生），搭捷運或計程車上學。</div><div class="q-explain zh-bpmf" role="note"><strong>📝 詳解（答案 boy、MRT）：</strong>boy（男孩）、MRT（捷運，填 taxi 亦可）。</div></div></div><div class="q wb-q" id="en3-08" data-no="08"><span class="q-num-only">08.</span><div class="q-main"><div class="q-text wb-sentence">The flight to Taichung will take <button type="button" class="wb-slot" style="--bw:92px" data-ans="off" data-answers="off" aria-label="填空空格"></button> very soon.</div><div class="q-hint zh-bpmf" role="note"><strong>💡 提示：</strong>飛機「起飛」的英文片語是 take __。</div><div class="q-explain zh-bpmf" role="note"><strong>📝 詳解（答案 off）：</strong>take off 為「（飛機）起飛」。</div></div></div><div class="q wb-q" id="en3-09" data-no="09"><span class="q-num-only">09.</span><div class="q-main"><div class="q-text wb-sentence">We go to <button type="button" class="wb-slot" style="--bw:92px" data-ans="KTV" data-answers="KTV" aria-label="填空空格"></button> for fun very often on weekends.</div><div class="q-hint zh-bpmf" role="note"><strong>💡 提示：</strong>週末常去哪裡唱歌娛樂？</div><div class="q-explain zh-bpmf" role="note"><strong>📝 詳解（答案 KTV）：</strong>KTV 為唱歌娛樂場所。</div></div></div>
   </section>
 
   <section class="section quiz allow-split print-break-before" id="sec-en-4" data-type="choice" aria-labelledby="sec-en-4-h">
@@ -1123,10 +1207,7 @@ body.ink-enabled #inkLayer { pointer-events: auto; touch-action: none; cursor: c
   </section>
 
   <!-- ===== 數學科 ===== -->
-  <div class="subject-pagehead" id="subj-ma">
-    <h1>100 臺北學習評估｜數學科</h1>
-    <div class="student-info">班級：______　姓名：__________</div>
-  </div>
+  <header class="subject-pagehead ma-head" id="subj-ma"><div><h2>100 臺北學習評估｜數學科</h2><div class="subj-sub">選擇 10 題・計算 5 題・比大小 5 題・生活應用 15 題（共 35 題）</div></div><div class="student-meta">班級：______　姓名：__________</div></header>
 
   <section class="section quiz allow-split" id="sec-ma-1" data-type="choice" aria-labelledby="sec-ma-1-h">
     <div class="section-head"><h2 id="sec-ma-1-h" data-nav-label="數學｜一、選擇題">一、選擇題<span class="sec-range">（25％，每題 2.5 分）</span></h2><div class="actions"><span class="score" aria-live="polite"></span><button type="button" data-act="grade">批改</button><button type="button" data-act="hint" aria-pressed="false">提示</button><button type="button" data-act="explain" aria-pressed="false">詳解</button><button type="button" data-act="clear">清空</button><button type="button" data-act="answer" aria-pressed="false">解答</button></div></div>
@@ -1212,7 +1293,7 @@ body.ink-enabled #inkLayer { pointer-events: auto; touch-action: none; cursor: c
   </section>
 
   <section class="teacher-explain-sheet" aria-label="教師版詳解表"><div class="texp-head"><h2>100 學年度臺北市學習能力評估｜教師版參考答案與詳解</h2><div class="texp-sub">共 89 題（國文 25・英文 29・數學 35）</div></div><table class="texp-table"><thead><tr><th class="col-no">題號</th><th class="col-ans">答案</th><th class="col-exp">詳解</th></tr></thead><tbody><tr><td class="col-no">國01</td><td class="col-ans">2</td><td class="col-exp">「人生無常」形容人的一生變化莫測，因此選（2）。</td></tr><tr><td class="col-no">國02</td><td class="col-ans">3</td><td class="col-exp">2011 年 3 月 11 日發生規模 9.0 東北大地震的地區是「日本」，因此選（3）。</td></tr><tr><td class="col-no">國03</td><td class="col-ans">2</td><td class="col-exp">化妝室／洗手間都是指「廁所」，因此選（2）。</td></tr><tr><td class="col-no">國04</td><td class="col-ans">3</td><td class="col-exp">海嘯會掀起巨大海浪並沖上陸地（岸上），因此選（3）。</td></tr><tr class="every-5"><td class="col-no">國05</td><td class="col-ans">1</td><td class="col-exp">連續假日指連著放假兩天（含）以上，因此選（1）。</td></tr><tr><td class="col-no">國06</td><td class="col-ans">2</td><td class="col-exp">晚上九點仍營業且販售生鮮蔬菜的是「超市」，因此選（2）。</td></tr><tr><td class="col-no">國07</td><td class="col-ans">1</td><td class="col-exp">放煙火不是母親節的活動，因此選（1）。</td></tr><tr><td class="col-no">國08</td><td class="col-ans">2</td><td class="col-exp">117 是報時台專線，因此選（2）。</td></tr><tr><td class="col-no">國09</td><td class="col-ans">2</td><td class="col-exp">語意表示若市話不通，可以打手機聯絡，最接近（2）。</td></tr><tr class="every-5"><td class="col-no">國10</td><td class="col-ans">2</td><td class="col-exp">捷運單程票與儲值多於車站／超商辦理，選項中最無法網路直接購票者為「捷運票」，選（2）。</td></tr><tr><td class="col-no">國11</td><td class="col-ans">1</td><td class="col-exp">天母位於台北市，文中也寫北市府公園處，因此選（1）。</td></tr><tr><td class="col-no">國12</td><td class="col-ans">1</td><td class="col-exp">協會理事長為「唐笛」，林佩怡為報導記者，因此選（1）。</td></tr><tr><td class="col-no">國13</td><td class="col-ans">3</td><td class="col-exp">跳蚤市場主要販售各種「二手貨」，因此選（3）。</td></tr><tr><td class="col-no">國14</td><td class="col-ans">2</td><td class="col-exp">文中明寫「跟現在十二天相去甚遠」，因此現在是十二天，選（2）。</td></tr><tr class="every-5"><td class="col-no">國15</td><td class="col-ans">3</td><td class="col-exp">主旨是市府修法後擺攤天數要被縮減，因此選（3）。</td></tr><tr><td class="col-no">國16</td><td class="col-ans">1</td><td class="col-exp">兩則分別徵正職人員／工讀生與外場人員／女廚助，為「徵人廣告」，選（1）。</td></tr><tr><td class="col-no">國17</td><td class="col-ans">1</td><td class="col-exp">金雞園寫「徵女廚助」，連鎖加熱滷味寫「男女皆可」，因此選（1）。</td></tr><tr><td class="col-no">國18</td><td class="col-ans">1</td><td class="col-exp">金雞園位於台北市永康街（三峽區屬於新北市），因此選（1）。</td></tr><tr><td class="col-no">國19</td><td class="col-ans">2</td><td class="col-exp">連鎖加熱滷味標示 14:00–24:00（下午兩點開始），因此選（2）。</td></tr><tr class="every-5"><td class="col-no">國20</td><td class="col-ans">3</td><td class="col-exp">「外場人員」負責帶位、點餐、送餐與結帳等「接待人員」工作，選（3）。</td></tr><tr><td class="col-no">國21</td><td class="col-ans">1</td><td class="col-exp">結婚喜帖屬於邀請親友出席婚宴的「邀請卡」，因此選（1）。</td></tr><tr><td class="col-no">國22</td><td class="col-ans">3</td><td class="col-exp">新郎為呂家寶長男「呂志明」（新娘為張善來次女張春梅），因此選（3）。</td></tr><tr><td class="col-no">國23</td><td class="col-ans">1</td><td class="col-exp">闔第光臨指邀請對方「全家人」一起光臨，因此選（1）。</td></tr><tr><td class="col-no">國24</td><td class="col-ans">2</td><td class="col-exp">地點標明在「大飯店」，因此選（2）。</td></tr><tr class="every-5"><td class="col-no">國25</td><td class="col-ans">2</td><td class="col-exp">喜帖屬於婚禮前的預先邀請，表示「還沒有」舉行結婚典禮，選（2）。</td></tr><tr><td class="col-no">英01</td><td class="col-ans">1</td><td class="col-exp">Welcome! 意思是「歡迎！」，用於迎接客人，選（1）。</td></tr><tr><td class="col-no">英02</td><td class="col-ans">2</td><td class="col-exp">GPS 為全球定位／衛星導航系統，因此選（2）。</td></tr><tr><td class="col-no">英03</td><td class="col-ans">3</td><td class="col-exp">kg（公斤）是重量單位，不是容量單位，因此選（3）。</td></tr><tr><td class="col-no">英04</td><td class="col-ans">2</td><td class="col-exp">行駛高速公路的交通工具為「巴士」（國道客運），因此選（2）。</td></tr><tr class="every-5"><td class="col-no">英05</td><td class="col-ans">1</td><td class="col-exp">up 表示「向上」，因此選（1）。</td></tr><tr><td class="col-no">英06</td><td class="col-ans">2</td><td class="col-exp">Google 是全球最大的搜尋「網站」，因此選（2）。</td></tr><tr><td class="col-no">英07</td><td class="col-ans">3</td><td class="col-exp">OK! 表示「好的！沒問題！」，因此選（3）。</td></tr><tr><td class="col-no">英08</td><td class="col-ans">1</td><td class="col-exp">No entry 意思是「禁止進入」，因此選（1）。</td></tr><tr><td class="col-no">英09</td><td class="col-ans">1</td><td class="col-exp">2010 臺北國際花卉博覽會英文為 Taipei，因此選（1）。</td></tr><tr class="every-5"><td class="col-no">英10</td><td class="col-ans">3</td><td class="col-exp">stop 意思是「停！不要過來！」，因此選（3）。</td></tr><tr><td class="col-no">英11</td><td class="col-ans">3</td><td class="col-exp">Good evening 是「晚安／傍晚好」，時間在晚上，選（3）。</td></tr><tr><td class="col-no">英12</td><td class="col-ans">2</td><td class="col-exp">互相問候近況並客氣答謝邀請，較符合「一般朋友」，選（2）。</td></tr><tr><td class="col-no">英13</td><td class="col-ans">2</td><td class="col-exp">點餐（order）炸雞與柳橙汁是在「餐廳」，因此選（2）。</td></tr><tr><td class="col-no">英14</td><td class="col-ans">2</td><td class="col-exp">是 John 邀請 Mary，故 John 為做東的主人，選（2）。</td></tr><tr class="every-5"><td class="col-no">英15</td><td class="col-ans">1</td><td class="col-exp">Mary 點了炸雞和柳橙汁，John 說一樣，選（1）。</td></tr><tr><td class="col-no">英16</td><td class="col-ans">hot</td><td class="col-exp">hot 為「炎熱的」。</td></tr><tr><td class="col-no">英17</td><td class="col-ans">ID</td><td class="col-exp">ID 為身分證（Identification）。</td></tr><tr><td class="col-no">英18</td><td class="col-ans">S</td><td class="col-exp">S 代表小號（Small）。</td></tr><tr><td class="col-no">英19</td><td class="col-ans">happy</td><td class="col-exp">happy new year（新年快樂）。</td></tr><tr class="every-5"><td class="col-no">英20</td><td class="col-ans">on</td><td class="col-exp">get on the bus 為「上公車」。</td></tr><tr><td class="col-no">英21</td><td class="col-ans">cm</td><td class="col-exp">cm 為「公分」。</td></tr><tr><td class="col-no">英22</td><td class="col-ans">boy、MRT</td><td class="col-exp">boy（男孩）、MRT（捷運，填 taxi 亦可）。</td></tr><tr><td class="col-no">英23</td><td class="col-ans">off</td><td class="col-exp">take off 為「（飛機）起飛」。</td></tr><tr><td class="col-no">英24</td><td class="col-ans">KTV</td><td class="col-exp">KTV 為唱歌娛樂場所。</td></tr><tr class="every-5"><td class="col-no">英25</td><td class="col-ans">2</td><td class="col-exp">含寄件人、收件人與 @ 電子信箱，是「一封電子郵件」，選（2）。</td></tr><tr><td class="col-no">英26</td><td class="col-ans">2</td><td class="col-exp">久久聯絡、趁回台相約聚餐，屬於「偶而見面的朋友」，選（2）。</td></tr><tr><td class="col-no">英27</td><td class="col-ans">2</td><td class="col-exp">寄信日為 3/26，實際來台時間為 5 月底～6 月初；依原卷選項脈絡選（2），詳解附註真實日期。</td></tr><tr><td class="col-no">英28</td><td class="col-ans">3</td><td class="col-exp">have dinner 意思是「吃晚飯」，因此選（3）。</td></tr><tr><td class="col-no">英29</td><td class="col-ans">1</td><td class="col-exp">March 是「三月」，因此選（1）。</td></tr><tr class="every-5"><td class="col-no">數01</td><td class="col-ans">3</td><td class="col-exp">快與慢代表「速度」，因此選（3）。</td></tr><tr><td class="col-no">數02</td><td class="col-ans">1</td><td class="col-exp">颱風形成與低氣壓密切相關，依標準選項選（1）。</td></tr><tr><td class="col-no">數03</td><td class="col-ans">2</td><td class="col-exp">大型啤酒杯容量約 500～1000 毫升，最接近（2）。</td></tr><tr><td class="col-no">數04</td><td class="col-ans">3</td><td class="col-exp">19 － 12 ＝ 7，故 19:20 為「下午七點二十分」，選（3）。</td></tr><tr><td class="col-no">數05</td><td class="col-ans">1</td><td class="col-exp">小英 500 元 ＞ 小華 400 元，因此選（1）。</td></tr><tr class="every-5"><td class="col-no">數06</td><td class="col-ans">3</td><td class="col-exp">通常每「4 年」一閏，會有 2 月 29 日，因此選（3）。</td></tr><tr><td class="col-no">數07</td><td class="col-ans">2</td><td class="col-exp">標準操場跑道外型近似「橢圓形」，因此選（2）。</td></tr><tr><td class="col-no">數08</td><td class="col-ans">2</td><td class="col-exp">每毫升單價一樣（15÷600＝0.025、25÷1000＝0.025），但 1000ml 單次買較大瓶省錢概念，依常見標準答案選（2）。</td></tr><tr><td class="col-no">數09</td><td class="col-ans">3</td><td class="col-exp">選項中最合理的是「2 小時」（聚餐／慢食），選（3）。</td></tr><tr><td class="col-no">數10</td><td class="col-ans">1</td><td class="col-exp">台北夏季氣溫常達 33～36℃，最接近「35℃」，選（1）。</td></tr><tr class="every-5"><td class="col-no">數11</td><td class="col-ans">100</td><td class="col-exp">99 ＋ 1 ＝ 100。</td></tr><tr><td class="col-no">數12</td><td class="col-ans">396</td><td class="col-exp">492 － 96 ＝ 396。</td></tr><tr><td class="col-no">數13</td><td class="col-ans">1005</td><td class="col-exp">536 ＋ 469 ＝ 1005。</td></tr><tr><td class="col-no">數14</td><td class="col-ans">250</td><td class="col-exp">50 × 5 ＝ 250。</td></tr><tr><td class="col-no">數15</td><td class="col-ans">9</td><td class="col-exp">72 ÷ 8 ＝ 9。</td></tr><tr class="every-5"><td class="col-no">數16</td><td class="col-ans">&gt;</td><td class="col-exp">整顆西瓜遠大於整顆草莓，故 1/2 個西瓜 ＞ 1/2 個草莓。</td></tr><tr><td class="col-no">數17</td><td class="col-ans">=</td><td class="col-exp">2 小時 30 分鐘 ＝ 120 ＋ 30 ＝ 150 分鐘，兩者相等（＝）。</td></tr><tr><td class="col-no">數18</td><td class="col-ans">=</td><td class="col-exp">0℃ ＝ 32℉（水的冰點），兩者相等（＝）。</td></tr><tr><td class="col-no">數19</td><td class="col-ans">=</td><td class="col-exp">兩杯水一樣多、加入都是 1/2 杯物質，依題意為相等（＝；實際上鹽溶於水總體積略小於沙子）。</td></tr><tr><td class="col-no">數20</td><td class="col-ans">=</td><td class="col-exp">45000 公克 ＝ 45 公斤，兩者相等（＝）。</td></tr><tr class="every-5"><td class="col-no">數21</td><td class="col-ans">2</td><td class="col-exp">伏冒熱飲為傷風散劑「藥品」，因此選（2）。</td></tr><tr><td class="col-no">數22</td><td class="col-ans">1</td><td class="col-exp">包裝標明加入約「150」毫升（cc）水，選（1）。</td></tr><tr><td class="col-no">數23</td><td class="col-ans">3</td><td class="col-exp">一日 3 至 4 次、每次 1 包，故一天最多 4 包，選（3）。</td></tr><tr><td class="col-no">數24</td><td class="col-ans">3</td><td class="col-exp">2 歲屬於 3 歲以下嬰幼兒，必須請醫師診治（要問醫生），選（3）。</td></tr><tr><td class="col-no">數25</td><td class="col-ans">1</td><td class="col-exp">你 1×2＝2 包，妹妹 0.5×2＝1 包，合計 2＋1＝3 包，選（1）。</td></tr><tr class="every-5"><td class="col-no">數26</td><td class="col-ans">2</td><td class="col-exp">民國 100 年農曆五月初五端午節為國曆「6 月 6 日」，選（2）。</td></tr><tr><td class="col-no">數27</td><td class="col-ans">3</td><td class="col-exp">表內同時列出台鐵與高鐵的端午加班資訊，選（3）。</td></tr><tr><td class="col-no">數28</td><td class="col-ans">1</td><td class="col-exp">197 ＞ 69，故台鐵加開較多，選（1）。</td></tr><tr><td class="col-no">數29</td><td class="col-ans">2</td><td class="col-exp">報導刊登時「明天凌晨 0 時」早於 5 月 20 日清晨 6 時，故高鐵較早，選（2）。</td></tr><tr><td class="col-no">數30</td><td class="col-ans">3</td><td class="col-exp">表上標示維持「3 節」自由座車廂，選（3）。</td></tr><tr class="every-5"><td class="col-no">數31</td><td class="col-ans">2</td><td class="col-exp">民國 100 年即西元 2011 年，此為「統計表」，選（2）。</td></tr><tr><td class="col-no">數32</td><td class="col-ans">3</td><td class="col-exp">國立台灣師範大學銀牌 35 面最多，選（3）。</td></tr><tr><td class="col-no">數33</td><td class="col-ans">2</td><td class="col-exp">國立台灣體育學院總計 97 面最多（大於北體 96 面），選（2）。</td></tr><tr><td class="col-no">數34</td><td class="col-ans">3</td><td class="col-exp">排名第 10 名為「國防大學」，選（3）。</td></tr><tr><td class="col-no">數35</td><td class="col-ans">2</td><td class="col-exp">銀牌 13 面為成功大學最多，選（2）。</td></tr></tbody></table></section>
-</main>
+</article></main>
 <script>
 
 (() => {
