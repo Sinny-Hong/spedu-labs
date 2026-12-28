@@ -10,10 +10,7 @@ window.GRAMMAR_DATA = [
   // ==== 日常英文 ====
   { id: "e1", category: "日常英文", title: "📝 評估｜生活英文 (V1)", desc: "高中職特教班及資源班生活英語聽說讀寫綜合評量 (第一版)", filename: "exam-lifeenglish-v1.html", themeColor: "#14B8A6" },
   { id: "card-builder", category: "日常英文", title: "英文賀卡製作｜English Card Builder", desc: "選擇收件人、節慶祝賀、想說的話與寄件人，組合英文賀卡並查看寫法提示", filename: "card-builder.html", themeColor: "#14B8A6" },
-  { id: "g4", category: "日常英文", title: "🧩 配對板｜英文數字", desc: "英文數字三排對照，支援語音與課堂互動配對", filename: "match-numbers.html", themeColor: "#F43F5E" },
-  { id: "g5", category: "日常英文", title: "🧩 配對板｜家人稱謂", desc: "家人稱謂與親友關係三排對照，支援發音", filename: "match-family.html", themeColor: "#F43F5E" },
-  { id: "g6", category: "日常英文", title: "🧩 配對板｜時間與日期", desc: "星期、月份、日期與時間的三排對照語音配對", filename: "match-time-date.html", themeColor: "#F43F5E" },
-  { id: "g7", category: "日常英文", title: "🧩 配對板｜人稱代名詞", desc: "限時配對、亂序、干擾卡與課堂訂正挑戰", filename: "match-pronouns.html", themeColor: "#F43F5E" },
+  { id: "match-hub", category: "日常英文", tag: "4 合 1 配對板", title: "🧩 課堂互動配對板", desc: "整合英文數字、家人稱謂、時間日期與人稱代名詞四款配對板，支援語音、計時與課堂切換", filename: "library-match.html", themeColor: "#F43F5E", newTab: true },
 
   // ==== 互動遊戲 ====
   { id: "ecity-hub", category: "互動遊戲", tag: "系列總入口", title: "E-City 異想城市", desc: "集中切換家庭、小鎮、購物、時間與方向等生活情境遊戲", filename: "../library-ecity.html", themeColor: "#F59E0B", newTab: true },

@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>課堂互動配對板｜四合一整合版</title>
+  <style>
+    :root {
+      --navy: #17324d;
+      --blue: #214d70;
+      --accent: #f59e0b;
+      --line: #cbd8e1;
+      --paper: #f4f7f9;
+      --text: #20374d;
+      --bar-height: 50px;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+    }
+    body {
+      display: grid;
+      grid-template-rows: var(--bar-height) minmax(0, 1fr);
+      background: var(--paper);
+      color: var(--text);
+      font-family: "Noto Sans TC", "Microsoft JhengHei", Arial, sans-serif;
+    }
+    body.bar-collapsed {
+      grid-template-rows: minmax(0, 1fr);
+    }
+    .shell-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      min-width: 0;
+      padding: 6px 12px;
+      background: linear-gradient(135deg, var(--navy), var(--blue));
+      color: #fff;
+      overflow: hidden;
+    }
+    body.bar-collapsed .shell-bar {
+      display: none;
+    }
+    .shell-brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: none;
+      font-weight: 900;
+      font-size: 15px;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+    }
+    .shell-brand-badge {
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(245, 158, 11, 0.22);
+      border: 1px solid rgba(255, 210, 122, 0.55);
+      color: #ffd27a;
+      font-size: 11px;
+      font-weight: 800;
+    }
+    .board-tabs {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      flex: 1 1 auto;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding: 2px 0;
+    }
+    .board-tabs::-webkit-scrollbar {
+      display: none;
+    }
+    .board-tab {
+      position: relative;
+      flex: none;
+      height: 36px;
+      padding: 0 14px;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      border-radius: 9px;
+      background: rgba(255, 255, 255, 0.12);
+      color: #e6eff6;
+      font: 800 14px/1 inherit;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+    .board-tab:hover {
+      background: rgba(255, 255, 255, 0.22);
+      color: #fff;
+    }
+    .board-tab[aria-pressed="true"] {
+      background: #fff;
+      color: var(--navy);
+      border-color: #fff;
+    }
+    .board-tab[aria-pressed="true"]::after {
+      content: "";
+      position: absolute;
+      inset: auto 10px 2px;
+      border-block-end: 3px solid var(--accent);
+    }
+    .shell-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex: none;
+    }
+    .shell-action {
+      height: 34px;
+      padding: 0 10px;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      font: 800 13px/1 inherit;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .shell-action:hover {
+      background: rgba(255, 255, 255, 0.24);
+    }
+    .board-tab:focus-visible,
+    .shell-action:focus-visible,
+    .restore-bar-btn:focus-visible {
+      outline: 3px solid #ffd27a;
+      outline-offset: 2px;
+    }
+    .viewer {
+      position: relative;
+      min-width: 0;
+      min-height: 0;
+      margin: 4px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+    }
+    body.bar-collapsed .viewer {
+      margin: 0;
+      border: 0;
+      border-radius: 0;
+    }
+    #board-frame {
+      display: block;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      background: #fff;
+    }
+    .notice {
+      position: absolute;
+      inset: 50% auto auto 50%;
+      width: min(420px, calc(100% - 32px));
+      transform: translate(-50%, -50%);
+      padding: 18px 22px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #fff;
+      color: #607386;
+      text-align: center;
+      font-weight: 800;
+      box-shadow: 0 12px 32px rgba(31, 55, 75, 0.14);
+    }
+    .notice[hidden] { display: none; }
+    .restore-bar-btn {
+      display: none;
+      position: fixed;
+      top: 8px;
+      right: 10px;
+      z-index: 50;
+      height: 32px;
+      padding: 0 12px;
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      border-radius: 999px;
+      background: rgba(23, 50, 77, 0.88);
+      color: #fff;
+      font: 800 12px/1 inherit;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+    }
+    body.bar-collapsed .restore-bar-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    @media (max-width: 900px) {
+      .shell-brand-badge { display: none; }
+      .shell-action {
+        width: 34px;
+        padding: 0;
+        font-size: 0;
+      }
+      .shell-action::before { font-size: 17px; }
+      .shell-action[data-action="home"]::before { content: "⌂"; }
+      .shell-action[data-action="reload"]::before { content: "↻"; }
+      .shell-action[data-action="open"]::before { content: "↗"; }
+      .shell-action[data-action="collapse"]::before { content: "▴"; }
+    }
+    @media (max-width: 560px) {
+      .shell-brand { display: none; }
+      .shell-bar { padding: 6px 8px; gap: 6px; }
+      .board-tab { padding: 0 10px; font-size: 13px; }
+      .viewer { margin: 2px; }
+    }
+    @media print {
+      .shell-bar, .notice, .restore-bar-btn { display: none !important; }
+      body { display: block; height: auto; overflow: visible; }
+      .viewer { margin: 0; border: 0; overflow: visible; }
+      #board-frame { height: 100vh; }
+    }
+  </style>
+</head>
+<body>
+  <header class="shell-bar" aria-label="課堂互動配對板切換列">
+    <div class="shell-brand">
+      <span>🧩 配對板</span>
+      <span class="shell-brand-badge">4 合 1</span>
+    </div>
+    <nav class="board-tabs" id="board-tabs" aria-label="選擇配對板主題">
+      <button class="board-tab" type="button" data-board="numbers" aria-pressed="false">🔢 英文數字</button>
+      <button class="board-tab" type="button" data-board="family" aria-pressed="false">👨‍👩‍👧‍👦 家人稱謂</button>
+      <button class="board-tab" type="button" data-board="time-date" aria-pressed="false">📅 時間與日期</button>
+      <button class="board-tab" type="button" data-board="pronouns" aria-pressed="false">👤 人稱代名詞</button>
+    </nav>
+    <nav class="shell-actions" aria-label="頁面操作">
+      <button class="shell-action" type="button" data-action="home" title="返回目錄首頁" aria-label="返回目錄首頁">返回首頁</button>
+      <button class="shell-action" type="button" data-action="reload" title="重新載入目前配對板" aria-label="重新載入目前配對板">重新載入</button>
+      <button class="shell-action" type="button" data-action="open" title="在新視窗開啟原始配對板" aria-label="在新視窗開啟原始配對板">另開原頁</button>
+      <button class="shell-action" type="button" data-action="collapse" title="隱藏頂部切換列" aria-label="隱藏頂部切換列">隱藏外框</button>
+    </nav>
+  </header>
+  <button class="restore-bar-btn" type="button" id="restore-bar-btn" title="顯示頂部切換列" aria-label="顯示頂部切換列">▾ 切換配對板</button>
+  <main class="viewer">
+    <div class="notice" id="notice">正在載入配對板……</div>
+    <iframe id="board-frame" title="課堂互動配對板內容" allow="fullscreen" allowfullscreen></iframe>
+  </main>
+  <script>
+    (() => {
+      "use strict";
+      const BOARDS = [
+        { id: "numbers", title: "英文數字配對板 (1–100)", file: "match-numbers.html" },
+        { id: "family", title: "家人稱謂與親友配對板", file: "match-family.html" },
+        { id: "time-date", title: "時間與日期配對板", file: "match-time-date.html" },
+        { id: "pronouns", title: "人稱代名詞配對板", file: "match-pronouns.html" }
+      ];
+      const STORAGE_KEY = "spedu-match-last-board";
+      const frame = document.getElementById("board-frame");
+      const notice = document.getElementById("notice");
+      const tabs = Array.from(document.querySelectorAll(".board-tab"));
+      const params = new URLSearchParams(location.search);
+      const fromParam = params.get("from");
+      const homeUrl = fromParam === "eng-115" ? "../eng-115/index.html" : "index.html";
+      let current = null;
+
+      function findBoard(id) {
+        return BOARDS.find(b => b.id === id) || BOARDS[0];
+      }
+
+      function getSavedBoardId() {
+        try { return localStorage.getItem(STORAGE_KEY); } catch { return null; }
+      }
+
+      function saveBoardId(id) {
+        try { localStorage.setItem(STORAGE_KEY, id); } catch {}
+      }
+
+      function selectBoard(id, updateUrl = true) {
+        const board = findBoard(id);
+        current = board;
+        tabs.forEach(tab => {
+          const active = tab.dataset.board === board.id;
+          tab.setAttribute("aria-pressed", String(active));
+          if (active) {
+            tab.scrollIntoView({ block: "nearest", inline: "nearest" });
+          }
+        });
+        document.title = `${board.title}｜課堂互動配對板`;
+        frame.title = board.title;
+        notice.textContent = `正在載入「${board.title}」……`;
+        notice.hidden = false;
+        frame.src = board.file;
+        saveBoardId(board.id);
+
+        if (updateUrl) {
+          const nextUrl = new URL(location.href);
+          nextUrl.searchParams.set("tab", board.id);
+          history.replaceState(null, "", nextUrl);
+        }
+      }
+
+      tabs.forEach(tab => {
+        tab.addEventListener("click", () => selectBoard(tab.dataset.board));
+      });
+
+      frame.addEventListener("load", () => {
+        notice.hidden = true;
+      });
+
+      document.querySelector('[data-action="home"]').addEventListener("click", () => {
+        location.href = homeUrl;
+      });
+
+      document.querySelector('[data-action="reload"]').addEventListener("click", () => {
+        if (current) selectBoard(current.id, false);
+      });
+
+      document.querySelector('[data-action="open"]').addEventListener("click", () => {
+        if (current) window.open(current.file, "_blank", "noopener");
+      });
+
+      document.querySelector('[data-action="collapse"]').addEventListener("click", () => {
+        document.body.classList.add("bar-collapsed");
+      });
+
+      document.getElementById("restore-bar-btn").addEventListener("click", () => {
+        document.body.classList.remove("bar-collapsed");
+      });
+
+      const initialId = params.get("tab") || params.get("board") || getSavedBoardId() || BOARDS[0].id;
+      selectBoard(initialId, false);
+    })();
+  </script>
+</body>
+</html>
