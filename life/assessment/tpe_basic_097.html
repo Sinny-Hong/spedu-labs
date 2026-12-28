@@ -1002,6 +1002,12 @@ span.blank { display: inline-block; min-width: 3.2em; border-bottom: 1.5px solid
   body.teacher-print .texp-table td.col-ans { font-size: 8.95pt !important; line-height: 1.18 !important; }
 }
 /* ===== END AUTO-TUNE TEXP 2-PAGE FILL ===== */
+#fullscreenBtn[aria-pressed="true"]{background:#dbeafe;border-color:#60a5fa;color:#163f78}
+.fs-btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap}
+.fs-btn svg{width:17px;height:17px;flex:none;display:block}
+.fs-btn svg[hidden]{display:none}
+html:fullscreen,html:-webkit-full-screen{background:var(--bg)}
+@media (max-width:650px){.toolbar .fs-btn{width:34px;padding:4px 0}.toolbar .fs-btn .fs-label{display:none}}
 </style>
 </head>
 <body id="top">
@@ -1010,6 +1016,7 @@ span.blank { display: inline-block; min-width: 3.2em; border-bottom: 1.5px solid
   <button id="ttsToggle" type="button" aria-pressed="false" title="雙語點讀：點題目朗讀；選項請長按點讀">🔇 TTS</button>
   <button id="zhuyinToggle" type="button" aria-pressed="false" title="切換中文注音顯示／隱藏（列印時亦會套用）">ㄅ 注音</button>
   <button id="inkToggle" type="button" aria-pressed="false" aria-controls="inkTools">✎ 手寫</button>
+  <button id="fullscreenBtn" class="fs-btn" type="button" aria-pressed="false" title="全螢幕" aria-label="全螢幕"><svg id="fsIconEnter" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg><svg id="fsIconExit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden><path d="M8 3v3a2 2 0 0 1-2 2H3"/><path d="M21 8h-3a2 2 0 0 1-2-2V3"/><path d="M3 16h3a2 2 0 0 1 2 2v3"/><path d="M16 21v-3a2 2 0 0 1 2-2h3"/></svg><span class="fs-label">全螢幕</span></button>
   <div class="zoom-tools" role="group" aria-label="紙面縮放">
     <button id="zoomOut" type="button" title="縮小紙面" aria-label="縮小紙面">－</button>
     <button id="zoomReset" type="button" title="回到 100%" aria-label="回到 100%">100%</button>
@@ -1789,6 +1796,46 @@ span.blank { display: inline-block; min-width: 3.2em; border-bottom: 1.5px solid
   setZoom(0);
 })();
 
+</script>
+<script>
+(() => {
+  const btn = document.getElementById("fullscreenBtn");
+  if (!btn) return;
+  const enterIco = document.getElementById("fsIconEnter");
+  const exitIco = document.getElementById("fsIconExit");
+  const labelEl = btn.querySelector(".fs-label");
+  const root = document.documentElement;
+  const fsEnabled = document.fullscreenEnabled || document.webkitFullscreenEnabled;
+  const isFullscreen = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+  function update() {
+    const on = isFullscreen();
+    const label = on ? "離開全螢幕" : "全螢幕";
+    btn.setAttribute("aria-pressed", on ? "true" : "false");
+    btn.title = label;
+    btn.setAttribute("aria-label", label);
+    if (enterIco) enterIco.hidden = on;
+    if (exitIco) exitIco.hidden = !on;
+    if (labelEl) labelEl.textContent = label;
+  }
+  if (!fsEnabled) { btn.hidden = true; return; }
+  btn.addEventListener("click", () => {
+    try {
+      if (isFullscreen()) {
+        const exit = document.exitFullscreen || document.webkitExitFullscreen;
+        if (exit) exit.call(document);
+      } else {
+        const req = root.requestFullscreen || root.webkitRequestFullscreen;
+        if (req) {
+          const r = req.call(root);
+          if (r && r.catch) r.catch(() => {});
+        }
+      }
+    } catch (e) {}
+  });
+  document.addEventListener("fullscreenchange", update);
+  document.addEventListener("webkitfullscreenchange", update);
+  update();
+})();
 </script>
 </body>
 </html>
