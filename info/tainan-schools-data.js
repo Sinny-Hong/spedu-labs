@@ -1,7 +1,71 @@
-// 臺南市全體高中職清單（48 校，分布於 20 個行政區）
-// 科系欄位整理自 info/placement-selector.html（114 學年臺南區適性輔導安置開缺）與 info/tainan-map-data.js
+// 臺南市全體高中職與五專清單（共 54 校：高中職與特教 48 校 ＋ 臺南五專／七年一貫 6 校）
+// filterGroup 三類：高中、高職及綜高、五專
 // transport（交通車／住宿／公車）欄位目前為 null（前台顯示「從缺」），後續查核完畢可直接補上文字說明
 window.TAINAN_ALL_SCHOOLS = [
+  {
+    "id": "jc-ntin",
+    "name": "國立臺南護理專科學校",
+    "shortName": "臺南護專",
+    "district": "中西區",
+    "ownership": "國立",
+    "category": "五專",
+    "filterGroup": "五專",
+    "hasSpeduVoc": false,
+    "departments": [
+      {
+        "group": "五專",
+        "dept": "護理科",
+        "quota": null,
+        "isPractical": false
+      },
+      {
+        "group": "五專",
+        "dept": "化妝品應用科",
+        "quota": null,
+        "isPractical": false
+      },
+      {
+        "group": "五專",
+        "dept": "老人服務事業科",
+        "quota": null,
+        "isPractical": false
+      }
+    ],
+    "transport": {
+      "schoolBus": null,
+      "dorm": null,
+      "publicBus": null,
+      "note": ""
+    },
+    "website": "https://www.ntin.edu.tw/",
+    "websiteLabel": "學校官網"
+  },
+  {
+    "id": "tn-38",
+    "name": "國立臺南女中",
+    "shortName": "臺南女中",
+    "district": "中西區",
+    "ownership": "國立",
+    "category": "普通高中",
+    "hasSpeduVoc": false,
+    "departments": [
+      {
+        "group": "學術群",
+        "dept": "普通科",
+        "quota": 16,
+        "isPractical": false
+      }
+    ],
+    "transport": {
+      "schoolBus": null,
+      "dorm": null,
+      "publicBus": null,
+      "note": ""
+    },
+    "website": "",
+    "websiteLabel": "",
+    "filterGroup": "高中"
+  },
   {
     "id": "tn-45",
     "name": "私立南英商工",
@@ -67,7 +131,8 @@ window.TAINAN_ALL_SCHOOLS = [
       "note": ""
     },
     "website": "",
-    "websiteLabel": ""
+    "websiteLabel": "",
+    "filterGroup": "高職及綜高"
   },
   {
     "id": "tn-17",
@@ -104,21 +169,77 @@ window.TAINAN_ALL_SCHOOLS = [
       "note": ""
     },
     "website": "",
-    "websiteLabel": ""
+    "websiteLabel": "",
+    "filterGroup": "高職及綜高"
   },
   {
-    "id": "tn-38",
-    "name": "國立臺南女中",
-    "shortName": "臺南女中",
-    "district": "中西區",
-    "ownership": "國立",
-    "category": "普通高中",
+    "id": "jc-hwai",
+    "name": "中華醫事科技大學",
+    "shortName": "中華醫大",
+    "district": "仁德區",
+    "ownership": "私立",
+    "category": "五專",
+    "filterGroup": "五專",
     "hasSpeduVoc": false,
     "departments": [
       {
-        "group": "學術群",
-        "dept": "普通科",
-        "quota": 16,
+        "group": "五專",
+        "dept": "護理科",
+        "quota": null,
+        "isPractical": false
+      },
+      {
+        "group": "五專",
+        "dept": "醫學檢驗生物技術科",
+        "quota": null,
+        "isPractical": false
+      },
+      {
+        "group": "五專",
+        "dept": "視光科",
+        "quota": null,
+        "isPractical": false
+      },
+      {
+        "group": "五專",
+        "dept": "製藥工程科",
+        "quota": null,
+        "isPractical": false
+      },
+      {
+        "group": "五專",
+        "dept": "生物醫學及美容保健科",
+        "quota": null,
+        "isPractical": false
+      },
+      {
+        "group": "五專",
+        "dept": "職業安全衛生科",
+        "quota": null,
+        "isPractical": false
+      },
+      {
+        "group": "五專",
+        "dept": "智慧健康與高齡福祉事業管理科",
+        "quota": null,
+        "isPractical": false
+      },
+      {
+        "group": "五專",
+        "dept": "寵物照護與美容科",
+        "quota": null,
+        "isPractical": false
+      },
+      {
+        "group": "五專",
+        "dept": "食品營養科",
+        "quota": null,
+        "isPractical": false
+      },
+      {
+        "group": "五專",
+        "dept": "幼兒保育科",
+        "quota": null,
         "isPractical": false
       }
     ],
@@ -128,8 +249,70 @@ window.TAINAN_ALL_SCHOOLS = [
       "publicBus": null,
       "note": ""
     },
-    "website": "",
-    "websiteLabel": ""
+    "website": "https://www.hwai.edu.tw/",
+    "websiteLabel": "學校官網"
+  },
+  {
+    "id": "jc-cnu",
+    "name": "嘉南藥理大學",
+    "shortName": "嘉南藥理",
+    "district": "仁德區",
+    "ownership": "私立",
+    "category": "五專",
+    "filterGroup": "五專",
+    "hasSpeduVoc": false,
+    "departments": [
+      {
+        "group": "五專",
+        "dept": "食藥產業暨檢測科技科",
+        "quota": null,
+        "isPractical": false
+      },
+      {
+        "group": "五專",
+        "dept": "環境工程與科學科",
+        "quota": null,
+        "isPractical": false
+      },
+      {
+        "group": "五專",
+        "dept": "職業安全衛生科",
+        "quota": null,
+        "isPractical": false
+      },
+      {
+        "group": "五專",
+        "dept": "藥粧生技產業科",
+        "quota": null,
+        "isPractical": false
+      },
+      {
+        "group": "五專",
+        "dept": "公共安全及消防科",
+        "quota": null,
+        "isPractical": false
+      },
+      {
+        "group": "五專",
+        "dept": "智慧網路應用科",
+        "quota": null,
+        "isPractical": false
+      },
+      {
+        "group": "五專",
+        "dept": "食品科技科",
+        "quota": null,
+        "isPractical": false
+      }
+    ],
+    "transport": {
+      "schoolBus": null,
+      "dorm": null,
+      "publicBus": null,
+      "note": ""
+    },
+    "website": "https://www.cnu.edu.tw/",
+    "websiteLabel": "學校官網"
   },
   {
     "id": "tn-34",
@@ -154,32 +337,8 @@ window.TAINAN_ALL_SCHOOLS = [
       "note": ""
     },
     "website": "",
-    "websiteLabel": ""
-  },
-  {
-    "id": "tn-28",
-    "name": "崑山國際學校崑山高中",
-    "shortName": "崑山高中",
-    "district": "北區",
-    "ownership": "私立",
-    "category": "普通高中",
-    "hasSpeduVoc": false,
-    "departments": [
-      {
-        "group": "學術群",
-        "dept": "普通科",
-        "quota": 1,
-        "isPractical": false
-      }
-    ],
-    "transport": {
-      "schoolBus": null,
-      "dorm": null,
-      "publicBus": null,
-      "note": ""
-    },
-    "website": "",
-    "websiteLabel": ""
+    "websiteLabel": "",
+    "filterGroup": "高中"
   },
   {
     "id": "tn-36",
@@ -204,7 +363,128 @@ window.TAINAN_ALL_SCHOOLS = [
       "note": ""
     },
     "website": "",
-    "websiteLabel": ""
+    "websiteLabel": "",
+    "filterGroup": "高中"
+  },
+  {
+    "id": "tn-28",
+    "name": "崑山國際學校崑山高中",
+    "shortName": "崑山高中",
+    "district": "北區",
+    "ownership": "私立",
+    "category": "普通高中",
+    "hasSpeduVoc": false,
+    "departments": [
+      {
+        "group": "學術群",
+        "dept": "普通科",
+        "quota": 1,
+        "isPractical": false
+      }
+    ],
+    "transport": {
+      "schoolBus": null,
+      "dorm": null,
+      "publicBus": null,
+      "note": ""
+    },
+    "website": "",
+    "websiteLabel": "",
+    "filterGroup": "高中"
+  },
+  {
+    "id": "jc-tut",
+    "name": "台南應用科技大學（七年一貫制）",
+    "shortName": "南應大",
+    "district": "永康區",
+    "ownership": "私立",
+    "category": "七年一貫制",
+    "filterGroup": "五專",
+    "hasSpeduVoc": false,
+    "departments": [
+      {
+        "group": "七年一貫制",
+        "dept": "美術系（七年一貫制）",
+        "quota": null,
+        "isPractical": false
+      },
+      {
+        "group": "七年一貫制",
+        "dept": "音樂系（七年一貫制）",
+        "quota": null,
+        "isPractical": false
+      },
+      {
+        "group": "七年一貫制",
+        "dept": "舞蹈系（七年一貫制）",
+        "quota": null,
+        "isPractical": false
+      }
+    ],
+    "transport": {
+      "schoolBus": null,
+      "dorm": null,
+      "publicBus": null,
+      "note": ""
+    },
+    "website": "https://www.tut.edu.tw/",
+    "websiteLabel": "學校官網"
+  },
+  {
+    "id": "jc-stust",
+    "name": "南臺科技大學",
+    "shortName": "南臺科大",
+    "district": "永康區",
+    "ownership": "私立",
+    "category": "五專",
+    "filterGroup": "五專",
+    "hasSpeduVoc": false,
+    "departments": [
+      {
+        "group": "五專",
+        "dept": "化學工程與材料工程科",
+        "quota": null,
+        "isPractical": false
+      },
+      {
+        "group": "五專",
+        "dept": "半導體與光電工程科",
+        "quota": null,
+        "isPractical": false
+      },
+      {
+        "group": "五專",
+        "dept": "資訊工程科",
+        "quota": null,
+        "isPractical": false
+      },
+      {
+        "group": "五專",
+        "dept": "電子工程科",
+        "quota": null,
+        "isPractical": false
+      },
+      {
+        "group": "五專",
+        "dept": "電機工程科",
+        "quota": null,
+        "isPractical": false
+      },
+      {
+        "group": "五專",
+        "dept": "機械工程科",
+        "quota": null,
+        "isPractical": false
+      }
+    ],
+    "transport": {
+      "schoolBus": null,
+      "dorm": null,
+      "publicBus": null,
+      "note": ""
+    },
+    "website": "https://www.stust.edu.tw/",
+    "websiteLabel": "學校官網"
   },
   {
     "id": "tn-19",
@@ -229,7 +509,8 @@ window.TAINAN_ALL_SCHOOLS = [
       "note": ""
     },
     "website": "",
-    "websiteLabel": ""
+    "websiteLabel": "",
+    "filterGroup": "高中"
   },
   {
     "id": "tn-22",
@@ -254,7 +535,40 @@ window.TAINAN_ALL_SCHOOLS = [
       "note": ""
     },
     "website": "",
-    "websiteLabel": ""
+    "websiteLabel": "",
+    "filterGroup": "高中"
+  },
+  {
+    "id": "tn-37",
+    "name": "臺南大學附中",
+    "shortName": "臺南大學附中",
+    "district": "永康區",
+    "ownership": "國立",
+    "category": "普通高中",
+    "hasSpeduVoc": false,
+    "departments": [
+      {
+        "group": "學術群",
+        "dept": "普通科",
+        "quota": 4,
+        "isPractical": false
+      },
+      {
+        "group": "學術群",
+        "dept": "綜合高中",
+        "quota": 17,
+        "isPractical": false
+      }
+    ],
+    "transport": {
+      "schoolBus": null,
+      "dorm": null,
+      "publicBus": null,
+      "note": ""
+    },
+    "website": "",
+    "websiteLabel": "",
+    "filterGroup": "高中"
   },
   {
     "id": "tn-47",
@@ -358,38 +672,8 @@ window.TAINAN_ALL_SCHOOLS = [
       "note": ""
     },
     "website": "https://www.ptivs.tn.edu.tw/ischool/publish_page/28/",
-    "websiteLabel": "綜合職能科／高職部專頁"
-  },
-  {
-    "id": "tn-37",
-    "name": "臺南大學附中",
-    "shortName": "臺南大學附中",
-    "district": "永康區",
-    "ownership": "國立",
-    "category": "普通高中",
-    "hasSpeduVoc": false,
-    "departments": [
-      {
-        "group": "學術群",
-        "dept": "普通科",
-        "quota": 4,
-        "isPractical": false
-      },
-      {
-        "group": "學術群",
-        "dept": "綜合高中",
-        "quota": 17,
-        "isPractical": false
-      }
-    ],
-    "transport": {
-      "schoolBus": null,
-      "dorm": null,
-      "publicBus": null,
-      "note": ""
-    },
-    "website": "",
-    "websiteLabel": ""
+    "websiteLabel": "綜合職能科／高職部專頁",
+    "filterGroup": "高職及綜高"
   },
   {
     "id": "tn-02",
@@ -468,7 +752,8 @@ window.TAINAN_ALL_SCHOOLS = [
       "note": ""
     },
     "website": "",
-    "websiteLabel": ""
+    "websiteLabel": "",
+    "filterGroup": "高職及綜高"
   },
   {
     "id": "tn-03",
@@ -554,7 +839,8 @@ window.TAINAN_ALL_SCHOOLS = [
       "note": ""
     },
     "website": "https://www.phvs.tn.edu.tw/department/index.asp?type=16",
-    "websiteLabel": "綜合職能科／高職部專頁"
+    "websiteLabel": "綜合職能科／高職部專頁",
+    "filterGroup": "高職及綜高"
   },
   {
     "id": "tn-31",
@@ -579,7 +865,8 @@ window.TAINAN_ALL_SCHOOLS = [
       "note": ""
     },
     "website": "",
-    "websiteLabel": ""
+    "websiteLabel": "",
+    "filterGroup": "高中"
   },
   {
     "id": "tn-08",
@@ -652,7 +939,8 @@ window.TAINAN_ALL_SCHOOLS = [
       "note": ""
     },
     "website": "",
-    "websiteLabel": ""
+    "websiteLabel": "",
+    "filterGroup": "高職及綜高"
   },
   {
     "id": "tn-18",
@@ -677,7 +965,8 @@ window.TAINAN_ALL_SCHOOLS = [
       "note": ""
     },
     "website": "",
-    "websiteLabel": ""
+    "websiteLabel": "",
+    "filterGroup": "高中"
   },
   {
     "id": "tn-41",
@@ -702,7 +991,8 @@ window.TAINAN_ALL_SCHOOLS = [
       "note": ""
     },
     "website": "",
-    "websiteLabel": ""
+    "websiteLabel": "",
+    "filterGroup": "高中"
   },
   {
     "id": "tn-48",
@@ -728,7 +1018,8 @@ window.TAINAN_ALL_SCHOOLS = [
       "note": ""
     },
     "website": "https://www.tnmr.tn.edu.tw/home/teaching-unit/vocational-high-school/",
-    "websiteLabel": "綜合職能科／高職部專頁"
+    "websiteLabel": "綜合職能科／高職部專頁",
+    "filterGroup": "高職及綜高"
   },
   {
     "id": "tn-29",
@@ -753,7 +1044,8 @@ window.TAINAN_ALL_SCHOOLS = [
       "note": ""
     },
     "website": "",
-    "websiteLabel": ""
+    "websiteLabel": "",
+    "filterGroup": "高中"
   },
   {
     "id": "tn-21",
@@ -778,7 +1070,8 @@ window.TAINAN_ALL_SCHOOLS = [
       "note": ""
     },
     "website": "",
-    "websiteLabel": ""
+    "websiteLabel": "",
+    "filterGroup": "高中"
   },
   {
     "id": "tn-01",
@@ -864,7 +1157,8 @@ window.TAINAN_ALL_SCHOOLS = [
       "note": ""
     },
     "website": "https://www2.pmai.tn.edu.tw/comprehensive-vocational-dept",
-    "websiteLabel": "綜合職能科／高職部專頁"
+    "websiteLabel": "綜合職能科／高職部專頁",
+    "filterGroup": "高職及綜高"
   },
   {
     "id": "tn-12",
@@ -895,7 +1189,60 @@ window.TAINAN_ALL_SCHOOLS = [
       "note": ""
     },
     "website": "",
-    "websiteLabel": ""
+    "websiteLabel": "",
+    "filterGroup": "高職及綜高"
+  },
+  {
+    "id": "tn-39",
+    "name": "私立德光中學",
+    "shortName": "德光中學",
+    "district": "東區",
+    "ownership": "私立",
+    "category": "普通高中",
+    "hasSpeduVoc": false,
+    "departments": [
+      {
+        "group": "學術群",
+        "dept": "普通科",
+        "quota": 8,
+        "isPractical": false
+      }
+    ],
+    "transport": {
+      "schoolBus": null,
+      "dorm": null,
+      "publicBus": null,
+      "note": ""
+    },
+    "website": "",
+    "websiteLabel": "",
+    "filterGroup": "高中"
+  },
+  {
+    "id": "tn-35",
+    "name": "國立臺南一中",
+    "shortName": "臺南一中",
+    "district": "東區",
+    "ownership": "國立",
+    "category": "普通高中",
+    "hasSpeduVoc": false,
+    "departments": [
+      {
+        "group": "學術群",
+        "dept": "普通科",
+        "quota": 17,
+        "isPractical": false
+      }
+    ],
+    "transport": {
+      "schoolBus": null,
+      "dorm": null,
+      "publicBus": null,
+      "note": ""
+    },
+    "website": "",
+    "websiteLabel": "",
+    "filterGroup": "高中"
   },
   {
     "id": "tn-04",
@@ -956,7 +1303,8 @@ window.TAINAN_ALL_SCHOOLS = [
       "note": ""
     },
     "website": "",
-    "websiteLabel": ""
+    "websiteLabel": "",
+    "filterGroup": "高職及綜高"
   },
   {
     "id": "tn-16",
@@ -993,7 +1341,8 @@ window.TAINAN_ALL_SCHOOLS = [
       "note": ""
     },
     "website": "",
-    "websiteLabel": ""
+    "websiteLabel": "",
+    "filterGroup": "高職及綜高"
   },
   {
     "id": "tn-10",
@@ -1042,7 +1391,8 @@ window.TAINAN_ALL_SCHOOLS = [
       "note": ""
     },
     "website": "",
-    "websiteLabel": ""
+    "websiteLabel": "",
+    "filterGroup": "高職及綜高"
   },
   {
     "id": "tn-46",
@@ -1091,57 +1441,8 @@ window.TAINAN_ALL_SCHOOLS = [
       "note": ""
     },
     "website": "",
-    "websiteLabel": ""
-  },
-  {
-    "id": "tn-39",
-    "name": "私立德光中學",
-    "shortName": "德光中學",
-    "district": "東區",
-    "ownership": "私立",
-    "category": "普通高中",
-    "hasSpeduVoc": false,
-    "departments": [
-      {
-        "group": "學術群",
-        "dept": "普通科",
-        "quota": 8,
-        "isPractical": false
-      }
-    ],
-    "transport": {
-      "schoolBus": null,
-      "dorm": null,
-      "publicBus": null,
-      "note": ""
-    },
-    "website": "",
-    "websiteLabel": ""
-  },
-  {
-    "id": "tn-35",
-    "name": "國立臺南一中",
-    "shortName": "臺南一中",
-    "district": "東區",
-    "ownership": "國立",
-    "category": "普通高中",
-    "hasSpeduVoc": false,
-    "departments": [
-      {
-        "group": "學術群",
-        "dept": "普通科",
-        "quota": 17,
-        "isPractical": false
-      }
-    ],
-    "transport": {
-      "schoolBus": null,
-      "dorm": null,
-      "publicBus": null,
-      "note": ""
-    },
-    "website": "",
-    "websiteLabel": ""
+    "websiteLabel": "",
+    "filterGroup": "高職及綜高"
   },
   {
     "id": "tn-27",
@@ -1166,7 +1467,8 @@ window.TAINAN_ALL_SCHOOLS = [
       "note": ""
     },
     "website": "",
-    "websiteLabel": ""
+    "websiteLabel": "",
+    "filterGroup": "高中"
   },
   {
     "id": "tn-43",
@@ -1203,7 +1505,8 @@ window.TAINAN_ALL_SCHOOLS = [
       "note": ""
     },
     "website": "",
-    "websiteLabel": ""
+    "websiteLabel": "",
+    "filterGroup": "高職及綜高"
   },
   {
     "id": "tn-44",
@@ -1234,7 +1537,8 @@ window.TAINAN_ALL_SCHOOLS = [
       "note": ""
     },
     "website": "",
-    "websiteLabel": ""
+    "websiteLabel": "",
+    "filterGroup": "高職及綜高"
   },
   {
     "id": "tn-09",
@@ -1302,7 +1606,8 @@ window.TAINAN_ALL_SCHOOLS = [
       "note": ""
     },
     "website": "https://www.tncvs.tn.edu.tw/latestevent/index.asp?Parser=22,6,562,47",
-    "websiteLabel": "綜合職能科／高職部專頁"
+    "websiteLabel": "綜合職能科／高職部專頁",
+    "filterGroup": "高職及綜高"
   },
   {
     "id": "tn-11",
@@ -1369,7 +1674,58 @@ window.TAINAN_ALL_SCHOOLS = [
       "note": ""
     },
     "website": "",
-    "websiteLabel": ""
+    "websiteLabel": "",
+    "filterGroup": "高職及綜高"
+  },
+  {
+    "id": "jc-mhchcm",
+    "name": "敏惠醫護管理專科學校",
+    "shortName": "敏惠醫專",
+    "district": "柳營區",
+    "ownership": "私立",
+    "category": "五專",
+    "filterGroup": "五專",
+    "hasSpeduVoc": false,
+    "departments": [
+      {
+        "group": "五專",
+        "dept": "護理科",
+        "quota": null,
+        "isPractical": false
+      },
+      {
+        "group": "五專",
+        "dept": "牙體技術科",
+        "quota": null,
+        "isPractical": false
+      },
+      {
+        "group": "五專",
+        "dept": "幼兒保育科",
+        "quota": null,
+        "isPractical": false
+      },
+      {
+        "group": "五專",
+        "dept": "長期照顧與健康促進管理科",
+        "quota": null,
+        "isPractical": false
+      },
+      {
+        "group": "五專",
+        "dept": "美容保健科",
+        "quota": null,
+        "isPractical": false
+      }
+    ],
+    "transport": {
+      "schoolBus": null,
+      "dorm": null,
+      "publicBus": null,
+      "note": ""
+    },
+    "website": "https://www.mhchcm.edu.tw/",
+    "websiteLabel": "學校官網"
   },
   {
     "id": "tn-40",
@@ -1394,7 +1750,8 @@ window.TAINAN_ALL_SCHOOLS = [
       "note": ""
     },
     "website": "",
-    "websiteLabel": ""
+    "websiteLabel": "",
+    "filterGroup": "高中"
   },
   {
     "id": "tn-05",
@@ -1461,7 +1818,8 @@ window.TAINAN_ALL_SCHOOLS = [
       "note": ""
     },
     "website": "",
-    "websiteLabel": ""
+    "websiteLabel": "",
+    "filterGroup": "高職及綜高"
   },
   {
     "id": "tn-13",
@@ -1565,7 +1923,8 @@ window.TAINAN_ALL_SCHOOLS = [
       "note": ""
     },
     "website": "https://www.twivs.tn.edu.tw/ischool/publish_page/23/",
-    "websiteLabel": "綜合職能科／高職部專頁"
+    "websiteLabel": "綜合職能科／高職部專頁",
+    "filterGroup": "高職及綜高"
   },
   {
     "id": "tn-30",
@@ -1590,7 +1949,34 @@ window.TAINAN_ALL_SCHOOLS = [
       "note": ""
     },
     "website": "",
-    "websiteLabel": ""
+    "websiteLabel": "",
+    "filterGroup": "高中"
+  },
+  {
+    "id": "tn-32",
+    "name": "國立新化高中",
+    "shortName": "新化高中",
+    "district": "新化區",
+    "ownership": "國立",
+    "category": "普通高中",
+    "hasSpeduVoc": false,
+    "departments": [
+      {
+        "group": "學術群",
+        "dept": "普通科",
+        "quota": 12,
+        "isPractical": false
+      }
+    ],
+    "transport": {
+      "schoolBus": null,
+      "dorm": null,
+      "publicBus": null,
+      "note": ""
+    },
+    "website": "",
+    "websiteLabel": "",
+    "filterGroup": "高中"
   },
   {
     "id": "tn-06",
@@ -1682,32 +2068,8 @@ window.TAINAN_ALL_SCHOOLS = [
       "note": ""
     },
     "website": "https://www.hhvs.tn.edu.tw/ischool/publish_page/34/",
-    "websiteLabel": "綜合職能科／高職部專頁"
-  },
-  {
-    "id": "tn-32",
-    "name": "國立新化高中",
-    "shortName": "新化高中",
-    "district": "新化區",
-    "ownership": "國立",
-    "category": "普通高中",
-    "hasSpeduVoc": false,
-    "departments": [
-      {
-        "group": "學術群",
-        "dept": "普通科",
-        "quota": 12,
-        "isPractical": false
-      }
-    ],
-    "transport": {
-      "schoolBus": null,
-      "dorm": null,
-      "publicBus": null,
-      "note": ""
-    },
-    "website": "",
-    "websiteLabel": ""
+    "websiteLabel": "綜合職能科／高職部專頁",
+    "filterGroup": "高職及綜高"
   },
   {
     "id": "tn-42",
@@ -1732,7 +2094,8 @@ window.TAINAN_ALL_SCHOOLS = [
       "note": ""
     },
     "website": "",
-    "websiteLabel": ""
+    "websiteLabel": "",
+    "filterGroup": "高職及綜高"
   },
   {
     "id": "tn-26",
@@ -1757,7 +2120,8 @@ window.TAINAN_ALL_SCHOOLS = [
       "note": ""
     },
     "website": "",
-    "websiteLabel": ""
+    "websiteLabel": "",
+    "filterGroup": "高中"
   },
   {
     "id": "tn-20",
@@ -1782,7 +2146,34 @@ window.TAINAN_ALL_SCHOOLS = [
       "note": ""
     },
     "website": "",
-    "websiteLabel": ""
+    "websiteLabel": "",
+    "filterGroup": "高中"
+  },
+  {
+    "id": "tn-25",
+    "name": "私立南光高中",
+    "shortName": "南光高中",
+    "district": "新營區",
+    "ownership": "私立",
+    "category": "普通高中",
+    "hasSpeduVoc": false,
+    "departments": [
+      {
+        "group": "學術群",
+        "dept": "普通科",
+        "quota": 7,
+        "isPractical": false
+      }
+    ],
+    "transport": {
+      "schoolBus": null,
+      "dorm": null,
+      "publicBus": null,
+      "note": ""
+    },
+    "website": "",
+    "websiteLabel": "",
+    "filterGroup": "高中"
   },
   {
     "id": "tn-15",
@@ -1819,32 +2210,8 @@ window.TAINAN_ALL_SCHOOLS = [
       "note": ""
     },
     "website": "",
-    "websiteLabel": ""
-  },
-  {
-    "id": "tn-25",
-    "name": "私立南光高中",
-    "shortName": "南光高中",
-    "district": "新營區",
-    "ownership": "私立",
-    "category": "普通高中",
-    "hasSpeduVoc": false,
-    "departments": [
-      {
-        "group": "學術群",
-        "dept": "普通科",
-        "quota": 7,
-        "isPractical": false
-      }
-    ],
-    "transport": {
-      "schoolBus": null,
-      "dorm": null,
-      "publicBus": null,
-      "note": ""
-    },
-    "website": "",
-    "websiteLabel": ""
+    "websiteLabel": "",
+    "filterGroup": "高職及綜高"
   },
   {
     "id": "tn-14",
@@ -1917,7 +2284,8 @@ window.TAINAN_ALL_SCHOOLS = [
       "note": ""
     },
     "website": "",
-    "websiteLabel": ""
+    "websiteLabel": "",
+    "filterGroup": "高職及綜高"
   },
   {
     "id": "tn-07",
@@ -1966,7 +2334,8 @@ window.TAINAN_ALL_SCHOOLS = [
       "note": ""
     },
     "website": "",
-    "websiteLabel": ""
+    "websiteLabel": "",
+    "filterGroup": "高職及綜高"
   },
   {
     "id": "tn-23",
@@ -1991,7 +2360,8 @@ window.TAINAN_ALL_SCHOOLS = [
       "note": ""
     },
     "website": "",
-    "websiteLabel": ""
+    "websiteLabel": "",
+    "filterGroup": "高中"
   },
   {
     "id": "tn-33",
@@ -2016,7 +2386,8 @@ window.TAINAN_ALL_SCHOOLS = [
       "note": ""
     },
     "website": "",
-    "websiteLabel": ""
+    "websiteLabel": "",
+    "filterGroup": "高中"
   },
   {
     "id": "tn-24",
@@ -2041,6 +2412,7 @@ window.TAINAN_ALL_SCHOOLS = [
       "note": ""
     },
     "website": "",
-    "websiteLabel": ""
+    "websiteLabel": "",
+    "filterGroup": "高中"
   }
 ];

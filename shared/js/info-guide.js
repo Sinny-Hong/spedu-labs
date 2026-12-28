@@ -73,9 +73,13 @@
     activate(hasHashSection ? initialHash : sections[0].id);
 
     anchorLinks.forEach((link) => {
-      link.addEventListener("click", () => {
+      link.addEventListener("click", (ev) => {
         const targetId = link.getAttribute("href").slice(1);
-        if (targetId) activate(targetId);
+        const targetEl = targetId ? document.getElementById(targetId) : null;
+        if (!targetEl) return;
+        ev.preventDefault();
+        activate(targetId);
+        targetEl.scrollIntoView({ behavior: "smooth", block: "start" });
       });
     });
   }
