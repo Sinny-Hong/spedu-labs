@@ -158,6 +158,7 @@
       <div class="tools">
         <button type="button" class="tool" id="zhuyinBtn" aria-pressed="false"><span>注音</span></button>
         <button type="button" class="tool" id="inkBtn" aria-pressed="false"><span>手寫</span></button>
+        <button type="button" class="tool" id="fullscreenBtn" aria-pressed="false" title="全螢幕" aria-label="全螢幕"><span>全螢幕</span></button>
         <div class="tab-menu">
           <button type="button" class="tool" id="printBtn" aria-haspopup="true" aria-expanded="false"><span>列印 ▾</span></button>
           <div class="menu right" id="printMenu" role="menu" hidden>
@@ -200,6 +201,44 @@
       set();
       if (window.ResizeObserver) new ResizeObserver(set).observe(tb);
       window.addEventListener('resize', set);
+    })();
+
+    /* 全螢幕切換（不支援全螢幕的瀏覽器會自動隱藏） */
+    (function () {
+      var btn = document.getElementById('fullscreenBtn');
+      if (!btn) return;
+      var root = document.documentElement;
+      var fsEnabled = document.fullscreenEnabled || document.webkitFullscreenEnabled;
+      var isFullscreen = function () { return !!(document.fullscreenElement || document.webkitFullscreenElement); };
+      function update() {
+        var on = isFullscreen();
+        var label = on ? '離開全螢幕' : '全螢幕';
+        btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+        btn.title = label;
+        btn.setAttribute('aria-label', label);
+        btn.firstElementChild.textContent = label;
+      }
+      if (!fsEnabled) {
+        btn.hidden = true;
+        return;
+      }
+      btn.addEventListener('click', function () {
+        try {
+          if (isFullscreen()) {
+            var exit = document.exitFullscreen || document.webkitExitFullscreen;
+            if (exit) exit.call(document);
+          } else {
+            var req = root.requestFullscreen || root.webkitRequestFullscreen;
+            if (req) {
+              var r = req.call(root);
+              if (r && r.catch) r.catch(function () {});
+            }
+          }
+        } catch (e) {}
+      });
+      document.addEventListener('fullscreenchange', update);
+      document.addEventListener('webkitfullscreenchange', update);
+      update();
     })();
   </script>
 </body>
