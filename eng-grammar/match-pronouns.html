@@ -520,11 +520,11 @@
     .header-bar { min-height:0; padding:0 0 5px; margin-bottom:6px; border-bottom:1px solid #d8e5f0; }
     .header-bar h2 { color:#123f77; font-size:1.2rem; }
     .subtitle { color:#647b94; font-size:.8rem; font-weight:400; line-height:1.25; }
-    .header-actions { display:flex; align-items:center; gap:8px; }
+    .header-actions { display:flex; align-items:center; gap:6px; margin-left:auto; }
     .group-selector-panel, .compact-control-bar, .col-selector-group {
-      min-height:0; padding:4px 8px; margin-bottom:6px; background:#f5f8fc; border:1px solid #c8d8e8; border-radius:7px;
+      min-height:0; padding:4px 2px 6px; margin-bottom:6px; background:transparent; border:0; border-bottom:1px solid #e2ebf4; border-radius:0;
     }
-    .timer-and-toolbar { min-height:0; padding:5px 8px; margin-bottom:6px; background:#f5f8fc; border:1px solid #c8d8e8; border-radius:7px; }
+    .timer-and-toolbar { min-height:0; padding:2px 2px 6px; margin-bottom:8px; background:transparent; border:0; border-bottom:1px solid #e2ebf4; border-radius:0; }
     .group-btn, .col-btn, .mode-swap-btn, .preset-btn, .t-btn, .btn {
       min-height:28px; padding:4px 8px; border-width:1px; border-radius:7px; font-size:.82rem; line-height:1.1; box-shadow:none;
     }
@@ -535,7 +535,9 @@
     .mode-swap-btn:hover { background:#4e5cab; }
     .preset-btn { color:#36516f; background:#fff; border:1px solid #b8cadc; cursor:pointer; }
     .preset-btn:hover { color:#0b6597; background:#edf6fc; border-color:#79a9c7; }
-    .btn-modal { min-height:26px; padding:3px 9px; background:#425a76; font-size:.78rem; }
+    .btn-modal { min-height:28px; padding:4px 9px; background:#425a76; font-size:.8rem; }
+    .btn-hint { color:#8a4b00; background:#fff2d9; border-color:#f3c46b; }
+    .btn-hint:hover { background:#ffe8b8; }
     .btn-default { color:#29435f; background:#e7eef6; border-color:#d4e0eb; }
     .btn-check { color:#fff; background:#16884a; border-color:#16884a; }
     .btn-next { color:#fff; background:#4f5fbd; border-color:#4f5fbd; }
@@ -557,7 +559,7 @@
     td.slot-td { height:48px; }
     td.prompt-td, td.slot-td { background:#fff; }
     td.slot-td:hover:not(.locked) { background:#f6f9fc; }
-    td.slot-selected, .card.selected-card { color:#8a4b00; background:#fff5dc; border-color:#f59e0b; box-shadow:0 0 0 2px rgba(245,158,11,.14); }
+    td.slot-selected, .card.selected-card, .card.card-hint { color:#8a4b00; background:#fff5dc; border-color:#f59e0b; box-shadow:0 0 0 2px rgba(245,158,11,.22); }
     td.slot-td:not(:empty):not(.cell-correct):not(.cell-wrong):not(.cell-review-correct) { color:#123f77; font-size:inherit; font-weight:700; text-align:center; }
     .bank-wrapper { padding:6px; border-color:#9fb5cc; border-radius:10px; }
     .cards-pool { gap:5px; max-height:74vh; padding:2px; }
@@ -586,22 +588,16 @@
 <body>
 
 <div class="container">
-  <div class="header-bar">
-    <div>
-      <h2>人稱代名詞配對板 <span class="subtitle">主格、受格、所有格、Be 動詞、所有格代名詞、反身代名詞自由配對</span></h2>
-    </div>
-    <div class="header-actions"><button class="btn btn-modal" onclick="toggleModal(true)">📋 查看完整提示總表</button></div>
-  </div>
-
   <div class="col-selector-group">
     <span class="selector-title">欄位：</span>
     <div class="col-badges" id="col-badges"></div>
-    <span class="selector-help">第一個選取為提示欄，其餘為作答欄</span>
+    <span class="selector-help">第一點選為提示欄</span>
+    <div class="header-actions"><button class="btn btn-modal" onclick="toggleModal(true)">📋 提示總表</button></div>
   </div>
 
   <div class="timer-and-toolbar">
     <div class="timer-box">
-      <span style="font-weight:bold; color:#475569;">倒數：</span>
+      <span class="ctrl-label" style="font-size:0.82rem; font-weight:bold; color:#475569;">倒數：</span>
       <button class="t-btn active" onclick="setTimerSeconds(null)">不倒數</button>
       <button class="t-btn" onclick="setTimerSeconds(15)">15秒</button>
       <button class="t-btn" onclick="setTimerSeconds(30)">30秒</button>
@@ -619,10 +615,9 @@
     </div>
 
     <div class="actions-group">
-      <button class="btn btn-default" onclick="shuffleCardsOnly()">重新洗牌</button>
-      <button class="btn btn-default" onclick="resetGame()">清空重來</button>
-      <button class="btn btn-check" onclick="checkAnswers()">檢查答案</button>
-      <button id="btn-next" class="btn btn-next" onclick="nextRound()">🔄 下一輪</button>
+      <button class="btn btn-hint" onclick="giveHint()">💡 提示</button>
+      <button class="btn btn-check" onclick="checkAnswers()">✔ 批改</button>
+      <button class="btn btn-default" onclick="resetGame()">↺ 清空</button>
     </div>
   </div>
 
@@ -713,6 +708,8 @@ let userSlots = {};
 let bankCards = [];
 let selectedSlot = null;
 let selectedCardId = null;
+let hintCardId = null;
+let lastHintSlotKey = null;
 
 /* playing：學生作答；submitted：時間到成績卡；review：小老師訂正 */
 let phase = "playing";
@@ -904,6 +901,8 @@ function resetGame() {
 
   selectedSlot = null;
   selectedCardId = null;
+  hintCardId = null;
+  lastHintSlotKey = null;
   userSlots = {};
   practiceCorrectSlots.clear();
   practiceWrongSlots.clear();
@@ -914,7 +913,8 @@ function resetGame() {
 
   document.getElementById("score-display").innerText = "";
   document.getElementById("instruction-msg").innerText = "";
-  document.getElementById("btn-next").style.display = "none";
+  const nextBtn = document.getElementById("btn-next");
+  if (nextBtn) nextBtn.style.display = "none";
   document.getElementById("score-modal").style.display = "none";
   document.getElementById("bank-sticky-container").classList.remove("bank-disabled");
 
@@ -1072,6 +1072,7 @@ function renderCardsPool() {
     div.innerText = card.text;
 
     if (selectedCardId === card.id) div.classList.add("selected-card");
+    if (hintCardId === card.id) div.classList.add("card-hint");
 
     div.onclick = () => onCardClick(card.id);
     pool.appendChild(div);
@@ -1146,6 +1147,8 @@ function placeCardIntoSlot(cardId, slotKey) {
   const cardObj = bankCards.splice(cIdx, 1)[0];
   userSlots[slotKey] = cardObj;
   practiceWrongSlots.delete(slotKey);
+  hintCardId = null;
+  lastHintSlotKey = null;
 
   if (phase === "review") evaluateReviewSlot(slotKey);
 }
@@ -1164,6 +1167,76 @@ function returnCardToBank(slotKey) {
 function shuffleCardsOnly() {
   fisherYates(bankCards);
   renderCardsPool();
+}
+
+function giveHint() {
+  if (activeCols.length < 2) {
+    document.getElementById("instruction-msg").innerText = "💡 請先加入 1 個提示欄與至少 1 個作答欄。";
+    return;
+  }
+  if (phase === "submitted") return;
+
+  const answerCols = activeCols.slice(1);
+  const isSlotCorrect = (rIdx, colKey, slotKey) => {
+    const row = activeRows[rIdx];
+    return row && userSlots[slotKey] && normalize(userSlots[slotKey].text) === normalize(row[colKey]);
+  };
+
+  let target = null;
+  if (selectedSlot) {
+    const dash = selectedSlot.indexOf("-");
+    if (dash > 0) {
+      const rIdx = parseInt(selectedSlot.slice(0, dash), 10);
+      const colKey = selectedSlot.slice(dash + 1);
+      if (!Number.isNaN(rIdx) && answerCols.includes(colKey) && !isLockedSlot(selectedSlot) && !isSlotCorrect(rIdx, colKey, selectedSlot)) {
+        target = { rIdx, colKey, slotKey: selectedSlot };
+      }
+    }
+  }
+  if (!target) {
+    for (let rIdx = 0; rIdx < activeRows.length && !target; rIdx++) {
+      for (const colKey of answerCols) {
+        const sk = `${rIdx}-${colKey}`;
+        if (!isLockedSlot(sk) && !isSlotCorrect(rIdx, colKey, sk)) {
+          target = { rIdx, colKey, slotKey: sk };
+          break;
+        }
+      }
+    }
+  }
+  if (!target) {
+    document.getElementById("instruction-msg").innerText = "🎉 全部都答對了，不需要提示！";
+    return;
+  }
+
+  const targetText = normalize(activeRows[target.rIdx][target.colKey]);
+  let matchCard = bankCards.find(c => normalize(c.text) === targetText);
+  if (!matchCard) {
+    const wrongEntry = Object.entries(userSlots).find(([sk, c]) => !isLockedSlot(sk) && normalize(c.text) === targetText);
+    if (wrongEntry) {
+      returnCardToBank(wrongEntry[0]);
+      matchCard = bankCards.find(c => normalize(c.text) === targetText);
+    }
+  }
+  if (!matchCard) return;
+
+  if (lastHintSlotKey === target.slotKey) {
+    placeCardIntoSlot(matchCard.id, target.slotKey);
+    selectedSlot = null;
+    selectedCardId = null;
+    document.getElementById("instruction-msg").innerText = `💡 已填入提示：${activeRows[target.rIdx][target.colKey]}`;
+    refreshUI();
+    return;
+  }
+
+  selectedSlot = target.slotKey;
+  lastHintSlotKey = target.slotKey;
+  hintCardId = matchCard.id;
+  if (target.colKey !== "zh") speakText(activeRows[target.rIdx][target.colKey]);
+  document.getElementById("instruction-msg").innerText = "💡 提示：已標出配對位置與字卡（再按一次提示可直接填入）";
+  refreshUI();
+  const cardEl = document.getElementById(`card-${matchCard.id}`);
+  if (cardEl) cardEl.scrollIntoView({ block: "nearest", inline: "nearest" });
 }
 
 /* ===== 平時檢查：可訂正 ===== */
@@ -1247,7 +1320,8 @@ function finalizeSubmission() {
 
   document.getElementById("instruction-msg").innerText = "⏰ 時間到！已強制交卷。";
   document.getElementById("score-display").innerText = "";
-  document.getElementById("btn-next").style.display = "inline-block";
+  const nextBtn = document.getElementById("btn-next");
+  if (nextBtn) nextBtn.style.display = "inline-block";
   document.getElementById("bank-sticky-container").classList.add("bank-disabled");
 
   renderTable();

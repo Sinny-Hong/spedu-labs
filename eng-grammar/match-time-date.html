@@ -474,9 +474,9 @@
     .header-bar h2 { color:#123f77; font-size:1.2rem; }
     .subtitle { color:#647b94; font-size:.8rem; font-weight:400; line-height:1.25; }
     .group-selector-panel, .compact-control-bar, .col-selector-group {
-      min-height:0; padding:4px 8px; margin-bottom:6px; background:#f5f8fc; border:1px solid #c8d8e8; border-radius:7px;
+      min-height:0; padding:4px 2px 6px; margin-bottom:6px; background:transparent; border:0; border-bottom:1px solid #e2ebf4; border-radius:0;
     }
-    .timer-and-toolbar { min-height:0; padding:5px 8px; margin-bottom:6px; background:#f5f8fc; border:1px solid #c8d8e8; border-radius:7px; }
+    .timer-and-toolbar { min-height:0; padding:2px 2px 6px; margin-bottom:8px; background:transparent; border:0; border-bottom:1px solid #e2ebf4; border-radius:0; }
     .group-btn, .col-btn, .mode-swap-btn, .preset-btn, .t-btn, .btn {
       min-height:28px; padding:4px 8px; border-width:1px; border-radius:7px; font-size:.82rem; line-height:1.1; box-shadow:none;
     }
@@ -487,7 +487,9 @@
     .mode-swap-btn:hover { background:#4e5cab; }
     .preset-btn { color:#36516f; background:#fff; border:1px solid #b8cadc; cursor:pointer; }
     .preset-btn:hover { color:#0b6597; background:#edf6fc; border-color:#79a9c7; }
-    .btn-modal { min-height:26px; padding:3px 9px; background:#425a76; font-size:.78rem; }
+    .btn-modal { min-height:28px; padding:4px 9px; background:#425a76; font-size:.8rem; }
+    .btn-hint { color:#8a4b00; background:#fff2d9; border-color:#f3c46b; }
+    .btn-hint:hover { background:#ffe8b8; }
     .btn-default { color:#29435f; background:#e7eef6; border-color:#d4e0eb; }
     .btn-check { color:#fff; background:#16884a; border-color:#16884a; }
     .btn-next { color:#fff; background:#4f5fbd; border-color:#4f5fbd; }
@@ -503,7 +505,7 @@
     th, th.prompt-th, th.ans-th { color:#0b5f91; background:#eaf3fc; }
     td.prompt-td, td.slot-td { background:#fff; }
     td.slot-td:hover:not(.locked) { background:#f6f9fc; }
-    td.slot-selected, .card.selected-card { color:#8a4b00; background:#fff5dc; border-color:#f59e0b; box-shadow:0 0 0 2px rgba(245,158,11,.14); }
+    td.slot-selected, .card.selected-card, .card.card-hint { color:#8a4b00; background:#fff5dc; border-color:#f59e0b; box-shadow:0 0 0 2px rgba(245,158,11,.22); }
     td.slot-td:not(:empty):not(.cell-correct):not(.cell-wrong):not(.cell-review-correct) { color:#123f77; font-size:inherit; font-weight:700; text-align:center; }
     .bank-wrapper { border-color:#9fb5cc; border-radius:10px; }
     .card { border-color:#7f97b2; border-radius:7px; }
@@ -516,7 +518,7 @@
     .col-selector-group { display:flex; align-items:center; gap:6px; flex-wrap:nowrap; }
     .selector-title { flex:0 0 auto; margin:0; font-size:.82rem; white-space:nowrap; }
     .selector-help { flex:0 0 auto; color:#73859a; font-size:.72rem; font-weight:600; white-space:nowrap; }
-    .header-actions { display:flex; align-items:center; gap:8px; }
+    .header-actions { display:flex; align-items:center; gap:6px; margin-left:auto; }
     .col-badges { min-width:0; }
     @media (max-width:1050px) {
       .col-selector-group { flex-wrap:wrap; }
@@ -527,20 +529,14 @@
 <body>
 
 <div class="container">
-  <div class="header-bar">
-    <div>
-      <h2>時間與日期配對板 <span class="subtitle">三排對照．支援語音</span></h2>
-    </div>
-    <div class="header-actions"><button class="btn btn-modal" onclick="toggleModal(true)">📋 查看總表提示卡</button></div>
-  </div>
-
   <!-- 單一行超緊湊控制面板 -->
   <div class="compact-control-bar">
     <div class="ctrl-section">
       <span class="ctrl-label">單元：</span>
       <div class="group-buttons" role="group" aria-label="選擇時間與日期單元">
         <button class="group-btn active" data-group="months" onclick="onGroupChange('months')">📅 十二月份</button>
-        <button class="group-btn" data-group="week_time" onclick="onGroupChange('week_time')">⏰ 星期與時間</button>
+        <button class="group-btn" data-group="weekdays" onclick="onGroupChange('weekdays')">📆 星期</button>
+        <button class="group-btn" data-group="time_units" onclick="onGroupChange('time_units')">⏰ 時間單位</button>
         <button class="group-btn" data-group="ordinals" onclick="onGroupChange('ordinals')">🔢 日期序數</button>
       </div>
     </div>
@@ -549,6 +545,8 @@
       <span class="ctrl-label">欄位：</span>
       <div id="col-badges" style="display:inline-flex; gap:4px; align-items:center;"></div>
     </div>
+
+    <div class="header-actions"><button class="btn btn-modal" onclick="toggleModal(true)">📋 提示總表</button></div>
   </div>
 
   <!-- 工具列與計時器 -->
@@ -572,10 +570,9 @@
     </div>
 
     <div class="ctrl-section">
-      <button class="btn btn-default" onclick="shuffleCardsOnly()">重新洗牌</button>
-      <button class="btn btn-default" onclick="resetGame()">清空重來</button>
-      <button class="btn btn-check" onclick="checkAnswers()">檢查答案</button>
-      <button id="btn-next" class="btn btn-next" onclick="nextRound()">🔄 下一輪</button>
+      <button class="btn btn-hint" onclick="giveHint()">💡 提示</button>
+      <button class="btn btn-check" onclick="checkAnswers()">✔ 批改</button>
+      <button class="btn btn-default" onclick="resetGame()">↺ 清空</button>
     </div>
   </div>
 
@@ -847,6 +844,8 @@ let userSlots = {};
 let bankCards = [];
 let selectedSlot = null;
 let selectedCardId = null;
+let hintCardId = null;
+let lastHintSlotKey = null;
 
 let phase = "playing";
 let practiceCorrectSlots = new Set();
@@ -899,12 +898,23 @@ function getCurrentPaneGroups() {
     ];
   }
 
-  if (currentGroup === "week_time") {
+  if (currentGroup === "weekdays") {
     return [
-      { name: "星期與週間", items: DATABASE.week_time.subgroups.w_weekends.items },
+      { name: "星期一至日", items: DATABASE.week_time.subgroups.w_mon_sun.items },
+      {
+        name: "週與週末週間",
+        items: DATABASE.week_time.subgroups.w_weekends.items.filter(item =>
+          ["週", "平日 (週間)", "週末"].includes(item.zh)
+        )
+      }
+    ];
+  }
+
+  if (currentGroup === "time_units") {
+    return [
       {
         name: "時間單位",
-        items: DATABASE.week_time.subgroups.w_units_all.items.filter(item => item.zh !== "週")
+        items: DATABASE.week_time.subgroups.w_units_all.items
       }
     ];
   }
@@ -1043,6 +1053,8 @@ function resetGame() {
   phase = "playing";
   selectedSlot = null;
   selectedCardId = null;
+  hintCardId = null;
+  lastHintSlotKey = null;
   userSlots = {};
   practiceCorrectSlots.clear();
   practiceWrongSlots.clear();
@@ -1053,7 +1065,8 @@ function resetGame() {
 
   document.getElementById("score-display").innerText = "";
   document.getElementById("instruction-msg").innerText = "";
-  document.getElementById("btn-next").style.display = "none";
+  const nextBtn = document.getElementById("btn-next");
+  if (nextBtn) nextBtn.style.display = "none";
   document.getElementById("score-modal").style.display = "none";
   document.getElementById("bank-sticky-container").classList.remove("bank-disabled");
 
@@ -1229,6 +1242,7 @@ function renderCardsPool() {
     div.id = `card-${card.id}`;
     div.innerText = card.text;
     if (selectedCardId === card.id) div.classList.add("selected-card");
+    if (hintCardId === card.id) div.classList.add("card-hint");
     div.onclick = () => {
       speakText(card.tts || card.text);
       onCardClick(card.id);
@@ -1294,6 +1308,8 @@ function placeCardIntoSlot(cardId, slotKey) {
 
   userSlots[slotKey] = bankCards.splice(cIdx, 1)[0];
   practiceWrongSlots.delete(slotKey);
+  hintCardId = null;
+  lastHintSlotKey = null;
   if (phase === "review") evaluateReviewSlot(slotKey);
 }
 
@@ -1307,6 +1323,76 @@ function returnCardToBank(slotKey) {
 function shuffleCardsOnly() {
   fisherYates(bankCards);
   renderCardsPool();
+}
+
+function giveHint() {
+  if (activeCols.length < 2) {
+    document.getElementById("instruction-msg").innerText = "💡 請先加入 1 個提示欄與至少 1 個作答欄。";
+    return;
+  }
+  if (phase === "submitted") return;
+
+  const answerCols = activeCols.slice(1);
+  const isSlotCorrect = (rIdx, colKey, slotKey) => {
+    const row = activeRows[rIdx];
+    return row && userSlots[slotKey] && normalize(userSlots[slotKey].text) === normalize(row[colKey]);
+  };
+
+  let target = null;
+  if (selectedSlot) {
+    const dash = selectedSlot.indexOf("-");
+    if (dash > 0) {
+      const rIdx = parseInt(selectedSlot.slice(0, dash), 10);
+      const colKey = selectedSlot.slice(dash + 1);
+      if (!Number.isNaN(rIdx) && answerCols.includes(colKey) && !isLockedSlot(selectedSlot) && !isSlotCorrect(rIdx, colKey, selectedSlot)) {
+        target = { rIdx, colKey, slotKey: selectedSlot };
+      }
+    }
+  }
+  if (!target) {
+    for (let rIdx = 0; rIdx < activeRows.length && !target; rIdx++) {
+      for (const colKey of answerCols) {
+        const sk = `${rIdx}-${colKey}`;
+        if (!isLockedSlot(sk) && !isSlotCorrect(rIdx, colKey, sk)) {
+          target = { rIdx, colKey, slotKey: sk };
+          break;
+        }
+      }
+    }
+  }
+  if (!target) {
+    document.getElementById("instruction-msg").innerText = "🎉 全部都答對了，不需要提示！";
+    return;
+  }
+
+  const targetText = normalize(activeRows[target.rIdx][target.colKey]);
+  let matchCard = bankCards.find(c => normalize(c.text) === targetText);
+  if (!matchCard) {
+    const wrongEntry = Object.entries(userSlots).find(([sk, c]) => !isLockedSlot(sk) && normalize(c.text) === targetText);
+    if (wrongEntry) {
+      returnCardToBank(wrongEntry[0]);
+      matchCard = bankCards.find(c => normalize(c.text) === targetText);
+    }
+  }
+  if (!matchCard) return;
+
+  if (lastHintSlotKey === target.slotKey) {
+    placeCardIntoSlot(matchCard.id, target.slotKey);
+    selectedSlot = null;
+    selectedCardId = null;
+    document.getElementById("instruction-msg").innerText = `💡 已填入提示：${activeRows[target.rIdx][target.colKey]}`;
+    refreshUI();
+    return;
+  }
+
+  selectedSlot = target.slotKey;
+  lastHintSlotKey = target.slotKey;
+  hintCardId = matchCard.id;
+  if (target.colKey !== "zh") speakText(activeRows[target.rIdx].tts || activeRows[target.rIdx].full);
+  document.getElementById("instruction-msg").innerText = "💡 提示：已標出配對位置與字卡（再按一次提示可直接填入）";
+  refreshUI();
+  const cardEl = document.getElementById(`card-${matchCard.id}`);
+  if (cardEl) cardEl.scrollIntoView({ block: "nearest", inline: "nearest" });
 }
 
 /* ===== 批改機制 ===== */
@@ -1379,7 +1465,8 @@ function finalizeSubmission() {
 
   document.getElementById("instruction-msg").innerText = "⏰ 時間到！已強制交卷。";
   document.getElementById("score-display").innerText = "";
-  document.getElementById("btn-next").style.display = "inline-block";
+  const nextBtn = document.getElementById("btn-next");
+  if (nextBtn) nextBtn.style.display = "inline-block";
   document.getElementById("bank-sticky-container").classList.add("bank-disabled");
 
   renderPanes();
