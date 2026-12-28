@@ -1,0 +1,1303 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="異想教室升學輔導：臺南市 37 個行政區地圖，完整標註 48 所高中職與特教學校，並整理目前已知科系與待補的交通車、住宿、公車資訊。">
+  <title>認識臺南市的高中職｜異想教室</title>
+  <link rel="stylesheet" href="../shared/css/info-guide.css">
+  <link rel="stylesheet" href="../shared/css/info-diagrams.css?v=1">
+  <style>
+    /* ==================== 頂部統計與篩選工具列 ==================== */
+    .summary-strip {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+    @media (min-width: 720px) {
+      .summary-strip { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+    .stat-card {
+      background: var(--white);
+      border: 1px solid var(--line);
+      border-top: 3.5px solid var(--blue-950);
+      border-radius: 13px;
+      padding: 11px 14px;
+      box-shadow: var(--shadow-sm);
+    }
+    .stat-card.s-orange { border-top-color: var(--orange-500); }
+    .stat-card.s-green { border-top-color: var(--green-700); }
+    .stat-card.s-muted { border-top-color: #94a3b8; }
+    .stat-num {
+      font-size: 22px;
+      font-weight: 900;
+      color: var(--blue-950);
+      line-height: 1.2;
+    }
+    .stat-label {
+      margin-top: 2px;
+      font-size: 12.5px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .filter-toolbar {
+      display: grid;
+      gap: 10px;
+      margin-top: 14px;
+      padding: 14px;
+      background: var(--white);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      box-shadow: var(--shadow-sm);
+    }
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .search-label {
+      font-weight: 800;
+      font-size: 13px;
+      color: var(--blue-950);
+      white-space: nowrap;
+    }
+    .search-box {
+      flex: 1 1 220px;
+      min-width: 0;
+      padding: 9px 12px;
+      border: 1.5px solid var(--line);
+      border-radius: 10px;
+      background: #f8fbff;
+      color: var(--ink);
+      font-size: 14px;
+      font-family: inherit;
+    }
+    .search-box:focus-visible {
+      outline: 3px solid rgba(245, 158, 11, .4);
+      outline-offset: 1px;
+      border-color: var(--blue-800);
+    }
+    .pill-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .pill-btn {
+      padding: 6px 12px;
+      border: 1.5px solid var(--line);
+      border-radius: 999px;
+      background: #f8fbff;
+      color: var(--ink);
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background .15s ease, border-color .15s ease, color .15s ease;
+    }
+    .pill-btn:hover {
+      border-color: var(--blue-950);
+      background: #edf4fd;
+    }
+    .pill-btn[aria-pressed="true"] {
+      background: var(--blue-950);
+      border-color: var(--blue-950);
+      color: #ffffff;
+    }
+    .pill-btn[data-cat="spedu"][aria-pressed="true"] {
+      background: #c25e00;
+      border-color: #c25e00;
+    }
+    .pill-btn:focus-visible {
+      outline: 3px solid rgba(245, 158, 11, .45);
+      outline-offset: 2px;
+    }
+    .view-switch {
+      display: inline-flex;
+      border: 1.5px solid var(--line);
+      border-radius: 10px;
+      padding: 2px;
+      background: #f1f5f9;
+      gap: 2px;
+    }
+    .view-switch button {
+      border: 0;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12.5px;
+      font-weight: 800;
+      padding: 5px 10px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .view-switch button[aria-pressed="true"] {
+      background: var(--white);
+      color: var(--blue-950);
+      box-shadow: 0 1px 3px rgba(18, 63, 119, .14);
+    }
+
+    /* ==================== 地圖畫布與圖例 ==================== */
+    .map-card {
+      margin-top: 12px;
+      background: var(--white);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 12px;
+      box-shadow: var(--shadow-sm);
+    }
+    .map-legend {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 14px;
+      margin-bottom: 10px;
+      padding-bottom: 9px;
+      border-bottom: 1px solid var(--line-soft);
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+    .legend-items {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 12px;
+      align-items: center;
+    }
+    .legend-dot {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .legend-dot i {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+    }
+    .map-scroll {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border-radius: 12px;
+      background: #f8fbff;
+      border: 1px solid var(--line-soft);
+      padding: 6px;
+    }
+    .tainan-all-svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      user-select: none;
+    }
+    .map-scroll.mode-annotated .tainan-all-svg {
+      min-width: 820px;
+    }
+    .map-scroll.mode-compact .tainan-all-svg {
+      max-width: 640px;
+      margin-inline: auto;
+    }
+
+    /* 行政區多邊形 */
+    .dist-shape {
+      fill: #eef3f8;
+      stroke: #ffffff;
+      stroke-width: 1.25;
+      transition: fill .16s ease, stroke .16s ease, opacity .16s ease;
+    }
+    .dist-shape.has-1 { fill: #d7e8fd; stroke: #a8caf4; cursor: pointer; }
+    .dist-shape.has-2-3 { fill: #b4d4fb; stroke: #7fb2ee; cursor: pointer; }
+    .dist-shape.has-4plus { fill: #84b6f5; stroke: #4e90e3; cursor: pointer; }
+    .dist-shape.has-school:hover { fill: #69a4f0; }
+    .dist-shape.is-dimmed { opacity: 0.35; }
+    .dist-shape.has-school.is-active {
+      fill: #123f77;
+      stroke: #f59e0b;
+      stroke-width: 2.4;
+      opacity: 1;
+    }
+
+    .dist-label {
+      font-size: 8.5px;
+      fill: #64748b;
+      text-anchor: middle;
+      pointer-events: none;
+      font-weight: 600;
+    }
+    .dist-label.has-school {
+      font-size: 9px;
+      fill: #0f3564;
+      font-weight: 800;
+    }
+    .dist-label.is-active { fill: #ffffff; }
+
+    /* 連接線與圓點 */
+    .leader-line {
+      stroke: #94a3b8;
+      stroke-width: 1.1;
+      stroke-dasharray: 2.5,2.5;
+      fill: none;
+      pointer-events: none;
+      transition: stroke .15s ease, stroke-width .15s ease, opacity .15s ease;
+    }
+    .leader-line.is-active {
+      stroke: #f59e0b;
+      stroke-width: 2.1;
+      stroke-dasharray: none;
+    }
+    .leader-line.is-dimmed { opacity: 0.2; }
+
+    .dist-dot {
+      fill: #123f77;
+      stroke: #ffffff;
+      stroke-width: 1.4;
+      pointer-events: none;
+      transition: fill .15s ease, opacity .15s ease;
+    }
+    .dist-dot.is-active { fill: #f59e0b; }
+    .dist-dot.is-dimmed { opacity: 0.2; }
+
+    /* 側邊校名標註卡（SVG） */
+    .callout-group { cursor: pointer; outline: none; }
+    .callout-group.is-dimmed { opacity: 0.28; }
+    .callout-bg {
+      fill: #ffffff;
+      stroke: #cbd8ea;
+      stroke-width: 1.25;
+      transition: fill .15s ease, stroke .15s ease;
+    }
+    .callout-group:hover .callout-bg {
+      stroke: #1c5aa6;
+      fill: #f5f9ff;
+    }
+    .callout-group:focus-visible .callout-bg {
+      stroke: #f59e0b;
+      stroke-width: 2.6;
+    }
+    .callout-group.is-active .callout-bg {
+      fill: #f0f6ff;
+      stroke: #123f77;
+      stroke-width: 2.1;
+    }
+    .callout-head-bar {
+      fill: #e8f1fc;
+      transition: fill .15s ease;
+    }
+    .callout-group.is-active .callout-head-bar {
+      fill: #123f77;
+    }
+    .callout-dist-title {
+      font-size: 10.5px;
+      font-weight: 800;
+      fill: #123f77;
+      pointer-events: none;
+    }
+    .callout-group.is-active .callout-dist-title {
+      fill: #ffffff;
+    }
+    .callout-school-txt {
+      font-size: 9.6px;
+      font-weight: 600;
+      fill: #1e293b;
+      pointer-events: none;
+    }
+    .callout-school-txt.is-spedu {
+      font-weight: 800;
+      fill: #9a3412;
+    }
+    .callout-school-txt.is-match {
+      fill: #0f3564;
+      font-weight: 800;
+    }
+
+    /* 精簡模式數量徽章 */
+    .compact-badge { cursor: pointer; outline: none; }
+    .compact-badge.is-dimmed { opacity: 0.25; }
+    .compact-badge circle {
+      fill: #123f77;
+      stroke: #ffffff;
+      stroke-width: 1.6;
+    }
+    .compact-badge.is-active circle {
+      fill: #f59e0b;
+      stroke: #123f77;
+      stroke-width: 2;
+    }
+    .compact-badge text {
+      font-size: 9.5px;
+      font-weight: 900;
+      fill: #ffffff;
+      text-anchor: middle;
+      pointer-events: none;
+    }
+
+    .map-caption {
+      margin: 8px 0 0;
+      font-size: 12px;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    /* ==================== 行政區學校詳情面板 ==================== */
+    .district-panel {
+      margin-top: 14px;
+      background: var(--white);
+      border: 1px solid var(--line);
+      border-top: 4px solid var(--blue-950);
+      border-radius: 16px;
+      padding: 16px 18px;
+      box-shadow: var(--shadow-sm);
+    }
+    .district-panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--line-soft);
+    }
+    .district-panel-head h3 {
+      margin: 0;
+      font-size: 20px;
+      color: var(--blue-950);
+    }
+    .district-school-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    @media (min-width: 780px) {
+      .district-school-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    .school-card {
+      border: 1px solid var(--line);
+      border-left: 4px solid #1c5aa6;
+      border-radius: 12px;
+      padding: 13px 14px;
+      background: #fbfdff;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .school-card.own-mun { border-left-color: #15803d; }
+    .school-card.own-pri { border-left-color: #7c3aed; }
+    .school-card.is-spedu { border-left-color: #f59e0b; background: #fffdf8; }
+    .school-card.is-highlighted {
+      box-shadow: 0 0 0 2.5px #f59e0b;
+    }
+    .school-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .school-card-title {
+      margin: 0;
+      font-size: 16px;
+      color: var(--blue-950);
+      font-weight: 900;
+    }
+    .mini-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+    .mbadge {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .mb-nat { background: #e8f1fc; color: #123f77; }
+    .mb-mun { background: #e6f6ec; color: #166534; }
+    .mb-pri { background: #f2edff; color: #5b21b6; }
+    .mb-spedu { background: #fff2d9; color: #a75200; border: 1px solid #f5cf86; }
+    .mb-cat { background: #f1f5f9; color: #475569; }
+
+    .dept-box {
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--ink);
+    }
+    .dept-box strong {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .dept-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+    .dept-chip {
+      padding: 2px 8px;
+      border-radius: 7px;
+      background: #eef4fb;
+      border: 1px solid #d5e3f5;
+      color: #1e3a5f;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+    .dept-chip.spedu {
+      background: #fff3d6;
+      border-color: #f6d38b;
+      color: #934500;
+    }
+
+    .transport-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .t-item {
+      padding: 6px 8px;
+      border-radius: 8px;
+      font-size: 11.5px;
+      line-height: 1.35;
+      border: 1px dashed #cbd5e1;
+      background: #f8fafc;
+      color: #64748b;
+    }
+    .t-item strong {
+      display: block;
+      font-size: 11px;
+      color: #334155;
+      margin-bottom: 1px;
+    }
+    .t-item.is-filled {
+      border-style: solid;
+      border-color: #bbf7d0;
+      background: #f0fdf4;
+      color: #166534;
+    }
+
+    /* ==================== 響應式總表（sticky 表頭＋容器查詢卡片化） ==================== */
+    .table-wrapper {
+      margin-top: 12px;
+      overflow: auto;
+      max-inline-size: 100%;
+      max-block-size: min(560px, 76vh);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: var(--white);
+      box-shadow: var(--shadow-sm);
+      container-type: inline-size;
+    }
+    .schools-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 13px;
+    }
+    .schools-table caption {
+      caption-side: top;
+      text-align: left;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--blue-950);
+      background: #f8fbff;
+      border-bottom: 1px solid var(--line-soft);
+    }
+    .schools-table thead {
+      position: sticky;
+      inset-block-start: 0;
+      z-index: 2;
+    }
+    .schools-table thead th {
+      background: var(--blue-100);
+      color: var(--blue-950);
+      font-weight: 800;
+      text-align: left;
+      padding: 9px 10px;
+      border-bottom: 1.5px solid var(--line);
+      white-space: nowrap;
+    }
+    .schools-table tbody th {
+      position: sticky;
+      inset-inline-start: 0;
+      z-index: 1;
+      background: var(--white);
+      text-align: left;
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--line-soft);
+      font-weight: 800;
+      color: var(--blue-950);
+      white-space: nowrap;
+    }
+    .schools-table tbody td {
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--line-soft);
+      vertical-align: top;
+      line-height: 1.45;
+    }
+    .schools-table tbody tr {
+      cursor: pointer;
+    }
+    .schools-table tbody tr:hover td,
+    .schools-table tbody tr:hover th {
+      background: #f3f8ff;
+    }
+    .pending-tag {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 6px;
+      border: 1px dashed #cbd5e1;
+      background: #f8fafc;
+      color: #64748b;
+      font-size: 11.5px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    @container (width < 660px) {
+      .schools-table,
+      .schools-table thead,
+      .schools-table tbody,
+      .schools-table tr,
+      .schools-table th,
+      .schools-table td {
+        display: block;
+      }
+      .schools-table thead { display: none; }
+      .schools-table tbody tr {
+        margin: 10px;
+        border: 1px solid var(--line);
+        border-radius: 11px;
+        overflow: hidden;
+      }
+      .schools-table tbody th {
+        position: sticky;
+        inset-block-start: 0;
+        background: #edf4fd;
+        border-bottom: 1px solid var(--line);
+      }
+      .schools-table tbody td {
+        border-bottom: 1px dashed var(--line-soft);
+        padding: 7px 11px;
+      }
+      .schools-table tbody td:last-child { border-bottom: 0; }
+      .schools-table tbody td:nth-child(2)::before { content: "行政區："; font-weight: 800; color: var(--muted); }
+      .schools-table tbody td:nth-child(3)::before { content: "屬性："; font-weight: 800; color: var(--muted); }
+      .schools-table tbody td:nth-child(4)::before { content: "目前已知科系："; font-weight: 800; color: var(--muted); display: block; margin-bottom: 3px; }
+      .schools-table tbody td:nth-child(5)::before { content: "交通車："; font-weight: 800; color: var(--muted); }
+      .schools-table tbody td:nth-child(6)::before { content: "住宿："; font-weight: 800; color: var(--muted); }
+      .schools-table tbody td:nth-child(7)::before { content: "公車："; font-weight: 800; color: var(--muted); }
+    }
+
+    @media (forced-colors: active) {
+      .stat-card, .filter-toolbar, .map-card, .district-panel, .school-card, .table-wrapper {
+        border: 1px solid CanvasText;
+      }
+      .callout-bg { stroke: CanvasText; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到主要內容</a>
+
+  <header class="mobile-header">
+    <div class="mobile-bar">
+      <a class="mobile-back" href="index.html">← 升學輔導</a>
+      <span class="mobile-page-title">認識臺南市的高中職</span>
+      <button class="toc-toggle" type="button" data-toc-toggle aria-expanded="false" aria-controls="mobileToc">
+        目錄 <span class="caret" aria-hidden="true">▾</span>
+      </button>
+    </div>
+    <nav class="mobile-toc" id="mobileToc" data-mobile-toc aria-label="本頁章節目錄" hidden>
+      <div class="section-nav">
+        <a href="#map">01 行政區與高中職地圖</a>
+        <a href="#list">02 48 所高中職總覽表</a>
+        <a href="#notes">03 後續查核與資料說明</a>
+      </div>
+    </nav>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <a class="brand" href="index.html" aria-label="回到升學輔導目錄">
+        <img src="../assets/logo-round.png" alt="">
+        <span><strong>異想教室</strong><small>升學輔導</small></span>
+      </a>
+      <p class="nav-title">本頁目錄</p>
+      <nav class="section-nav" aria-label="本頁章節目錄">
+        <a href="#map">01 行政區與高中職地圖</a>
+        <a href="#list">02 48 所高中職總覽表</a>
+        <a href="#notes">03 後續查核與資料說明</a>
+      </nav>
+      <p class="sidebar-note">底圖比照「認識綜合職能科」之臺南 37 區行政界線，點選任一行政區或學校標註即可查看詳細資料。</p>
+    </aside>
+
+    <main class="main" id="main">
+      <section class="hero">
+        <div class="eyebrow">升學輔導地圖工具</div>
+        <h1>認識臺南市的高中職</h1>
+        <p class="lead">以臺南市 37 個行政區為底圖，完整標註 <strong>20 個行政區、48 所高中職與特教學校</strong>。目前先建立「行政區 × 學校 × 已知科系」總覽，<strong>交通車、住宿與公車資訊</strong>欄位已預留，尚未查核者暫標「從缺」，方便後續逐校補齊。</p>
+
+        <div class="summary-strip" aria-label="臺南市高中職統計摘要">
+          <div class="stat-card">
+            <div class="stat-num" id="statTotal">48</div>
+            <div class="stat-label">收錄高中職與特教學校</div>
+          </div>
+          <div class="stat-card s-green">
+            <div class="stat-num">20 / 37</div>
+            <div class="stat-label">設有高中職的行政區</div>
+          </div>
+          <div class="stat-card s-orange">
+            <div class="stat-num">7 校</div>
+            <div class="stat-label">綜職科（6 校）＋臺南特教</div>
+          </div>
+          <div class="stat-card s-muted">
+            <div class="stat-num">待查核</div>
+            <div class="stat-label">交通車／住宿／公車（從缺）</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 01 行政區與高中職地圖 ==================== -->
+      <section class="content-section" id="map" data-section>
+        <div class="section-head">
+          <div class="section-title-row">
+            <span class="section-no">01</span>
+            <h2>臺南市 37 區行政區與高中職分布地圖</h2>
+          </div>
+          <p class="section-intro">地圖左右兩側列出 20 個行政區內所有高中職（共 48 校）。點擊<strong>任一行政區或側邊校名卡片</strong>，下方即顯示該區各校的已知科系與交通／住宿查核狀態。</p>
+        </div>
+
+        <div class="filter-toolbar" aria-label="地圖與總表篩選工具">
+          <div class="filter-row">
+            <label for="schoolSearch" class="search-label">搜尋：</label>
+            <input type="search" id="schoolSearch" class="search-box" placeholder="🔍 搜尋學校名稱、行政區或科系（例如：永康、資訊、綜合職能）">
+            <div class="view-switch" role="group" aria-label="地圖顯示模式">
+              <button type="button" data-map-mode="annotated" aria-pressed="true">完整校名標註</button>
+              <button type="button" data-map-mode="compact" aria-pressed="false">精簡行政區</button>
+            </div>
+          </div>
+          <div class="filter-row">
+            <div class="pill-group" role="group" aria-label="依公私立篩選">
+              <button type="button" class="pill-btn" data-own="all" aria-pressed="true">全部學校</button>
+              <button type="button" class="pill-btn" data-own="國立" aria-pressed="false">國立</button>
+              <button type="button" class="pill-btn" data-own="市立" aria-pressed="false">市立</button>
+              <button type="button" class="pill-btn" data-own="私立" aria-pressed="false">私立</button>
+            </div>
+            <div class="pill-group" role="group" aria-label="依類型篩選">
+              <button type="button" class="pill-btn" data-cat="all" aria-pressed="true">全部類型</button>
+              <button type="button" class="pill-btn" data-cat="general" aria-pressed="false">一般高中</button>
+              <button type="button" class="pill-btn" data-cat="voc" aria-pressed="false">技職／綜高</button>
+              <button type="button" class="pill-btn" data-cat="spedu" aria-pressed="false">設有綜職科／特教</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="map-card">
+          <div class="map-legend">
+            <div class="legend-items">
+              <span class="legend-dot"><i style="background:#1c5aa6"></i>國立</span>
+              <span class="legend-dot"><i style="background:#15803d"></i>市立</span>
+              <span class="legend-dot"><i style="background:#7c3aed"></i>私立</span>
+              <span class="legend-dot"><i style="background:#f59e0b"></i>含綜職科／特教</span>
+            </div>
+            <div class="legend-items">
+              <span class="legend-dot"><i style="background:#d7e8fd;border:1px solid #a8caf4"></i>1 校</span>
+              <span class="legend-dot"><i style="background:#b4d4fb;border:1px solid #7fb2ee"></i>2–3 校</span>
+              <span class="legend-dot"><i style="background:#84b6f5;border:1px solid #4e90e3"></i>4 校以上</span>
+              <span class="legend-dot"><i style="background:#eef3f8;border:1px solid #cbd5e1"></i>無高中職</span>
+            </div>
+          </div>
+
+          <div class="map-scroll mode-annotated" id="mapScroll">
+            <div id="tainanAllMapHost"></div>
+          </div>
+          <p class="map-caption" id="mapCaption">手機版可左右滑動檢視完整校名標註，或切換為「精簡行政區」直接點擊區域。</p>
+        </div>
+
+        <div class="district-panel" id="districtPanel" aria-live="polite">
+          <div class="district-panel-head">
+            <h3 id="dpTitle">請點選行政區或學校標註</h3>
+            <span class="owner-badge blue" id="dpCountBadge"></span>
+          </div>
+          <div class="district-school-grid" id="dpSchoolGrid"></div>
+        </div>
+      </section>
+
+      <!-- ==================== 02 48 所高中職總覽表 ==================== -->
+      <section class="content-section" id="list" data-section>
+        <div class="section-head">
+          <div class="section-title-row">
+            <span class="section-no">02</span>
+            <h2>臺南市 48 所高中職總覽表</h2>
+          </div>
+          <p class="section-intro">會同步套用上方搜尋與篩選條件；點擊任一列即可跳回地圖並高亮該校所在的行政區。</p>
+        </div>
+
+        <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="schoolsTableCaption">
+          <table class="schools-table">
+            <caption id="schoolsTableCaption">顯示中：48 所學校（交通車／住宿／公車目前暫標「從缺」）</caption>
+            <thead>
+              <tr>
+                <th>學校</th>
+                <th>行政區</th>
+                <th>公私立／屬性</th>
+                <th>目前已知科系（群別）</th>
+                <th>交通車</th>
+                <th>住宿</th>
+                <th>公車</th>
+              </tr>
+            </thead>
+            <tbody id="schoolsTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ==================== 03 後續查核與資料說明 ==================== -->
+      <section class="content-section" id="notes" data-section>
+        <div class="section-head">
+          <div class="section-title-row">
+            <span class="section-no">03</span>
+            <h2>後續查核與資料說明</h2>
+          </div>
+        </div>
+        <div class="callout callout--info">
+          <ul style="margin:0;padding-left:1.2em;line-height:1.7;">
+            <li><strong>行政區界線：</strong>沿用 <code>info/tainan-map-data.js</code> 的政府資料開放平臺臺南市 37 區 SVG 界線。</li>
+            <li><strong>學校與科系來源：</strong>整理自 <code>info/placement-selector.html</code>（114 學年度臺南區適性輔導安置開缺）與 <code>info/tainan-map-data.js</code>（6 校綜合職能科＋國立臺南特殊教育學校高職部）。</li>
+            <li><strong>待補欄位：</strong>每所學校的 <code>transport.schoolBus</code>（交通車／校車）、<code>transport.dorm</code>（住宿）、<code>transport.publicBus</code>（公車）皆已保留於 <code>info/tainan-schools-data.js</code>，目前皆為 <code>null</code>（頁面顯示「從缺」），後續查核完畢即可逐校更新。</li>
+          </ul>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="tainan-map-data.js"></script>
+  <script src="tainan-schools-data.js"></script>
+  <script>
+    (function () {
+      const mapData = window.TAINAN_SPEDU_MAP;
+      const schools = window.TAINAN_ALL_SCHOOLS || [];
+      if (!mapData || !schools.length) return;
+
+      const SVG_NS = "http://www.w3.org/2000/svg";
+
+      // 依行政區分組
+      const schoolsByDist = new Map();
+      schools.forEach(s => {
+        if (!schoolsByDist.has(s.district)) schoolsByDist.set(s.district, []);
+        schoolsByDist.get(s.district).push(s);
+      });
+
+      // 左右兩側標註排序（由北至南，避免引線交錯）
+      const LEFT_ORDER = [
+        "新營區", "鹽水區", "麻豆區", "佳里區", "西港區",
+        "安南區", "北區", "中西區", "安平區", "南區"
+      ];
+      const RIGHT_ORDER = [
+        "後壁區", "白河區", "官田區", "善化區", "玉井區",
+        "新市區", "新化區", "永康區", "東區", "歸仁區"
+      ];
+
+      // 狀態
+      let state = {
+        search: "",
+        own: "all",
+        cat: "all",
+        mapMode: "annotated",
+        selectedDist: "東區",
+        selectedSchoolId: null
+      };
+
+      const isSpecialTag = (s) => s.hasSpeduVoc || s.category === "特教學校";
+
+      const ownColor = (s) => {
+        if (isSpecialTag(s)) return "#f59e0b";
+        if (s.ownership === "市立") return "#15803d";
+        if (s.ownership === "私立") return "#7c3aed";
+        return "#1c5aa6";
+      };
+
+      const ownBadgeClass = (own) => {
+        if (own === "市立") return "mb-mun";
+        if (own === "私立") return "mb-pri";
+        return "mb-nat";
+      };
+
+      const ownCardClass = (s) => {
+        let cls = "school-card";
+        if (s.ownership === "市立") cls += " own-mun";
+        else if (s.ownership === "私立") cls += " own-pri";
+        if (s.hasSpeduVoc) cls += " is-spedu";
+        if (state.selectedSchoolId && s.id === state.selectedSchoolId) cls += " is-highlighted";
+        return cls;
+      };
+
+      const esc = (v) => String(v ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+
+      function matchesFilter(s) {
+        if (state.own !== "all" && s.ownership !== state.own) return false;
+        if (state.cat === "general" && s.category !== "普通高中") return false;
+        if (state.cat === "voc" && !(s.category === "技術型高中" || s.category === "高中職合設／綜高")) return false;
+        if (state.cat === "spedu" && !(s.hasSpeduVoc || s.category === "特教學校")) return false;
+        const q = state.search.trim().toLowerCase();
+        if (q) {
+          const haystack = [
+            s.name, s.shortName, s.district, s.ownership, s.category,
+            ...s.departments.map(d => `${d.group} ${d.dept}`)
+          ].join(" ").toLowerCase();
+          if (!haystack.includes(q)) return false;
+        }
+        return true;
+      }
+
+      // 精簡地圖上可顯示區名的行政區（避免市中心文字疊成一團）
+      const labelDistricts = new Set([
+        "白河區", "後壁區", "新營區", "鹽水區", "東山區", "柳營區", "六甲區",
+        "北門區", "學甲區", "將軍區", "七股區", "佳里區", "麻豆區", "下營區", "官田區",
+        "西港區", "善化區", "大內區", "玉井區", "楠西區", "南化區", "左鎮區",
+        "安定區", "新市區", "安南區", "永康區", "新化區", "歸仁區", "關廟區", "龍崎區", "仁德區", "南區"
+      ]);
+      const shortDist = (d) => (d.length > 2 ? d.replace("區", "") : d);
+
+      // 建立 SVG
+      const MAP_W = mapData.width; // 560
+      const MAP_H = mapData.height; // 511
+      const ANN_OFFSET_X = 248;
+      const ANN_OFFSET_Y = 32;
+      const ANN_VB_W = 1056;
+
+      // 計算左右兩欄卡片 Y 座標
+      function layoutColumn(distOrder) {
+        const headerH = 20;
+        const rowH = 14;
+        const padBottom = 5;
+        const gap = 8;
+        let y = 14;
+        const items = [];
+        for (const dName of distOrder) {
+          const list = schoolsByDist.get(dName) || [];
+          const h = headerH + list.length * rowH + padBottom;
+          items.push({ distName: dName, schools: list, y, h });
+          y += h + gap;
+        }
+        return { items, totalH: y + 8 };
+      }
+
+      const leftLayout = layoutColumn(LEFT_ORDER);
+      const rightLayout = layoutColumn(RIGHT_ORDER);
+      const ANN_VB_H = Math.max(MAP_H + ANN_OFFSET_Y * 2, leftLayout.totalH, rightLayout.totalH);
+
+      const svg = document.createElementNS(SVG_NS, "svg");
+      svg.setAttribute("class", "tainan-all-svg");
+      svg.setAttribute("role", "img");
+      svg.setAttribute("aria-label", "臺南市 37 個行政區與 48 所高中職分布互動地圖");
+
+      const gMap = document.createElementNS(SVG_NS, "g");
+      const gShapes = document.createElementNS(SVG_NS, "g");
+      const gLabels = document.createElementNS(SVG_NS, "g");
+      const gCompactBadges = document.createElementNS(SVG_NS, "g");
+      const gLeaders = document.createElementNS(SVG_NS, "g");
+      const gDots = document.createElementNS(SVG_NS, "g");
+      const gCallouts = document.createElementNS(SVG_NS, "g");
+
+      const shapeEls = new Map();
+      const labelEls = new Map();
+      const compactBadgeEls = new Map();
+      const leaderEls = new Map();
+      const dotEls = new Map();
+      const calloutEls = new Map();
+      const calloutSchoolTxtEls = new Map();
+
+      // 繪製 37 區行政區界線
+      Object.entries(mapData.districts).forEach(([distName, info]) => {
+        const list = schoolsByDist.get(distName) || [];
+        const path = document.createElementNS(SVG_NS, "path");
+        path.setAttribute("d", info.d);
+        let cls = "dist-shape";
+        if (list.length === 1) cls += " has-school has-1";
+        else if (list.length >= 2 && list.length <= 3) cls += " has-school has-2-3";
+        else if (list.length >= 4) cls += " has-school has-4plus";
+        path.setAttribute("class", cls);
+
+        const title = document.createElementNS(SVG_NS, "title");
+        title.textContent = list.length
+          ? `${distName}（${list.length} 校）：${list.map(s => s.shortName).join("、")}`
+          : `${distName}（無高中職）`;
+        path.appendChild(title);
+
+        if (list.length) {
+          path.addEventListener("click", () => selectDistrict(distName));
+        }
+        gShapes.appendChild(path);
+        shapeEls.set(distName, path);
+
+        if (labelDistricts.has(distName)) {
+          const t = document.createElementNS(SVG_NS, "text");
+          t.setAttribute("x", info.cx);
+          t.setAttribute("y", list.length ? info.cy + 17 : info.cy + 3);
+          t.setAttribute("class", list.length ? "dist-label has-school" : "dist-label");
+          t.textContent = shortDist(distName);
+          gLabels.appendChild(t);
+          labelEls.set(distName, t);
+        }
+
+        if (list.length) {
+          // 精簡模式下的圓點數量徽章
+          const bg = document.createElementNS(SVG_NS, "g");
+          bg.setAttribute("class", "compact-badge");
+          bg.setAttribute("role", "button");
+          bg.setAttribute("tabindex", "0");
+          bg.setAttribute("aria-label", `${distName}，共 ${list.length} 校`);
+          const c = document.createElementNS(SVG_NS, "circle");
+          c.setAttribute("cx", info.cx);
+          c.setAttribute("cy", info.cy - 2);
+          c.setAttribute("r", list.length >= 4 ? "9.5" : "8");
+          const ct = document.createElementNS(SVG_NS, "text");
+          ct.setAttribute("x", info.cx);
+          ct.setAttribute("y", info.cy + 1.5);
+          ct.textContent = String(list.length);
+          bg.appendChild(c);
+          bg.appendChild(ct);
+          bg.addEventListener("click", () => selectDistrict(distName));
+          bg.addEventListener("keydown", ev => {
+            if (ev.key === "Enter" || ev.key === " ") {
+              ev.preventDefault();
+              selectDistrict(distName);
+            }
+          });
+          gCompactBadges.appendChild(bg);
+          compactBadgeEls.set(distName, bg);
+        }
+      });
+
+      gMap.appendChild(gShapes);
+      gMap.appendChild(gLabels);
+      gMap.appendChild(gCompactBadges);
+
+      // 繪製左右兩側 20 個行政區校名標註卡與引線
+      function renderSideCallouts(items, side) {
+        const boxW = 224;
+        const boxX = side === "left" ? 10 : ANN_VB_W - boxW - 10;
+
+        items.forEach(item => {
+          const info = mapData.districts[item.distName];
+          if (!info) return;
+
+          const mapX = info.cx + ANN_OFFSET_X;
+          const mapY = info.cy + ANN_OFFSET_Y;
+          const anchorX = side === "left" ? boxX + boxW : boxX;
+          const anchorY = item.y + 11;
+          const elbowX = side === "left" ? boxX + boxW + 14 : boxX - 14;
+
+          const path = document.createElementNS(SVG_NS, "path");
+          path.setAttribute("class", "leader-line");
+          path.setAttribute("d", `M${anchorX},${anchorY} L${elbowX},${anchorY} L${mapX},${mapY}`);
+          gLeaders.appendChild(path);
+          leaderEls.set(item.distName, path);
+
+          const dot = document.createElementNS(SVG_NS, "circle");
+          dot.setAttribute("class", "dist-dot");
+          dot.setAttribute("cx", mapX);
+          dot.setAttribute("cy", mapY);
+          dot.setAttribute("r", item.schools.length >= 4 ? "4.6" : "3.6");
+          gDots.appendChild(dot);
+          dotEls.set(item.distName, dot);
+
+          const g = document.createElementNS(SVG_NS, "g");
+          g.setAttribute("class", "callout-group");
+          g.setAttribute("role", "button");
+          g.setAttribute("tabindex", "0");
+          g.setAttribute("aria-label", `${item.distName}（${item.schools.length} 校）：${item.schools.map(s => s.shortName).join("、")}`);
+
+          const rect = document.createElementNS(SVG_NS, "rect");
+          rect.setAttribute("class", "callout-bg");
+          rect.setAttribute("x", boxX);
+          rect.setAttribute("y", item.y);
+          rect.setAttribute("width", boxW);
+          rect.setAttribute("height", item.h);
+          rect.setAttribute("rx", "7");
+          g.appendChild(rect);
+
+          const bar = document.createElementNS(SVG_NS, "rect");
+          bar.setAttribute("class", "callout-head-bar");
+          bar.setAttribute("x", boxX + 0.8);
+          bar.setAttribute("y", item.y + 0.8);
+          bar.setAttribute("width", boxW - 1.6);
+          bar.setAttribute("height", "18.5");
+          bar.setAttribute("rx", "6");
+          g.appendChild(bar);
+
+          const title = document.createElementNS(SVG_NS, "text");
+          title.setAttribute("class", "callout-dist-title");
+          title.setAttribute("x", boxX + 8);
+          title.setAttribute("y", item.y + 13.8);
+          title.textContent = `${item.distName}（${item.schools.length} 校）`;
+          g.appendChild(title);
+
+          item.schools.forEach((s, idx) => {
+            const sy = item.y + 31 + idx * 14;
+            const sdot = document.createElementNS(SVG_NS, "circle");
+            sdot.setAttribute("cx", boxX + 12);
+            sdot.setAttribute("cy", sy - 3.2);
+            sdot.setAttribute("r", "3.1");
+            sdot.setAttribute("fill", ownColor(s));
+            g.appendChild(sdot);
+
+            const st = document.createElementNS(SVG_NS, "text");
+            st.setAttribute("class", isSpecialTag(s) ? "callout-school-txt is-spedu" : "callout-school-txt");
+            st.setAttribute("x", boxX + 20);
+            st.setAttribute("y", sy);
+            const suffix = s.hasSpeduVoc ? " ★綜職/特教" : (s.category === "特教學校" ? " ★特教" : "");
+            st.textContent = `${s.shortName}${suffix}`;
+            g.appendChild(st);
+            calloutSchoolTxtEls.set(s.id, st);
+          });
+
+          g.addEventListener("click", () => selectDistrict(item.distName));
+          g.addEventListener("keydown", ev => {
+            if (ev.key === "Enter" || ev.key === " ") {
+              ev.preventDefault();
+              selectDistrict(item.distName);
+            }
+          });
+
+          gCallouts.appendChild(g);
+          calloutEls.set(item.distName, g);
+        });
+      }
+
+      renderSideCallouts(leftLayout.items, "left");
+      renderSideCallouts(rightLayout.items, "right");
+
+      svg.appendChild(gMap);
+      svg.appendChild(gLeaders);
+      svg.appendChild(gDots);
+      svg.appendChild(gCallouts);
+      document.getElementById("tainanAllMapHost").appendChild(svg);
+
+      function applyMapMode() {
+        const scroll = document.getElementById("mapScroll");
+        const isAnn = state.mapMode === "annotated";
+        scroll.classList.toggle("mode-annotated", isAnn);
+        scroll.classList.toggle("mode-compact", !isAnn);
+
+        if (isAnn) {
+          svg.setAttribute("viewBox", `0 0 ${ANN_VB_W} ${ANN_VB_H}`);
+          gMap.setAttribute("transform", `translate(${ANN_OFFSET_X}, ${ANN_OFFSET_Y})`);
+          gLeaders.style.display = "";
+          gDots.style.display = "";
+          gCallouts.style.display = "";
+          gCompactBadges.style.display = "none";
+          document.getElementById("mapCaption").textContent = "手機版可左右滑動檢視完整校名標註，或切換為「精簡行政區」直接點擊區域。";
+        } else {
+          svg.setAttribute("viewBox", `0 0 ${MAP_W} ${MAP_H}`);
+          gMap.removeAttribute("transform");
+          gLeaders.style.display = "none";
+          gDots.style.display = "none";
+          gCallouts.style.display = "none";
+          gCompactBadges.style.display = "";
+          document.getElementById("mapCaption").textContent = "圓點數字代表該行政區內的高中職校數，點擊任一區域即可查看學校清單。";
+        }
+
+        document.querySelectorAll("[data-map-mode]").forEach(btn => {
+          btn.setAttribute("aria-pressed", String(btn.dataset.mapMode === state.mapMode));
+        });
+      }
+
+      function renderDistrictPanel() {
+        const dist = state.selectedDist;
+        const list = schoolsByDist.get(dist) || [];
+        document.getElementById("dpTitle").textContent = `${dist}｜高中職清單`;
+        document.getElementById("dpCountBadge").textContent = `共 ${list.length} 校`;
+
+        const grid = document.getElementById("dpSchoolGrid");
+        if (!list.length) {
+          grid.innerHTML = `<p style="color:var(--muted);margin:0;">此行政區目前無高中職。</p>`;
+          return;
+        }
+
+        grid.innerHTML = list.map(s => {
+          const deptHtml = s.departments.length
+            ? `<div class="dept-chips">${s.departments.map(d =>
+                `<span class="dept-chip${d.isSpeduVoc ? " spedu" : ""}">${esc(d.dept)}</span>`
+              ).join("")}</div>`
+            : `<span class="pending-tag">從缺</span>`;
+
+          const tCell = (label, val) => {
+            const filled = Boolean(val);
+            return `<div class="t-item${filled ? " is-filled" : ""}"><strong>${label}</strong>${filled ? esc(val) : "待補（從缺）"}</div>`;
+          };
+
+          const speduBadge = s.hasSpeduVoc ? `<span class="mbadge mb-spedu">★ 綜職／特教</span>` : "";
+          const webLink = s.website
+            ? `<div><a class="btn-link sm soft" href="${esc(s.website)}" target="_blank" rel="noopener noreferrer">${esc(s.websiteLabel || "學校專頁")} ↗</a></div>`
+            : "";
+
+          return `<article class="${ownCardClass(s)}" id="panel-school-${s.id}">
+            <div class="school-card-top">
+              <h4 class="school-card-title">${esc(s.name)}</h4>
+              <div class="mini-badges">
+                <span class="mbadge ${ownBadgeClass(s.ownership)}">${esc(s.ownership)}</span>
+                <span class="mbadge mb-cat">${esc(s.category)}</span>
+                ${speduBadge}
+              </div>
+            </div>
+            <div class="dept-box">
+              <strong>目前已知科系（${s.departments.length} 項）</strong>
+              ${deptHtml}
+            </div>
+            <div class="transport-grid" aria-label="交通與住宿資訊">
+              ${tCell("🚌 交通車", s.transport.schoolBus)}
+              ${tCell("🏠 住宿", s.transport.dorm)}
+              ${tCell("🚍 公車", s.transport.publicBus)}
+            </div>
+            ${webLink}
+          </article>`;
+        }).join("");
+      }
+
+      function renderTable(filteredSchools) {
+        const caption = document.getElementById("schoolsTableCaption");
+        caption.textContent = `顯示中：${filteredSchools.length} / ${schools.length} 所學校（交通車／住宿／公車目前暫標「從缺」）`;
+
+        const tbody = document.getElementById("schoolsTableBody");
+        if (!filteredSchools.length) {
+          tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:18px;">找不到符合篩選條件的學校，請試著清除關鍵字或切換篩選。</td></tr>`;
+          return;
+        }
+
+        tbody.innerHTML = filteredSchools.map(s => {
+          const groups = [...new Set(s.departments.map(d => d.group))];
+          const deptSummary = groups.length
+            ? groups.map(g => `<span class="dept-chip${g.includes("綜合職能") || g.includes("特教") ? " spedu" : ""}" style="margin:0 4px 3px 0;display:inline-block;">${esc(g)}</span>`).join("")
+            : `<span class="pending-tag">從缺</span>`;
+
+          const pending = (v) => v ? esc(v) : `<span class="pending-tag">從缺</span>`;
+
+          const rowSpeduBadge = s.hasSpeduVoc
+            ? ' <span class="mbadge mb-spedu" style="margin-left:3px;">★綜職/特教</span>'
+            : (s.category === "特教學校" ? ' <span class="mbadge mb-spedu" style="margin-left:3px;">★特教</span>' : "");
+
+          return `<tr data-dist="${esc(s.district)}" data-school-id="${esc(s.id)}">
+            <th>${esc(s.name)}${rowSpeduBadge}</th>
+            <td>${esc(s.district)}</td>
+            <td><span class="mbadge ${ownBadgeClass(s.ownership)}">${esc(s.ownership)}</span> <span class="mbadge mb-cat">${esc(s.category)}</span></td>
+            <td>${deptSummary}</td>
+            <td>${pending(s.transport.schoolBus)}</td>
+            <td>${pending(s.transport.dorm)}</td>
+            <td>${pending(s.transport.publicBus)}</td>
+          </tr>`;
+        }).join("");
+
+        tbody.querySelectorAll("tr[data-dist]").forEach(tr => {
+          tr.addEventListener("click", () => {
+            selectDistrict(tr.dataset.dist, tr.dataset.schoolId);
+            document.getElementById("districtPanel").scrollIntoView({ behavior: "smooth", block: "nearest" });
+          });
+        });
+      }
+
+      function updateView() {
+        const filtered = schools.filter(matchesFilter);
+        const matchedIds = new Set(filtered.map(s => s.id));
+        const matchedDists = new Set(filtered.map(s => s.district));
+        const hasFilter = state.own !== "all" || state.cat !== "all" || state.search.trim() !== "";
+
+        document.getElementById("statTotal").textContent = hasFilter ? `${filtered.length} / ${schools.length}` : String(schools.length);
+
+        shapeEls.forEach((el, dName) => {
+          const isActive = dName === state.selectedDist;
+          el.classList.toggle("is-active", isActive);
+          el.classList.toggle("is-dimmed", hasFilter && !matchedDists.has(dName));
+        });
+        labelEls.forEach((el, dName) => {
+          el.classList.toggle("is-active", dName === state.selectedDist);
+        });
+        compactBadgeEls.forEach((el, dName) => {
+          el.classList.toggle("is-active", dName === state.selectedDist);
+          el.classList.toggle("is-dimmed", hasFilter && !matchedDists.has(dName));
+        });
+        leaderEls.forEach((el, dName) => {
+          el.classList.toggle("is-active", dName === state.selectedDist);
+          el.classList.toggle("is-dimmed", hasFilter && !matchedDists.has(dName));
+        });
+        dotEls.forEach((el, dName) => {
+          el.classList.toggle("is-active", dName === state.selectedDist);
+          el.classList.toggle("is-dimmed", hasFilter && !matchedDists.has(dName));
+        });
+        calloutEls.forEach((el, dName) => {
+          el.classList.toggle("is-active", dName === state.selectedDist);
+          el.classList.toggle("is-dimmed", hasFilter && !matchedDists.has(dName));
+        });
+        calloutSchoolTxtEls.forEach((el, sId) => {
+          el.classList.toggle("is-match", hasFilter && matchedIds.has(sId));
+          el.style.opacity = hasFilter && !matchedIds.has(sId) ? "0.35" : "1";
+        });
+
+        renderDistrictPanel();
+        renderTable(filtered);
+      }
+
+      function selectDistrict(distName, schoolId = null) {
+        if (!schoolsByDist.has(distName)) return;
+        state.selectedDist = distName;
+        state.selectedSchoolId = schoolId;
+        updateView();
+      }
+
+      // 綁定互動控制
+      document.getElementById("schoolSearch").addEventListener("input", e => {
+        state.search = e.target.value;
+        const filtered = schools.filter(matchesFilter);
+        if (filtered.length && !filtered.some(s => s.district === state.selectedDist)) {
+          state.selectedDist = filtered[0].district;
+          state.selectedSchoolId = filtered[0].id;
+        }
+        updateView();
+      });
+
+      document.querySelectorAll("[data-own]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.own = btn.dataset.own;
+          document.querySelectorAll("[data-own]").forEach(b => b.setAttribute("aria-pressed", String(b === btn)));
+          updateView();
+        });
+      });
+
+      document.querySelectorAll("[data-cat]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.cat = btn.dataset.cat;
+          document.querySelectorAll("[data-cat]").forEach(b => b.setAttribute("aria-pressed", String(b === btn)));
+          updateView();
+        });
+      });
+
+      document.querySelectorAll("[data-map-mode]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.mapMode = btn.dataset.mapMode;
+          applyMapMode();
+        });
+      });
+
+      // 手機窄螢幕預設使用「精簡行政區」方便點選；寬螢幕預設「完整校名標註」
+      if (window.matchMedia("(max-width: 720px)").matches) {
+        state.mapMode = "compact";
+      }
+
+      applyMapMode();
+      updateView();
+    })();
+  </script>
+  <script src="../shared/js/info-guide.js"></script>
+  <script src="../shared/js/public-footer.js"></script>
+</body>
+</html>

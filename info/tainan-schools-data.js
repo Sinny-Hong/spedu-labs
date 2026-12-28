@@ -1,0 +1,2046 @@
+// 臺南市全體高中職清單（48 校，分布於 20 個行政區）
+// 科系欄位整理自 info/placement-selector.html（114 學年臺南區適性輔導安置開缺）與 info/tainan-map-data.js
+// transport（交通車／住宿／公車）欄位目前為 null（前台顯示「從缺」），後續查核完畢可直接補上文字說明
+window.TAINAN_ALL_SCHOOLS = [
+  {
+    "id": "tn-45",
+    "name": "私立南英商工",
+    "shortName": "南英商工",
+    "district": "中西區",
+    "ownership": "私立",
+    "category": "技術型高中",
+    "hasSpeduVoc": false,
+    "departments": [
+      {
+        "group": "餐旅群",
+        "dept": "餐飲技術科 (實用技能學程)",
+        "quota": 2,
+        "isPractical": true
+      },
+      {
+        "group": "餐旅群",
+        "dept": "餐飲管理科",
+        "quota": 4,
+        "isPractical": false
+      },
+      {
+        "group": "電機與電子群",
+        "dept": "電機空調科",
+        "quota": 2,
+        "isPractical": false
+      },
+      {
+        "group": "動力機械群",
+        "dept": "汽車科",
+        "quota": 2,
+        "isPractical": false
+      },
+      {
+        "group": "動力機械群",
+        "dept": "機車修護科 (實用技能學程)",
+        "quota": 2,
+        "isPractical": true
+      },
+      {
+        "group": "藝術群",
+        "dept": "電影電視科",
+        "quota": 2,
+        "isPractical": false
+      },
+      {
+        "group": "藝術群",
+        "dept": "多媒體動畫科",
+        "quota": 2,
+        "isPractical": false
+      },
+      {
+        "group": "外語群",
+        "dept": "應用日語科",
+        "quota": 2,
+        "isPractical": false
+      }
+    ],
+    "transport": {
+      "schoolBus": null,
+      "dorm": null,
+      "publicBus": null,
+      "note": ""
+    },
+    "website": "",
+    "websiteLabel": ""
+  },
+  {
+    "id": "tn-17",
+    "name": "國立家齊高中",
+    "shortName": "家齊高中",
+    "district": "中西區",
+    "ownership": "國立",
+    "category": "高中職合設／綜高",
+    "hasSpeduVoc": false,
+    "departments": [
+      {
+        "group": "家政群",
+        "dept": "流行服飾科",
+        "quota": 2,
+        "isPractical": false
+      },
+      {
+        "group": "學術群",
+        "dept": "普通科",
+        "quota": 10,
+        "isPractical": false
+      },
+      {
+        "group": "餐旅群",
+        "dept": "餐飲管理科",
+        "quota": 2,
+        "isPractical": false
+      }
+    ],
+    "transport": {
+      "schoolBus": null,
+      "dorm": null,
+      "publicBus": null,
+      "note": ""
+    },
+    "website": "",
+    "websiteLabel": ""
+  },
+  {
+    "id": "tn-38",
+    "name": "國立臺南女中",
+    "shortName": "臺南女中",
+    "district": "中西區",
+    "ownership": "國立",
+    "category": "普通高中",
+    "hasSpeduVoc": false,
+    "departments": [
+      {
+        "group": "學術群",
+        "dept": "普通科",
+        "quota": 16,
+        "isPractical": false
+      }
+    ],
+    "transport": {
+      "schoolBus": null,
+      "dorm": null,
+      "publicBus": null,
+      "note": ""
+    },
+    "website": "",
+    "websiteLabel": ""
+  },
+  {
+    "id": "tn-34",
+    "name": "私立聖功女中",
+    "shortName": "聖功女中",
+    "district": "北區",
+    "ownership": "私立",
+    "category": "普通高中",
+    "hasSpeduVoc": false,
+    "departments": [
+      {
+        "group": "學術群",
+        "dept": "普通科",
+        "quota": 6,
+        "isPractical": false
+      }
+    ],
+    "transport": {
+      "schoolBus": null,
+      "dorm": null,
+      "publicBus": null,
+      "note": ""
+    },
+    "website": "",
+    "websiteLabel": ""
+  },
+  {
+    "id": "tn-28",
+    "name": "崑山國際學校崑山高中",
+    "shortName": "崑山高中",
+    "district": "北區",
+    "ownership": "私立",
+    "category": "普通高中",
+    "hasSpeduVoc": false,
+    "departments": [
+      {
+        "group": "學術群",
+        "dept": "普通科",
+        "quota": 1,
+        "isPractical": false
+      }
+    ],
+    "transport": {
+      "schoolBus": null,
+      "dorm": null,
+      "publicBus": null,
+      "note": ""
+    },
+    "website": "",
+    "websiteLabel": ""
+  },
+  {
+    "id": "tn-36",
+    "name": "國立臺南二中",
+    "shortName": "臺南二中",
+    "district": "北區",
+    "ownership": "國立",
+    "category": "普通高中",
+    "hasSpeduVoc": false,
+    "departments": [
+      {
+        "group": "學術群",
+        "dept": "普通科",
+        "quota": 18,
+        "isPractical": false
+      }
+    ],
+    "transport": {
+      "schoolBus": null,
+      "dorm": null,
+      "publicBus": null,
+      "note": ""
+    },
+    "website": "",
+    "websiteLabel": ""
+  },
+  {
+    "id": "tn-19",
+    "name": "市立大灣高中",
+    "shortName": "大灣高中",
+    "district": "永康區",
+    "ownership": "市立",
+    "category": "普通高中",
+    "hasSpeduVoc": false,
+    "departments": [
+      {
+        "group": "學術群",
+        "dept": "普通科",
+        "quota": 6,
+        "isPractical": false
+      }
+    ],
+    "transport": {
+      "schoolBus": null,
+      "dorm": null,
+      "publicBus": null,
+      "note": ""
+    },
+    "website": "",
+    "websiteLabel": ""
+  },
+  {
+    "id": "tn-22",
+    "name": "市立永仁高中",
+    "shortName": "永仁高中",
+    "district": "永康區",
+    "ownership": "市立",
+    "category": "普通高中",
+    "hasSpeduVoc": false,
+    "departments": [
+      {
+        "group": "學術群",
+        "dept": "普通科",
+        "quota": 4,
+        "isPractical": false
+      }
+    ],
+    "transport": {
+      "schoolBus": null,
+      "dorm": null,
+      "publicBus": null,
+      "note": ""
+    },
+    "website": "",
+    "websiteLabel": ""
+  },
+  {
+    "id": "tn-47",
+    "name": "國立成功大學附屬臺南高工",
+    "shortName": "成大附屬南工",
+    "district": "永康區",
+    "ownership": "國立",
+    "category": "技術型高中",
+    "hasSpeduVoc": true,
+    "departments": [
+      {
+        "group": "電機與電子群",
+        "dept": "資訊科",
+        "quota": 4,
+        "isPractical": false
+      },
+      {
+        "group": "電機與電子群",
+        "dept": "電子科",
+        "quota": 4,
+        "isPractical": false
+      },
+      {
+        "group": "電機與電子群",
+        "dept": "電機科",
+        "quota": 4,
+        "isPractical": false
+      },
+      {
+        "group": "機械群",
+        "dept": "板金科",
+        "quota": 4,
+        "isPractical": false
+      },
+      {
+        "group": "機械群",
+        "dept": "製圖科",
+        "quota": 4,
+        "isPractical": false
+      },
+      {
+        "group": "機械群",
+        "dept": "機械科",
+        "quota": 6,
+        "isPractical": false
+      },
+      {
+        "group": "機械群",
+        "dept": "鑄造科",
+        "quota": 2,
+        "isPractical": false
+      },
+      {
+        "group": "機械群",
+        "dept": "電腦繪圖科 (實用技能學程)",
+        "quota": 2,
+        "isPractical": true
+      },
+      {
+        "group": "化工群",
+        "dept": "化工科",
+        "quota": 4,
+        "isPractical": false
+      },
+      {
+        "group": "動力機械群",
+        "dept": "汽車科",
+        "quota": 2,
+        "isPractical": false
+      },
+      {
+        "group": "動力機械群",
+        "dept": "飛機修護科",
+        "quota": 2,
+        "isPractical": false
+      },
+      {
+        "group": "土木與建築群",
+        "dept": "土木科",
+        "quota": 2,
+        "isPractical": false
+      },
+      {
+        "group": "土木與建築群",
+        "dept": "建築科",
+        "quota": 2,
+        "isPractical": false
+      },
+      {
+        "group": "服務群（綜合職能科）",
+        "dept": "綜合職能科 (車輛整理技能、餐飲製作技能)",
+        "quota": 28,
+        "isPractical": false,
+        "isSpeduVoc": true
+      }
+    ],
+    "transport": {
+      "schoolBus": null,
+      "dorm": null,
+      "publicBus": null,
+      "note": ""
+    },
+    "website": "https://www.ptivs.tn.edu.tw/ischool/publish_page/28/",
+    "websiteLabel": "綜合職能科／高職部專頁"
+  },
+  {
+    "id": "tn-37",
+    "name": "臺南大學附中",
+    "shortName": "臺南大學附中",
+    "district": "永康區",
+    "ownership": "國立",
+    "category": "普通高中",
+    "hasSpeduVoc": false,
+    "departments": [
+      {
+        "group": "學術群",
+        "dept": "普通科",
+        "quota": 4,
+        "isPractical": false
+      },
+      {
+        "group": "學術群",
+        "dept": "綜合高中",
+        "quota": 17,
+        "isPractical": false
+      }
+    ],
+    "transport": {
+      "schoolBus": null,
+      "dorm": null,
+      "publicBus": null,
+      "note": ""
+    },
+    "website": "",
+    "websiteLabel": ""
+  },
+  {
+    "id": "tn-02",
+    "name": "國立玉井工商",
+    "shortName": "玉井工商",
+    "district": "玉井區",
+    "ownership": "國立",
+    "category": "高中職合設／綜高",
+    "hasSpeduVoc": false,
+    "departments": [
+      {
+        "group": "商業與管理群",
+        "dept": "資料處理科",
+        "quota": 2,
+        "isPractical": false
+      },
+      {
+        "group": "設計群",
+        "dept": "廣告技術科 (實用技能學程)",
+        "quota": 2,
+        "isPractical": true
+      },
+      {
+        "group": "設計群",
+        "dept": "廣告設計科",
+        "quota": 2,
+        "isPractical": false
+      },
+      {
+        "group": "學術群",
+        "dept": "普通科",
+        "quota": 1,
+        "isPractical": false
+      },
+      {
+        "group": "餐旅群",
+        "dept": "餐飲技術科 (實用技能學程)",
+        "quota": 2,
+        "isPractical": true
+      },
+      {
+        "group": "餐旅群",
+        "dept": "餐飲管理科",
+        "quota": 2,
+        "isPractical": false
+      },
+      {
+        "group": "食品群",
+        "dept": "食品加工科",
+        "quota": 2,
+        "isPractical": false
+      },
+      {
+        "group": "電機與電子群",
+        "dept": "電子科",
+        "quota": 2,
+        "isPractical": false
+      },
+      {
+        "group": "電機與電子群",
+        "dept": "電機科",
+        "quota": 2,
+        "isPractical": false
+      },
+      {
+        "group": "電機與電子群",
+        "dept": "視聽電子修護科 (實用技能學程)",
+        "quota": 2,
+        "isPractical": true
+      }
+    ],
+    "transport": {
+      "schoolBus": null,
+      "dorm": null,
+      "publicBus": null,
+      "note": ""
+    },
+    "website": "",
+    "websiteLabel": ""
+  },
+  {
+    "id": "tn-03",
+    "name": "國立白河商工",
+    "shortName": "白河商工",
+    "district": "白河區",
+    "ownership": "國立",
+    "category": "技術型高中",
+    "hasSpeduVoc": true,
+    "departments": [
+      {
+        "group": "商業與管理群",
+        "dept": "商業經營科",
+        "quota": 2,
+        "isPractical": false
+      },
+      {
+        "group": "商業與管理群",
+        "dept": "資料處理科",
+        "quota": 2,
+        "isPractical": false
+      },
+      {
+        "group": "商業群",
+        "dept": "多媒體技術科 (實用技能學程)",
+        "quota": 2,
+        "isPractical": true
+      },
+      {
+        "group": "電機與電子群",
+        "dept": "資訊科",
+        "quota": 2,
+        "isPractical": false
+      },
+      {
+        "group": "電機與電子群",
+        "dept": "電機科",
+        "quota": 2,
+        "isPractical": false
+      },
+      {
+        "group": "電機與電子群",
+        "dept": "水電技術科 (實用技能學程)",
+        "quota": 2,
+        "isPractical": true
+      },
+      {
+        "group": "機械群",
+        "dept": "機械科",
+        "quota": 2,
+        "isPractical": false
+      },
+      {
+        "group": "動力機械群",
+        "dept": "汽車科",
+        "quota": 2,
+        "isPractical": false
+      },
+      {
+        "group": "動力機械群",
+        "dept": "汽車修護科 (實用技能學程)",
+        "quota": 2,
+        "isPractical": true
+      },
+      {
+        "group": "土木與建築群",
+        "dept": "土木科",
+        "quota": 2,
+        "isPractical": false
+      },
+      {
+        "group": "服務群（綜合職能科）",
+        "dept": "綜合職能科 (車輛整理技能、餐飲製作技能)",
+        "quota": 14,
+        "isPractical": false,
+        "isSpeduVoc": true
+      }
+    ],
+    "transport": {
+      "schoolBus": null,
+      "dorm": null,
+      "publicBus": null,
+      "note": ""
+    },
+    "website": "https://www.phvs.tn.edu.tw/department/index.asp?type=16",
+    "websiteLabel": "綜合職能科／高職部專頁"
+  },
+  {
+    "id": "tn-31",
+    "name": "私立慈濟高中",
+    "shortName": "慈濟高中",
+    "district": "安平區",
+    "ownership": "私立",
+    "category": "普通高中",
+    "hasSpeduVoc": false,
+    "departments": [
+      {
+        "group": "學術群",
+        "dept": "普通科",
+        "quota": 6,
+        "isPractical": false
+      }
+    ],
+    "transport": {
+      "schoolBus": null,
+      "dorm": null,
+      "publicBus": null,
+      "note": ""
+    },
+    "website": "",
+    "websiteLabel": ""
+  },
+  {
+    "id": "tn-08",
+    "name": "國立臺南海事",
+    "shortName": "臺南海事",
+    "district": "安平區",
+    "ownership": "國立",
+    "category": "技術型高中",
+    "hasSpeduVoc": false,
+    "departments": [
+      {
+        "group": "商業與管理群",
+        "dept": "商業經營科",
+        "quota": 2,
+        "isPractical": false
+      },
+      {
+        "group": "商業與管理群",
+        "dept": "電子商務科",
+        "quota": 2,
+        "isPractical": false
+      },
+      {
+        "group": "食品群",
+        "dept": "水產食品科",
+        "quota": 2,
+        "isPractical": false
+      },
+      {
+        "group": "食品群",
+        "dept": "烘焙食品科 (實用技能學程)",
+        "quota": 2,
+        "isPractical": true
+      },
+      {
+        "group": "電機與電子群",
+        "dept": "電子科",
+        "quota": 2,
+        "isPractical": false
+      },
+      {
+        "group": "機械群",
+        "dept": "機電科",
+        "quota": 2,
+        "isPractical": false
+      },
+      {
+        "group": "海事群",
+        "dept": "輪機科",
+        "quota": 2,
+        "isPractical": false
+      },
+      {
+        "group": "水產群",
+        "dept": "水產養殖科",
+        "quota": 2,
+        "isPractical": false
+      },
+      {
+        "group": "水產群",
+        "dept": "水產養殖技術科 (實用技能學程)",
+        "quota": 2,
+        "isPractical": true
+      }
+    ],
+    "transport": {
+      "schoolBus": null,
+      "dorm": null,
+      "publicBus": null,
+      "note": ""
+    },
+    "website": "",
+    "websiteLabel": ""
+  },
+  {
+    "id": "tn-18",
+    "name": "市立土城高中",
+    "shortName": "土城高中",
+    "district": "安南區",
+    "ownership": "市立",
+    "category": "普通高中",
+    "hasSpeduVoc": false,
+    "departments": [
+      {
+        "group": "學術群",
+        "dept": "普通科",
+        "quota": 2,
+        "isPractical": false
+      }
+    ],
+    "transport": {
+      "schoolBus": null,
+      "dorm": null,
+      "publicBus": null,
+      "note": ""
+    },
+    "website": "",
+    "websiteLabel": ""
+  },
+  {
+    "id": "tn-41",
+    "name": "私立瀛海高中",
+    "shortName": "瀛海高中",
+    "district": "安南區",
+    "ownership": "私立",
+    "category": "普通高中",
+    "hasSpeduVoc": false,
+    "departments": [
+      {
+        "group": "學術群",
+        "dept": "普通科",
+        "quota": 8,
+        "isPractical": false
+      }
+    ],
+    "transport": {
+      "schoolBus": null,
+      "dorm": null,
+      "publicBus": null,
+      "note": ""
+    },
+    "website": "",
+    "websiteLabel": ""
+  },
+  {
+    "id": "tn-48",
+    "name": "國立臺南特殊教育學校",
+    "shortName": "臺南特教",
+    "district": "安南區",
+    "ownership": "國立",
+    "category": "特教學校",
+    "hasSpeduVoc": true,
+    "departments": [
+      {
+        "group": "特教學校（高職部）",
+        "dept": "高職部（服務群職能實作與生活自理）",
+        "quota": null,
+        "isPractical": false,
+        "isSpeduVoc": true
+      }
+    ],
+    "transport": {
+      "schoolBus": null,
+      "dorm": null,
+      "publicBus": null,
+      "note": ""
+    },
+    "website": "https://www.tnmr.tn.edu.tw/home/teaching-unit/vocational-high-school/",
+    "websiteLabel": "綜合職能科／高職部專頁"
+  },
+  {
+    "id": "tn-29",
+    "name": "私立港明高中",
+    "shortName": "港明高中",
+    "district": "西港區",
+    "ownership": "私立",
+    "category": "普通高中",
+    "hasSpeduVoc": false,
+    "departments": [
+      {
+        "group": "學術群",
+        "dept": "普通科",
+        "quota": 12,
+        "isPractical": false
+      }
+    ],
+    "transport": {
+      "schoolBus": null,
+      "dorm": null,
+      "publicBus": null,
+      "note": ""
+    },
+    "website": "",
+    "websiteLabel": ""
+  },
+  {
+    "id": "tn-21",
+    "name": "國立北門高中",
+    "shortName": "北門高中",
+    "district": "佳里區",
+    "ownership": "國立",
+    "category": "普通高中",
+    "hasSpeduVoc": false,
+    "departments": [
+      {
+        "group": "學術群",
+        "dept": "普通科",
+        "quota": 9,
+        "isPractical": false
+      }
+    ],
+    "transport": {
+      "schoolBus": null,
+      "dorm": null,
+      "publicBus": null,
+      "note": ""
+    },
+    "website": "",
+    "websiteLabel": ""
+  },
+  {
+    "id": "tn-01",
+    "name": "國立北門農工",
+    "shortName": "北門農工",
+    "district": "佳里區",
+    "ownership": "國立",
+    "category": "技術型高中",
+    "hasSpeduVoc": true,
+    "departments": [
+      {
+        "group": "商業與管理群",
+        "dept": "電子商務科",
+        "quota": 2,
+        "isPractical": false
+      },
+      {
+        "group": "食品群",
+        "dept": "食品加工科",
+        "quota": 4,
+        "isPractical": false
+      },
+      {
+        "group": "電機與電子群",
+        "dept": "電子科",
+        "quota": 4,
+        "isPractical": false
+      },
+      {
+        "group": "電機與電子群",
+        "dept": "電機科",
+        "quota": 4,
+        "isPractical": false
+      },
+      {
+        "group": "機械群",
+        "dept": "機械科",
+        "quota": 4,
+        "isPractical": false
+      },
+      {
+        "group": "機械群",
+        "dept": "電腦繪圖科 (實用技能學程)",
+        "quota": 2,
+        "isPractical": true
+      },
+      {
+        "group": "機械群",
+        "dept": "電腦機械製圖科",
+        "quota": 2,
+        "isPractical": false
+      },
+      {
+        "group": "土木與建築群",
+        "dept": "土木科",
+        "quota": 4,
+        "isPractical": false
+      },
+      {
+        "group": "農業群",
+        "dept": "造園科",
+        "quota": 2,
+        "isPractical": false
+      },
+      {
+        "group": "農業群",
+        "dept": "畜產保健科",
+        "quota": 2,
+        "isPractical": false
+      },
+      {
+        "group": "服務群（綜合職能科）",
+        "dept": "綜合職能科 (車輛整理技能、餐飲製作技能)",
+        "quota": 14,
+        "isPractical": false,
+        "isSpeduVoc": true
+      }
+    ],
+    "transport": {
+      "schoolBus": null,
+      "dorm": null,
+      "publicBus": null,
+      "note": ""
+    },
+    "website": "https://www2.pmai.tn.edu.tw/comprehensive-vocational-dept",
+    "websiteLabel": "綜合職能科／高職部專頁"
+  },
+  {
+    "id": "tn-12",
+    "name": "私立陽明工商",
+    "shortName": "陽明工商",
+    "district": "官田區",
+    "ownership": "私立",
+    "category": "技術型高中",
+    "hasSpeduVoc": false,
+    "departments": [
+      {
+        "group": "設計群",
+        "dept": "家具木工科",
+        "quota": 2,
+        "isPractical": false
+      },
+      {
+        "group": "電機與電子群",
+        "dept": "水電技術科 (實用技能學程)",
+        "quota": 2,
+        "isPractical": true
+      }
+    ],
+    "transport": {
+      "schoolBus": null,
+      "dorm": null,
+      "publicBus": null,
+      "note": ""
+    },
+    "website": "",
+    "websiteLabel": ""
+  },
+  {
+    "id": "tn-04",
+    "name": "私立光華高中",
+    "shortName": "光華高中",
+    "district": "東區",
+    "ownership": "私立",
+    "category": "高中職合設／綜高",
+    "hasSpeduVoc": false,
+    "departments": [
+      {
+        "group": "商業與管理群",
+        "dept": "商業經營科",
+        "quota": 2,
+        "isPractical": false
+      },
+      {
+        "group": "設計群",
+        "dept": "多媒體設計科",
+        "quota": 2,
+        "isPractical": false
+      },
+      {
+        "group": "家政群",
+        "dept": "幼兒保育科",
+        "quota": 2,
+        "isPractical": false
+      },
+      {
+        "group": "家政群",
+        "dept": "流行服飾科",
+        "quota": 2,
+        "isPractical": false
+      },
+      {
+        "group": "學術群",
+        "dept": "普通科",
+        "quota": 2,
+        "isPractical": false
+      },
+      {
+        "group": "學術群",
+        "dept": "綜合高中",
+        "quota": 5,
+        "isPractical": false
+      },
+      {
+        "group": "餐旅群",
+        "dept": "餐飲管理科",
+        "quota": 2,
+        "isPractical": false
+      }
+    ],
+    "transport": {
+      "schoolBus": null,
+      "dorm": null,
+      "publicBus": null,
+      "note": ""
+    },
+    "website": "",
+    "websiteLabel": ""
+  },
+  {
+    "id": "tn-16",
+    "name": "私立長榮女中",
+    "shortName": "長榮女中",
+    "district": "東區",
+    "ownership": "私立",
+    "category": "技術型高中",
+    "hasSpeduVoc": false,
+    "departments": [
+      {
+        "group": "家政群",
+        "dept": "美容科",
+        "quota": 4,
+        "isPractical": false
+      },
+      {
+        "group": "家政群",
+        "dept": "時尚造型科",
+        "quota": 4,
+        "isPractical": false
+      },
+      {
+        "group": "餐旅群",
+        "dept": "餐飲管理科",
+        "quota": 4,
+        "isPractical": false
+      }
+    ],
+    "transport": {
+      "schoolBus": null,
+      "dorm": null,
+      "publicBus": null,
+      "note": ""
+    },
+    "website": "",
+    "websiteLabel": ""
+  },
+  {
+    "id": "tn-10",
+    "name": "私立長榮高中",
+    "shortName": "長榮高中",
+    "district": "東區",
+    "ownership": "私立",
+    "category": "高中職合設／綜高",
+    "hasSpeduVoc": false,
+    "departments": [
+      {
+        "group": "設計群",
+        "dept": "廣告設計科",
+        "quota": 4,
+        "isPractical": false
+      },
+      {
+        "group": "設計群",
+        "dept": "多媒體設計科",
+        "quota": 2,
+        "isPractical": false
+      },
+      {
+        "group": "學術群",
+        "dept": "普通科",
+        "quota": 7,
+        "isPractical": false
+      },
+      {
+        "group": "餐旅群",
+        "dept": "觀光事業科",
+        "quota": 4,
+        "isPractical": false
+      },
+      {
+        "group": "電機與電子群",
+        "dept": "電機科",
+        "quota": 4,
+        "isPractical": false
+      }
+    ],
+    "transport": {
+      "schoolBus": null,
+      "dorm": null,
+      "publicBus": null,
+      "note": ""
+    },
+    "website": "",
+    "websiteLabel": ""
+  },
+  {
+    "id": "tn-46",
+    "name": "私立慈幼工商",
+    "shortName": "慈幼工商",
+    "district": "東區",
+    "ownership": "私立",
+    "category": "技術型高中",
+    "hasSpeduVoc": false,
+    "departments": [
+      {
+        "group": "食品群",
+        "dept": "烘焙科",
+        "quota": 2,
+        "isPractical": false
+      },
+      {
+        "group": "食品群",
+        "dept": "烘焙食品科 (實用技能學程)",
+        "quota": 2,
+        "isPractical": true
+      },
+      {
+        "group": "電機與電子群",
+        "dept": "電機與電子群(資訊科、電機科)",
+        "quota": 4,
+        "isPractical": false
+      },
+      {
+        "group": "動力機械群",
+        "dept": "汽車科",
+        "quota": 2,
+        "isPractical": false
+      },
+      {
+        "group": "動力機械群",
+        "dept": "汽車修護科 (實用技能學程)",
+        "quota": 2,
+        "isPractical": true
+      }
+    ],
+    "transport": {
+      "schoolBus": null,
+      "dorm": null,
+      "publicBus": null,
+      "note": ""
+    },
+    "website": "",
+    "websiteLabel": ""
+  },
+  {
+    "id": "tn-39",
+    "name": "私立德光中學",
+    "shortName": "德光中學",
+    "district": "東區",
+    "ownership": "私立",
+    "category": "普通高中",
+    "hasSpeduVoc": false,
+    "departments": [
+      {
+        "group": "學術群",
+        "dept": "普通科",
+        "quota": 8,
+        "isPractical": false
+      }
+    ],
+    "transport": {
+      "schoolBus": null,
+      "dorm": null,
+      "publicBus": null,
+      "note": ""
+    },
+    "website": "",
+    "websiteLabel": ""
+  },
+  {
+    "id": "tn-35",
+    "name": "國立臺南一中",
+    "shortName": "臺南一中",
+    "district": "東區",
+    "ownership": "國立",
+    "category": "普通高中",
+    "hasSpeduVoc": false,
+    "departments": [
+      {
+        "group": "學術群",
+        "dept": "普通科",
+        "quota": 17,
+        "isPractical": false
+      }
+    ],
+    "transport": {
+      "schoolBus": null,
+      "dorm": null,
+      "publicBus": null,
+      "note": ""
+    },
+    "website": "",
+    "websiteLabel": ""
+  },
+  {
+    "id": "tn-27",
+    "name": "市立南寧高中",
+    "shortName": "南寧高中",
+    "district": "南區",
+    "ownership": "市立",
+    "category": "普通高中",
+    "hasSpeduVoc": false,
+    "departments": [
+      {
+        "group": "學術群",
+        "dept": "普通科",
+        "quota": 3,
+        "isPractical": false
+      }
+    ],
+    "transport": {
+      "schoolBus": null,
+      "dorm": null,
+      "publicBus": null,
+      "note": ""
+    },
+    "website": "",
+    "websiteLabel": ""
+  },
+  {
+    "id": "tn-43",
+    "name": "私立六信高中",
+    "shortName": "六信高中",
+    "district": "南區",
+    "ownership": "私立",
+    "category": "技術型高中",
+    "hasSpeduVoc": false,
+    "departments": [
+      {
+        "group": "餐旅群",
+        "dept": "餐飲技術科 (實用技能學程)",
+        "quota": 2,
+        "isPractical": true
+      },
+      {
+        "group": "食品群",
+        "dept": "烘焙食品科 (實用技能學程)",
+        "quota": 2,
+        "isPractical": true
+      },
+      {
+        "group": "農業群",
+        "dept": "寵物經營科 (實用技能學程)",
+        "quota": 2,
+        "isPractical": true
+      }
+    ],
+    "transport": {
+      "schoolBus": null,
+      "dorm": null,
+      "publicBus": null,
+      "note": ""
+    },
+    "website": "",
+    "websiteLabel": ""
+  },
+  {
+    "id": "tn-44",
+    "name": "私立亞洲餐旅",
+    "shortName": "亞洲餐旅",
+    "district": "南區",
+    "ownership": "私立",
+    "category": "技術型高中",
+    "hasSpeduVoc": false,
+    "departments": [
+      {
+        "group": "餐旅群",
+        "dept": "餐飲技術科 (實用技能學程)",
+        "quota": 2,
+        "isPractical": true
+      },
+      {
+        "group": "餐旅群",
+        "dept": "餐飲管理科",
+        "quota": 4,
+        "isPractical": false
+      }
+    ],
+    "transport": {
+      "schoolBus": null,
+      "dorm": null,
+      "publicBus": null,
+      "note": ""
+    },
+    "website": "",
+    "websiteLabel": ""
+  },
+  {
+    "id": "tn-09",
+    "name": "國立臺南高商",
+    "shortName": "臺南高商",
+    "district": "南區",
+    "ownership": "國立",
+    "category": "技術型高中",
+    "hasSpeduVoc": true,
+    "departments": [
+      {
+        "group": "商業與管理群",
+        "dept": "商業經營科",
+        "quota": 6,
+        "isPractical": false
+      },
+      {
+        "group": "商業與管理群",
+        "dept": "國際貿易科",
+        "quota": 6,
+        "isPractical": false
+      },
+      {
+        "group": "商業與管理群",
+        "dept": "會計事務科",
+        "quota": 2,
+        "isPractical": false
+      },
+      {
+        "group": "商業與管理群",
+        "dept": "資料處理科",
+        "quota": 4,
+        "isPractical": false
+      },
+      {
+        "group": "設計群",
+        "dept": "廣告設計科",
+        "quota": 2,
+        "isPractical": false
+      },
+      {
+        "group": "餐旅群",
+        "dept": "觀光事業科",
+        "quota": 2,
+        "isPractical": false
+      },
+      {
+        "group": "外語群",
+        "dept": "應用英語科",
+        "quota": 2,
+        "isPractical": false
+      },
+      {
+        "group": "服務群（綜合職能科）",
+        "dept": "綜合職能科 (車輛整理技能、餐飲製作技能)",
+        "quota": 14,
+        "isPractical": false,
+        "isSpeduVoc": true
+      }
+    ],
+    "transport": {
+      "schoolBus": null,
+      "dorm": null,
+      "publicBus": null,
+      "note": ""
+    },
+    "website": "https://www.tncvs.tn.edu.tw/latestevent/index.asp?Parser=22,6,562,47",
+    "websiteLabel": "綜合職能科／高職部專頁"
+  },
+  {
+    "id": "tn-11",
+    "name": "國立後壁高中",
+    "shortName": "後壁高中",
+    "district": "後壁區",
+    "ownership": "國立",
+    "category": "高中職合設／綜高",
+    "hasSpeduVoc": false,
+    "departments": [
+      {
+        "group": "設計群",
+        "dept": "美工科",
+        "quota": 4,
+        "isPractical": false
+      },
+      {
+        "group": "設計群",
+        "dept": "廣告設計科",
+        "quota": 2,
+        "isPractical": false
+      },
+      {
+        "group": "設計群",
+        "dept": "多媒體設計科",
+        "quota": 2,
+        "isPractical": false
+      },
+      {
+        "group": "設計群",
+        "dept": "室內空間設計科",
+        "quota": 2,
+        "isPractical": false
+      },
+      {
+        "group": "學術群",
+        "dept": "普通科",
+        "quota": 2,
+        "isPractical": false
+      },
+      {
+        "group": "電機與電子群",
+        "dept": "資訊科",
+        "quota": 2,
+        "isPractical": false
+      },
+      {
+        "group": "電機與電子群",
+        "dept": "電機科",
+        "quota": 2,
+        "isPractical": false
+      },
+      {
+        "group": "土木與建築群",
+        "dept": "建築科",
+        "quota": 2,
+        "isPractical": false
+      }
+    ],
+    "transport": {
+      "schoolBus": null,
+      "dorm": null,
+      "publicBus": null,
+      "note": ""
+    },
+    "website": "",
+    "websiteLabel": ""
+  },
+  {
+    "id": "tn-40",
+    "name": "私立黎明高中",
+    "shortName": "黎明高中",
+    "district": "麻豆區",
+    "ownership": "私立",
+    "category": "普通高中",
+    "hasSpeduVoc": false,
+    "departments": [
+      {
+        "group": "學術群",
+        "dept": "普通科",
+        "quota": 7,
+        "isPractical": false
+      }
+    ],
+    "transport": {
+      "schoolBus": null,
+      "dorm": null,
+      "publicBus": null,
+      "note": ""
+    },
+    "website": "",
+    "websiteLabel": ""
+  },
+  {
+    "id": "tn-05",
+    "name": "國立曾文家商",
+    "shortName": "曾文家商",
+    "district": "麻豆區",
+    "ownership": "國立",
+    "category": "技術型高中",
+    "hasSpeduVoc": false,
+    "departments": [
+      {
+        "group": "商業與管理群",
+        "dept": "商業經營科",
+        "quota": 4,
+        "isPractical": false
+      },
+      {
+        "group": "商業與管理群",
+        "dept": "資料處理科",
+        "quota": 2,
+        "isPractical": false
+      },
+      {
+        "group": "商業與管理群",
+        "dept": "電子商務科",
+        "quota": 2,
+        "isPractical": false
+      },
+      {
+        "group": "設計群",
+        "dept": "廣告技術科 (實用技能學程)",
+        "quota": 2,
+        "isPractical": true
+      },
+      {
+        "group": "設計群",
+        "dept": "廣告設計科",
+        "quota": 2,
+        "isPractical": false
+      },
+      {
+        "group": "商業群",
+        "dept": "銷售事務科 (實用技能學程)",
+        "quota": 2,
+        "isPractical": true
+      },
+      {
+        "group": "家政群",
+        "dept": "幼兒保育科",
+        "quota": 2,
+        "isPractical": false
+      },
+      {
+        "group": "餐旅群",
+        "dept": "餐飲管理科",
+        "quota": 2,
+        "isPractical": false
+      }
+    ],
+    "transport": {
+      "schoolBus": null,
+      "dorm": null,
+      "publicBus": null,
+      "note": ""
+    },
+    "website": "",
+    "websiteLabel": ""
+  },
+  {
+    "id": "tn-13",
+    "name": "國立曾文農工",
+    "shortName": "曾文農工",
+    "district": "麻豆區",
+    "ownership": "國立",
+    "category": "高中職合設／綜高",
+    "hasSpeduVoc": true,
+    "departments": [
+      {
+        "group": "商業群",
+        "dept": "多媒體技術科 (實用技能學程)",
+        "quota": 2,
+        "isPractical": true
+      },
+      {
+        "group": "學術群",
+        "dept": "普通科",
+        "quota": 1,
+        "isPractical": false
+      },
+      {
+        "group": "食品群",
+        "dept": "食品加工科",
+        "quota": 4,
+        "isPractical": false
+      },
+      {
+        "group": "食品群",
+        "dept": "烘焙食品科 (實用技能學程)",
+        "quota": 2,
+        "isPractical": true
+      },
+      {
+        "group": "電機與電子群",
+        "dept": "電子科",
+        "quota": 2,
+        "isPractical": false
+      },
+      {
+        "group": "電機與電子群",
+        "dept": "電機科",
+        "quota": 4,
+        "isPractical": false
+      },
+      {
+        "group": "機械群",
+        "dept": "機械科",
+        "quota": 4,
+        "isPractical": false
+      },
+      {
+        "group": "機械群",
+        "dept": "電腦機械製圖科",
+        "quota": 2,
+        "isPractical": false
+      },
+      {
+        "group": "化工群",
+        "dept": "化工科",
+        "quota": 2,
+        "isPractical": false
+      },
+      {
+        "group": "動力機械群",
+        "dept": "汽車科",
+        "quota": 2,
+        "isPractical": false
+      },
+      {
+        "group": "動力機械群",
+        "dept": "汽車修護科 (實用技能學程)",
+        "quota": 2,
+        "isPractical": true
+      },
+      {
+        "group": "農業群",
+        "dept": "園藝科",
+        "quota": 2,
+        "isPractical": false
+      },
+      {
+        "group": "農業群",
+        "dept": "畜產保健科",
+        "quota": 2,
+        "isPractical": false
+      },
+      {
+        "group": "服務群（綜合職能科）",
+        "dept": "綜合職能科 (門市技能、生活照護技能)",
+        "quota": 14,
+        "isPractical": false,
+        "isSpeduVoc": true
+      }
+    ],
+    "transport": {
+      "schoolBus": null,
+      "dorm": null,
+      "publicBus": null,
+      "note": ""
+    },
+    "website": "https://www.twivs.tn.edu.tw/ischool/publish_page/23/",
+    "websiteLabel": "綜合職能科／高職部專頁"
+  },
+  {
+    "id": "tn-30",
+    "name": "國立善化高中",
+    "shortName": "善化高中",
+    "district": "善化區",
+    "ownership": "國立",
+    "category": "普通高中",
+    "hasSpeduVoc": false,
+    "departments": [
+      {
+        "group": "學術群",
+        "dept": "普通科",
+        "quota": 9,
+        "isPractical": false
+      }
+    ],
+    "transport": {
+      "schoolBus": null,
+      "dorm": null,
+      "publicBus": null,
+      "note": ""
+    },
+    "website": "",
+    "websiteLabel": ""
+  },
+  {
+    "id": "tn-06",
+    "name": "國立新化高工",
+    "shortName": "新化高工",
+    "district": "新化區",
+    "ownership": "國立",
+    "category": "技術型高中",
+    "hasSpeduVoc": true,
+    "departments": [
+      {
+        "group": "商業與管理群",
+        "dept": "資料處理科",
+        "quota": 2,
+        "isPractical": false
+      },
+      {
+        "group": "電機與電子群",
+        "dept": "資訊科",
+        "quota": 2,
+        "isPractical": false
+      },
+      {
+        "group": "電機與電子群",
+        "dept": "電子科",
+        "quota": 2,
+        "isPractical": false
+      },
+      {
+        "group": "電機與電子群",
+        "dept": "電機科",
+        "quota": 2,
+        "isPractical": false
+      },
+      {
+        "group": "電機與電子群",
+        "dept": "水電技術科 (實用技能學程)",
+        "quota": 2,
+        "isPractical": true
+      },
+      {
+        "group": "機械群",
+        "dept": "製圖科",
+        "quota": 2,
+        "isPractical": false
+      },
+      {
+        "group": "機械群",
+        "dept": "機械科",
+        "quota": 2,
+        "isPractical": false
+      },
+      {
+        "group": "機械群",
+        "dept": "電腦繪圖科 (實用技能學程)",
+        "quota": 2,
+        "isPractical": true
+      },
+      {
+        "group": "化工群",
+        "dept": "化工科",
+        "quota": 2,
+        "isPractical": false
+      },
+      {
+        "group": "土木與建築群",
+        "dept": "建築科",
+        "quota": 2,
+        "isPractical": false
+      },
+      {
+        "group": "土木與建築群",
+        "dept": "營造技術科 (實用技能學程)",
+        "quota": 2,
+        "isPractical": true
+      },
+      {
+        "group": "服務群（綜合職能科）",
+        "dept": "綜合職能科 (車輛整理技能、餐飲製作技能)",
+        "quota": 14,
+        "isPractical": false,
+        "isSpeduVoc": true
+      }
+    ],
+    "transport": {
+      "schoolBus": null,
+      "dorm": null,
+      "publicBus": null,
+      "note": ""
+    },
+    "website": "https://www.hhvs.tn.edu.tw/ischool/publish_page/34/",
+    "websiteLabel": "綜合職能科／高職部專頁"
+  },
+  {
+    "id": "tn-32",
+    "name": "國立新化高中",
+    "shortName": "新化高中",
+    "district": "新化區",
+    "ownership": "國立",
+    "category": "普通高中",
+    "hasSpeduVoc": false,
+    "departments": [
+      {
+        "group": "學術群",
+        "dept": "普通科",
+        "quota": 12,
+        "isPractical": false
+      }
+    ],
+    "transport": {
+      "schoolBus": null,
+      "dorm": null,
+      "publicBus": null,
+      "note": ""
+    },
+    "website": "",
+    "websiteLabel": ""
+  },
+  {
+    "id": "tn-42",
+    "name": "國立臺南大學附屬啟聰學校",
+    "shortName": "南大附聰",
+    "district": "新化區",
+    "ownership": "國立",
+    "category": "特教學校",
+    "hasSpeduVoc": false,
+    "departments": [
+      {
+        "group": "學術群 (特教學校)",
+        "dept": "綜合高中 (專業群科)",
+        "quota": 12,
+        "isPractical": false
+      }
+    ],
+    "transport": {
+      "schoolBus": null,
+      "dorm": null,
+      "publicBus": null,
+      "note": ""
+    },
+    "website": "",
+    "websiteLabel": ""
+  },
+  {
+    "id": "tn-26",
+    "name": "國立南科國際實驗高中",
+    "shortName": "南科實中",
+    "district": "新市區",
+    "ownership": "國立",
+    "category": "普通高中",
+    "hasSpeduVoc": false,
+    "departments": [
+      {
+        "group": "學術群",
+        "dept": "普通科",
+        "quota": 4,
+        "isPractical": false
+      }
+    ],
+    "transport": {
+      "schoolBus": null,
+      "dorm": null,
+      "publicBus": null,
+      "note": ""
+    },
+    "website": "",
+    "websiteLabel": ""
+  },
+  {
+    "id": "tn-20",
+    "name": "私立中信國際高中",
+    "shortName": "中信國際高中",
+    "district": "新營區",
+    "ownership": "私立",
+    "category": "普通高中",
+    "hasSpeduVoc": false,
+    "departments": [
+      {
+        "group": "學術群",
+        "dept": "普通科",
+        "quota": 5,
+        "isPractical": false
+      }
+    ],
+    "transport": {
+      "schoolBus": null,
+      "dorm": null,
+      "publicBus": null,
+      "note": ""
+    },
+    "website": "",
+    "websiteLabel": ""
+  },
+  {
+    "id": "tn-15",
+    "name": "私立育德工家",
+    "shortName": "育德工家",
+    "district": "新營區",
+    "ownership": "私立",
+    "category": "技術型高中",
+    "hasSpeduVoc": false,
+    "departments": [
+      {
+        "group": "家政群",
+        "dept": "時尚造型科",
+        "quota": 2,
+        "isPractical": false
+      },
+      {
+        "group": "餐旅群",
+        "dept": "餐飲管理科",
+        "quota": 2,
+        "isPractical": false
+      },
+      {
+        "group": "動力機械群",
+        "dept": "汽車科",
+        "quota": 2,
+        "isPractical": false
+      }
+    ],
+    "transport": {
+      "schoolBus": null,
+      "dorm": null,
+      "publicBus": null,
+      "note": ""
+    },
+    "website": "",
+    "websiteLabel": ""
+  },
+  {
+    "id": "tn-25",
+    "name": "私立南光高中",
+    "shortName": "南光高中",
+    "district": "新營區",
+    "ownership": "私立",
+    "category": "普通高中",
+    "hasSpeduVoc": false,
+    "departments": [
+      {
+        "group": "學術群",
+        "dept": "普通科",
+        "quota": 7,
+        "isPractical": false
+      }
+    ],
+    "transport": {
+      "schoolBus": null,
+      "dorm": null,
+      "publicBus": null,
+      "note": ""
+    },
+    "website": "",
+    "websiteLabel": ""
+  },
+  {
+    "id": "tn-14",
+    "name": "國立新營高工",
+    "shortName": "新營高工",
+    "district": "新營區",
+    "ownership": "國立",
+    "category": "技術型高中",
+    "hasSpeduVoc": false,
+    "departments": [
+      {
+        "group": "商業群",
+        "dept": "多媒體技術科 (實用技能學程)",
+        "quota": 2,
+        "isPractical": true
+      },
+      {
+        "group": "餐旅群",
+        "dept": "餐飲技術科 (實用技能學程)",
+        "quota": 2,
+        "isPractical": true
+      },
+      {
+        "group": "餐旅群",
+        "dept": "餐飲管理科",
+        "quota": 2,
+        "isPractical": false
+      },
+      {
+        "group": "電機與電子群",
+        "dept": "資訊科",
+        "quota": 4,
+        "isPractical": false
+      },
+      {
+        "group": "電機與電子群",
+        "dept": "電機科",
+        "quota": 4,
+        "isPractical": false
+      },
+      {
+        "group": "電機與電子群",
+        "dept": "電機修護科 (實用技能學程)",
+        "quota": 2,
+        "isPractical": true
+      },
+      {
+        "group": "機械群",
+        "dept": "製圖科",
+        "quota": 4,
+        "isPractical": false
+      },
+      {
+        "group": "機械群",
+        "dept": "模具科",
+        "quota": 4,
+        "isPractical": false
+      },
+      {
+        "group": "機械群",
+        "dept": "機械科",
+        "quota": 4,
+        "isPractical": false
+      }
+    ],
+    "transport": {
+      "schoolBus": null,
+      "dorm": null,
+      "publicBus": null,
+      "note": ""
+    },
+    "website": "",
+    "websiteLabel": ""
+  },
+  {
+    "id": "tn-07",
+    "name": "國立新營高中",
+    "shortName": "新營高中",
+    "district": "新營區",
+    "ownership": "國立",
+    "category": "高中職合設／綜高",
+    "hasSpeduVoc": false,
+    "departments": [
+      {
+        "group": "商業與管理群",
+        "dept": "商業經營科",
+        "quota": 4,
+        "isPractical": false
+      },
+      {
+        "group": "商業與管理群",
+        "dept": "資料處理科",
+        "quota": 2,
+        "isPractical": false
+      },
+      {
+        "group": "商業與管理群",
+        "dept": "電子商務科",
+        "quota": 2,
+        "isPractical": false
+      },
+      {
+        "group": "學術群",
+        "dept": "普通科",
+        "quota": 5,
+        "isPractical": false
+      },
+      {
+        "group": "外語群",
+        "dept": "應用英語科",
+        "quota": 2,
+        "isPractical": false
+      }
+    ],
+    "transport": {
+      "schoolBus": null,
+      "dorm": null,
+      "publicBus": null,
+      "note": ""
+    },
+    "website": "",
+    "websiteLabel": ""
+  },
+  {
+    "id": "tn-23",
+    "name": "市立沙崙國際高級中學",
+    "shortName": "沙崙國際高中",
+    "district": "歸仁區",
+    "ownership": "市立",
+    "category": "普通高中",
+    "hasSpeduVoc": false,
+    "departments": [
+      {
+        "group": "學術群",
+        "dept": "普通科",
+        "quota": 3,
+        "isPractical": false
+      }
+    ],
+    "transport": {
+      "schoolBus": null,
+      "dorm": null,
+      "publicBus": null,
+      "note": ""
+    },
+    "website": "",
+    "websiteLabel": ""
+  },
+  {
+    "id": "tn-33",
+    "name": "國立新豐高中",
+    "shortName": "新豐高中",
+    "district": "歸仁區",
+    "ownership": "國立",
+    "category": "普通高中",
+    "hasSpeduVoc": false,
+    "departments": [
+      {
+        "group": "學術群",
+        "dept": "綜合高中",
+        "quota": 15,
+        "isPractical": false
+      }
+    ],
+    "transport": {
+      "schoolBus": null,
+      "dorm": null,
+      "publicBus": null,
+      "note": ""
+    },
+    "website": "",
+    "websiteLabel": ""
+  },
+  {
+    "id": "tn-24",
+    "name": "私立明達高中",
+    "shortName": "明達高中",
+    "district": "鹽水區",
+    "ownership": "私立",
+    "category": "普通高中",
+    "hasSpeduVoc": false,
+    "departments": [
+      {
+        "group": "學術群",
+        "dept": "普通科",
+        "quota": 2,
+        "isPractical": false
+      }
+    ],
+    "transport": {
+      "schoolBus": null,
+      "dorm": null,
+      "publicBus": null,
+      "note": ""
+    },
+    "website": "",
+    "websiteLabel": ""
+  }
+];

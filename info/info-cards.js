@@ -5,7 +5,7 @@ window.INFO_CATEGORY_META = [
     audienceKey: "common",
     badge: "🌐 所有家長必看",
     tone: "navy",
-    subtitle: "不管孩子屬於哪一種障礙類別，準備升學前都建議先從這 3 張看起。"
+    subtitle: "不管孩子屬於哪一種障礙類別，準備升學前都建議先從這 4 張看起。"
   },
   {
     id: "非智能障礙專屬（一般高中職）",
@@ -59,6 +59,17 @@ window.INFO_DATA = [
     title: "臺南區互動志願選填練習",
     desc: "內含「一般高中職 3-3-10 選填」與「綜合職能科 6 校排序」雙模式，可模擬排序並列印。",
     filename: "placement-selector.html",
+    themeColor: "#123f77"
+  },
+  {
+    id: "tainan-schools",
+    category: "共同必看（所有家長）",
+    audienceKey: "common",
+    audienceBadge: "🌐 所有家長",
+    tag: "高中職地圖",
+    title: "認識臺南市的高中職",
+    desc: "臺南 37 區行政區互動地圖，一次看懂 48 所高中職與特教學校分布、已知科系，以及待補的交通車／住宿／公車資訊。",
+    filename: "tainan-schools.html",
     themeColor: "#123f77"
   },
   {
