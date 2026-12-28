@@ -626,11 +626,13 @@
 
     .pulse-beacon {
       position: relative;
+      width: 200px;
+      height: 66px;
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
-      transform: translate(-50%, -62%);
+      justify-content: flex-end;
+      padding-bottom: 3px;
     }
 
     .pulse-pill-label {
@@ -725,6 +727,36 @@
       font-size: 2.55rem;
       line-height: 1;
       flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .flag-img {
+      display: inline-block;
+      vertical-align: middle;
+      object-fit: cover;
+      border-radius: 4px;
+      border: 1px solid rgba(18, 63, 119, 0.14);
+      box-shadow: 0 1px 3px rgba(18, 63, 119, 0.1);
+      flex-shrink: 0;
+    }
+
+    .flag-img.sm {
+      width: 22px;
+      height: 15px;
+      border-radius: 3px;
+    }
+
+    .flag-img.md {
+      width: 28px;
+      height: 20px;
+    }
+
+    .flag-img.lg {
+      width: 44px;
+      height: 31px;
+      border-radius: 6px;
     }
 
     .info-title-text {
@@ -2388,10 +2420,18 @@
         zoom: getResponsiveGlobalZoom(),
         minZoom: 1.5,
         maxZoom: 12,
+        maxBounds: [[-85, -195], [85, 195]],
+        maxBoundsViscosity: 0.85,
         zoomControl: false,
-        worldCopyJump: true,
+        worldCopyJump: false,
         attributionControl: true
       });
+
+      const selectedLabelPane = map.createPane("selectedLabelPane");
+      selectedLabelPane.style.zIndex = "680";
+      selectedLabelPane.style.pointerEvents = "none";
+
+      const canHover = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
 
       L.control.zoom({ position: "topright" }).addTo(map);
       map.attributionControl.setPrefix(false);
@@ -2473,6 +2513,12 @@
         };
       }
 
+      function closeAllTooltips() {
+        layerByCountryId.forEach((layer) => {
+          if (layer && layer.closeTooltip) layer.closeTooltip();
+        });
+      }
+
       function updateMapStyles() {
         if (geoJsonLayer) {
           geoJsonLayer.setStyle(styleForFeature);
@@ -2496,6 +2542,17 @@
         });
       }
 
+      function getFlagIso2(country) {
+        if (country.id === "UK") return "gb";
+        if (country.id === "USA") return "us";
+        return country.id.toLowerCase();
+      }
+
+      function renderFlagHtml(country, size = "md") {
+        const iso2 = getFlagIso2(country);
+        return `<img class="flag-img ${size}" src="https://flagcdn.com/w80/${iso2}.png" alt="${escapeHtml(country.zh)}國旗" loading="eager" onerror="this.replaceWith(document.createTextNode('${country.flag}'))">`;
+      }
+
       function createPulseMarker(country) {
         if (pulseMarker) {
           map.removeLayer(pulseMarker);
@@ -2503,12 +2560,12 @@
         }
         const icon = L.divIcon({
           className: "pulse-marker-wrap",
-          iconSize: [0, 0],
-          iconAnchor: [0, 0],
+          iconSize: [200, 66],
+          iconAnchor: [100, 56],
           html: `
             <div class="pulse-beacon" aria-hidden="true">
               <div class="pulse-pill-label">
-                <span>${country.flag}</span>
+                ${renderFlagHtml(country, "sm")}
                 <span>${escapeHtml(country.zh)} (${escapeHtml(country.id)})</span>
               </div>
               <div class="pulse-ring-dot"></div>
@@ -2517,6 +2574,7 @@
         });
         pulseMarker = L.marker([country.lat, country.lng], {
           icon,
+          pane: "selectedLabelPane",
           interactive: false,
           zIndexOffset: 1000
         }).addTo(map);
@@ -2535,12 +2593,6 @@
             icon,
             zIndexOffset: country.smallFocus ? 500 : 200
           }).addTo(map);
-
-          marker.bindTooltip(`${country.flag} ${country.zh} (${country.id})`, {
-            direction: "top",
-            offset: [0, -10],
-            className: "map-country-tooltip"
-          });
 
           marker.on("click", () => selectCountry(country.id));
           dotMarkerByCountryId.set(country.id, marker);
@@ -2570,20 +2622,24 @@
 
                 layerByCountryId.set(country.id, layer);
 
-                layer.bindTooltip(`${country.flag} ${country.zh} (${country.id})`, {
-                  sticky: true,
-                  className: "map-country-tooltip"
-                });
+                if (canHover) {
+                  layer.bindTooltip(`${country.flag} ${country.zh} (${country.id})`, {
+                    sticky: true,
+                    className: "map-country-tooltip"
+                  });
+                }
 
                 layer.on({
                   mouseover() {
-                    if (country.id !== state.selectedId) {
-                      layer.setStyle({
-                        fillColor: "#8cb9e5",
-                        weight: 1.8,
-                        color: "#123f77"
-                      });
+                    if (country.id === state.selectedId) {
+                      layer.closeTooltip();
+                      return;
                     }
+                    layer.setStyle({
+                      fillColor: "#8cb9e5",
+                      weight: 1.8,
+                      color: "#123f77"
+                    });
                   },
                   mouseout() {
                     if (geoJsonLayer) layer.setStyle(styleForFeature(feature));
@@ -2612,11 +2668,12 @@
        * ========================================================================= */
       function flyToCountry(country) {
         const targetZoom = country.zoom || 5;
+        const mapSize = map.getSize();
         const isDesktop = window.innerWidth >= 960;
         const pt = map.project([country.lat, country.lng], targetZoom);
         const offsetPt = isDesktop
-          ? L.point(pt.x - 160, pt.y + 10)
-          : L.point(pt.x, pt.y + 90);
+          ? L.point(pt.x - Math.min(175, Math.round(mapSize.x * 0.17)), pt.y + 10)
+          : L.point(pt.x, pt.y + Math.max(95, Math.round(mapSize.y * 0.2)));
         const adjustedCenter = map.unproject(offsetPt, targetZoom);
         map.flyTo(adjustedCenter, targetZoom, {
           duration: 0.95,
@@ -2626,6 +2683,7 @@
 
       function resetToGlobalView() {
         stopSpeech();
+        closeAllTooltips();
         state.selectedId = null;
         state.revealedFields.clear();
         if (pulseMarker) {
@@ -2683,7 +2741,7 @@
           btn.className = "country-pill" + (country.id === state.selectedId ? " is-active" : "");
           btn.dataset.id = country.id;
           btn.innerHTML = `
-            <span class="pill-flag" aria-hidden="true">${country.flag}</span>
+            <span class="pill-flag" aria-hidden="true">${renderFlagHtml(country, "md")}</span>
             <span class="pill-text">
               <span class="pill-abbr">${escapeHtml(country.abbr)}</span>
               <span class="pill-zh">${escapeHtml(country.zh)}</span>
@@ -2702,6 +2760,7 @@
         if (!country) return;
 
         stopSpeech();
+        closeAllTooltips();
         state.selectedId = id;
         state.revealedFields.clear();
 
@@ -2721,7 +2780,7 @@
       }
 
       function renderCountryCard(country) {
-        el.cardFlag.textContent = country.flag;
+        el.cardFlag.innerHTML = renderFlagHtml(country, "lg");
         el.cardZh.textContent = country.zh;
         el.cardEnHeader.textContent = country.en;
         el.cardEn.textContent = country.en;
@@ -3082,7 +3141,7 @@
             mainBtn.className = "vocab-item-main";
             mainBtn.title = `在地圖上查看 ${country.zh}`;
             mainBtn.innerHTML = `
-              <span class="vocab-flag" aria-hidden="true">${country.flag}</span>
+              <span class="vocab-flag" aria-hidden="true">${renderFlagHtml(country, "md")}</span>
               <span class="vocab-names">
                 <span class="vocab-zh-line">${escapeHtml(country.zh)} <span class="vocab-abbr">${escapeHtml(country.abbr)}</span></span>
                 <span class="vocab-en">${escapeHtml(country.en)}</span>
