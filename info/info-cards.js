@@ -89,8 +89,8 @@ window.INFO_DATA = [
     audienceKey: "non-id",
     audienceBadge: "📘 非智能障礙",
     tag: "五專地圖",
-    title: "認識南區五專學校",
-    desc: "五專報名不限臺南！一次看懂南區五專聯免 18 校（嘉南高屏台東澎湖）與南應大七年一貫制分布、科別與待補交通／住宿資訊。",
+    title: "認識全國五專學校",
+    desc: "全國 41 所五專台灣互動地圖，依北中南東與科系大群篩選，附五專報名萬用時程表與可收折總覽表。",
     filename: "south-5year-colleges.html",
     themeColor: "#256ec7"
   },
