@@ -84,6 +84,17 @@ window.INFO_DATA = [
     themeColor: "#256ec7"
   },
   {
+    id: "south-5year-colleges",
+    category: "非智能障礙專屬（一般高中職）",
+    audienceKey: "non-id",
+    audienceBadge: "📘 非智能障礙",
+    tag: "五專地圖",
+    title: "認識南區五專學校",
+    desc: "五專報名不限臺南！一次看懂南區五專聯免 18 校（嘉南高屏台東澎湖）與南應大七年一貫制分布、科別與待補交通／住宿資訊。",
+    filename: "south-5year-colleges.html",
+    themeColor: "#256ec7"
+  },
+  {
     id: "placement-application-guide",
     category: "非智能障礙專屬（一般高中職）",
     audienceKey: "non-id",
