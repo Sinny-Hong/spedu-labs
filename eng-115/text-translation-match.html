@@ -10,9 +10,12 @@
 .toolbar-inner{max-width:1040px;margin:auto;padding:12px 16px;display:flex;align-items:end;gap:10px;flex-wrap:wrap}
 .control{display:flex;flex-direction:column;gap:3px}.control label{font-size:12px;font-weight:700;color:#475569}
 .control select{height:36px;padding:0 32px 0 10px;border:1px solid #94a3b8;border-radius:6px;background:#fff;font-weight:600}
-.font-button{height:36px;border:1px solid #64748b;border-radius:6px;background:#fff;color:#334155;font-weight:700;padding:0 13px;cursor:pointer}
-.font-button[aria-pressed="true"]{border-color:#0284c7;background:#e0f2fe;color:#0369a1}
+.font-button,.fs-button{height:36px;border:1px solid #64748b;border-radius:6px;background:#fff;color:#334155;font-weight:700;padding:0 13px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap}
+.font-button[aria-pressed="true"],.fs-button[aria-pressed="true"]{border-color:#0284c7;background:#e0f2fe;color:#0369a1}
+.fs-button svg{width:17px;height:17px;flex:none;display:block}
+.fs-button svg[hidden]{display:none}
 .print-button{height:36px;border:1px solid #0f766e;border-radius:6px;background:#0f766e;color:#fff;font-weight:400;padding:0 14px;cursor:pointer;margin-left:auto}
+html:fullscreen,html:-webkit-full-screen{background:#e8edf3}
 .stage{padding:18px 12px 40px}.lesson{width:min(210mm,100%);margin:auto;background:#fff;box-shadow:0 8px 24px #0f172a20}
 .sheet{width:210mm;min-height:297mm;padding:6mm 8mm;background:#fff}
 .sheet+.sheet{margin-top:16px}.main-head{display:flex;justify-content:space-between;align-items:end;gap:12px;margin-bottom:4mm}
@@ -36,7 +39,7 @@
 .bopomofo-font .sheet.bopomofo-compact .ref{font-size:11.5pt;line-height:1.3}
 .print-pagebreak{break-before:page;page-break-before:always}
 @page{size:A4;margin:0}
-@media(max-width:720px){.toolbar-inner{align-items:stretch}.control{flex:1}.control select{width:100%}.print-button{margin-left:0}.stage{padding:10px 0 24px}.lesson{width:100%;box-shadow:none;overflow-x:auto}.sheet{transform-origin:top left}}
+@media(max-width:720px){.toolbar-inner{align-items:stretch}.control{flex:1}.control select{width:100%}.fs-button{width:36px;padding:0}.fs-button .fs-label{display:none}.print-button{margin-left:0}.stage{padding:10px 0 24px}.lesson{width:100%;box-shadow:none;overflow-x:auto}.sheet{transform-origin:top left}}
 @media print{body{background:#fff}.app-toolbar{display:none!important}.stage{padding:0}.lesson{width:210mm;margin:0;box-shadow:none}.sheet{margin:0!important;box-shadow:none;page-break-after:always;break-after:page}.sheet:last-child{page-break-after:auto;break-after:auto}.action{display:none}.block-head{padding-right:9px}.tts-trigger{color:inherit;background:transparent!important;outline:0!important}}
 </style></head>
 <body>
@@ -45,6 +48,17 @@
 <div class="control"><label>課次</label><select id="lessonSelect"><option>L1</option><option>L2</option><option selected>L3</option><option>L4</option><option>L5</option><option>L6</option></select></div>
 <div class="control"><label>列印模式</label><select id="printMode"><option value="lesson">列印本課</option><option value="book">列印本冊</option><option value="teacher">列印本冊（教師版）</option></select></div>
 <button class="font-button" id="fontButton" type="button" aria-pressed="false" title="切換源泉注音圓體">注音字型</button>
+<button class="fs-button" id="fullscreenBtn" type="button" aria-pressed="false" title="全螢幕" aria-label="全螢幕">
+  <svg id="fsIconEnter" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/>
+    <path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/>
+  </svg>
+  <svg id="fsIconExit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+    <path d="M8 3v3a2 2 0 0 1-2 2H3"/><path d="M21 8h-3a2 2 0 0 1-2-2V3"/>
+    <path d="M3 16h3a2 2 0 0 1 2 2v3"/><path d="M16 21v-3a2 2 0 0 1 2-2h3"/>
+  </svg>
+  <span class="fs-label">全螢幕</span>
+</button>
 <button class="print-button" id="printButton" type="button">列印</button>
 </div></header>
 <main class="stage"><div class="lesson" id="lesson"></div></main>
@@ -187,4 +201,41 @@ document.fonts?.addEventListener('loadingdone',()=>{
 });
 try{setBopomofoFont(localStorage.getItem(FONT_PREF_KEY)==='on',false)}catch(error){setBopomofoFont(false,false)}
 renderLesson();
+
+/* 全螢幕切換（不支援全螢幕的瀏覽器會自動隱藏） */
+(function(){
+ const btn=document.getElementById('fullscreenBtn');
+ if(!btn)return;
+ const enterIco=document.getElementById('fsIconEnter');
+ const exitIco=document.getElementById('fsIconExit');
+ const labelEl=btn.querySelector('.fs-label');
+ const root=document.documentElement;
+ const fsEnabled=document.fullscreenEnabled||document.webkitFullscreenEnabled;
+ const isFullscreen=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
+ function update(){
+  const on=isFullscreen();
+  const label=on?'離開全螢幕':'全螢幕';
+  btn.setAttribute('aria-pressed',on?'true':'false');
+  btn.title=label;
+  btn.setAttribute('aria-label',label);
+  if(enterIco)enterIco.hidden=on;
+  if(exitIco)exitIco.hidden=!on;
+  if(labelEl)labelEl.textContent=label;
+ }
+ if(!fsEnabled){btn.hidden=true;return}
+ btn.addEventListener('click',()=>{
+  try{
+   if(isFullscreen()){
+    const exit=document.exitFullscreen||document.webkitExitFullscreen;
+    if(exit)exit.call(document);
+   }else{
+    const req=root.requestFullscreen||root.webkitRequestFullscreen;
+    if(req){const r=req.call(root);if(r&&r.catch)r.catch(()=>{})}
+   }
+  }catch(e){}
+ });
+ document.addEventListener('fullscreenchange',update);
+ document.addEventListener('webkitfullscreenchange',update);
+ update();
+})();
 </script></body></html>
