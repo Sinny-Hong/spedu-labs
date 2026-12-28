@@ -2016,16 +2016,22 @@
               <button type="button" class="mask-pill-btn" data-reveal="city" hidden>👆 點擊揭曉</button>
             </div>
 
-            <!-- Row 3: Currency + Inline Exchange Rate Pill -->
+            <!-- Row 3: Currency -->
             <div class="info-line" data-field="currency">
               <span class="info-line-icon" aria-hidden="true" style="font-size: 1.15rem;">🪙</span>
               <span class="info-line-label">貨幣:</span>
-              <span class="info-line-answer" id="ansCurrency" style="display:inline-flex;align-items:center;flex-wrap:wrap;gap:6px 8px;">
+              <span class="info-line-answer" id="ansCurrency">
                 <span class="info-line-value" id="cardCurrencyDisplay">E£ EGP</span>
                 <span class="info-line-value-zh" id="cardCurrencyZh">(埃及鎊)</span>
-                <span class="rate-inline-pill" id="cardRatePill">💱 匯率：1 台幣 ≈ 1.5～1.6 埃及鎊</span>
               </span>
               <button type="button" class="mask-pill-btn" data-reveal="currency" hidden>👆 點擊揭曉</button>
+            </div>
+
+            <!-- Row 4: Exchange Rate (New Line) -->
+            <div class="info-line" id="cardRateRow">
+              <span class="info-line-icon" aria-hidden="true" style="font-size: 1.1rem;">💱</span>
+              <span class="info-line-label">匯率:</span>
+              <span class="rate-inline-pill" id="cardRatePill">1 台幣 ≈ 1.5～1.6 埃及鎊</span>
             </div>
             <div class="rate-sub-note" id="cardRateNote" hidden></div>
           </div>
@@ -2384,6 +2390,7 @@
         cardCityZh: document.getElementById("cardCityZh"),
         cardCurrencyDisplay: document.getElementById("cardCurrencyDisplay"),
         cardCurrencyZh: document.getElementById("cardCurrencyZh"),
+        cardRateRow: document.getElementById("cardRateRow"),
         cardRatePill: document.getElementById("cardRatePill"),
         cardRateNote: document.getElementById("cardRateNote"),
         ansEn: document.getElementById("ansEn"),
@@ -2794,7 +2801,7 @@
           el.cardRatePill.textContent = `台灣本國貨幣`;
           el.cardRateNote.hidden = true;
         } else {
-          el.cardRatePill.textContent = `💱 匯率：${country.rateText}`;
+          el.cardRatePill.textContent = country.rateText;
           if (country.rateNote) {
             el.cardRateNote.textContent = country.rateNote;
           } else {
@@ -2823,8 +2830,9 @@
           if (maskBtn) maskBtn.hidden = !isMasked;
         });
 
-        // Show optional rate sub-note only when currency is visible and note exists
+        // Show exchange rate row & optional sub-note only when currency is visible
         const currencyVisible = !isChallenge || state.revealedFields.has("currency");
+        el.cardRateRow.hidden = !currencyVisible;
         el.cardRateNote.hidden = !(currencyVisible && country && country.rateNote && !country.isLocalCurrency);
 
         if (isChallenge && country) {
