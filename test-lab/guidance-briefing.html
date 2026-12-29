@@ -1396,14 +1396,8 @@
             <button type="button" class="f-btn" data-tn-group="軍校" aria-pressed="false">軍校</button>
           </div>
 
-          <!-- 全國五專單行緊湊篩選（縮小不超頁，含軍校） -->
-          <div class="map-filter-bar compact" id="twFilterBar" role="group" aria-label="篩選全國五專區域與領域" hidden>
-            <button type="button" class="f-btn" data-tw-region="all" aria-pressed="true">全臺</button>
-            <button type="button" class="f-btn" data-tw-region="北部" aria-pressed="false">北</button>
-            <button type="button" class="f-btn" data-tw-region="中部" aria-pressed="false">中</button>
-            <button type="button" class="f-btn" data-tw-region="南部" aria-pressed="false">南</button>
-            <button type="button" class="f-btn" data-tw-region="東部及離島" aria-pressed="false">東離島</button>
-            <span class="f-sep">|</span>
+          <!-- 全國五專單行緊湊篩選（僅保留類科與軍校） -->
+          <div class="map-filter-bar compact" id="twFilterBar" role="group" aria-label="篩選全國五專類科" hidden>
             <button type="button" class="f-btn" data-tw-group="all" aria-pressed="true">全部</button>
             <button type="button" class="f-btn" data-tw-group="護理醫事" aria-pressed="false">醫護</button>
             <button type="button" class="f-btn" data-tw-group="照顧幼保美容" aria-pressed="false">幼保美容</button>
@@ -2111,7 +2105,7 @@
       const twMapData = window.TAIWAN_COUNTIES_MAP;
       const twSchools = window.TAIWAN_5YEAR_COLLEGES || [];
       if (twMapData && twSchools.length) {
-        let twRegion = "all", twGroup = "all", twCounty = "臺南市";
+        let twGroup = "all", twCounty = "臺南市";
         const cAny = new Set(twSchools.map(s => s.county));
         const offsets = { "基隆市": [10, -8], "臺北市": [-10, -4], "新北市": [10, 12], "桃園市": [-4, 0], "臺南市": [-2, 2], "高雄市": [4, 2] };
 
@@ -2176,8 +2170,7 @@
           }
 
           const filtered = twSchools.filter(s =>
-            (twRegion === "all" || s.region === twRegion) &&
-            (twGroup === "all" || s.groups.includes(twGroup))
+            twGroup === "all" || s.groups.includes(twGroup)
           );
           const cnt = new Map();
           filtered.forEach(s => cnt.set(s.county, (cnt.get(s.county) || 0) + 1));
@@ -2210,13 +2203,6 @@
           `).join("");
         }
 
-        document.querySelectorAll("[data-tw-region]").forEach(btn => {
-          btn.addEventListener("click", () => {
-            twRegion = btn.dataset.twRegion;
-            document.querySelectorAll("[data-tw-region]").forEach(b => b.setAttribute("aria-pressed", String(b === btn)));
-            renderTw();
-          });
-        });
         document.querySelectorAll("[data-tw-group]").forEach(btn => {
           btn.addEventListener("click", () => {
             twGroup = btn.dataset.twGroup;
