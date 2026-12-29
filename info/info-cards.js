@@ -106,6 +106,17 @@ window.INFO_DATA = [
     themeColor: "#256ec7"
   },
   {
+    id: "general-admission",
+    category: "非智能障礙專屬（一般高中職）",
+    audienceKey: "non-id",
+    audienceBadge: "📘 一般免試（教務處）",
+    tag: "108分積分",
+    title: "臺南區一般免試入學（教務處管道）",
+    desc: "看懂國中原班試選填表的 108 分計算、志願序配分（12→7）、會考 A/B/C 級制換算與預估最低積分（不適用適性安置）。",
+    filename: "general-admission.html",
+    themeColor: "#256ec7"
+  },
+  {
     id: "vocational-program",
     category: "智能障礙專屬（綜合職能科）",
     audienceKey: "id",

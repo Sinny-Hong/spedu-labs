@@ -1,4 +1,4 @@
-// 臺南市全體高中職與五專清單（共 54 校：高中職與特教 48 校 ＋ 臺南五專／七年一貫 6 校）
+// 臺南市全體高中職與五專清單（共 54 校：高中 23、高職及綜高 25、五專 6）
 // filterGroup 三類：高中、高職及綜高、五專
 // transport（交通車／住宿／公車）欄位目前為 null（前台顯示「從缺」），後續查核完畢可直接補上文字說明
 window.TAINAN_ALL_SCHOOLS = [
@@ -38,7 +38,8 @@ window.TAINAN_ALL_SCHOOLS = [
       "note": ""
     },
     "website": "https://www.ntin.edu.tw/",
-    "websiteLabel": "學校官網"
+    "websiteLabel": "學校官網",
+    "otherPipelines": ""
   },
   {
     "id": "tn-38",
@@ -64,7 +65,8 @@ window.TAINAN_ALL_SCHOOLS = [
     },
     "website": "",
     "websiteLabel": "",
-    "filterGroup": "高中"
+    "filterGroup": "高中",
+    "otherPipelines": "藝才班、體育班"
   },
   {
     "id": "tn-45",
@@ -132,7 +134,8 @@ window.TAINAN_ALL_SCHOOLS = [
     },
     "website": "",
     "websiteLabel": "",
-    "filterGroup": "高職及綜高"
+    "filterGroup": "高職及綜高",
+    "otherPipelines": "進修部（夜間）、體育班"
   },
   {
     "id": "tn-17",
@@ -170,7 +173,8 @@ window.TAINAN_ALL_SCHOOLS = [
     },
     "website": "",
     "websiteLabel": "",
-    "filterGroup": "高職及綜高"
+    "filterGroup": "高職及綜高",
+    "otherPipelines": "藝才班、體育班"
   },
   {
     "id": "jc-hwai",
@@ -250,7 +254,8 @@ window.TAINAN_ALL_SCHOOLS = [
       "note": ""
     },
     "website": "https://www.hwai.edu.tw/",
-    "websiteLabel": "學校官網"
+    "websiteLabel": "學校官網",
+    "otherPipelines": ""
   },
   {
     "id": "jc-cnu",
@@ -312,7 +317,8 @@ window.TAINAN_ALL_SCHOOLS = [
       "note": ""
     },
     "website": "https://www.cnu.edu.tw/",
-    "websiteLabel": "學校官網"
+    "websiteLabel": "學校官網",
+    "otherPipelines": ""
   },
   {
     "id": "tn-34",
@@ -338,7 +344,8 @@ window.TAINAN_ALL_SCHOOLS = [
     },
     "website": "",
     "websiteLabel": "",
-    "filterGroup": "高中"
+    "filterGroup": "高中",
+    "otherPipelines": ""
   },
   {
     "id": "tn-36",
@@ -364,7 +371,8 @@ window.TAINAN_ALL_SCHOOLS = [
     },
     "website": "",
     "websiteLabel": "",
-    "filterGroup": "高中"
+    "filterGroup": "高中",
+    "otherPipelines": "藝才班、體育班"
   },
   {
     "id": "tn-28",
@@ -390,7 +398,8 @@ window.TAINAN_ALL_SCHOOLS = [
     },
     "website": "",
     "websiteLabel": "",
-    "filterGroup": "高中"
+    "filterGroup": "高中",
+    "otherPipelines": ""
   },
   {
     "id": "jc-tut",
@@ -428,7 +437,8 @@ window.TAINAN_ALL_SCHOOLS = [
       "note": ""
     },
     "website": "https://www.tut.edu.tw/",
-    "websiteLabel": "學校官網"
+    "websiteLabel": "學校官網",
+    "otherPipelines": ""
   },
   {
     "id": "jc-stust",
@@ -484,7 +494,8 @@ window.TAINAN_ALL_SCHOOLS = [
       "note": ""
     },
     "website": "https://www.stust.edu.tw/",
-    "websiteLabel": "學校官網"
+    "websiteLabel": "學校官網",
+    "otherPipelines": ""
   },
   {
     "id": "tn-19",
@@ -510,7 +521,8 @@ window.TAINAN_ALL_SCHOOLS = [
     },
     "website": "",
     "websiteLabel": "",
-    "filterGroup": "高中"
+    "filterGroup": "高中",
+    "otherPipelines": "體育班"
   },
   {
     "id": "tn-22",
@@ -536,7 +548,8 @@ window.TAINAN_ALL_SCHOOLS = [
     },
     "website": "",
     "websiteLabel": "",
-    "filterGroup": "高中"
+    "filterGroup": "高中",
+    "otherPipelines": "體育班"
   },
   {
     "id": "tn-37",
@@ -568,7 +581,8 @@ window.TAINAN_ALL_SCHOOLS = [
     },
     "website": "",
     "websiteLabel": "",
-    "filterGroup": "高中"
+    "filterGroup": "高中",
+    "otherPipelines": ""
   },
   {
     "id": "tn-47",
@@ -673,7 +687,8 @@ window.TAINAN_ALL_SCHOOLS = [
     },
     "website": "https://www.ptivs.tn.edu.tw/ischool/publish_page/28/",
     "websiteLabel": "綜合職能科／高職部專頁",
-    "filterGroup": "高職及綜高"
+    "filterGroup": "高職及綜高",
+    "otherPipelines": "進修部（夜間）"
   },
   {
     "id": "tn-02",
@@ -753,7 +768,8 @@ window.TAINAN_ALL_SCHOOLS = [
     },
     "website": "",
     "websiteLabel": "",
-    "filterGroup": "高職及綜高"
+    "filterGroup": "高職及綜高",
+    "otherPipelines": "完全免試"
   },
   {
     "id": "tn-03",
@@ -840,7 +856,8 @@ window.TAINAN_ALL_SCHOOLS = [
     },
     "website": "https://www.phvs.tn.edu.tw/department/index.asp?type=16",
     "websiteLabel": "綜合職能科／高職部專頁",
-    "filterGroup": "高職及綜高"
+    "filterGroup": "高職及綜高",
+    "otherPipelines": "體育班"
   },
   {
     "id": "tn-31",
@@ -866,7 +883,8 @@ window.TAINAN_ALL_SCHOOLS = [
     },
     "website": "",
     "websiteLabel": "",
-    "filterGroup": "高中"
+    "filterGroup": "高中",
+    "otherPipelines": ""
   },
   {
     "id": "tn-08",
@@ -940,7 +958,8 @@ window.TAINAN_ALL_SCHOOLS = [
     },
     "website": "",
     "websiteLabel": "",
-    "filterGroup": "高職及綜高"
+    "filterGroup": "高職及綜高",
+    "otherPipelines": "體育班"
   },
   {
     "id": "tn-18",
@@ -966,7 +985,8 @@ window.TAINAN_ALL_SCHOOLS = [
     },
     "website": "",
     "websiteLabel": "",
-    "filterGroup": "高中"
+    "filterGroup": "高中",
+    "otherPipelines": ""
   },
   {
     "id": "tn-41",
@@ -992,7 +1012,8 @@ window.TAINAN_ALL_SCHOOLS = [
     },
     "website": "",
     "websiteLabel": "",
-    "filterGroup": "高中"
+    "filterGroup": "高中",
+    "otherPipelines": ""
   },
   {
     "id": "tn-48",
@@ -1019,7 +1040,8 @@ window.TAINAN_ALL_SCHOOLS = [
     },
     "website": "https://www.tnmr.tn.edu.tw/home/teaching-unit/vocational-high-school/",
     "websiteLabel": "綜合職能科／高職部專頁",
-    "filterGroup": "高職及綜高"
+    "filterGroup": "高職及綜高",
+    "otherPipelines": ""
   },
   {
     "id": "tn-29",
@@ -1045,7 +1067,8 @@ window.TAINAN_ALL_SCHOOLS = [
     },
     "website": "",
     "websiteLabel": "",
-    "filterGroup": "高中"
+    "filterGroup": "高中",
+    "otherPipelines": ""
   },
   {
     "id": "tn-21",
@@ -1071,7 +1094,8 @@ window.TAINAN_ALL_SCHOOLS = [
     },
     "website": "",
     "websiteLabel": "",
-    "filterGroup": "高中"
+    "filterGroup": "高中",
+    "otherPipelines": "體育班"
   },
   {
     "id": "tn-01",
@@ -1158,7 +1182,8 @@ window.TAINAN_ALL_SCHOOLS = [
     },
     "website": "https://www2.pmai.tn.edu.tw/comprehensive-vocational-dept",
     "websiteLabel": "綜合職能科／高職部專頁",
-    "filterGroup": "高職及綜高"
+    "filterGroup": "高職及綜高",
+    "otherPipelines": "進修部（夜間）"
   },
   {
     "id": "tn-12",
@@ -1190,7 +1215,8 @@ window.TAINAN_ALL_SCHOOLS = [
     },
     "website": "",
     "websiteLabel": "",
-    "filterGroup": "高職及綜高"
+    "filterGroup": "高職及綜高",
+    "otherPipelines": "進修部（夜間）"
   },
   {
     "id": "tn-39",
@@ -1216,7 +1242,8 @@ window.TAINAN_ALL_SCHOOLS = [
     },
     "website": "",
     "websiteLabel": "",
-    "filterGroup": "高中"
+    "filterGroup": "高中",
+    "otherPipelines": ""
   },
   {
     "id": "tn-35",
@@ -1242,7 +1269,8 @@ window.TAINAN_ALL_SCHOOLS = [
     },
     "website": "",
     "websiteLabel": "",
-    "filterGroup": "高中"
+    "filterGroup": "高中",
+    "otherPipelines": "進修部（夜間）、體育班"
   },
   {
     "id": "tn-04",
@@ -1304,7 +1332,8 @@ window.TAINAN_ALL_SCHOOLS = [
     },
     "website": "",
     "websiteLabel": "",
-    "filterGroup": "高職及綜高"
+    "filterGroup": "高職及綜高",
+    "otherPipelines": ""
   },
   {
     "id": "tn-16",
@@ -1342,7 +1371,8 @@ window.TAINAN_ALL_SCHOOLS = [
     },
     "website": "",
     "websiteLabel": "",
-    "filterGroup": "高職及綜高"
+    "filterGroup": "高職及綜高",
+    "otherPipelines": ""
   },
   {
     "id": "tn-10",
@@ -1392,7 +1422,8 @@ window.TAINAN_ALL_SCHOOLS = [
     },
     "website": "",
     "websiteLabel": "",
-    "filterGroup": "高職及綜高"
+    "filterGroup": "高職及綜高",
+    "otherPipelines": "體育班"
   },
   {
     "id": "tn-46",
@@ -1442,7 +1473,8 @@ window.TAINAN_ALL_SCHOOLS = [
     },
     "website": "",
     "websiteLabel": "",
-    "filterGroup": "高職及綜高"
+    "filterGroup": "高職及綜高",
+    "otherPipelines": "進修部（夜間）"
   },
   {
     "id": "tn-27",
@@ -1468,7 +1500,8 @@ window.TAINAN_ALL_SCHOOLS = [
     },
     "website": "",
     "websiteLabel": "",
-    "filterGroup": "高中"
+    "filterGroup": "高中",
+    "otherPipelines": "體育班"
   },
   {
     "id": "tn-43",
@@ -1506,7 +1539,8 @@ window.TAINAN_ALL_SCHOOLS = [
     },
     "website": "",
     "websiteLabel": "",
-    "filterGroup": "高職及綜高"
+    "filterGroup": "高職及綜高",
+    "otherPipelines": "進修部（夜間）"
   },
   {
     "id": "tn-44",
@@ -1538,7 +1572,8 @@ window.TAINAN_ALL_SCHOOLS = [
     },
     "website": "",
     "websiteLabel": "",
-    "filterGroup": "高職及綜高"
+    "filterGroup": "高職及綜高",
+    "otherPipelines": "進修部（夜間）"
   },
   {
     "id": "tn-09",
@@ -1607,7 +1642,8 @@ window.TAINAN_ALL_SCHOOLS = [
     },
     "website": "https://www.tncvs.tn.edu.tw/latestevent/index.asp?Parser=22,6,562,47",
     "websiteLabel": "綜合職能科／高職部專頁",
-    "filterGroup": "高職及綜高"
+    "filterGroup": "高職及綜高",
+    "otherPipelines": "進修部（夜間）"
   },
   {
     "id": "tn-11",
@@ -1675,7 +1711,8 @@ window.TAINAN_ALL_SCHOOLS = [
     },
     "website": "",
     "websiteLabel": "",
-    "filterGroup": "高職及綜高"
+    "filterGroup": "高職及綜高",
+    "otherPipelines": "體育班"
   },
   {
     "id": "jc-mhchcm",
@@ -1725,7 +1762,8 @@ window.TAINAN_ALL_SCHOOLS = [
       "note": ""
     },
     "website": "https://www.mhchcm.edu.tw/",
-    "websiteLabel": "學校官網"
+    "websiteLabel": "學校官網",
+    "otherPipelines": ""
   },
   {
     "id": "tn-40",
@@ -1751,7 +1789,8 @@ window.TAINAN_ALL_SCHOOLS = [
     },
     "website": "",
     "websiteLabel": "",
-    "filterGroup": "高中"
+    "filterGroup": "高中",
+    "otherPipelines": ""
   },
   {
     "id": "tn-05",
@@ -1819,7 +1858,8 @@ window.TAINAN_ALL_SCHOOLS = [
     },
     "website": "",
     "websiteLabel": "",
-    "filterGroup": "高職及綜高"
+    "filterGroup": "高職及綜高",
+    "otherPipelines": ""
   },
   {
     "id": "tn-13",
@@ -1924,7 +1964,8 @@ window.TAINAN_ALL_SCHOOLS = [
     },
     "website": "https://www.twivs.tn.edu.tw/ischool/publish_page/23/",
     "websiteLabel": "綜合職能科／高職部專頁",
-    "filterGroup": "高職及綜高"
+    "filterGroup": "高職及綜高",
+    "otherPipelines": "體育班"
   },
   {
     "id": "tn-30",
@@ -1950,7 +1991,8 @@ window.TAINAN_ALL_SCHOOLS = [
     },
     "website": "",
     "websiteLabel": "",
-    "filterGroup": "高中"
+    "filterGroup": "高中",
+    "otherPipelines": "完全免試、體育班"
   },
   {
     "id": "tn-32",
@@ -1976,7 +2018,8 @@ window.TAINAN_ALL_SCHOOLS = [
     },
     "website": "",
     "websiteLabel": "",
-    "filterGroup": "高中"
+    "filterGroup": "高中",
+    "otherPipelines": ""
   },
   {
     "id": "tn-06",
@@ -2069,7 +2112,8 @@ window.TAINAN_ALL_SCHOOLS = [
     },
     "website": "https://www.hhvs.tn.edu.tw/ischool/publish_page/34/",
     "websiteLabel": "綜合職能科／高職部專頁",
-    "filterGroup": "高職及綜高"
+    "filterGroup": "高職及綜高",
+    "otherPipelines": "進修部（夜間）"
   },
   {
     "id": "tn-42",
@@ -2095,7 +2139,8 @@ window.TAINAN_ALL_SCHOOLS = [
     },
     "website": "",
     "websiteLabel": "",
-    "filterGroup": "高職及綜高"
+    "filterGroup": "高職及綜高",
+    "otherPipelines": ""
   },
   {
     "id": "tn-26",
@@ -2121,7 +2166,8 @@ window.TAINAN_ALL_SCHOOLS = [
     },
     "website": "",
     "websiteLabel": "",
-    "filterGroup": "高中"
+    "filterGroup": "高中",
+    "otherPipelines": ""
   },
   {
     "id": "tn-20",
@@ -2147,7 +2193,8 @@ window.TAINAN_ALL_SCHOOLS = [
     },
     "website": "",
     "websiteLabel": "",
-    "filterGroup": "高中"
+    "filterGroup": "高中",
+    "otherPipelines": ""
   },
   {
     "id": "tn-25",
@@ -2173,7 +2220,8 @@ window.TAINAN_ALL_SCHOOLS = [
     },
     "website": "",
     "websiteLabel": "",
-    "filterGroup": "高中"
+    "filterGroup": "高中",
+    "otherPipelines": ""
   },
   {
     "id": "tn-15",
@@ -2211,7 +2259,8 @@ window.TAINAN_ALL_SCHOOLS = [
     },
     "website": "",
     "websiteLabel": "",
-    "filterGroup": "高職及綜高"
+    "filterGroup": "高職及綜高",
+    "otherPipelines": "進修部（夜間）"
   },
   {
     "id": "tn-14",
@@ -2285,7 +2334,8 @@ window.TAINAN_ALL_SCHOOLS = [
     },
     "website": "",
     "websiteLabel": "",
-    "filterGroup": "高職及綜高"
+    "filterGroup": "高職及綜高",
+    "otherPipelines": "進修部（夜間）"
   },
   {
     "id": "tn-07",
@@ -2335,7 +2385,8 @@ window.TAINAN_ALL_SCHOOLS = [
     },
     "website": "",
     "websiteLabel": "",
-    "filterGroup": "高職及綜高"
+    "filterGroup": "高職及綜高",
+    "otherPipelines": "藝才班、體育班"
   },
   {
     "id": "tn-23",
@@ -2361,7 +2412,8 @@ window.TAINAN_ALL_SCHOOLS = [
     },
     "website": "",
     "websiteLabel": "",
-    "filterGroup": "高中"
+    "filterGroup": "高中",
+    "otherPipelines": ""
   },
   {
     "id": "tn-33",
@@ -2369,7 +2421,7 @@ window.TAINAN_ALL_SCHOOLS = [
     "shortName": "新豐高中",
     "district": "歸仁區",
     "ownership": "國立",
-    "category": "普通高中",
+    "category": "綜合高中",
     "hasSpeduVoc": false,
     "departments": [
       {
@@ -2387,7 +2439,8 @@ window.TAINAN_ALL_SCHOOLS = [
     },
     "website": "",
     "websiteLabel": "",
-    "filterGroup": "高中"
+    "filterGroup": "高職及綜高",
+    "otherPipelines": "進修部（夜間）、體育班"
   },
   {
     "id": "tn-24",
@@ -2413,6 +2466,7 @@ window.TAINAN_ALL_SCHOOLS = [
     },
     "website": "",
     "websiteLabel": "",
-    "filterGroup": "高中"
+    "filterGroup": "高中",
+    "otherPipelines": ""
   }
 ];
