@@ -47,7 +47,7 @@
     /* ==================== 頂部明亮簡報導覽列 + 目錄 ==================== */
     .deck-shell {
       display: grid;
-      grid-template-rows: auto minmax(0, 1fr) auto;
+      grid-template-rows: auto minmax(0, 1fr);
       height: 100vh;
       max-width: 1660px;
       margin: 0 auto;
@@ -447,14 +447,21 @@
       line-height: 1.5;
     }
 
-    /* ==================== 第 5 頁：內嵌現場試算 ==================== */
+    /* ==================== 第 5 頁：三欄橫排（總積分・會考換算・細長試算） ==================== */
+    .grid-calc3 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      flex: 1 1 auto;
+      align-items: stretch;
+    }
+    @media (min-width: 980px) {
+      .grid-calc3 { grid-template-columns: 1.15fr 1.15fr 0.78fr; }
+    }
     .calc-controls {
       display: grid;
-      grid-template-columns: repeat(6, minmax(0, 1fr));
-      gap: 8px;
-    }
-    @media (max-width: 820px) {
-      .calc-controls { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 7px;
     }
     .calc-field label {
       display: block;
@@ -617,7 +624,7 @@
         <button type="button" class="toc-tab" data-slide="1" aria-selected="false">02 高中職與五專介紹</button>
         <button type="button" class="toc-tab" data-slide="2" aria-selected="false">03 臺南學校地圖</button>
         <button type="button" class="toc-tab" data-slide="3" aria-selected="false">04 全國五專地圖</button>
-        <button type="button" class="toc-tab" data-slide="4" aria-selected="false">05 108分與試算</button>
+        <button type="button" class="toc-tab" data-slide="4" aria-selected="false">05 成績計算與試算</button>
         <button type="button" class="toc-tab" data-slide="5" aria-selected="false">06 預估分數表</button>
         <button type="button" class="toc-tab" data-slide="6" aria-selected="false">07 高中職群科簡介</button>
       </nav>
@@ -627,12 +634,15 @@
         <option value="1">02 高中職與五專介紹</option>
         <option value="2">03 臺南學校地圖</option>
         <option value="3">04 全國五專地圖</option>
-        <option value="4">05 108分與試算</option>
+        <option value="4">05 成績計算與試算</option>
         <option value="5">06 預估分數表</option>
         <option value="6">07 高中職群科簡介</option>
       </select>
 
       <div class="header-tools">
+        <button type="button" class="tool-btn" id="btnPrev" disabled aria-label="上一頁">◀</button>
+        <span id="pageIndicator" style="font-size:13.5px;font-weight:800;color:var(--muted);white-space:nowrap;">1 / 7</span>
+        <button type="button" class="tool-btn" id="btnNext" aria-label="下一頁">▶</button>
         <button type="button" class="tool-btn" id="btnFullscreen">⛶ 全螢幕</button>
       </div>
     </header>
@@ -715,7 +725,7 @@
         </div>
 
         <div class="slide-body">
-          <div class="grid-2 equal">
+          <div class="grid-4">
             <article class="panel top accent-sky">
               <h3>🏫 普通型高中（3 年）</h3>
               <p>以國、英、數、社會、自然等<strong>一般學科</strong>為主，高二依自然組／社會組班群分流，主要目標為透過學測、分科測驗升讀<strong>一般大學</strong>。</p>
@@ -751,17 +761,15 @@
       <section class="slide" data-slide-panel="2">
         <div class="slide-head">
           <h2><span class="slide-num">03</span>臺南市高中職與五專分布地圖（22 區・54 校）</h2>
-          <p class="slide-sub">點選左側任一藍色行政區，右側即時顯示該區學校與開設科系</p>
-        </div>
-
-        <div class="slide-body">
           <div class="map-filter-bar" role="group" aria-label="篩選臺南市學校類別">
             <button type="button" class="f-btn" data-tn-group="all" aria-pressed="true">全部（54）</button>
             <button type="button" class="f-btn" data-tn-group="高中" aria-pressed="false">高中（23）</button>
             <button type="button" class="f-btn" data-tn-group="高職及綜高" aria-pressed="false">高職及綜高（25）</button>
             <button type="button" class="f-btn" data-tn-group="五專" aria-pressed="false">五專（6）</button>
           </div>
+        </div>
 
+        <div class="slide-body">
           <div class="grid-2">
             <div class="panel">
               <div class="svg-host" id="tnMapHost"></div>
@@ -781,18 +789,13 @@
       <section class="slide" data-slide-panel="3">
         <div class="slide-head">
           <h2><span class="slide-num">04</span>全國五專台灣地圖（16 縣市・41 校）</h2>
-          <p class="slide-sub">報名不限縣市！可依「北中南東」與「科系大群」篩選</p>
-        </div>
-
-        <div class="slide-body">
           <div class="map-filter-bar">
-            <span style="font-weight:800;color:var(--sky-900);">地區：</span>
             <button type="button" class="f-btn" data-tw-region="all" aria-pressed="true">全部</button>
             <button type="button" class="f-btn" data-tw-region="北部" aria-pressed="false">北部</button>
             <button type="button" class="f-btn" data-tw-region="中部" aria-pressed="false">中部</button>
             <button type="button" class="f-btn" data-tw-region="南部" aria-pressed="false">南部</button>
             <button type="button" class="f-btn" data-tw-region="東部及離島" aria-pressed="false">東部及離島</button>
-            <span style="font-weight:800;color:var(--sky-900);margin-left:8px;">大群：</span>
+            <span style="color:var(--line);font-weight:900;">|</span>
             <button type="button" class="f-btn" data-tw-group="all" aria-pressed="true">全部大群</button>
             <button type="button" class="f-btn" data-tw-group="護理醫事" aria-pressed="false">護理醫事</button>
             <button type="button" class="f-btn" data-tw-group="照顧幼保美容" aria-pressed="false">照顧・幼保・美容</button>
@@ -801,7 +804,9 @@
             <button type="button" class="f-btn" data-tw-group="餐旅食品" aria-pressed="false">餐旅・食品</button>
             <button type="button" class="f-btn" data-tw-group="設計藝術" aria-pressed="false">設計・藝術</button>
           </div>
+        </div>
 
+        <div class="slide-body">
           <div class="grid-2">
             <div class="panel">
               <div class="svg-host" id="twMapHost"></div>
@@ -817,21 +822,22 @@
         </div>
       </section>
 
-      <!-- ==================== 第 5 頁：108 分成績計算方法＋現場試算 ==================== -->
+      <!-- ==================== 第 5 頁：成績計算方法＋右側細長試算 ==================== -->
       <section class="slide" data-slide-panel="4">
         <div class="slide-head">
-          <h2><span class="slide-num">05</span>臺南區一般免試：108 分成績怎麼算？</h2>
+          <h2><span class="slide-num">05</span>臺南區一般免試：成績怎麼算？（108 課綱升學管道）</h2>
           <p class="slide-sub">多數學生可拿滿「多元 50 ＋ 就近 10 ＋ 志願 12 ＝ 72 分」，算完會考 36 分即可往下一頁查表</p>
         </div>
 
         <div class="slide-body">
-          <div class="grid-2 equal">
+          <div class="grid-calc3">
+            <!-- 第 1 欄：總積分結構 -->
             <div class="panel top accent-sun">
-              <h3>① 總積分 108 分結構 ＋ 志願序配分</h3>
+              <h3>① 總積分結構（滿分 108 分）</h3>
               <table class="tv-table">
                 <thead><tr><th>比序項目</th><th>最高分</th><th>重點說明</th></tr></thead>
                 <tbody>
-                  <tr><td><strong>志願序</strong></td><td><strong>12 分</strong></td><td>第 1 序 12 → 第 2 序 11 → 第 3 序 10 → 第 4 序 9 → 第 5 序 8 → 第 6 序後 7 分。<br><span style="color:var(--muted);font-size:13.5px;">（前 5 序每序可填 3 校群組；同校多科算同一志願序）</span></td></tr>
+                  <tr><td><strong>志願序</strong></td><td><strong>12 分</strong></td><td>第 1 序 12 → 第 2 序 11 → 第 3 序 10 → 第 4 序 9 → 第 5 序 8 → 第 6 序後 7 分。<br><span style="color:var(--muted);font-size:13px;">（前 5 序每序可填 3 校群組；同校多科算同一志願序）</span></td></tr>
                   <tr><td><strong>多元學習表現</strong></td><td><strong>50 分</strong></td><td>競賽(10)＋獎勵(15)＋服務(15)＋社團(15)＋體適能(10)＋語言認證(5)，加總上限 50 分。</td></tr>
                   <tr><td><strong>就近入學</strong></td><td><strong>10 分</strong></td><td>臺南區（含共同與變更就學區）一律 10 分。</td></tr>
                   <tr><td><strong>國中教育會考</strong></td><td><strong>36 分</strong></td><td>五科最高 35 分 ＋ 寫作測驗最高 1 分。</td></tr>
@@ -839,11 +845,12 @@
               </table>
             </div>
 
+            <!-- 第 2 欄：會考換算 -->
             <div class="panel top accent-sky">
-              <h3>② 會考 36 分換算（對應 A / B / C 級制）</h3>
-              <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+              <h3>② 會考 36 分換算（A / B / C 級制）</h3>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
                 <table class="tv-table">
-                  <thead><tr><th>五科等級</th><th>單科</th><th>5 科同級</th></tr></thead>
+                  <thead><tr><th>五科等級</th><th>單科</th><th>5 科</th></tr></thead>
                   <tbody>
                     <tr><td><strong>A++</strong></td><td>7 分</td><td>35 分</td></tr>
                     <tr><td><strong>A+</strong></td><td>6 分</td><td>30 分</td></tr>
@@ -867,41 +874,38 @@
                   </tbody>
                 </table>
               </div>
-              <div class="callout-sky" style="margin-top:8px;padding:8px 12px;font-size:14px;">
-                <strong>💡 小數點怎麼來？</strong> 例：<code>5B++</code>（20 分）＋ 寫作 <code>4 級分</code>（0.6 分）＝ <strong>20.6 分</strong>！
-              </div>
-            </div>
-          </div>
-
-          <div class="panel accent-mint">
-            <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
-              <h3 style="margin:0;">🧮 現場快速試算（算完點下一頁「06 預估分數表」上下對照）</h3>
-              <div class="preset-row">
-                <button type="button" class="preset-btn" data-preset="A,A,A,A,A,4">5A (25.6)</button>
-                <button type="button" class="preset-btn" data-preset="A,A,B++,B++,B++,4">2A3B++ (22.6)</button>
-                <button type="button" class="preset-btn" data-preset="B++,B++,B++,B++,B++,4">5B++ (20.6)</button>
-                <button type="button" class="preset-btn" data-preset="B+,B+,B+,B+,B+,4">5B+ (15.6)</button>
-                <button type="button" class="preset-btn" data-preset="B,B,B,B,B,4">5B (10.6)</button>
+              <div class="callout-sky" style="margin-top:8px;padding:8px 11px;font-size:13.5px;">
+                <strong>💡 小數點怎麼來？</strong> 例：<code>5B++</code>（20）＋ 寫作 <code>4 級分</code>（0.6）＝ <strong>20.6 分</strong>！
               </div>
             </div>
 
-            <div style="display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:14px;align-items:center;">
-              <div class="calc-controls">
-                <div class="calc-field"><label for="sChi">國文</label><select id="sChi"></select></div>
-                <div class="calc-field"><label for="sEng">英語</label><select id="sEng"></select></div>
-                <div class="calc-field"><label for="sMat">數學</label><select id="sMat"></select></div>
-                <div class="calc-field"><label for="sSoc">社會</label><select id="sSoc"></select></div>
-                <div class="calc-field"><label for="sSci">自然</label><select id="sSci"></select></div>
-                <div class="calc-field"><label for="sWri">寫作</label><select id="sWri"></select></div>
-              </div>
-
-              <div class="score-banner">
-                <div>
-                  <div style="font-size:13px;font-weight:800;color:var(--muted);">會考總積分（滿分 36）</div>
-                  <div class="score-big" id="calcScore">20.6 分</div>
+            <!-- 第 3 欄：細長現場快速試算 -->
+            <div class="panel accent-mint">
+              <div>
+                <h3>③ 現場快速試算</h3>
+                <div class="preset-row" style="margin-bottom:8px;">
+                  <button type="button" class="preset-btn" data-preset="A,A,A,A,A,4">5A</button>
+                  <button type="button" class="preset-btn" data-preset="A,A,B++,B++,B++,4">2A3B++</button>
+                  <button type="button" class="preset-btn" data-preset="B++,B++,B++,B++,B++,4">5B++</button>
+                  <button type="button" class="preset-btn" data-preset="B+,B+,B+,B+,B+,4">5B+</button>
+                  <button type="button" class="preset-btn" data-preset="B,B,B,B,B,4">5B</button>
                 </div>
-                <div style="text-align:right;font-size:13.5px;font-weight:700;color:var(--ink);" id="calcTotal108">
-                  含多元50＋就近10＋第1志願12：<br><strong style="font-size:17px;color:var(--sky-900);">108 分總計 92.6 分</strong>
+
+                <div class="calc-controls">
+                  <div class="calc-field"><label for="sChi">國文</label><select id="sChi"></select></div>
+                  <div class="calc-field"><label for="sEng">英語</label><select id="sEng"></select></div>
+                  <div class="calc-field"><label for="sMat">數學</label><select id="sMat"></select></div>
+                  <div class="calc-field"><label for="sSoc">社會</label><select id="sSoc"></select></div>
+                  <div class="calc-field"><label for="sSci">自然</label><select id="sSci"></select></div>
+                  <div class="calc-field"><label for="sWri">寫作</label><select id="sWri"></select></div>
+                </div>
+              </div>
+
+              <div class="score-banner" style="margin-top:10px;flex-direction:column;align-items:flex-start;gap:4px;">
+                <div style="font-size:13px;font-weight:800;color:var(--muted);">會考總積分（滿分 36）</div>
+                <div class="score-big" id="calcScore" style="font-size:28px;">20.6 分</div>
+                <div style="font-size:13.5px;font-weight:700;color:var(--ink);" id="calcTotal108">
+                  含多元50＋就近10＋第1志願12：<br><strong style="font-size:17px;color:var(--sky-900);">總計 92.6 分</strong>
                 </div>
               </div>
             </div>
@@ -1059,13 +1063,6 @@
         </div>
       </section>
     </main>
-
-    <!-- 底部翻頁控制 -->
-    <footer class="deck-footer">
-      <button type="button" class="nav-btn" id="btnPrev" disabled>◀ 上一頁</button>
-      <span class="page-indicator" id="pageIndicator">第 1 / 7 頁（可使用鍵盤 ← → 切換）</span>
-      <button type="button" class="nav-btn primary" id="btnNext">下一頁 ▶</button>
-    </footer>
   </div>
 
   <script src="../info/tainan-map-data.js"></script>
@@ -1098,7 +1095,7 @@
         tocSelect.value = String(currentSlide);
         btnPrev.disabled = currentSlide === 0;
         btnNext.disabled = currentSlide === slides.length - 1;
-        pageIndicator.textContent = `第 ${currentSlide + 1} / ${slides.length} 頁（可使用鍵盤 ← → 切換）`;
+        pageIndicator.textContent = `${currentSlide + 1} / ${slides.length}`;
         document.querySelector(".stage").scrollTop = 0;
       }
 
