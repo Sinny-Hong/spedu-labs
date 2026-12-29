@@ -1,0 +1,1192 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="新市國中輔導室升學簡介互動簡報（大電視橫式版）：包含高中職與五專介紹、臺南市 54 校互動地圖、全國 41 校五專地圖、108 分計算與互動落點試算。">
+  <title>輔導室升學簡介｜互動簡報（大電視版）</title>
+  <link rel="stylesheet" href="../shared/css/fonts.css">
+  <style>
+    :root {
+      color-scheme: light;
+      --sky-900: #0c4a6e;
+      --sky-700: #0369a1;
+      --sky-600: #0284c7;
+      --sky-500: #0ea5e9;
+      --sky-100: #e0f2fe;
+      --sky-50:  #f0f9ff;
+      --sun-500: #f59e0b;
+      --sun-100: #fef3c7;
+      --sun-50:  #fffbeb;
+      --mint-600: #059669;
+      --mint-100: #d1fae5;
+      --mint-50:  #ecfdf5;
+      --ink: #0f2942;
+      --muted: #47627d;
+      --line: #d4e6f5;
+      --bg: #f4faff;
+      --card: #ffffff;
+      --shadow: 0 10px 28px rgba(14, 116, 179, .09);
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background:
+        radial-gradient(circle at 90% 8%, rgba(245, 158, 11, .14), transparent 28rem),
+        radial-gradient(circle at 8% 85%, rgba(14, 165, 233, .12), transparent 30rem),
+        linear-gradient(180deg, #f7fbff 0%, #eef7ff 100%);
+      color: var(--ink);
+      font-family: "Noto Sans TC", "Microsoft JhengHei", var(--font-zh), sans-serif;
+      font-size: 16px;
+      line-height: 1.55;
+    }
+    button, select { font: inherit; }
+
+    /* ==================== 頂部明亮簡報導覽列 + 目錄 ==================== */
+    .deck-shell {
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr) auto;
+      height: 100vh;
+      max-width: 1600px;
+      margin: 0 auto;
+    }
+
+    .deck-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 20px;
+      background: rgba(255, 255, 255, .94);
+      backdrop-filter: blur(8px);
+      border-bottom: 2px solid var(--line);
+      flex-wrap: wrap;
+    }
+
+    .brand-area {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .brand-badge {
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, var(--sky-500), var(--sky-600));
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .brand-title {
+      margin: 0;
+      font-size: clamp(17px, 1.5vw, 22px);
+      font-weight: 900;
+      color: var(--sky-900);
+      white-space: nowrap;
+    }
+
+    /* 目錄分頁列 + 下拉選單 */
+    .toc-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .toc-tab {
+      padding: 7px 13px;
+      border: 1.5px solid var(--line);
+      border-radius: 999px;
+      background: #ffffff;
+      color: var(--ink);
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background .15s ease, border-color .15s ease, color .15s ease, transform .12s ease;
+    }
+    .toc-tab:hover {
+      background: var(--sky-50);
+      border-color: var(--sky-500);
+    }
+    .toc-tab[aria-selected="true"] {
+      background: linear-gradient(135deg, var(--sky-600), var(--sky-700));
+      border-color: var(--sky-700);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(2, 132, 199, .24);
+    }
+    .toc-select {
+      display: none;
+      padding: 7px 12px;
+      border: 1.5px solid var(--sky-500);
+      border-radius: 10px;
+      background: #ffffff;
+      color: var(--sky-900);
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .header-tools {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .tool-btn {
+      padding: 7px 12px;
+      border: 1.5px solid var(--line);
+      border-radius: 10px;
+      background: var(--sky-50);
+      color: var(--sky-900);
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .tool-btn:hover { background: var(--sky-100); border-color: var(--sky-500); }
+
+    /* ==================== 主簡報舞台（橫式大電視 16:9 最佳化） ==================== */
+    .stage {
+      min-height: 0;
+      overflow-y: auto;
+      padding: 16px 22px;
+    }
+    .slide {
+      display: none;
+      height: 100%;
+      animation: fadeIn .18s ease-out;
+    }
+    .slide.is-active { display: block; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .slide-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .slide-head h2 {
+      margin: 0;
+      font-size: clamp(22px, 2vw, 28px);
+      font-weight: 900;
+      color: var(--sky-900);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .slide-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2px 11px;
+      border-radius: 999px;
+      background: var(--sun-100);
+      color: #92400e;
+      font-size: 15px;
+      font-weight: 900;
+    }
+    .slide-sub {
+      margin: 0;
+      font-size: 15.5px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    /* 橫式網格系統 */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+    @media (min-width: 900px) {
+      .grid-2 { grid-template-columns: 1.02fr 1fr; align-items: start; }
+      .grid-2.equal { grid-template-columns: 1fr 1fr; }
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+    @media (min-width: 900px) {
+      .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1.5px solid var(--line);
+      border-radius: 18px;
+      padding: 16px 18px;
+      box-shadow: var(--shadow);
+    }
+    .panel.accent-sky { border-top: 5px solid var(--sky-500); }
+    .panel.accent-sun { border-top: 5px solid var(--sun-500); }
+    .panel.accent-mint { border-top: 5px solid var(--mint-600); }
+    .panel h3 {
+      margin: 0 0 8px;
+      font-size: 19px;
+      font-weight: 900;
+      color: var(--sky-900);
+    }
+
+    .callout-bright {
+      padding: 12px 16px;
+      border-radius: 14px;
+      background: var(--sun-50);
+      border: 1.5px solid #fcd34d;
+      color: #78350f;
+      font-size: 15.5px;
+      line-height: 1.6;
+    }
+    .callout-sky {
+      padding: 12px 16px;
+      border-radius: 14px;
+      background: var(--sky-50);
+      border: 1.5px solid #bae6fd;
+      color: var(--sky-900);
+      font-size: 15.5px;
+      line-height: 1.6;
+    }
+
+    /* 表格樣式（高對比大字） */
+    .tv-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 15px;
+      line-height: 1.5;
+    }
+    .tv-table th, .tv-table td {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      vertical-align: top;
+    }
+    .tv-table thead th {
+      background: var(--sky-50);
+      color: var(--sky-900);
+      font-weight: 900;
+      white-space: nowrap;
+    }
+    .tv-table tbody tr:last-child td { border-bottom: 0; }
+
+    /* ==================== 地圖共用樣式 ==================== */
+    .map-filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .f-btn {
+      padding: 6px 13px;
+      border: 1.5px solid var(--line);
+      border-radius: 10px;
+      background: #ffffff;
+      color: var(--ink);
+      font-size: 14.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .f-btn:hover { background: var(--sky-50); border-color: var(--sky-500); }
+    .f-btn[aria-pressed="true"] {
+      background: var(--sky-700);
+      border-color: var(--sky-700);
+      color: #ffffff;
+    }
+
+    .svg-host svg {
+      display: block;
+      width: 100%;
+      max-height: 540px;
+      height: auto;
+      user-select: none;
+    }
+    .map-poly {
+      fill: #eef5fb;
+      stroke: #ffffff;
+      stroke-width: 1.3;
+      transition: fill .15s ease, opacity .15s ease;
+    }
+    .map-poly.has-school { fill: #bae6fd; stroke: #7dd3fc; cursor: pointer; }
+    .map-poly.has-4plus { fill: #7dd3fc; stroke: #38bdf8; }
+    .map-poly.has-school:hover { fill: #38bdf8; }
+    .map-poly.is-dimmed { opacity: 0.28; cursor: default; }
+    .map-poly.has-school.is-active { fill: #0369a1; stroke: #f59e0b; stroke-width: 2.3; opacity: 1; }
+
+    .map-lbl {
+      font-size: 9px;
+      fill: #64748b;
+      text-anchor: middle;
+      pointer-events: none;
+      font-weight: 700;
+    }
+    .map-lbl.has-school { fill: #0c4a6e; font-weight: 800; }
+    .map-lbl.is-active { fill: #ffffff; }
+
+    .map-badge { cursor: pointer; }
+    .map-badge circle { fill: #0369a1; stroke: #ffffff; stroke-width: 1.6; }
+    .map-badge.is-active circle { fill: #f59e0b; stroke: #0c4a6e; stroke-width: 2; }
+    .map-badge text {
+      font-size: 10px;
+      font-weight: 900;
+      fill: #ffffff;
+      text-anchor: middle;
+      pointer-events: none;
+    }
+
+    .list-scroll {
+      max-height: 490px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    .school-row {
+      padding: 10px 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .school-row:last-child { border-bottom: 0; }
+    .school-row-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .school-row-name {
+      font-size: 17px;
+      font-weight: 900;
+      color: var(--sky-900);
+    }
+    .school-row-meta {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .school-row-depts {
+      margin: 4px 0 0;
+      font-size: 15px;
+      color: var(--ink);
+      line-height: 1.55;
+    }
+
+    /* ==================== 第 5 頁：互動落點試算器 ==================== */
+    .calc-controls {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    @media (max-width: 600px) {
+      .calc-controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    .calc-field label {
+      display: block;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--sky-900);
+      margin-bottom: 4px;
+    }
+    .calc-field select {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1.5px solid var(--line);
+      border-radius: 10px;
+      background: var(--sky-50);
+      color: var(--ink);
+      font-size: 15px;
+      font-weight: 800;
+    }
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .preset-btn {
+      padding: 5px 11px;
+      border: 1px solid #bae6fd;
+      border-radius: 999px;
+      background: var(--sky-50);
+      color: var(--sky-900);
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .preset-btn:hover { background: var(--sky-100); }
+
+    .score-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 14px 18px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #e0f2fe, #fef3c7);
+      border: 1.5px solid #7dd3fc;
+    }
+    .score-big {
+      font-size: 30px;
+      font-weight: 900;
+      color: var(--sky-900);
+    }
+    .result-group {
+      margin-top: 10px;
+    }
+    .result-group h4 {
+      margin: 0 0 6px;
+      font-size: 15.5px;
+      font-weight: 900;
+    }
+    .result-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .res-item {
+      padding: 5px 11px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      background: var(--mint-50);
+      border: 1px solid #a7f3d0;
+      color: #065f46;
+    }
+    .res-item.reach {
+      background: var(--sun-50);
+      border-color: #fde68a;
+      color: #92400e;
+    }
+
+    /* ==================== 底部頁尾切換列 ==================== */
+    .deck-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 9px 20px;
+      background: rgba(255, 255, 255, .95);
+      border-top: 1.5px solid var(--line);
+    }
+    .nav-btn {
+      padding: 8px 18px;
+      border: 1.5px solid var(--sky-600);
+      border-radius: 10px;
+      background: #ffffff;
+      color: var(--sky-700);
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .nav-btn.primary {
+      background: var(--sky-600);
+      color: #ffffff;
+    }
+    .nav-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+    .page-indicator {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--muted);
+    }
+
+    @media (max-width: 980px) {
+      .toc-bar { display: none; }
+      .toc-select { display: inline-block; }
+    }
+  </style>
+</head>
+<body>
+  <div class="deck-shell" id="deckShell">
+    <!-- 頂部明亮導覽列 + 目錄 -->
+    <header class="deck-header">
+      <div class="brand-area">
+        <span class="brand-badge">輔導室升學簡介</span>
+        <h1 class="brand-title">國中升學路徑與臺南學校全覽</h1>
+      </div>
+
+      <nav class="toc-bar" aria-label="簡報目錄">
+        <button type="button" class="toc-tab" data-slide="0" aria-selected="true">01 高中職與五專介紹</button>
+        <button type="button" class="toc-tab" data-slide="1" aria-selected="false">02 臺南高中職＋五專地圖</button>
+        <button type="button" class="toc-tab" data-slide="2" aria-selected="false">03 全國五專地圖</button>
+        <button type="button" class="toc-tab" data-slide="3" aria-selected="false">04 108 分成績計算</button>
+        <button type="button" class="toc-tab" data-slide="4" aria-selected="false">05 落點試算：幾分去哪</button>
+        <button type="button" class="toc-tab" data-slide="5" aria-selected="false">06 115 年預估分數表</button>
+      </nav>
+
+      <select class="toc-select" id="tocSelect" aria-label="選擇簡報章節">
+        <option value="0">01 高中職與五專介紹</option>
+        <option value="1">02 臺南高中職＋五專地圖</option>
+        <option value="2">03 全國五專地圖</option>
+        <option value="3">04 108 分成績計算</option>
+        <option value="4">05 落點試算：幾分去哪</option>
+        <option value="5">06 115 年預估分數表</option>
+      </select>
+
+      <div class="header-tools">
+        <button type="button" class="tool-btn" id="btnFullscreen">⛶ 全螢幕</button>
+      </div>
+    </header>
+
+    <!-- 主簡報舞台 -->
+    <main class="stage">
+      <!-- ==================== 第 1 頁：高中職與五專介紹 ==================== -->
+      <section class="slide is-active" data-slide-panel="0">
+        <div class="slide-head">
+          <h2><span class="slide-num">01</span>國中畢業升學路線：高中、高職、綜高、五專一次看懂</h2>
+          <p class="slide-sub">先選學制方向，再看學校與分數</p>
+        </div>
+
+        <div class="grid-3">
+          <article class="panel accent-sky">
+            <h3>🏫 普通型高中（3 年）</h3>
+            <p>以國英數社自等<strong>一般學科</strong>為主，高二起依自然／社會班群分流，主要目標為透過學測、分科測驗升讀<strong>一般大學</strong>。</p>
+            <p style="margin:0;color:var(--muted);font-size:14.5px;">臺南代表：臺南一中、臺南女中、臺南二中、家齊高中、大灣高中、南科實中等。</p>
+          </article>
+
+          <article class="panel accent-sun">
+            <h3>🛠️ 技術型高中・高職（3 年）</h3>
+            <p>依 108 課綱分為 <strong>15 個專業群科</strong>（電機電子、機械、商管、餐旅、設計、農業等），重<strong>實作與技能證照</strong>，畢業可升科技大學（四技二專）或就業。</p>
+            <p style="margin:0;color:var(--muted);font-size:14.5px;">另有：<strong>綜合型高中</strong>（高一探索、高二選學術或職業學程，如新豐高中、後壁高中）及<strong>進修部（夜間）／實用技能學程</strong>。</p>
+          </article>
+
+          <article class="panel accent-mint">
+            <h3>🎓 五年制專科・五專（5 年）</h3>
+            <p>由大專校院授課，<strong>前三年免學費</strong>，著重實習與國家證照（如護理師、驗光生），五年畢業取得<strong>副學士學位</strong>，可直接就業或再讀二技 2 年拿學士。</p>
+            <p style="margin:0;color:var(--muted);font-size:14.5px;">最大特色：<strong>報名不限原就讀國中縣市</strong>，全國 41 校都可報考（完免 4 下～5 上、優免 5 中～5 下、聯免 6 中～6 下）。</p>
+          </article>
+        </div>
+
+        <div class="grid-2 equal" style="margin-top:14px;">
+          <div class="callout-sky">
+            <strong>📌 教務處「一般免試入學」vs. 特教「適性輔導安置」別搞混！</strong><br>
+            ・<strong>一般免試（教務處）</strong>：採計「108 分超額比序」（含會考 36 分＋志願序 12 分＋多元表現 50 分＋就近 10 分），由國中教務處統一辦理試選填與正式選填。<br>
+            ・<strong>適性輔導安置（特教組）</strong>：領有鑑輔會證明之特教生專用，<strong>免看會考成績</strong>（一般高中職採 3-3-10 書審選填；綜合職能科採能力評估）。
+          </div>
+          <div class="callout-bright">
+            <strong>💡 輔導老師現場帶看建議（目錄使用方式）</strong><br>
+            上方目錄可直接切換 6 個主題，也支援鍵盤 <strong>← / →</strong> 方向鍵或簡報筆翻頁：<br>
+            <strong>02 臺南高中職＋五專地圖</strong> → 帶孩子認識家附近與跨區學校；<br>
+            <strong>03 全國五專地圖</strong> → 查詢護理、醫事、工程等跨縣市五專；<br>
+            <strong>04～06 計分與落點試算</strong> → 現場輸入模擬考或會考 A/B/C 等級，馬上看出「幾分可以去哪邊」！
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 第 2 頁：臺南市高中職＋五專地圖 ==================== -->
+      <section class="slide" data-slide-panel="1">
+        <div class="slide-head">
+          <h2><span class="slide-num">02</span>臺南市高中職與五專分布地圖（22 區・54 校）</h2>
+          <p class="slide-sub">點選左側任一藍色行政區，右側即時顯示該區學校與開設科系</p>
+        </div>
+
+        <div class="map-filter-bar" role="group" aria-label="篩選臺南市學校類別">
+          <button type="button" class="f-btn" data-tn-group="all" aria-pressed="true">全部（54）</button>
+          <button type="button" class="f-btn" data-tn-group="高中" aria-pressed="false">高中（23）</button>
+          <button type="button" class="f-btn" data-tn-group="高職及綜高" aria-pressed="false">高職及綜高（25）</button>
+          <button type="button" class="f-btn" data-tn-group="五專" aria-pressed="false">五專（6）</button>
+        </div>
+
+        <div class="grid-2">
+          <div class="panel">
+            <div class="svg-host" id="tnMapHost"></div>
+          </div>
+          <div class="panel accent-sky">
+            <div style="display:flex;justify-content:space-between;align-items:baseline;border-bottom:1.5px solid var(--line);padding-bottom:8px;margin-bottom:6px;">
+              <h3 id="tnDistTitle" style="margin:0;">東區</h3>
+              <span id="tnDistCount" style="font-size:15px;font-weight:800;color:var(--muted);"></span>
+            </div>
+            <div class="list-scroll" id="tnSchoolList"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 第 3 頁：全國五專地圖 ==================== -->
+      <section class="slide" data-slide-panel="2">
+        <div class="slide-head">
+          <h2><span class="slide-num">03</span>全國五專台灣地圖（16 縣市・41 校）</h2>
+          <p class="slide-sub">報名不限縣市！可先依「北中南東」與「科系大群」篩選</p>
+        </div>
+
+        <div class="map-filter-bar">
+          <span style="font-weight:800;color:var(--sky-900);">地區：</span>
+          <button type="button" class="f-btn" data-tw-region="all" aria-pressed="true">全部</button>
+          <button type="button" class="f-btn" data-tw-region="北部" aria-pressed="false">北部</button>
+          <button type="button" class="f-btn" data-tw-region="中部" aria-pressed="false">中部</button>
+          <button type="button" class="f-btn" data-tw-region="南部" aria-pressed="false">南部</button>
+          <button type="button" class="f-btn" data-tw-region="東部及離島" aria-pressed="false">東部及離島</button>
+          <span style="font-weight:800;color:var(--sky-900);margin-left:8px;">大群：</span>
+          <button type="button" class="f-btn" data-tw-group="all" aria-pressed="true">全部大群</button>
+          <button type="button" class="f-btn" data-tw-group="護理醫事" aria-pressed="false">護理醫事</button>
+          <button type="button" class="f-btn" data-tw-group="照顧幼保美容" aria-pressed="false">照顧・幼保・美容</button>
+          <button type="button" class="f-btn" data-tw-group="工程資訊" aria-pressed="false">工程・資訊</button>
+          <button type="button" class="f-btn" data-tw-group="商管外語" aria-pressed="false">商管・外語</button>
+          <button type="button" class="f-btn" data-tw-group="餐旅食品" aria-pressed="false">餐旅・食品</button>
+          <button type="button" class="f-btn" data-tw-group="設計藝術" aria-pressed="false">設計・藝術</button>
+        </div>
+
+        <div class="grid-2">
+          <div class="panel">
+            <div class="svg-host" id="twMapHost"></div>
+          </div>
+          <div class="panel accent-mint">
+            <div style="display:flex;justify-content:space-between;align-items:baseline;border-bottom:1.5px solid var(--line);padding-bottom:8px;margin-bottom:6px;">
+              <h3 id="twCountyTitle" style="margin:0;">臺南市</h3>
+              <span id="twCountyCount" style="font-size:15px;font-weight:800;color:var(--muted);"></span>
+            </div>
+            <div class="list-scroll" id="twSchoolList" style="max-height:380px;"></div>
+            <div class="callout-sky" style="margin-top:10px;font-size:14px;padding:9px 12px;">
+              <strong>📅 五專萬用報名時程：</strong>完免 <code>4月下旬～5月上旬</code>（不看會考）｜優免 <code>5月中旬～5月下旬</code>（全國 30 志願）｜聯免 <code>6月中旬～6月下旬</code>（北中南各報 1 校）
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 第 4 頁：108 分成績計算方法 ==================== -->
+      <section class="slide" data-slide-panel="3">
+        <div class="slide-head">
+          <h2><span class="slide-num">04</span>臺南區一般免試：108 分成績怎麼算？</h2>
+          <p class="slide-sub">多數學生可拿滿「多元 50 ＋ 就近 10 ＋ 志願 12 ＝ 72 分」，真正拉開差距的是會考 36 分</p>
+        </div>
+
+        <div class="grid-2 equal">
+          <div class="panel accent-sun">
+            <h3>① 總積分 108 分結構 ＋ 志願序配分</h3>
+            <table class="tv-table">
+              <thead><tr><th>比序項目</th><th>最高分</th><th>重點說明</th></tr></thead>
+              <tbody>
+                <tr><td><strong>志願序</strong></td><td><strong>12 分</strong></td><td>第 1 序 12 → 第 2 序 11 → 第 3 序 10 → 第 4 序 9 → 第 5 序 8 → 第 6 序後 7 分。<br><span style="color:var(--muted);font-size:13.5px;">（前 5 序每序可填 3 校群組；同校多科算同一志願序）</span></td></tr>
+                <tr><td><strong>多元學習表現</strong></td><td><strong>50 分</strong></td><td>競賽(10)＋獎勵(15)＋服務(15)＋社團(15)＋體適能(10)＋語言認證(5)，加總上限 50 分。<br><span style="color:var(--muted);font-size:13.5px;">（體適能持身障／重大傷病證明不宜檢測者保障 6 分）</span></td></tr>
+                <tr><td><strong>就近入學</strong></td><td><strong>10 分</strong></td><td>臺南區（含共同與變更就學區）一律 10 分。</td></tr>
+                <tr><td><strong>國中教育會考</strong></td><td><strong>36 分</strong></td><td>五科最高 35 分 ＋ 寫作測驗最高 1 分。</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="panel accent-sky">
+            <h3>② 會考 36 分換算（對應 A / B / C 級制）</h3>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+              <table class="tv-table">
+                <thead><tr><th>五科等級</th><th>單科</th><th>5 科同級</th></tr></thead>
+                <tbody>
+                  <tr><td><strong>A++</strong></td><td>7 分</td><td>35 分</td></tr>
+                  <tr><td><strong>A+</strong></td><td>6 分</td><td>30 分</td></tr>
+                  <tr><td><strong>A</strong></td><td>5 分</td><td>25 分</td></tr>
+                  <tr><td><strong>B++</strong></td><td>4 分</td><td>20 分</td></tr>
+                  <tr><td><strong>B+</strong></td><td>3 分</td><td>15 分</td></tr>
+                  <tr><td><strong>B</strong></td><td>2 分</td><td>10 分</td></tr>
+                  <tr><td><strong>C</strong></td><td>1 分</td><td>5 分</td></tr>
+                </tbody>
+              </table>
+              <table class="tv-table">
+                <thead><tr><th>寫作級分</th><th>積分</th></tr></thead>
+                <tbody>
+                  <tr><td><strong>6 級分</strong></td><td>1.0 分</td></tr>
+                  <tr><td><strong>5 級分</strong></td><td>0.8 分</td></tr>
+                  <tr><td><strong>4 級分</strong></td><td>0.6 分</td></tr>
+                  <tr><td><strong>3 級分</strong></td><td>0.4 分</td></tr>
+                  <tr><td><strong>2 級分</strong></td><td>0.2 分</td></tr>
+                  <tr><td><strong>1 級分</strong></td><td>0.1 分</td></tr>
+                  <tr><td><strong>0 級分</strong></td><td>0 分</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="callout-sky" style="margin-top:10px;padding:9px 12px;font-size:14.5px;">
+              <strong>💡 小數點怎麼來？</strong> 例：<code>5B++</code>（20 分）＋ 寫作 <code>4 級分</code>（0.6 分）＝ <strong>20.6 分</strong>！
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 第 5 頁：互動落點試算器 ==================== -->
+      <section class="slide" data-slide-panel="4">
+        <div class="slide-head">
+          <h2><span class="slide-num">05</span>互動落點試算：「幾分可以去哪邊？」</h2>
+          <p class="slide-sub">選擇五科與寫作級分，即時換算會考積分並對照 115 年臺南區預估門檻</p>
+        </div>
+
+        <div class="grid-2">
+          <div class="panel accent-sun">
+            <h3>輸入會考／模考等級</h3>
+            <div class="preset-row">
+              <button type="button" class="preset-btn" data-preset="A,A,A,A,A,4">5A・寫作4 (25.6)</button>
+              <button type="button" class="preset-btn" data-preset="A,A,B++,B++,B++,4">2A3B++・寫作4 (22.6)</button>
+              <button type="button" class="preset-btn" data-preset="B++,B++,B++,B++,B++,4">5B++・寫作4 (20.6)</button>
+              <button type="button" class="preset-btn" data-preset="B+,B+,B+,B+,B+,4">5B+・寫作4 (15.6)</button>
+              <button type="button" class="preset-btn" data-preset="B,B,B,B,B,4">5B・寫作4 (10.6)</button>
+            </div>
+
+            <div class="calc-controls">
+              <div class="calc-field"><label for="sChi">國文</label><select id="sChi"></select></div>
+              <div class="calc-field"><label for="sEng">英語</label><select id="sEng"></select></div>
+              <div class="calc-field"><label for="sMat">數學</label><select id="sMat"></select></div>
+              <div class="calc-field"><label for="sSoc">社會</label><select id="sSoc"></select></div>
+              <div class="calc-field"><label for="sSci">自然</label><select id="sSci"></select></div>
+              <div class="calc-field"><label for="sWri">寫作測驗</label><select id="sWri"></select></div>
+            </div>
+
+            <div class="score-banner">
+              <div>
+                <div style="font-size:13.5px;font-weight:800;color:var(--muted);">會考總積分（滿分 36）</div>
+                <div class="score-big" id="calcScore">20.6 分</div>
+              </div>
+              <div style="text-align:right;font-size:14px;font-weight:700;color:var(--ink);" id="calcTotal108">
+                若多元 50＋就近 10＋第 1 志願 12：<br><strong style="font-size:18px;color:var(--sky-900);">108 分總計 92.6 分</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel accent-mint">
+            <h3>依 115 年臺南區預估門檻對照結果</h3>
+            <div class="result-group">
+              <h4 style="color:#065f46;">✅ 達標／穩健參考（預估門檻 ≤ 你的分數）</h4>
+              <div class="result-list" id="resSafe"></div>
+            </div>
+            <div class="result-group">
+              <h4 style="color:#92400e;">🎯 差距 2 分內可衝刺參考</h4>
+              <div class="result-list" id="resReach"></div>
+            </div>
+            <p style="margin:10px 0 0;font-size:13.5px;color:var(--muted);">※ 依據補教協會 115 年預估門檻比對，僅供方向參考；正式志願仍需考量同分比序標示與科別興趣。</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 第 6 頁：115 年預估分數表 ==================== -->
+      <section class="slide" data-slide-panel="5">
+        <div class="slide-head">
+          <h2><span class="slide-num">06</span>115 年臺南區預估最低會考積分對照表（滿分 36 分）</h2>
+          <p class="slide-sub">整理自原班試選填表附註之「臺南市補習教育事業協會 115 年預估表」，僅供參考</p>
+        </div>
+
+        <div class="grid-3">
+          <div class="panel accent-sky">
+            <h3>公立高中／綜高</h3>
+            <table class="tv-table">
+              <thead><tr><th>學校（班別）</th><th>預估積分</th></tr></thead>
+              <tbody>
+                <tr><td>臺南一中</td><td><strong>28.6</strong></td></tr>
+                <tr><td>臺南女中 ／ 南科實中</td><td><strong>26.8</strong></td></tr>
+                <tr><td>家齊高中（男／女）</td><td><strong>26.6 ／ 24.8</strong></td></tr>
+                <tr><td>臺南二中</td><td><strong>23.6</strong></td></tr>
+                <tr><td>新營(普) ／ 南大附(普) ／ 大灣</td><td><strong>21.6</strong></td></tr>
+                <tr><td>沙崙國際高中</td><td><strong>20.6</strong></td></tr>
+                <tr><td>南寧高中</td><td><strong>18.6</strong></td></tr>
+                <tr><td>永仁高中 ／ 南大附(綜)</td><td><strong>16.8 ／ 16.6</strong></td></tr>
+                <tr><td>新化高中 ／ 土城高中</td><td><strong>15.8 ／ 14.6</strong></td></tr>
+                <tr><td>北門高中 ／ 善化高中</td><td><strong>12.6 ／ 11.8</strong></td></tr>
+                <tr><td>新豐(綜) ／ 後壁(綜) ／ 玉井(綜)</td><td><strong>9.6</strong></td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="panel accent-sun">
+            <h3>公立高職（部分科別）</h3>
+            <table class="tv-table">
+              <thead><tr><th>學校・科別</th><th>預估積分</th></tr></thead>
+              <tbody>
+                <tr><td>成大南工：電機 ／ 資訊</td><td><strong>22.4</strong></td></tr>
+                <tr><td>成大南工：飛機修護</td><td><strong>21.4</strong></td></tr>
+                <tr><td>成大南工：化工</td><td><strong>20.4</strong></td></tr>
+                <tr><td>成大南工：電子 ／ 機械</td><td><strong>19.4</strong></td></tr>
+                <tr><td>成大南工：製圖 ／ 土木 ／ 汽車</td><td><strong>18.4 ／ 17.4 ／ 16.4</strong></td></tr>
+                <tr><td>成大南工：板金 ／ 鑄造</td><td><strong>15.4 ／ 14.4</strong></td></tr>
+                <tr><td>臺南高商：應用英語</td><td><strong>21.6</strong></td></tr>
+                <tr><td>臺南高商：商經 ／ 國貿 ／ 資處</td><td><strong>20.6</strong></td></tr>
+                <tr><td>臺南高商：會計 ／ 廣設 ／ 觀光</td><td><strong>19.4 ／ 18.4 ／ 17.4</strong></td></tr>
+                <tr><td>新化高工：資訊・電機・電子 ／ 機械</td><td><strong>17.4 ／ 16.4</strong></td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="panel accent-mint">
+            <h3>私立高中 ＆ 五專參考</h3>
+            <table class="tv-table">
+              <thead><tr><th>學校（科別）</th><th>預估積分</th></tr></thead>
+              <tbody>
+                <tr><td>黎明高中（菁英班）</td><td><strong>21.6</strong></td></tr>
+                <tr><td>德光中學</td><td><strong>20.6</strong></td></tr>
+                <tr><td>港明高中</td><td><strong>16.8</strong></td></tr>
+                <tr><td>聖功女中</td><td><strong>15.8</strong></td></tr>
+                <tr><td>瀛海高中 ／ 黎明（普通班）</td><td><strong>13.6</strong></td></tr>
+                <tr><td>慈濟高中 ／ 南光（普通班）</td><td><strong>12.6</strong></td></tr>
+                <tr><td>長榮高中（普通班）</td><td><strong>11.6</strong></td></tr>
+                <tr><td colspan="2" style="background:var(--sun-50);font-size:14px;"><strong>五專參考（採五專比序積分，非 36 分制）</strong><br>臺南護專：護理科 <strong>79.6</strong>｜化妝品 <strong>76.6</strong>｜老人服務 <strong>73.6</strong></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- 底部翻頁控制 -->
+    <footer class="deck-footer">
+      <button type="button" class="nav-btn" id="btnPrev" disabled>◀ 上一頁</button>
+      <span class="page-indicator" id="pageIndicator">第 1 / 6 頁（可使用鍵盤 ← → 切換）</span>
+      <button type="button" class="nav-btn primary" id="btnNext">下一頁 ▶</button>
+    </footer>
+  </div>
+
+  <script src="../info/tainan-map-data.js"></script>
+  <script src="../info/tainan-schools-data.js"></script>
+  <script src="../info/taiwan-map-data.js"></script>
+  <script src="../info/taiwan-5year-colleges-data.js"></script>
+  <script>
+    (() => {
+      "use strict";
+
+      const SVG_NS = "http://www.w3.org/2000/svg";
+      const esc = (v) => String(v ?? "")
+        .replaceAll("&", "&amp;").replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;").replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+
+      /* ==================== 1. 簡報分頁切換＋目錄＋鍵盤控制 ==================== */
+      const slides = [...document.querySelectorAll("[data-slide-panel]")];
+      const tabs = [...document.querySelectorAll(".toc-tab")];
+      const tocSelect = document.getElementById("tocSelect");
+      const btnPrev = document.getElementById("btnPrev");
+      const btnNext = document.getElementById("btnNext");
+      const pageIndicator = document.getElementById("pageIndicator");
+      let currentSlide = 0;
+
+      function goSlide(idx) {
+        currentSlide = Math.max(0, Math.min(slides.length - 1, idx));
+        slides.forEach((s, i) => s.classList.toggle("is-active", i === currentSlide));
+        tabs.forEach((t, i) => t.setAttribute("aria-selected", String(i === currentSlide)));
+        tocSelect.value = String(currentSlide);
+        btnPrev.disabled = currentSlide === 0;
+        btnNext.disabled = currentSlide === slides.length - 1;
+        pageIndicator.textContent = `第 ${currentSlide + 1} / ${slides.length} 頁（可使用鍵盤 ← → 切換）`;
+        document.querySelector(".stage").scrollTop = 0;
+      }
+
+      tabs.forEach(t => t.addEventListener("click", () => goSlide(Number(t.dataset.slide))));
+      tocSelect.addEventListener("change", () => goSlide(Number(tocSelect.value)));
+      btnPrev.addEventListener("click", () => goSlide(currentSlide - 1));
+      btnNext.addEventListener("click", () => goSlide(currentSlide + 1));
+
+      document.addEventListener("keydown", (ev) => {
+        if (ev.target.tagName === "SELECT" || ev.target.tagName === "INPUT") return;
+        if (ev.key === "ArrowRight") goSlide(currentSlide + 1);
+        else if (ev.key === "ArrowLeft") goSlide(currentSlide - 1);
+      });
+
+      document.getElementById("btnFullscreen").addEventListener("click", () => {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen?.();
+        } else {
+          document.exitFullscreen?.();
+        }
+      });
+
+      /* ==================== 2. 第 2 頁：臺南市 54 校互動地圖 ==================== */
+      const tnMapData = window.TAINAN_SPEDU_MAP;
+      const tnSchools = window.TAINAN_ALL_SCHOOLS || [];
+      if (tnMapData && tnSchools.length) {
+        let tnGroup = "all";
+        let tnDist = "東區";
+        const distAny = new Set(tnSchools.map(s => s.district));
+        const labelDists = new Set([
+          "白河區", "後壁區", "新營區", "鹽水區", "東山區", "柳營區", "六甲區",
+          "北門區", "學甲區", "將軍區", "七股區", "佳里區", "麻豆區", "下營區", "官田區",
+          "西港區", "善化區", "大內區", "玉井區", "楠西區", "南化區", "左鎮區",
+          "安定區", "新市區", "安南區", "永康區", "新化區", "歸仁區", "關廟區", "龍崎區", "仁德區", "南區"
+        ]);
+        const shortDist = (d) => (d.length > 2 ? d.replace("區", "") : d);
+
+        const svg = document.createElementNS(SVG_NS, "svg");
+        svg.setAttribute("viewBox", `0 0 ${tnMapData.width} ${tnMapData.height}`);
+        const gS = document.createElementNS(SVG_NS, "g");
+        const gL = document.createElementNS(SVG_NS, "g");
+        const gB = document.createElementNS(SVG_NS, "g");
+        const shapes = new Map(), labels = new Map(), badges = new Map(), badgeTxts = new Map();
+
+        Object.entries(tnMapData.districts).forEach(([dName, info]) => {
+          const has = distAny.has(dName);
+          const p = document.createElementNS(SVG_NS, "path");
+          p.setAttribute("d", info.d);
+          p.setAttribute("class", has ? "map-poly has-school" : "map-poly");
+          if (has) p.addEventListener("click", () => { tnDist = dName; renderTn(); });
+          gS.appendChild(p);
+          shapes.set(dName, p);
+
+          if (labelDists.has(dName)) {
+            const t = document.createElementNS(SVG_NS, "text");
+            t.setAttribute("x", info.cx);
+            t.setAttribute("y", has ? info.cy + 17 : info.cy + 3);
+            t.setAttribute("class", has ? "map-lbl has-school" : "map-lbl");
+            t.textContent = shortDist(dName);
+            gL.appendChild(t);
+            labels.set(dName, t);
+          }
+
+          if (has) {
+            const bg = document.createElementNS(SVG_NS, "g");
+            bg.setAttribute("class", "map-badge");
+            const c = document.createElementNS(SVG_NS, "circle");
+            c.setAttribute("cx", info.cx); c.setAttribute("cy", info.cy - 2); c.setAttribute("r", "8.5");
+            const ct = document.createElementNS(SVG_NS, "text");
+            ct.setAttribute("x", info.cx); ct.setAttribute("y", info.cy + 1.5);
+            bg.appendChild(c); bg.appendChild(ct);
+            bg.addEventListener("click", () => { tnDist = dName; renderTn(); });
+            gB.appendChild(bg);
+            badges.set(dName, bg); badgeTxts.set(dName, ct);
+          }
+        });
+        svg.appendChild(gS); svg.appendChild(gL); svg.appendChild(gB);
+        document.getElementById("tnMapHost").appendChild(svg);
+
+        function renderTn() {
+          const filtered = tnGroup === "all" ? tnSchools : tnSchools.filter(s => s.filterGroup === tnGroup);
+          const cnt = new Map();
+          filtered.forEach(s => cnt.set(s.district, (cnt.get(s.district) || 0) + 1));
+          if (filtered.length && !cnt.has(tnDist)) tnDist = filtered[0].district;
+
+          shapes.forEach((el, d) => {
+            const n = cnt.get(d) || 0;
+            el.classList.toggle("is-active", d === tnDist && n > 0);
+            el.classList.toggle("has-4plus", n >= 4);
+            el.classList.toggle("is-dimmed", distAny.has(d) && n === 0);
+          });
+          labels.forEach((el, d) => el.classList.toggle("is-active", d === tnDist && (cnt.get(d) || 0) > 0));
+          badges.forEach((el, d) => {
+            const n = cnt.get(d) || 0;
+            el.style.display = n > 0 ? "" : "none";
+            el.classList.toggle("is-active", d === tnDist);
+            badgeTxts.get(d).textContent = String(n);
+          });
+
+          const list = filtered.filter(s => s.district === tnDist);
+          document.getElementById("tnDistTitle").textContent = tnDist;
+          document.getElementById("tnDistCount").textContent = `共 ${list.length} 校`;
+          document.getElementById("tnSchoolList").innerHTML = list.map(s => `
+            <div class="school-row">
+              <div class="school-row-head">
+                <span class="school-row-name">${esc(s.name)}</span>
+                <span class="school-row-meta">${esc(s.ownership)}・${esc(s.category)}</span>
+              </div>
+              <p class="school-row-depts">${esc((s.departments || []).map(d => d.dept).join("、") || "從缺")}</p>
+            </div>
+          `).join("");
+        }
+
+        document.querySelectorAll("[data-tn-group]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            tnGroup = btn.dataset.tnGroup;
+            document.querySelectorAll("[data-tn-group]").forEach(b => b.setAttribute("aria-pressed", String(b === btn)));
+            renderTn();
+          });
+        });
+        renderTn();
+      }
+
+      /* ==================== 3. 第 3 頁：全國五專 41 校台灣地圖 ==================== */
+      const twMapData = window.TAIWAN_COUNTIES_MAP;
+      const twSchools = window.TAIWAN_5YEAR_COLLEGES || [];
+      if (twMapData && twSchools.length) {
+        let twRegion = "all", twGroup = "all", twCounty = "臺南市";
+        const cAny = new Set(twSchools.map(s => s.county));
+        const offsets = { "基隆市": [10, -8], "臺北市": [-10, -4], "新北市": [10, 12], "桃園市": [-4, 0], "臺南市": [-2, 2], "高雄市": [4, 2] };
+
+        const svg = document.createElementNS(SVG_NS, "svg");
+        svg.setAttribute("viewBox", `0 0 ${twMapData.width} ${twMapData.height}`);
+        const gS = document.createElementNS(SVG_NS, "g");
+        const gB = document.createElementNS(SVG_NS, "g");
+        const shapes = new Map(), badges = new Map(), badgeTxts = new Map();
+
+        Object.entries(twMapData.counties).forEach(([cName, info]) => {
+          const has = cAny.has(cName);
+          const p = document.createElementNS(SVG_NS, "path");
+          p.setAttribute("d", info.d);
+          p.setAttribute("class", has ? "map-poly has-school" : "map-poly");
+          if (has) p.addEventListener("click", () => { twCounty = cName; renderTw(); });
+          gS.appendChild(p);
+          shapes.set(cName, p);
+
+          if (has) {
+            const [dx, dy] = offsets[cName] || [0, 0];
+            const bg = document.createElementNS(SVG_NS, "g");
+            bg.setAttribute("class", "map-badge");
+            const c = document.createElementNS(SVG_NS, "circle");
+            c.setAttribute("cx", info.cx + dx); c.setAttribute("cy", info.cy + dy); c.setAttribute("r", "9.5");
+            const ct = document.createElementNS(SVG_NS, "text");
+            ct.setAttribute("x", info.cx + dx); ct.setAttribute("y", info.cy + dy + 3.8);
+            bg.appendChild(c); bg.appendChild(ct);
+            bg.addEventListener("click", () => { twCounty = cName; renderTw(); });
+            gB.appendChild(bg);
+            badges.set(cName, bg); badgeTxts.set(cName, ct);
+          }
+        });
+        svg.appendChild(gS); svg.appendChild(gB);
+        document.getElementById("twMapHost").appendChild(svg);
+
+        function renderTw() {
+          const filtered = twSchools.filter(s =>
+            (twRegion === "all" || s.region === twRegion) &&
+            (twGroup === "all" || s.groups.includes(twGroup))
+          );
+          const cnt = new Map();
+          filtered.forEach(s => cnt.set(s.county, (cnt.get(s.county) || 0) + 1));
+          if (filtered.length && !cnt.has(twCounty)) twCounty = filtered[0].county;
+
+          shapes.forEach((el, c) => {
+            const n = cnt.get(c) || 0;
+            el.classList.toggle("is-active", c === twCounty && n > 0);
+            el.classList.toggle("has-4plus", n >= 4);
+            el.classList.toggle("is-dimmed", cAny.has(c) && n === 0);
+          });
+          badges.forEach((el, c) => {
+            const n = cnt.get(c) || 0;
+            el.style.display = n > 0 ? "" : "none";
+            el.classList.toggle("is-active", c === twCounty);
+            badgeTxts.get(c).textContent = String(n);
+          });
+
+          const list = filtered.filter(s => s.county === twCounty);
+          document.getElementById("twCountyTitle").textContent = twCounty;
+          document.getElementById("twCountyCount").textContent = `共 ${list.length} 校`;
+          document.getElementById("twSchoolList").innerHTML = list.map(s => `
+            <div class="school-row">
+              <div class="school-row-head">
+                <span class="school-row-name">${esc(s.name)}</span>
+                <span class="school-row-meta">${esc(s.areaLabel)}</span>
+              </div>
+              <p class="school-row-depts">${esc(s.departments.join("、"))}</p>
+            </div>
+          `).join("");
+        }
+
+        document.querySelectorAll("[data-tw-region]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            twRegion = btn.dataset.twRegion;
+            document.querySelectorAll("[data-tw-region]").forEach(b => b.setAttribute("aria-pressed", String(b === btn)));
+            renderTw();
+          });
+        });
+        document.querySelectorAll("[data-tw-group]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            twGroup = btn.dataset.twGroup;
+            document.querySelectorAll("[data-tw-group]").forEach(b => b.setAttribute("aria-pressed", String(b === btn)));
+            renderTw();
+          });
+        });
+        renderTw();
+      }
+
+      /* ==================== 4. 第 5 頁：互動落點試算器 ==================== */
+      const GRADE_PTS = { "A++": 7, "A+": 6, "A": 5, "B++": 4, "B+": 3, "B": 2, "C": 1 };
+      const WRI_PTS = { "6": 1.0, "5": 0.8, "4": 0.6, "3": 0.4, "2": 0.2, "1": 0.1, "0": 0 };
+      const ESTIMATES = [
+        { name: "臺南一中", score: 28.6 },
+        { name: "臺南女中", score: 26.8 },
+        { name: "南科實中", score: 26.8 },
+        { name: "家齊高中(男)", score: 26.6 },
+        { name: "家齊高中(女)", score: 24.8 },
+        { name: "臺南二中", score: 23.6 },
+        { name: "成大南工(電機/資訊)", score: 22.4 },
+        { name: "新營高中(普)", score: 21.6 },
+        { name: "南大附中(普)", score: 21.6 },
+        { name: "大灣高中", score: 21.6 },
+        { name: "臺南高商(應英)", score: 21.6 },
+        { name: "黎明(菁英)", score: 21.6 },
+        { name: "成大南工(飛修)", score: 21.4 },
+        { name: "沙崙國際高中", score: 20.6 },
+        { name: "臺南高商(商經/國貿/資處)", score: 20.6 },
+        { name: "德光中學", score: 20.6 },
+        { name: "成大南工(化工)", score: 20.4 },
+        { name: "成大南工(電子/機械)", score: 19.4 },
+        { name: "臺南高商(會計)", score: 19.4 },
+        { name: "南寧高中", score: 18.6 },
+        { name: "成大南工(製圖)", score: 18.4 },
+        { name: "臺南高商(廣設)", score: 18.4 },
+        { name: "成大南工(土木)", score: 17.4 },
+        { name: "臺南高商(觀光)", score: 17.4 },
+        { name: "新化高工(資訊/電機/電子)", score: 17.4 },
+        { name: "永仁高中", score: 16.8 },
+        { name: "港明高中", score: 16.8 },
+        { name: "南大附中(綜)", score: 16.6 },
+        { name: "成大南工(汽車)", score: 16.4 },
+        { name: "新化高工(機械)", score: 16.4 },
+        { name: "新化高中", score: 15.8 },
+        { name: "聖功女中", score: 15.8 },
+        { name: "成大南工(板金)", score: 15.4 },
+        { name: "土城高中", score: 14.6 },
+        { name: "成大南工(鑄造)", score: 14.4 },
+        { name: "瀛海高中", score: 13.6 },
+        { name: "黎明(普通)", score: 13.6 },
+        { name: "北門高中", score: 12.6 },
+        { name: "慈濟高中", score: 12.6 },
+        { name: "南光高中(普)", score: 12.6 },
+        { name: "善化高中", score: 11.8 },
+        { name: "長榮高中(普)", score: 11.6 },
+        { name: "新豐高中(綜)", score: 9.6 },
+        { name: "後壁高中(綜)", score: 9.6 },
+        { name: "玉井工商(綜)", score: 9.6 }
+      ];
+
+      const subIds = ["sChi", "sEng", "sMat", "sSoc", "sSci"];
+      subIds.forEach(id => {
+        const sel = document.getElementById(id);
+        Object.entries(GRADE_PTS).forEach(([g, p]) => {
+          const opt = document.createElement("option");
+          opt.value = g;
+          opt.textContent = `${g}（${p}分）`;
+          if (g === "B++") opt.selected = true;
+          sel.appendChild(opt);
+        });
+        sel.addEventListener("change", updateCalc);
+      });
+
+      const wriSel = document.getElementById("sWri");
+      Object.entries(WRI_PTS).forEach(([lv, p]) => {
+        const opt = document.createElement("option");
+        opt.value = lv;
+        opt.textContent = `${lv} 級分（${p}分）`;
+        if (lv === "4") opt.selected = true;
+        wriSel.appendChild(opt);
+      });
+      wriSel.addEventListener("change", updateCalc);
+
+      function updateCalc() {
+        const subSum = subIds.reduce((acc, id) => acc + GRADE_PTS[document.getElementById(id).value], 0);
+        const wriPt = WRI_PTS[wriSel.value];
+        const total36 = Number((subSum + wriPt).toFixed(1));
+        const total108 = Number((72 + total36).toFixed(1));
+
+        document.getElementById("calcScore").textContent = `${total36.toFixed(1)} 分`;
+        document.getElementById("calcTotal108").innerHTML =
+          `若多元 50＋就近 10＋第 1 志願 12：<br><strong style="font-size:18px;color:var(--sky-900);">108 分總計 ${total108.toFixed(1)} 分</strong>`;
+
+        const safe = ESTIMATES.filter(e => e.score <= total36);
+        const reach = ESTIMATES.filter(e => e.score > total36 && e.score <= total36 + 2.0);
+
+        document.getElementById("resSafe").innerHTML = safe.length
+          ? safe.map(e => `<span class="res-item">${esc(e.name)}（${e.score}）</span>`).join("")
+          : `<span style="color:var(--muted);font-size:14.5px;">目前試算分數低於預估表最低門檻（9.6 分），建議搭配技優、完免或實用技能學程。</span>`;
+
+        document.getElementById("resReach").innerHTML = reach.length
+          ? reach.map(e => `<span class="res-item reach">${esc(e.name)}（${e.score}）</span>`).join("")
+          : `<span style="color:var(--muted);font-size:14.5px;">差距 2 分內無其他學校。</span>`;
+      }
+
+      document.querySelectorAll("[data-preset]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const vals = btn.dataset.preset.split(",");
+          subIds.forEach((id, i) => { document.getElementById(id).value = vals[i]; });
+          wriSel.value = vals[5];
+          updateCalc();
+        });
+      });
+
+      updateCalc();
+    })();
+  </script>
+</body>
+</html>
