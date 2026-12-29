@@ -287,25 +287,30 @@
       line-height: 1.55;
     }
 
-    /* 月份時間軸條 */
+    /* 月份時間軸條（五角型箭頭進程） */
     .timeline-strip {
       display: grid;
       grid-template-columns: repeat(5, minmax(0, 1fr));
-      gap: 10px;
-    }
-    @media (max-width: 820px) {
-      .timeline-strip { grid-template-columns: 1fr; }
+      gap: 4px;
     }
     .tl-month {
-      background: #ffffff;
-      border: 1.5px solid var(--line);
-      border-left: 5px solid var(--sky-500);
-      border-radius: 12px;
-      padding: 9px 11px;
-      box-shadow: 0 4px 12px rgba(14, 116, 179, .06);
+      background: #e0f2fe;
+      padding: 10px 20px 10px 26px;
+      clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 50%, calc(100% - 16px) 100%, 0 100%, 16px 50%);
+      filter: drop-shadow(0 2px 5px rgba(14, 116, 179, .08));
     }
-    .tl-month.m-sun { border-left-color: var(--sun-500); }
-    .tl-month.m-mint { border-left-color: var(--mint-600); }
+    .tl-month:first-child {
+      padding-left: 14px;
+      border-radius: 10px 0 0 10px;
+      clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 50%, calc(100% - 16px) 100%, 0 100%);
+    }
+    .tl-month:last-child {
+      padding-right: 14px;
+      border-radius: 0 10px 10px 0;
+      clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 16px 50%);
+    }
+    .tl-month.m-sun { background: #fef3c7; }
+    .tl-month.m-mint { background: #d1fae5; }
     .tl-month strong {
       display: block;
       font-size: 15.5px;
@@ -317,6 +322,14 @@
       font-size: 13.5px;
       color: var(--ink);
       line-height: 1.45;
+    }
+    @media (max-width: 820px) {
+      .timeline-strip { grid-template-columns: 1fr; gap: 8px; }
+      .tl-month, .tl-month:first-child, .tl-month:last-child {
+        clip-path: none;
+        border-radius: 12px;
+        padding: 10px 12px;
+      }
     }
 
     /* 表格樣式 */
@@ -803,33 +816,32 @@
     @media (min-width: 800px) {
       .cd-body { grid-template-columns: 1fr 1.05fr; }
     }
+    .cd-card {
+      background: #ffffff;
+      border: 1.5px solid var(--line);
+      border-top: 5px solid var(--sky-500);
+      border-radius: 16px;
+      padding: 16px 18px;
+      box-shadow: 0 4px 14px rgba(14, 116, 179, .07);
+    }
     .cd-info-list {
       margin: 0;
       padding: 0;
       list-style: none;
-      display: grid;
-      gap: 10px;
     }
     .cd-info-list li {
-      padding: 11px 14px;
-      border-radius: 13px;
-      background: #ffffff;
-      border: 1px solid var(--line);
-      border-left: 4px solid var(--sky-500);
-      box-shadow: 0 3px 10px rgba(14, 116, 179, .05);
+      padding: 9px 0;
+      border-bottom: 1px solid var(--line);
       font-size: 15px;
       line-height: 1.55;
     }
-    .cd-info-list li.row-fit { border-left-color: var(--mint-600); }
-    .cd-info-list li.row-rem { border-left-color: var(--sun-500); background: #fffdf7; }
+    .cd-info-list li:last-child { border-bottom: 0; padding-bottom: 2px; }
     .cd-info-list li strong {
       display: block;
       font-size: 13.5px;
       color: var(--sky-700);
       margin-bottom: 2px;
     }
-    .cd-info-list li.row-fit strong { color: var(--mint-600); }
-    .cd-info-list li.row-rem strong { color: #b45309; }
 
     .cd-schools {
       background: #ffffff;
@@ -842,28 +854,25 @@
       flex-direction: column;
     }
     .cd-schools h4 {
-      margin: 0 0 12px;
+      margin: 0 0 8px;
       font-size: 17.5px;
       font-weight: 900;
       color: #92400e;
       padding-bottom: 8px;
-      border-bottom: 1px solid #fef3c7;
+      border-bottom: 1.5px solid #fef3c7;
     }
     .cd-school-ul {
       margin: 0;
       padding: 0;
       list-style: none;
-      display: grid;
-      gap: 8px;
     }
     .cd-school-ul li {
-      padding: 9px 12px;
-      border-radius: 10px;
-      background: #fffbeb;
-      border: 1px solid #fde68a;
+      padding: 8px 0;
+      border-bottom: 1px solid #fef3c7;
       font-size: 15px;
       line-height: 1.5;
     }
+    .cd-school-ul li:last-child { border-bottom: 0; padding-bottom: 2px; }
     .cd-school-ul li strong {
       color: var(--sky-900);
     }
@@ -946,6 +955,7 @@
         <button type="button" class="toc-tab" data-slide="4" aria-selected="false">05 成績計算與試算</button>
         <button type="button" class="toc-tab" data-slide="5" aria-selected="false">06 預估分數表</button>
         <button type="button" class="toc-tab" data-slide="6" aria-selected="false">07 高中職群科簡介</button>
+        <button type="button" class="toc-tab" data-slide="7" aria-selected="false">08 五專學制與科系</button>
       </nav>
 
       <select class="toc-select" id="tocSelect" aria-label="選擇簡報章節">
@@ -956,11 +966,12 @@
         <option value="4">05 成績計算與試算</option>
         <option value="5">06 預估分數表</option>
         <option value="6">07 高中職群科簡介</option>
+        <option value="7">08 五專學制與科系</option>
       </select>
 
       <div class="header-tools">
         <button type="button" class="tool-btn" id="btnPrev" disabled aria-label="上一頁">◀</button>
-        <span id="pageIndicator" style="font-size:13.5px;font-weight:800;color:var(--muted);white-space:nowrap;">1 / 7</span>
+        <span id="pageIndicator" style="font-size:13.5px;font-weight:800;color:var(--muted);white-space:nowrap;">1 / 8</span>
         <button type="button" class="tool-btn" id="btnNext" aria-label="下一頁">▶</button>
         <button type="button" class="tool-btn" id="btnFullscreen">⛶ 全螢幕</button>
       </div>
@@ -1394,11 +1405,49 @@
             </div>
           </div>
         </div>
+      <!-- ==================== 第 8 頁：五專學制與科系領域介紹 ==================== -->
+      <section class="slide" data-slide-panel="7">
+        <div class="slide-head">
+          <h2><span class="slide-num">08</span>五專學制與六大科系領域介紹</h2>
+          <p class="slide-sub">給想早點專攻實務、考國考證照或不想考學測統測的學生</p>
+        </div>
+
+        <div class="slide-body">
+          <div class="grid-2">
+            <div class="panel top accent-mint">
+              <h3>🎓 五專學制特色與未來出路</h3>
+              <table class="tv-table">
+                <tbody>
+                  <tr><td><strong>修業與學費</strong></td><td>修業 <strong>5 年</strong>（專一～專三相當高中階段，<strong>前三年免學費</strong>；專四～專五比照大專收費）。</td></tr>
+                  <tr><td><strong>畢業學歷</strong></td><td>取得<strong>副學士學位</strong>（與高中職畢業生不同，已是專科畢業）。</td></tr>
+                  <tr><td><strong>證照與國考</strong></td><td>醫護類（如護理科、視光科、物理治療科、醫檢科）畢業即可報考<strong>國家專技人員證照</strong>（護理師、驗光生等）。</td></tr>
+                  <tr><td><strong>升學銜接</strong></td><td>可考<strong>二技（讀 2 年拿學士）</strong>、或<strong>插大／轉學考</strong>，也能直接就業累積年資。</td></tr>
+                  <tr><td><strong>專科 vs. 科大</strong></td><td><strong>專科學校</strong>（如臺南護專、敏惠、樹人）：專科資源集中、醫護實習強；<strong>科大附設五專</strong>（如南臺、華醫、嘉藥、高科大）：共用大學校園，原校直升二技方便。</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="panel top accent-sky">
+              <h3>📚 五專六大科系領域在做什麼？</h3>
+              <table class="tv-table">
+                <thead><tr><th>領域</th><th>代表科系與出路方向</th></tr></thead>
+                <tbody>
+                  <tr><td><strong>🩺 護理醫事</strong></td><td>護理科、視光、醫檢、製藥工程、物理／職能治療、口腔衛生、牙體技術、職安（多可考醫事國考）。</td></tr>
+                  <tr><td><strong>🧸 照顧・幼保・美容・寵物</strong></td><td>幼兒保育、長照／高齡福祉、美容保健／化妝品應用、寵物照護與美容（教保員、長照督導、醫美美容、寵物美容）。</td></tr>
+                  <tr><td><strong>⚙️ 工程・資訊</strong></td><td>電機、電子、資訊工程、機械、化工材料、土木建築、航海／輪機（科技廠、工程師、海運專才）。</td></tr>
+                  <tr><td><strong>💼 商管・外語</strong></td><td>企管、財金、國貿、會計、資管、英／日／法／西／德語（文藻外語、北商、致理等強項）。</td></tr>
+                  <tr><td><strong>🍽️ 餐旅・食品</strong></td><td>餐飲廚藝、餐旅管理、觀光、食品營養、食品科技（高餐大、華醫、美和、嘉藥等）。</td></tr>
+                  <tr><td><strong>🎨 設計・藝術</strong></td><td>數位媒體、動畫遊戲、室內設計、七年一貫美術／音樂／舞蹈（南應大等）。</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
       </section>
     </main>
   </div>
 
-  <!-- 美化後的群科放大彈窗 -->
+  <!-- 美化後的群科放大彈窗（左右各一張卡） -->
   <dialog class="cluster-dialog" id="clusterDialog" aria-labelledby="cdTitle">
     <div class="cd-head">
       <div class="cd-title-wrap">
@@ -1411,7 +1460,9 @@
       <button type="button" class="cd-close" id="cdClose" aria-label="關閉視窗">✕ 關閉</button>
     </div>
     <div class="cd-body">
-      <ul class="cd-info-list" id="cdInfoList"></ul>
+      <div class="cd-card">
+        <ul class="cd-info-list" id="cdInfoList"></ul>
+      </div>
       <div class="cd-schools">
         <h4 id="cdSchoolsTitle">臺南市開科學校與科別</h4>
         <ul class="cd-school-ul" id="cdSchoolList"></ul>
