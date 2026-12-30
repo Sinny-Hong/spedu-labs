@@ -2,7 +2,5 @@
 window.TEST_LAB_MANIFEST = [
   {"file":"festivals.html","title":"世界與台灣常見節慶｜Sinny Spedu Labs"},
   {"file":"meeting-board.html","title":"臺南市立新市國民中學｜會議電子看板"},
-  {"file":"tainan-115-choice-booklet.html","title":"115 臺南區志願試選填參考手冊（B4 對折 4 頁）｜Sinny Spedu Labs"},
-  {"file":"tainan-115-choice-sheet.html","title":"新市國中 115 學年度第 1 次志願試選填表（A4 手寫單）｜Sinny Spedu Labs"},
   {"file":"world-map.html","title":"互動世界地圖：五大洲國家中英文、縮寫與貨幣｜Sinny Spedu Labs"}
 ];
