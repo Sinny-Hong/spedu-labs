@@ -301,15 +301,13 @@
     }
 
     .page-footer {
-      flex: 0 0 auto;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 9.5pt;
-      color: #64748b;
-      border-top: 0.5pt solid #cbd5e1;
-      padding-top: 1.4mm;
-      margin-top: 2mm;
+      position: absolute;
+      right: var(--page-margin);
+      bottom: 8mm;
+      font-size: 9.2pt;
+      line-height: 1;
+      color: #475569;
+      text-align: right;
     }
 
     /* ======================== 表頭：標題與班級姓名同行左右對齊 ======================== */
@@ -324,7 +322,7 @@
     }
     .exam-header-title {
       margin: 0;
-      font-size: 15.2pt;
+      font-size: 13.6pt;
       font-weight: 700;
       line-height: 1.2;
       color: #000;
@@ -333,8 +331,8 @@
     .exam-header-info {
       display: flex;
       align-items: baseline;
-      gap: 3mm;
-      font-size: 13.5pt;
+      gap: 2.5mm;
+      font-size: 12.6pt;
       font-weight: 600;
       color: #000;
       white-space: nowrap;
@@ -346,8 +344,8 @@
       height: 0.9em;
       vertical-align: baseline;
     }
-    .info-blank.class-blank { width: 12mm; }
-    .info-blank.name-blank { width: 25mm; }
+    .info-blank.class-blank { width: 10.5mm; }
+    .info-blank.name-blank { width: 23mm; }
 
     .mini-header {
       display: flex;
@@ -756,8 +754,8 @@
     .dlg-body ul { margin: 4px 0 8px 20px; padding: 0; }
     .dlg-body code { background: #f1f5f9; padding: 1px 5px; border-radius: 4px; font-size: 12.5px; }
 
-    /* ======================== 列印樣式 ======================== */
-    @page { size: A4 portrait; margin: 12.7mm; }
+    /* ======================== 列印樣式（四邊內容界 1.27cm，頁尾距底邊 0.8cm） ======================== */
+    @page { size: A4 portrait; margin: 12.7mm 12.7mm 8mm 12.7mm; }
 
     @media print {
       html, body { background: #fff !important; margin: 0 !important; padding: 0 !important; }
@@ -766,11 +764,12 @@
       .page-stack { width: 100% !important; margin: 0 !important; }
       .paper-page {
         width: 100% !important;
-        height: calc(297mm - 25.4mm - 0.5mm) !important;
-        padding: 0 !important;
+        height: calc(297mm - 20.7mm - 0.5mm) !important;
+        padding: 0 0 4.7mm 0 !important;
         margin: 0 !important;
         box-shadow: none !important;
         border: none !important;
+        position: relative !important;
         overflow: hidden !important;
         page-break-after: always;
         break-after: page;
@@ -778,6 +777,7 @@
         break-inside: avoid;
       }
       .page-stack:last-of-type .paper-page { page-break-after: auto; break-after: auto; }
+      .page-footer { position: absolute !important; right: 0 !important; bottom: 0 !important; }
       body.show-guides .paper-page::after { display: none !important; }
       * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
     }
@@ -993,11 +993,11 @@
     };
 
     /* =========================== 共用元件渲染 =========================== */
-    function fullHeaderHTML(groupLabel) {
+    function fullHeaderHTML(groupLabel, suffix = "") {
       const m = SAMPLE_DATA.meta;
       return `
         <div class="exam-header">
-          <h1 class="exam-header-title">(${groupLabel}) ${m.semester} ${m.school} ${m.subject} ${m.examName}</h1>
+          <h1 class="exam-header-title">(${groupLabel}) ${m.semester} ${m.school} ${m.subject} ${m.examName}${suffix}</h1>
           <div class="exam-header-info">
             <span><span class="info-blank class-blank"></span>班</span>
             <span>姓名：<span class="info-blank name-blank"></span></span>
@@ -1005,12 +1005,9 @@
         </div>`;
     }
 
-    function miniHeaderHTML(groupLabel, rightText) {
-      return `
-        <div class="mini-header">
-          <span><strong>(${groupLabel})</strong> ${SAMPLE_DATA.meta.semester} ${SAMPLE_DATA.meta.school} ${SAMPLE_DATA.meta.subject}</span>
-          <span>${rightText}</span>
-        </div>`;
+    function miniHeaderHTML() {
+      // 依規則取消所有左上角頁首；僅在題目卷 P1 與答案卷首頁放完整標題＋班級姓名
+      return "";
     }
 
     function wrapPage(groupCode, groupLabel, pageNum, totalPages, tagText, isAns, desc, innerHTML) {
@@ -1019,14 +1016,11 @@
         <div class="page-stack" data-group="${groupCode}">
           <div class="page-meta">
             <span><strong>${groupLabel}</strong><span class="page-tag ${isAns ? "ans" : ""}">${tagText}</span>　第 ${pageNum} / ${totalPages} 頁 — ${desc}</span>
-            <span>A4（邊界 12.7mm）</span>
+            <span>A4（邊界 1.27cm／頁尾 0.8cm）</span>
           </div>
           <section class="paper-page" id="${pid}" data-group="${groupCode}">
             <div class="page-body">${innerHTML}</div>
-            <div class="page-footer">
-              <span>(${groupLabel}) ${SAMPLE_DATA.meta.semester} ${SAMPLE_DATA.meta.school} ${SAMPLE_DATA.meta.subject}</span>
-              <span>第 ${pageNum} 頁／共 ${totalPages} 頁</span>
-            </div>
+            <div class="page-footer">第 ${pageNum} 頁／共 ${totalPages} 頁</div>
           </section>
         </div>`;
     }
@@ -1251,9 +1245,9 @@
           html: miniHeaderHTML(label, "題目卷 第 3 頁（A3 對摺小冊子用）") + renderGrammarPart(15, false, "std-p3") },
         { tag: "題目卷 P4", isAns: false, desc: "四、閱讀測驗（雙篇：閱測上／閱測下）",
           html: miniHeaderHTML(label, "題目卷 第 4 頁（A3 對摺小冊子用）") + renderReadingPart(3, true, false, "std-p4") },
-        { tag: "答案卷 P5", isAns: true, desc: "答案欄＋五、時間＋六、計算＋七、數字互寫＋八、大小寫",
+        { tag: "答案卷 P5", isAns: true, desc: "標題列＋答案欄＋五、時間＋六、計算＋七、數字互寫＋八、大小寫",
           html: `
-            ${miniHeaderHTML(label, "答案卷與彈性手寫區（編號從「五、」順排）")}
+            ${fullHeaderHTML(label, "（答案卷）")}
             <div class="mod-block tight" id="std-ans">
               <div class="part-title"><span>答案欄（對應一～四大題）</span><span class="part-sub">未考題號自動灰底</span></div>
               ${renderAnswerGrid(cfg)}
@@ -1394,9 +1388,9 @@
           html: fullHeaderHTML(label) + renderListeningPart(10, 0, false, "cmp-p1") + renderVocabPart([1, 3], true, "cmp-p2") },
         { tag: "題目卷 P2", isAns: false, desc: "A4 背面：三、文法(8)＋四、閱讀(3)",
           html: miniHeaderHTML(label, "題目卷 第 2 頁（A4 正反面收完一～四）") + renderGrammarPart(8, true, "cmp-p3") + renderReadingPart(3, false, true, "cmp-p4") },
-        { tag: "答案卷 P3", isAns: true, desc: "答案欄＋五、字母練習＋六、計算題",
+        { tag: "答案卷 P3", isAns: true, desc: "標題列＋答案欄＋五、字母練習＋六、計算題",
           html: `
-            ${miniHeaderHTML(label, "答案卷與手寫區（編號從「五、」起跳）")}
+            ${fullHeaderHTML(label, "（答案卷）")}
             <div class="mod-block tight" id="cmp-ans">
               <div class="part-title"><span>答案欄（對應一～四大題）</span><span class="part-sub">未考題號自動灰底</span></div>
               ${renderAnswerGrid(cfg)}
