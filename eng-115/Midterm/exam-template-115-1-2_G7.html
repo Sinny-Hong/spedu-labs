@@ -1,0 +1,1524 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>115-1 異想教室 英文科第二次段考 一年級（可列印 A4 模板）</title>
+  <!--
+  ==============================================================================
+  異想教室 段考卷 A4 可列印 HTML 模板規範（v1.0 — 供後續整理成 .md 技能使用）
+  ==============================================================================
+  【一、紙張與邊界（對應 Word：115-2英文段考卷.docx）】
+    - 紙張尺寸：A4 直式（210mm × 297mm）
+    - 四邊邊界：上下左右皆為 12.7mm（0.5 吋，可列印區 184.6mm × 271.6mm）
+    - 螢幕預覽：每頁皆以真實 A4 比例紙張（.paper-page）呈現，所見即所印
+
+  【二、字體與字級規範（統一使用 pt 單位，禁止使用過小 px）】
+    - 預設字體：中文 "Microsoft JhengHei", "Noto Sans TC", sans-serif
+                英文 "Comic Neue", "Andika", "Comic Sans MS", "Microsoft JhengHei", sans-serif
+                （可於工具列一鍵切換「標準圓潤／標楷正式」）
+    - 試卷主標題：18pt 粗體（規範要求 16–18pt）
+    - 班級／姓名：15pt（規範要求 14–16pt）
+    - 大題標題　：14pt 粗體
+    - 內文／題目：13pt–14pt（計算題 14.5pt，句型題 13.5pt）
+    - 單字／聽力表格：13pt
+    - 答案欄數字：12pt 粗體（作答格高 9mm）
+
+  【三、表格與格子統一對齊規範】
+    - 所有表格強制使用 table-layout: fixed + width: 100% + 明確 <colgroup> 欄寬
+    - 禁止移除相鄰儲存格邊框（避免參差不齊的視覺斷層）
+    - 六、單字配對（table.voc）：
+        統一 5 欄（12mm | 22mm | 52mm | 12mm | 86.6mm = 184.6mm）
+        1. 題號：置中
+        2. 作答格 ( )：置中，固定寬度
+        3. 中文題目：靠左（左內距 3mm）
+        4. 選項字母 A.：置中
+        5. 英文選項：靠左（左內距 3mm）
+        → 每 5 題一組視覺分開，但垂直欄線從第 1 題到第 30 題完全對齊！
+    - 四、聽力測驗（table.lis）：
+        統一 5 欄（12mm | 22mm | 50.2mm | 50.2mm | 50.2mm = 184.6mm）
+        每格選項左對齊，內建固定寬度選項標籤 (A./B./C.)
+    - 一、大小寫轉換（table.case）：2 欄對稱（50% | 50%）
+    - 二、人稱代名詞（table.pronoun）：5 欄固定（20% × 5），全置中
+    - 答案欄（table.ans-grid）：固定格寬與列高（9mm），未考題號自動灰底 disabled
+
+  【四、分頁規則（每個大題控制在一頁，不跨頁）】
+    - Page 1：表頭 + 一、大小寫轉換 + 二、人稱代名詞表 +（參考答案箱）+ 加分題
+    - Page 2：答案欄 + 三、句型練習（或字母練習佔位區）
+    - Page 3：表頭 + 四、聽力測驗（10–15 題）+ 加分題 2
+    - Page 4：五、文法選擇（8–15 題）
+    - Page 5：六、單字配對（15–30 題，每 5 題一組，30 題亦保證 1 頁內不翻頁）
+    - Page 6：七、閱讀測驗（含家庭樹圖，無則自動略過）+ 八、計算題 +（加分題 2）
+
+  【五、共用題庫與組別排列組合架構】
+    - 所有題目只寫在 EXAM_DATA.bank 一次（Single Source of Truth）
+    - 各組別（1A、1Ab、1B）僅透過題號陣列挑選與組合內容
+    - 答案欄依據該組別啟用的題號「自動產生」，未選中的題號自動灰底
+  ==============================================================================
+  -->
+  <style>
+    :root {
+      --navy: #123f77;
+      --navy-deep: #0b2f5f;
+      --orange: #f59e0b;
+      --orange-soft: #fffbeb;
+      --ink: #17243c;
+      --muted: #66758a;
+      --line: #cbd5e1;
+      --cell-border: #334155;
+      --bg: #e2e8f0;
+      --paper: #ffffff;
+      --ans-text: #dc2626;
+      --ans-bg: #fee2e2;
+      --ans-bd: #f87171;
+      --dim-bg: #f1f5f9;
+      --dim-text: #94a3b8;
+
+      /* 可列印版面參數（與 Word 115-2英文段考卷.docx 同步） */
+      --page-w: 210mm;
+      --page-h: 297mm;
+      --page-margin: 12.7mm;
+      --exam-font: "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+      --en-font: "Comic Neue", "Andika", "Comic Sans MS", "Microsoft JhengHei", sans-serif;
+    }
+
+    body.font-kai {
+      --exam-font: "DFKai-SB", "BiauKai", "標楷體", "Noto Serif TC", "Microsoft JhengHei", serif;
+      --en-font: "Times New Roman", "Comic Sans MS", "DFKai-SB", serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: #0f172a;
+      font-family: var(--exam-font);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ======================== 頂部工具列（列印時隱藏） ======================== */
+    .toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 2px solid var(--navy);
+      padding: 10px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 16px;
+      box-shadow: 0 4px 16px rgba(18, 63, 119, 0.12);
+    }
+
+    .toolbar-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .toolbar-badge {
+      background: var(--navy);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      letter-spacing: 0.04em;
+    }
+    .toolbar-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--navy-deep);
+    }
+
+    .toolbar-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .seg-group {
+      display: inline-flex;
+      background: #f1f5f9;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 2px;
+      gap: 2px;
+    }
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: #334155;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+    .seg-btn:hover { background: #e2e8f0; }
+    .seg-btn.active {
+      background: var(--navy);
+      color: #fff;
+    }
+
+    .tool-btn {
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .tool-btn:hover { background: #f8fafc; border-color: #94a3b8; }
+    .tool-btn.active {
+      background: #fff2d9;
+      border-color: var(--orange);
+      color: #92400e;
+    }
+    .tool-btn.ans-on {
+      background: var(--ans-bg);
+      border-color: var(--ans-bd);
+      color: var(--ans-text);
+    }
+    .tool-btn.primary {
+      background: linear-gradient(135deg, #1d579f, var(--navy));
+      border-color: var(--navy-deep);
+      color: #fff;
+    }
+    .tool-btn.primary:hover {
+      filter: brightness(1.08);
+    }
+
+    /* 頁面預覽資訊條（螢幕上顯示在每張紙上方，列印隱藏） */
+    .preview-wrap {
+      padding: 20px 12px 60px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .page-meta {
+      width: var(--page-w);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: #475569;
+      margin-bottom: -18px;
+      padding: 0 2px;
+    }
+    .page-meta strong { color: var(--navy); }
+
+    /* ======================== 真實 A4 紙張外殼 ======================== */
+    .paper-page {
+      width: var(--page-w);
+      height: var(--page-h);
+      padding: var(--page-margin);
+      background: var(--paper);
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.16);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .page-body {
+      flex: 1 1 auto;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      padding: 0 0.5mm;
+    }
+
+    /* 螢幕輔助線：檢查 12.7mm 邊界 */
+    body.show-guides .paper-page::after {
+      content: "可列印區 184.6mm × 271.6mm（邊界 12.7mm）";
+      position: absolute;
+      inset: var(--page-margin);
+      border: 1px dashed rgba(220, 38, 38, 0.55);
+      pointer-events: none;
+      font-size: 9pt;
+      color: rgba(220, 38, 38, 0.7);
+      display: flex;
+      align-items: flex-end;
+      justify-content: flex-end;
+      padding: 2mm;
+    }
+
+    /* 頁尾頁碼（小字靠右下，不佔空間） */
+    .page-footer {
+      flex: 0 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 9.5pt;
+      color: #64748b;
+      border-top: 0.5pt solid #cbd5e1;
+      padding-top: 1.5mm;
+      margin-top: 2mm;
+    }
+
+    /* ======================== 試卷表頭（標題 18pt / 班級姓名 15pt） ======================== */
+    .exam-header {
+      border-bottom: 1.8pt solid #0f172a;
+      padding-bottom: 2.5mm;
+      margin-bottom: 4mm;
+      display: flex;
+      flex-direction: column;
+      gap: 2mm;
+    }
+    .exam-header-title {
+      margin: 0;
+      font-size: 18pt;
+      font-weight: 700;
+      line-height: 1.25;
+      color: #000;
+      text-align: center;
+      letter-spacing: 0.02em;
+    }
+    .exam-header-info {
+      display: flex;
+      justify-content: flex-end;
+      align-items: baseline;
+      gap: 8mm;
+      font-size: 15pt;
+      font-weight: 600;
+      line-height: 1.2;
+      color: #000;
+    }
+    .info-blank {
+      display: inline-block;
+      border-bottom: 1pt solid #000;
+      height: 1em;
+      vertical-align: baseline;
+    }
+    .info-blank.class-blank { width: 18mm; }
+    .info-blank.name-blank { width: 42mm; }
+
+    /* ======================== 大題標題（14pt 粗體） ======================== */
+    .part-title {
+      margin: 0 0 2.8mm;
+      padding: 1.5mm 3mm;
+      font-size: 14pt;
+      font-weight: 700;
+      line-height: 1.3;
+      color: #000;
+      background: #f1f5f9;
+      border-left: 3.5pt solid #0f172a;
+      border-bottom: 0.75pt solid #94a3b8;
+    }
+    .part-title.spaced { margin-top: 6mm; }
+    .part-title .part-example {
+      font-size: 12.5pt;
+      font-weight: 400;
+      margin-left: 3mm;
+      font-family: var(--en-font);
+    }
+
+    /* ======================== 解答顯示機制 ======================== */
+    .ans-slot {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--en-font);
+      font-weight: 700;
+      color: transparent;
+      user-select: none;
+    }
+    body.show-ans .ans-slot {
+      color: var(--ans-text);
+      background: var(--ans-bg);
+      border-radius: 3px;
+      padding: 0 1.2mm;
+    }
+    /* 在括號內的答案 */
+    .ans-paren {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--en-font);
+      font-size: 13pt;
+      white-space: nowrap;
+      line-height: 1;
+    }
+    .ans-paren .ans-slot {
+      min-width: 7.5mm;
+      height: 5.5mm;
+      text-align: center;
+    }
+    /* 在底線上的答案（如大小寫轉換、句型重組、計算題） */
+    .ans-line {
+      display: inline-flex;
+      align-items: center;
+      border-bottom: 1pt solid #334155;
+      min-width: 32mm;
+      min-height: 6.5mm;
+      padding: 0 2mm;
+      vertical-align: bottom;
+      font-family: var(--en-font);
+      font-weight: 700;
+      color: transparent;
+    }
+    .ans-line.wide {
+      width: 152mm;
+      min-height: 8.5mm;
+      margin-top: 1.5mm;
+    }
+    .ans-line.short {
+      min-width: 24mm;
+      justify-content: center;
+    }
+    body.show-ans .ans-line {
+      color: var(--ans-text);
+      background: var(--ans-bg);
+      border-bottom-color: var(--ans-text);
+    }
+
+    /* ======================== 通用表格基礎（強制 fixed 對齊） ======================== */
+    table.exam-tbl {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      margin: 0;
+    }
+    table.exam-tbl th,
+    table.exam-tbl td {
+      border: 0.9pt solid var(--cell-border);
+      padding: 1.2mm 2mm;
+      vertical-align: middle;
+      line-height: 1.25;
+      color: #000;
+      overflow-wrap: break-word;
+    }
+    table.exam-tbl th {
+      background: #e2e8f0;
+      font-weight: 700;
+      text-align: center;
+      font-size: 13pt;
+    }
+
+    /* 一、大小寫轉換表 */
+    table.case-tbl td {
+      font-size: 13.5pt;
+      height: 12mm;
+      padding: 2mm 4mm;
+      font-family: var(--en-font);
+    }
+    .case-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 2mm;
+    }
+    .case-word {
+      flex: 0 0 33mm;
+      font-style: italic;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .case-arrow {
+      flex: 0 0 auto;
+      color: #475569;
+      font-family: var(--exam-font);
+    }
+    .case-row .ans-line {
+      flex: 1 1 auto;
+      min-width: 0;
+      justify-content: center;
+      white-space: nowrap;
+      font-size: 12pt;
+    }
+
+    /* 二、人稱代名詞表 */
+    table.pronoun-tbl th,
+    table.pronoun-tbl td {
+      text-align: center;
+      font-size: 13.5pt;
+      height: 10.5mm;
+    }
+    table.pronoun-tbl td.given {
+      font-family: var(--en-font);
+      font-style: italic;
+      font-weight: 700;
+    }
+    table.pronoun-tbl td .ans-slot {
+      width: 100%;
+      height: 7mm;
+      font-size: 13.5pt;
+    }
+
+    /* 參考答案提示箱（一Ab / 一B 使用） */
+    .ref-box {
+      margin-top: 3.5mm;
+      border: 1pt solid #64748b;
+      background: #f8fafc;
+      padding: 2.5mm 4mm;
+      font-size: 12.5pt;
+      line-height: 1.5;
+    }
+    .ref-box b { margin-right: 2mm; }
+    .ref-box i { font-family: var(--en-font); font-style: italic; }
+
+    /* 加分題箱 */
+    .bonus-box {
+      margin-top: 3.5mm;
+      border: 1pt dashed #64748b;
+      background: #fffbeb;
+      padding: 2.5mm 4mm;
+      font-size: 13pt;
+      line-height: 1.85;
+    }
+    .write-line {
+      display: inline-block;
+      border-bottom: 1pt solid #000;
+      height: 1em;
+      vertical-align: baseline;
+    }
+    .write-line.name { width: 60mm; }
+    .write-line.short { width: 28mm; }
+
+    /* ======================== 答案欄 ======================== */
+    .ans-grid-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 4mm;
+      margin-bottom: 6mm;
+    }
+    table.ans-grid th {
+      font-size: 12.5pt;
+      padding: 1.4mm 1mm;
+      background: #e2e8f0;
+    }
+    table.ans-grid td {
+      height: 9.2mm;
+      padding: 0;
+      text-align: center;
+      font-size: 12pt;
+    }
+    table.ans-grid td.gn {
+      background: #f8fafc;
+      font-weight: 700;
+      color: #0f172a;
+    }
+    table.ans-grid td.ga .ans-slot {
+      width: 100%;
+      height: 100%;
+      font-size: 12pt;
+    }
+    table.ans-grid td.dim {
+      background: var(--dim-bg);
+      color: var(--dim-text);
+    }
+
+    /* ======================== 三、句型練習 ======================== */
+    .sent-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6mm;
+      margin-top: 2mm;
+    }
+    .sent-item {
+      display: grid;
+      grid-template-columns: 9mm 1fr;
+      gap: 1mm;
+      font-size: 13.5pt;
+      line-height: 1.45;
+      align-items: start;
+    }
+    .sent-num {
+      font-weight: 700;
+      text-align: right;
+      padding-right: 1.5mm;
+    }
+    .sent-prompt {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 2mm 6mm;
+    }
+    .sent-words {
+      font-family: var(--en-font);
+      color: #334155;
+      font-weight: 600;
+    }
+    .sent-ans-row {
+      display: flex;
+      align-items: flex-end;
+      gap: 2mm;
+      margin-top: 2mm;
+    }
+    .todo-box {
+      border: 1.2pt dashed #94a3b8;
+      background: #f8fafc;
+      color: #475569;
+      padding: 18mm 8mm;
+      text-align: center;
+      font-size: 14pt;
+      border-radius: 4px;
+    }
+
+    /* ======================== 四、聽力測驗（完全對齊 5 欄） ======================== */
+    table.lis-tbl td {
+      font-size: 13pt;
+      height: 12mm;
+      padding: 1.2mm 2mm;
+    }
+    table.lis-tbl td.c-num {
+      text-align: center;
+      font-weight: 700;
+      padding: 0;
+    }
+    table.lis-tbl td.c-ans {
+      text-align: center;
+      padding: 0;
+    }
+    table.lis-tbl td.c-opt {
+      text-align: left;
+      padding: 1mm 2.5mm;
+      font-family: var(--en-font);
+    }
+    .opt-badge {
+      display: inline-block;
+      width: 6.5mm;
+      font-weight: 700;
+      font-family: var(--en-font);
+    }
+
+    /* ======================== 五、文法選擇 ======================== */
+    .gram-list {
+      display: flex;
+      flex-direction: column;
+      gap: 3.6mm;
+    }
+    .gram-item {
+      display: grid;
+      grid-template-columns: 18mm 9mm 1fr;
+      align-items: baseline;
+      font-size: 13.5pt;
+      line-height: 1.42;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    .gram-ans {
+      text-align: center;
+    }
+    .gram-num {
+      font-weight: 700;
+      text-align: right;
+      padding-right: 2mm;
+    }
+    .gram-body {
+      font-family: var(--en-font);
+    }
+    .gram-opts-inline {
+      margin-left: 4mm;
+    }
+    .gram-opts-inline .opt-i {
+      display: inline-block;
+      margin-right: 4.5mm;
+      white-space: nowrap;
+    }
+    .gram-opts-block {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.8mm 6mm;
+      margin-top: 1mm;
+    }
+    .gram-opts-block .opt-i {
+      white-space: nowrap;
+    }
+
+    /* ======================== 六、單字配對（核心對齊修正：所有組共用同一欄寬） ======================== */
+    .voc-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 2.6mm;
+    }
+    table.voc-tbl td {
+      font-size: 13pt;
+      height: 7.55mm;
+      padding: 0.4mm 2mm;
+    }
+    table.voc-tbl td.c-num {
+      text-align: center;
+      font-weight: 700;
+      padding: 0;
+    }
+    table.voc-tbl td.c-ans {
+      text-align: center;
+      padding: 0;
+    }
+    table.voc-tbl td.c-zh {
+      text-align: left;
+      padding-left: 3mm;
+    }
+    table.voc-tbl td.c-letter {
+      text-align: center;
+      font-weight: 700;
+      font-family: var(--en-font);
+      padding: 0;
+    }
+    table.voc-tbl td.c-en {
+      text-align: left;
+      padding-left: 3mm;
+      font-family: var(--en-font);
+    }
+    /* 若題目只有 15 題（3組），略微放寬列高，視覺更舒適 */
+    .voc-stack.compact table.voc-tbl td {
+      height: 11.5mm;
+      font-size: 13.5pt;
+    }
+    .voc-stack.compact {
+      gap: 6mm;
+    }
+
+    /* ======================== 七、閱讀測驗 ======================== */
+    .read-wrap {
+      display: grid;
+      grid-template-columns: 78mm 1fr;
+      gap: 6mm;
+      align-items: start;
+      margin-bottom: 6mm;
+    }
+    .fig-card {
+      border: 0.9pt solid #94a3b8;
+      border-radius: 4px;
+      padding: 3mm;
+      background: #fff;
+    }
+    .fig-title {
+      font-size: 13pt;
+      font-weight: 700;
+      text-align: center;
+      margin-bottom: 2mm;
+    }
+    .family-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    .read-qs {
+      display: flex;
+      flex-direction: column;
+      gap: 4.5mm;
+    }
+    .read-item {
+      display: grid;
+      grid-template-columns: 16mm 8mm 1fr;
+      align-items: baseline;
+      font-size: 13.2pt;
+      line-height: 1.4;
+    }
+    .read-opts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5mm 4mm;
+      margin-top: 1mm;
+      font-family: var(--en-font);
+    }
+    .read-opts span { white-space: nowrap; }
+
+    /* ======================== 八、計算題 ======================== */
+    .calc-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4.5mm;
+      margin-top: 2mm;
+    }
+    .calc-item {
+      display: grid;
+      grid-template-columns: 9mm 1fr;
+      align-items: baseline;
+      font-size: 14.5pt;
+      line-height: 1.5;
+      font-family: var(--en-font);
+    }
+    .calc-num {
+      font-weight: 700;
+      text-align: right;
+      padding-right: 2mm;
+      font-family: var(--exam-font);
+    }
+
+    /* ======================== 規則說明 Dialog ======================== */
+    dialog#rules-dialog {
+      max-width: 720px;
+      width: calc(100vw - 32px);
+      border: 2px solid var(--navy);
+      border-radius: 14px;
+      padding: 0;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.3);
+      font-family: var(--exam-font);
+      color: var(--ink);
+    }
+    dialog#rules-dialog::backdrop {
+      background: rgba(15, 23, 42, 0.5);
+      backdrop-filter: blur(2px);
+    }
+    .dlg-head {
+      background: var(--navy);
+      color: #fff;
+      padding: 14px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .dlg-head h3 { margin: 0; font-size: 17px; }
+    .dlg-close {
+      background: rgba(255, 255, 255, 0.18);
+      border: none;
+      color: #fff;
+      font-size: 18px;
+      width: 30px;
+      height: 30px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .dlg-close:hover { background: rgba(255, 255, 255, 0.3); }
+    .dlg-body {
+      padding: 18px 22px;
+      max-height: 75vh;
+      overflow-y: auto;
+      font-size: 14px;
+      line-height: 1.65;
+    }
+    .dlg-body h4 {
+      margin: 14px 0 6px;
+      color: var(--navy);
+      border-bottom: 1px solid #dbe4ef;
+      padding-bottom: 3px;
+    }
+    .dlg-body ul { margin: 4px 0 10px 20px; padding: 0; }
+    .dlg-body code {
+      background: #f1f5f9;
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-size: 13px;
+    }
+
+    /* ======================== 列印樣式（關鍵！所見即所印） ======================== */
+    @page {
+      size: A4 portrait;
+      margin: 12.7mm;
+    }
+
+    @media print {
+      html, body {
+        background: #fff !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+      .toolbar,
+      .page-meta,
+      dialog {
+        display: none !important;
+      }
+      .preview-wrap {
+        padding: 0 !important;
+        gap: 0 !important;
+        display: block !important;
+      }
+      .paper-page {
+        width: 100% !important;
+        height: calc(297mm - 25.4mm - 0.5mm) !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        box-shadow: none !important;
+        border: none !important;
+        overflow: hidden !important;
+        page-break-after: always;
+        break-after: page;
+        page-break-inside: avoid;
+        break-inside: avoid;
+      }
+      .paper-page:last-of-type {
+        page-break-after: auto;
+        break-after: auto;
+      }
+      body.show-guides .paper-page::after {
+        display: none !important;
+      }
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 頂部控制列（列印時自動隱藏） -->
+  <header class="toolbar">
+    <div class="toolbar-brand">
+      <span class="toolbar-badge">A4 可列印模板 v1.0</span>
+      <span class="toolbar-title">115-1 異想教室 英文科第二次段考（一年級）</span>
+    </div>
+    <div class="toolbar-controls">
+      <div class="seg-group" role="group" aria-label="組別篩選">
+        <button class="seg-btn active" type="button" data-group-filter="all">全部預覽</button>
+        <button class="seg-btn" type="button" data-group-filter="1A">一A</button>
+        <button class="seg-btn" type="button" data-group-filter="1Ab">一Ab</button>
+        <button class="seg-btn" type="button" data-group-filter="1B">一B</button>
+      </div>
+      <button class="tool-btn" type="button" id="btn-font" onclick="toggleFont()">🔤 圓潤／標楷</button>
+      <button class="tool-btn" type="button" id="btn-guides" onclick="toggleGuides()">📏 邊界參考線</button>
+      <button class="tool-btn" type="button" id="btn-ans" onclick="toggleAnswers()">📝 顯示解答（目前：學生卷）</button>
+      <button class="tool-btn" type="button" onclick="document.getElementById('rules-dialog').showModal()">📋 模板規則</button>
+      <button class="tool-btn primary" type="button" onclick="window.print()">🖨️ 列印 A4</button>
+    </div>
+  </header>
+
+  <!-- A4 紙張預覽區（由下方 EXAM_DATA 動態組合渲染） -->
+  <main class="preview-wrap" id="pages-root"></main>
+
+  <!-- 模板規則說明視窗（原生 dialog，方便檢視與日後轉成 .md 技能） -->
+  <dialog id="rules-dialog">
+    <div class="dlg-head">
+      <h3>異想教室段考卷 A4 列印模板規則（v1.0）</h3>
+      <button class="dlg-close" type="button" aria-label="關閉" onclick="this.closest('dialog').close()">×</button>
+    </div>
+    <div class="dlg-body">
+      <h4>1. 紙張與邊界（對齊 Word：115-2英文段考卷.docx）</h4>
+      <ul>
+        <li>紙張：<code>A4 直式（210mm × 297mm）</code></li>
+        <li>邊界：上下左右皆為 <code>12.7mm</code>（0.5 吋），可印區 <code>184.6mm × 271.6mm</code></li>
+        <li>可點選工具列「<b>邊界參考線</b>」檢視安全框（列印時自動隱藏）</li>
+      </ul>
+
+      <h4>2. 字體與字級（統一採用 pt，告別過小文字）</h4>
+      <ul>
+        <li>試卷主標題：<code>18pt</code> 粗體（規範 16–18pt）</li>
+        <li>班級／姓名：<code>15pt</code>（規範 14–16pt）</li>
+        <li>大題標題　：<code>14pt</code> 粗體</li>
+        <li>題目內文　：<code>13pt–14pt</code>（計算題 <code>14.5pt</code>）</li>
+        <li>單字／聽力表格：<code>13pt</code>；答案欄：<code>12pt</code>（列高 <code>9.2mm</code>）</li>
+      </ul>
+
+      <h4>3. 表格對齊（解決原本「格子忽左忽右」的問題）</h4>
+      <ul>
+        <li>所有表格強制 <code>table-layout: fixed</code> 與明確 <code>&lt;colgroup&gt;</code> 固定欄寬（mm）。</li>
+        <li><b>單字配對</b>：每 5 題一組、共 6 組（或 3 組），欄寬統一為 <code>12 / 22 / 52 / 12 / 86.6 mm</code>，所有垂直線從第 1 題對齊到最後一題。</li>
+        <li><b>聽力測驗</b>：欄寬統一為 <code>12 / 22 / 50.2 / 50.2 / 50.2 mm</code>，選項代號 <code>A./B./C.</code> 固定寬度。</li>
+      </ul>
+
+      <h4>4. 一大題一頁（不翻頁原則）</h4>
+      <ul>
+        <li><b>P1</b>：表頭 + 一、大小寫轉換 + 二、人稱代名詞 +（參考答案）+ 加分題</li>
+        <li><b>P2</b>：答案欄 + 三、句型練習（一B 為字母練習佔位區）</li>
+        <li><b>P3</b>：表頭 + 四、聽力測驗（A/Ab 15 題、B 10 題）+ 加分題 2</li>
+        <li><b>P4</b>：五、文法選擇（A 15 題、Ab 10 題、B 8 題）</li>
+        <li><b>P5</b>：六、單字配對（A 30 題／Ab、B 15 題，30 題也保證塞在同一頁 A4 內）</li>
+        <li><b>P6</b>：七、閱讀測驗（無則略過）+ 八、計算題 +（加分題 2）</li>
+      </ul>
+
+      <h4>5. 共用題庫與組別排列組合</h4>
+      <ul>
+        <li>所有題目集中存放於 <code>EXAM_DATA.bank</code>（只寫一次，避免 A/B 卷改題改漏）。</li>
+        <li>各組別在 <code>EXAM_DATA.groups</code> 中用題號清單挑選組合（例如一A 取單字組 <code>[1..6]</code>、一Ab/一B 取 <code>[1, 3, 5]</code>）。</li>
+        <li>答案欄會<b>自動依據各組啟用的題號產生</b>，沒考的題號自動灰底停用。</li>
+      </ul>
+    </div>
+  </dialog>
+
+  <script>
+    /* =========================================================================
+       共用題庫（Single Source of Truth）+ 各組別排列組合設定
+       日後只需要改這裡的題目，就能同步產生各組 A4 考卷與自動答案欄！
+       ========================================================================= */
+    const EXAM_DATA = {
+      meta: {
+        semester: "115-1",
+        school: "異想教室",
+        subject: "英文科",
+        examName: "第二次段考",
+        gradeLabel: "一年級"
+      },
+
+      bank: {
+        caseChange: {
+          title: "一、請將大寫改成小寫，小寫改成大寫",
+          example: "例：ELEPHONE → elephone",
+          rows: [
+            { upper: "RELATIVE", upperAns: "relative", lower: "equal", lowerAns: "EQUAL" },
+            { upper: "COMPANY", upperAns: "company", lower: "hard-working", lowerAns: "HARD-WORKING" },
+            { upper: "PUBLIC", upperAns: "public", lower: "brave", lowerAns: "BRAVE" }
+          ]
+        },
+
+        pronoun: {
+          title: "二、人稱代名詞",
+          rows: [
+            { zh: "我", subj: "I", subjGiven: true, be: "am", zhPos: "我的", pos: "my" },
+            { zh: "你", subj: "you", be: "are", beGiven: true, zhPos: "你的", pos: "your" },
+            { zh: "他", subj: "he", be: "is", zhPos: "他的", pos: "his" },
+            { zh: "她", subj: "she", be: "is", zhPos: "她的", pos: "her" },
+            { zh: "它、牠", subj: "it", be: "is", zhPos: "牠、它的", pos: "its" },
+            { zh: "我們", subj: "we", be: "are", zhPos: "我們的", pos: "our", posGiven: true },
+            { zh: "你們", subj: "you", be: "are", zhPos: "你們的", pos: "your" },
+            { zh: "他、她、它們", subj: "they", be: "are", zhPos: "他們的", pos: "their" }
+          ],
+          refText: "人稱代名詞：<i>you　he　we　you　they　it　she　I</i>　｜　Be動詞：<i>are　am　is　are</i>　｜　所有格：<i>its　my　our　your　her　your　their　his</i>"
+        },
+
+        sentences: [
+          { id: 1, zh: "他們喜歡我們。", words: "us / like / They", ans: "They like us." },
+          { id: 2, zh: "我喜歡他的哥哥。", words: "brother / I / his / like", ans: "I like his brother." },
+          { id: 3, zh: "她喜歡我的爸爸。", words: "my / likes / She / father", ans: "She likes my father." },
+          { id: 4, zh: "他們是我們的老師。", words: "teachers / They / our / are", ans: "They are our teachers." }
+        ],
+
+        // 聽力答案目前沿用原檔暫定值，錄音檔確定後只需更新此處 ans 欄位
+        listening: [
+          { id: 1,  ans: "C", opts: ["living room", "do the dishes", "ground"] },
+          { id: 2,  ans: "A", opts: ["bedroom", "feed", "traffic lights"] },
+          { id: 3,  ans: "A", opts: ["bathroom", "sweep", "listen"] },
+          { id: 4,  ans: "C", opts: ["dining room", "mop", "stand up"] },
+          { id: 5,  ans: "A", opts: ["kitchen", "wipe", "sit down"] },
+          { id: 6,  ans: "C", opts: ["house", "smartphone", "talk"] },
+          { id: 7,  ans: "B", opts: ["drawer", "photo", "make"] },
+          { id: 8,  ans: "C", opts: ["stairs", "tool", "cross"] },
+          { id: 9,  ans: "B", opts: ["window", "voice", "noisy"] },
+          { id: 10, ans: "B", opts: ["blanket", "song", "late"] },
+          { id: 11, ans: "A", opts: ["behind", "noise", "early"] },
+          { id: 12, ans: "B", opts: ["in front of", "sidewalk", "real"] },
+          { id: 13, ans: "B", opts: ["between", "crosswalk", "special"] },
+          { id: 14, ans: "C", opts: ["next to", "lane", "design"] },
+          { id: 15, ans: "A", opts: ["near", "road", "warn"] }
+        ],
+
+        grammar: [
+          { id: 1,  ans: "B", q: "Where is ______ pencil case?", opts: ["(A) you", "(B) your", "(C) yours"] },
+          { id: 2,  ans: "C", q: "Tom and Mary ______ busy now.", opts: ["(A) am", "(B) is", "(C) are"] },
+          { id: 3,  ans: "A", q: "______ are my new classmates.", opts: ["(A) You", "(B) Your", "(C) Yours"] },
+          { id: 4,  ans: "B", q: "Look at ______! She is dancing.", opts: ["(A) she", "(B) her", "(C) hers"] },
+          { id: 5,  ans: "A", q: "That is not my bag. It is ______ bag.", opts: ["(A) his", "(B) he", "(C) him"] },
+          { id: 6,  ans: "B", q: "Listen to ______! I have good news.", opts: ["(A) I", "(B) me", "(C) my"] },
+          { id: 7,  ans: "A", q: "______ mother is a cook.", opts: ["(A) Their", "(B) They", "(C) Them"] },
+          { id: 8,  ans: "B", q: "The dog wags ______ tail happily.", opts: ["(A) it", "(B) its", "(C) it's"] },
+          { id: 9,  ans: "B", q: "Which sentence is correct?", block: true, opts: ["(A) This are an orange.", "(B) These are two oranges.", "(C) These is oranges.", "(D) This is two orange."] },
+          { id: 10, ans: "B", q: "That is ______ umbrella.", opts: ["(A) a", "(B) an", "(C) two", "(D) many"] },
+          { id: 11, ans: "C", q: "They have four ______.", block: true, opts: ["(A) watch", "(B) watchs", "(C) watches", "(D) a watch"] },
+          { id: 12, ans: "B", q: "One tooth, two ______.", block: true, opts: ["(A) tooths", "(B) teeth", "(C) toothes", "(D) tooth"] },
+          { id: 13, ans: "B", q: "I have ______ apple.", opts: ["(A) a", "(B) an", "(C) two"] },
+          { id: 14, ans: "B", q: "Amy has two ______.", opts: ["(A) cat", "(B) cats", "(C) a cat"] },
+          { id: 15, ans: "A", q: "This is ______ dog.", opts: ["(A) a", "(B) an", "(C) two"] }
+        ],
+
+        // 單字配對：每 5 題為一組（共 6 組 = 30 題）
+        vocabGroups: [
+          {
+            groupId: 1,
+            items: [
+              { id: 1, zh: "客廳", ans: "C", letter: "A", en: "bathroom" },
+              { id: 2, zh: "臥室", ans: "D", letter: "B", en: "kitchen" },
+              { id: 3, zh: "浴室", ans: "A", letter: "C", en: "living room" },
+              { id: 4, zh: "飯廳", ans: "E", letter: "D", en: "bedroom" },
+              { id: 5, zh: "廚房", ans: "B", letter: "E", en: "dining room" }
+            ]
+          },
+          {
+            groupId: 2,
+            items: [
+              { id: 6,  zh: "房子", ans: "B", letter: "A", en: "stairs" },
+              { id: 7,  zh: "抽屜", ans: "C", letter: "B", en: "house" },
+              { id: 8,  zh: "樓梯", ans: "A", letter: "C", en: "drawer" },
+              { id: 9,  zh: "窗戶", ans: "D", letter: "D", en: "window" },
+              { id: 10, zh: "毛毯", ans: "E", letter: "E", en: "blanket" }
+            ]
+          },
+          {
+            groupId: 3,
+            items: [
+              { id: 11, zh: "在……後面", ans: "D", letter: "A", en: "in front of" },
+              { id: 12, zh: "在……前面", ans: "A", letter: "B", en: "next to" },
+              { id: 13, zh: "在……中間", ans: "E", letter: "C", en: "near" },
+              { id: 14, zh: "在……旁邊", ans: "B", letter: "D", en: "behind" },
+              { id: 15, zh: "在……附近", ans: "C", letter: "E", en: "between" }
+            ]
+          },
+          {
+            groupId: 4,
+            items: [
+              { id: 16, zh: "聲音／歌喉", ans: "D", letter: "A", en: "sidewalk" },
+              { id: 17, zh: "歌曲", ans: "B", letter: "B", en: "song" },
+              { id: 18, zh: "噪音", ans: "E", letter: "C", en: "crosswalk" },
+              { id: 19, zh: "人行道", ans: "A", letter: "D", en: "voice" },
+              { id: 20, zh: "斑馬線", ans: "C", letter: "E", en: "noise" }
+            ]
+          },
+          {
+            groupId: 5,
+            items: [
+              { id: 21, zh: "小路／小巷", ans: "B", letter: "A", en: "traffic lights" },
+              { id: 22, zh: "道路", ans: "C", letter: "B", en: "lane" },
+              { id: 23, zh: "地面", ans: "D", letter: "C", en: "road" },
+              { id: 24, zh: "紅綠燈", ans: "A", letter: "D", en: "ground" },
+              { id: 25, zh: "聽", ans: "E", letter: "E", en: "listen" }
+            ]
+          },
+          {
+            groupId: 6,
+            items: [
+              { id: 26, zh: "站起來", ans: "E", letter: "A", en: "sit down" },
+              { id: 27, zh: "坐下", ans: "A", letter: "B", en: "talk" },
+              { id: 28, zh: "講話", ans: "B", letter: "C", en: "make" },
+              { id: 29, zh: "製造", ans: "C", letter: "D", en: "cross" },
+              { id: 30, zh: "跨越", ans: "D", letter: "E", en: "stand up" }
+            ]
+          }
+        ],
+
+        reading: {
+          title: "FAMILY TREE (家庭樹)",
+          svg: `
+            <svg class="family-svg" viewBox="0 0 960 880" preserveAspectRatio="xMidYMid meet">
+              <g fill="none" stroke="#E7655D" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M460 130 H520"></path><path d="M490 130 V255"></path><path d="M370 255 H490"></path>
+                <path d="M370 255 V310"></path><path d="M460 415 H520"></path><path d="M490 415 V550"></path>
+                <path d="M170 550 H790"></path><path d="M170 550 V630"></path><path d="M480 550 V630"></path><path d="M790 550 V630"></path>
+              </g>
+              <g transform="translate(280,25)"><rect x="0" y="0" width="180" height="200" rx="20" fill="#fff" stroke="#F5B942" stroke-width="6"></rect><line x1="0" y1="135" x2="180" y2="135" stroke="#F5B942" stroke-width="4"></line><text x="90" y="100" text-anchor="middle" font-size="75">👴</text><text x="90" y="177" text-anchor="middle" font-size="34" font-weight="bold" fill="#1e293b">John</text></g>
+              <g transform="translate(520,25)"><rect x="0" y="0" width="180" height="200" rx="20" fill="#fff" stroke="#F5B942" stroke-width="6"></rect><line x1="0" y1="135" x2="180" y2="135" stroke="#F5B942" stroke-width="4"></line><text x="90" y="100" text-anchor="middle" font-size="75">👵</text><text x="90" y="177" text-anchor="middle" font-size="34" font-weight="bold" fill="#1e293b">Helen</text></g>
+              <g transform="translate(280,310)"><rect x="0" y="0" width="180" height="200" rx="20" fill="#fff" stroke="#F5B942" stroke-width="6"></rect><line x1="0" y1="135" x2="180" y2="135" stroke="#F5B942" stroke-width="4"></line><text x="90" y="100" text-anchor="middle" font-size="75">👨</text><text x="90" y="177" text-anchor="middle" font-size="34" font-weight="bold" fill="#1e293b">Tom</text></g>
+              <g transform="translate(520,310)"><rect x="0" y="0" width="180" height="200" rx="20" fill="#fff" stroke="#F5B942" stroke-width="6"></rect><line x1="0" y1="135" x2="180" y2="135" stroke="#F5B942" stroke-width="4"></line><text x="90" y="100" text-anchor="middle" font-size="75">👩</text><text x="90" y="177" text-anchor="middle" font-size="34" font-weight="bold" fill="#1e293b">Mary</text></g>
+              <g transform="translate(80,630)"><rect x="0" y="0" width="180" height="200" rx="20" fill="#fff" stroke="#F5B942" stroke-width="6"></rect><line x1="0" y1="135" x2="180" y2="135" stroke="#F5B942" stroke-width="4"></line><text x="90" y="100" text-anchor="middle" font-size="75">👦</text><text x="90" y="177" text-anchor="middle" font-size="34" font-weight="bold" fill="#1e293b">Alex</text></g>
+              <g transform="translate(390,630)"><rect x="0" y="0" width="180" height="200" rx="20" fill="#fff" stroke="#F5B942" stroke-width="6"></rect><line x1="0" y1="135" x2="180" y2="135" stroke="#F5B942" stroke-width="4"></line><text x="90" y="100" text-anchor="middle" font-size="75">👧</text><text x="90" y="177" text-anchor="middle" font-size="34" font-weight="bold" fill="#1e293b">Lucy</text></g>
+              <g transform="translate(700,630)"><rect x="0" y="0" width="180" height="200" rx="20" fill="#fff" stroke="#F5B942" stroke-width="6"></rect><line x1="0" y1="135" x2="180" y2="135" stroke="#F5B942" stroke-width="4"></line><text x="90" y="100" text-anchor="middle" font-size="75">👦</text><text x="90" y="177" text-anchor="middle" font-size="34" font-weight="bold" fill="#1e293b">Jack</text></g>
+            </svg>`,
+          questions: [
+            { id: 1, ans: "C", q: "Who is Alex's brother?", opts: ["(A) Tom", "(B) David", "(C) Jack"] },
+            { id: 2, ans: "B", q: "Who is Tom's mother?", opts: ["(A) Linda", "(B) Helen", "(C) Mary"] },
+            { id: 3, ans: "A", q: "Who is Tom's father?", opts: ["(A) John", "(B) Tom", "(C) Peter"] },
+            { id: 4, ans: "A", q: "Mary is Alex's ____.", opts: ["(A) mother", "(B) sister", "(C) aunt"] },
+            { id: 5, ans: "B", q: "Who is Tom's wife?", opts: ["(A) Kate", "(B) Mary", "(C) Lucy"] }
+          ]
+        },
+
+        calc: [
+          { id: 1, expr: "nineteen + ten =", ans: "29" },
+          { id: 2, expr: "thirty + forty =", ans: "70" },
+          { id: 3, expr: "ninety − twenty =", ans: "70" },
+          { id: 4, expr: "sixteen + eight =", ans: "24" },
+          { id: 5, expr: "eighty ÷ two =", ans: "40" }
+        ]
+      },
+
+      // 各組別只做「排列組合」，不重複複製題目內容！
+      groups: [
+        {
+          code: "1A",
+          label: "一A",
+          showPronounRef: false,
+          part3Type: "sentence",
+          sentenceIds: [1, 2, 3, 4],
+          listeningIds: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15],
+          listeningBonus2: true,
+          grammarIds: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15],
+          vocabGroupIds: [1, 2, 3, 4, 5, 6],
+          includeReading: true,
+          calcIds: [1, 2, 3, 4, 5],
+          calcBonus2: false
+        },
+        {
+          code: "1Ab",
+          label: "一Ab",
+          showPronounRef: true,
+          part3Type: "sentence",
+          sentenceIds: [1, 2, 3],
+          listeningIds: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15],
+          listeningBonus2: true,
+          grammarIds: [1, 2, 3, 4, 5, 11, 12, 13, 14, 15],
+          vocabGroupIds: [1, 3, 5],
+          includeReading: true,
+          calcIds: [1, 2, 3, 4, 5],
+          calcBonus2: false
+        },
+        {
+          code: "1B",
+          label: "一B",
+          showPronounRef: true,
+          part3Type: "alpha",
+          sentenceIds: [],
+          listeningIds: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+          listeningBonus2: false,
+          grammarIds: [1, 2, 3, 4, 5, 11, 12, 13],
+          vocabGroupIds: [1, 3, 5],
+          includeReading: false,
+          calcIds: [1, 2],
+          calcBonus2: true
+        }
+      ]
+    };
+
+    /* =========================== 渲染輔助函式 =========================== */
+    function headerHTML(groupLabel) {
+      const m = EXAM_DATA.meta;
+      return `
+        <div class="exam-header">
+          <h1 class="exam-header-title">(${groupLabel}) ${m.semester} ${m.school} ${m.subject} ${m.examName}</h1>
+          <div class="exam-header-info">
+            <span><span class="info-blank class-blank"></span> 班</span>
+            <span>姓名：<span class="info-blank name-blank"></span></span>
+          </div>
+        </div>`;
+    }
+
+    function ansCell(id, map) {
+      if (map.has(id)) {
+        return `<td class="gn">${id}</td><td class="ga"><span class="ans-slot">${map.get(id)}</span></td>`;
+      }
+      return `<td class="gn dim">${id}</td><td class="ga dim"></td>`;
+    }
+
+    function renderAnswerGrid(g) {
+      const bank = EXAM_DATA.bank;
+      const lisMap = new Map(bank.listening.filter(q => g.listeningIds.includes(q.id)).map(q => [q.id, q.ans]));
+      const gramMap = new Map(bank.grammar.filter(q => g.grammarIds.includes(q.id)).map(q => [q.id, q.ans]));
+      const vocItems = bank.vocabGroups.filter(vg => g.vocabGroupIds.includes(vg.groupId)).flatMap(vg => vg.items);
+      const vocMap = new Map(vocItems.map(q => [q.id, q.ans]));
+      const readMap = new Map(g.includeReading ? bank.reading.questions.map(q => [q.id, q.ans]) : []);
+      const calcMap = new Map(bank.calc.filter(q => g.calcIds.includes(q.id)).map(q => [q.id, q.ans]));
+
+      let rows1 = "";
+      for (let r = 1; r <= 5; r++) {
+        rows1 += `<tr>${ansCell(r, lisMap)}${ansCell(r + 5, lisMap)}${ansCell(r + 10, lisMap)}${ansCell(r, gramMap)}${ansCell(r + 5, gramMap)}${ansCell(r + 10, gramMap)}</tr>`;
+      }
+
+      let rows2 = "";
+      for (let r = 1; r <= 5; r++) {
+        rows2 += `<tr>${ansCell(r, vocMap)}${ansCell(r + 5, vocMap)}${ansCell(r + 10, vocMap)}${ansCell(r + 15, vocMap)}${ansCell(r + 20, vocMap)}${ansCell(r + 25, vocMap)}${ansCell(r, readMap)}${ansCell(r, calcMap)}</tr>`;
+      }
+
+      return `
+        <div class="ans-grid-wrap">
+          <table class="exam-tbl ans-grid">
+            <colgroup>
+              <col style="width:6.5%"><col style="width:10.16%">
+              <col style="width:6.5%"><col style="width:10.16%">
+              <col style="width:6.5%"><col style="width:10.18%">
+              <col style="width:6.5%"><col style="width:10.16%">
+              <col style="width:6.5%"><col style="width:10.16%">
+              <col style="width:6.5%"><col style="width:10.18%">
+            </colgroup>
+            <thead>
+              <tr><th colspan="6">聽力測驗</th><th colspan="6">文法選擇</th></tr>
+            </thead>
+            <tbody>${rows1}</tbody>
+          </table>
+
+          <table class="exam-tbl ans-grid">
+            <colgroup>
+              <col style="width:5.2%"><col style="width:7.3%">
+              <col style="width:5.2%"><col style="width:7.3%">
+              <col style="width:5.2%"><col style="width:7.3%">
+              <col style="width:5.2%"><col style="width:7.3%">
+              <col style="width:5.2%"><col style="width:7.3%">
+              <col style="width:5.2%"><col style="width:7.3%">
+              <col style="width:5.2%"><col style="width:7.3%">
+              <col style="width:5.2%"><col style="width:7.3%">
+            </colgroup>
+            <thead>
+              <tr><th colspan="12">單字配對</th><th colspan="2">閱讀測驗</th><th colspan="2">數字計算</th></tr>
+            </thead>
+            <tbody>${rows2}</tbody>
+          </table>
+        </div>`;
+    }
+
+    function wrapPage(groupCode, groupLabel, pageNum, totalPages, desc, innerHTML) {
+      return `
+        <div class="page-meta" data-group="${groupCode}">
+          <span><strong>${groupLabel}</strong> ｜ 第 ${pageNum} / ${totalPages} 頁 — ${desc}</span>
+          <span>A4 直式（邊界 12.7mm）</span>
+        </div>
+        <section class="paper-page" data-group="${groupCode}">
+          <div class="page-body">${innerHTML}</div>
+          <div class="page-footer">
+            <span>(${groupLabel}) ${EXAM_DATA.meta.semester} ${EXAM_DATA.meta.school} ${EXAM_DATA.meta.subject} ${EXAM_DATA.meta.examName}</span>
+            <span>第 ${pageNum} 頁／共 ${totalPages} 頁</span>
+          </div>
+        </section>`;
+    }
+
+    function renderGroup(g) {
+      const bank = EXAM_DATA.bank;
+      const pages = [];
+
+      /* ---- Page 1：表頭 + 一、大小寫轉換 + 二、人稱代名詞 + 加分題 ---- */
+      const caseRows = bank.caseChange.rows.map(r => `
+        <tr>
+          <td>
+            <div class="case-row">
+              <span class="case-word">${r.upper}</span>
+              <span class="case-arrow">→</span>
+              <span class="ans-line">${r.upperAns}</span>
+            </div>
+          </td>
+          <td>
+            <div class="case-row">
+              <span class="case-word">${r.lower}</span>
+              <span class="case-arrow">→</span>
+              <span class="ans-line">${r.lowerAns}</span>
+            </div>
+          </td>
+        </tr>`).join("");
+
+      const proRows = bank.pronoun.rows.map(r => `
+        <tr>
+          <td>${r.zh}</td>
+          <td class="${r.subjGiven ? "given" : ""}">${r.subjGiven ? r.subj : `<span class="ans-slot">${r.subj}</span>`}</td>
+          <td class="${r.beGiven ? "given" : ""}">${r.beGiven ? r.be : `<span class="ans-slot">${r.be}</span>`}</td>
+          <td>${r.zhPos}</td>
+          <td class="${r.posGiven ? "given" : ""}">${r.posGiven ? r.pos : `<span class="ans-slot">${r.pos}</span>`}</td>
+        </tr>`).join("");
+
+      pages.push({
+        desc: "一、大小寫轉換＆二、人稱代名詞",
+        html: `
+          ${headerHTML(g.label)}
+          <div class="part-title">${bank.caseChange.title}<span class="part-example">${bank.caseChange.example}</span></div>
+          <table class="exam-tbl case-tbl">
+            <colgroup><col style="width:50%"><col style="width:50%"></colgroup>
+            <thead><tr><th>大寫改成小寫</th><th>小寫改成大寫</th></tr></thead>
+            <tbody>${caseRows}</tbody>
+          </table>
+
+          <div class="part-title spaced">${bank.pronoun.title}</div>
+          <table class="exam-tbl pronoun-tbl">
+            <colgroup><col style="width:20%"><col style="width:20%"><col style="width:20%"><col style="width:20%"><col style="width:20%"></colgroup>
+            <thead><tr><th>人稱</th><th>人稱代名詞</th><th>Be動詞</th><th>中文（所有格）</th><th>所有格</th></tr></thead>
+            <tbody>${proRows}</tbody>
+          </table>
+
+          ${g.showPronounRef ? `<div class="ref-box"><b>◎參考答案：</b>${bank.pronoun.refText}</div>` : ""}
+
+          <div class="bonus-box">
+            ※加分題 1：我的英文名字是：<span class="write-line name"></span><br>
+            ※加分題 2：<span class="write-line short"></span>（本題不及格時才會給予加分）
+          </div>`
+      });
+
+      /* ---- Page 2：答案欄 + 三、句型練習（或字母練習） ---- */
+      let part3HTML = "";
+      if (g.part3Type === "sentence") {
+        const sents = bank.sentences.filter(s => g.sentenceIds.includes(s.id));
+        part3HTML = `
+          <div class="part-title">三、句型練習（重組句子）</div>
+          <div class="sent-list">
+            ${sents.map(s => `
+              <div class="sent-item">
+                <div class="sent-num">${s.id}.</div>
+                <div>
+                  <div class="sent-prompt">
+                    <span>${s.zh}</span>
+                    <span class="sent-words">${s.words}</span>
+                  </div>
+                  <div class="sent-ans-row">
+                    <span>→</span>
+                    <span class="ans-line wide">${s.ans}</span>
+                  </div>
+                </div>
+              </div>`).join("")}
+          </div>`;
+      } else {
+        part3HTML = `
+          <div class="part-title">三、字母練習</div>
+          <div class="todo-box">（字母練習題目／格線尚未填入，可日後由此區塊掛載）</div>`;
+      }
+
+      pages.push({
+        desc: "答案欄＆三、" + (g.part3Type === "sentence" ? "句型練習" : "字母練習"),
+        html: `
+          <div class="part-title">答案欄</div>
+          ${renderAnswerGrid(g)}
+          ${part3HTML}`
+      });
+
+      /* ---- Page 3：表頭 + 四、聽力測驗 ---- */
+      const lisItems = bank.listening.filter(q => g.listeningIds.includes(q.id));
+      const lisRows = lisItems.map(q => `
+        <tr>
+          <td class="c-num">${q.id}.</td>
+          <td class="c-ans"><span class="ans-paren">(<span class="ans-slot">${q.ans}</span>)</span></td>
+          <td class="c-opt"><span class="opt-badge">A.</span>${q.opts[0]}</td>
+          <td class="c-opt"><span class="opt-badge">B.</span>${q.opts[1]}</td>
+          <td class="c-opt"><span class="opt-badge">C.</span>${q.opts[2]}</td>
+        </tr>`).join("");
+
+      pages.push({
+        desc: `四、聽力測驗（${lisItems.length} 題）`,
+        html: `
+          ${headerHTML(g.label)}
+          <div class="part-title">四、聽力測驗（英一）</div>
+          <table class="exam-tbl lis-tbl">
+            <colgroup>
+              <col style="width:6.5%">
+              <col style="width:12%">
+              <col style="width:27.16%">
+              <col style="width:27.17%">
+              <col style="width:27.17%">
+            </colgroup>
+            <tbody>${lisRows}</tbody>
+          </table>
+          ${g.listeningBonus2 ? `<div class="bonus-box">◎加分題 2：<span class="write-line short"></span>（本題不及格時才會給予加分）</div>` : ""}`
+      });
+
+      /* ---- Page 4：五、文法選擇 ---- */
+      const gramItems = bank.grammar.filter(q => g.grammarIds.includes(q.id));
+      const gramHTML = gramItems.map(q => {
+        const optsHTML = q.opts.map(o => `<span class="opt-i">${o}</span>`).join("");
+        return `
+          <div class="gram-item">
+            <div class="gram-ans"><span class="ans-paren">(<span class="ans-slot">${q.ans}</span>)</span></div>
+            <div class="gram-num">${q.id}.</div>
+            <div class="gram-body">
+              <span>${q.q}</span>
+              ${q.block
+                ? `<div class="gram-opts-block">${optsHTML}</div>`
+                : `<span class="gram-opts-inline">${optsHTML}</span>`}
+            </div>
+          </div>`;
+      }).join("");
+
+      pages.push({
+        desc: `五、文法選擇（${gramItems.length} 題）`,
+        html: `
+          <div class="part-title">五、文法選擇</div>
+          <div class="gram-list">${gramHTML}</div>`
+      });
+
+      /* ---- Page 5：六、單字配對（統一欄寬、絕對垂直對齊） ---- */
+      const activeVocGroups = bank.vocabGroups.filter(vg => g.vocabGroupIds.includes(vg.groupId));
+      const vocCount = activeVocGroups.reduce((s, vg) => s + vg.items.length, 0);
+      const isCompact = vocCount <= 15;
+      const vocHTML = activeVocGroups.map(vg => `
+        <table class="exam-tbl voc-tbl">
+          <colgroup>
+            <col style="width:6.5%">
+            <col style="width:12%">
+            <col style="width:28.5%">
+            <col style="width:6.5%">
+            <col style="width:46.5%">
+          </colgroup>
+          <tbody>
+            ${vg.items.map(it => `
+              <tr>
+                <td class="c-num">${it.id}.</td>
+                <td class="c-ans"><span class="ans-paren">(<span class="ans-slot">${it.ans}</span>)</span></td>
+                <td class="c-zh">${it.zh}</td>
+                <td class="c-letter">${it.letter}.</td>
+                <td class="c-en">${it.en}</td>
+              </tr>`).join("")}
+          </tbody>
+        </table>`).join("");
+
+      pages.push({
+        desc: `六、單字配對（${vocCount} 題，統一欄寬對齊）`,
+        html: `
+          <div class="part-title">六、單字配對（英文一）</div>
+          <div class="voc-stack ${isCompact ? "compact" : ""}">${vocHTML}</div>`
+      });
+
+      /* ---- Page 6：七、閱讀測驗 + 八、計算題 ---- */
+      const calcItems = bank.calc.filter(c => g.calcIds.includes(c.id));
+      let readHTML = "";
+      if (g.includeReading) {
+        readHTML = `
+          <div class="part-title">七、閱讀測驗</div>
+          <div class="read-wrap">
+            <div class="fig-card">
+              <div class="fig-title">${bank.reading.title}</div>
+              ${bank.reading.svg}
+            </div>
+            <div class="read-qs">
+              ${bank.reading.questions.map(q => `
+                <div class="read-item">
+                  <div class="gram-ans"><span class="ans-paren">(<span class="ans-slot">${q.ans}</span>)</span></div>
+                  <div class="gram-num">${q.id}.</div>
+                  <div>
+                    <div style="font-family:var(--en-font);">${q.q}</div>
+                    <div class="read-opts">${q.opts.map(o => `<span>${o}</span>`).join("")}</div>
+                  </div>
+                </div>`).join("")}
+            </div>
+          </div>`;
+      }
+
+      const calcHTML = `
+        <div class="part-title ${g.includeReading ? "spaced" : ""}">八、計算題（請填入阿拉伯數字）</div>
+        <div class="calc-list">
+          ${calcItems.map(c => `
+            <div class="calc-item">
+              <div class="calc-num">${c.id}.</div>
+              <div>${c.expr} <span class="ans-line short">${c.ans}</span></div>
+            </div>`).join("")}
+        </div>
+        ${g.calcBonus2 ? `<div class="bonus-box">◎加分題 2：<span class="write-line short"></span>（本題不及格時才會給予加分）</div>` : ""}`;
+
+      pages.push({
+        desc: (g.includeReading ? "七、閱讀測驗＆" : "") + `八、計算題（${calcItems.length} 題）`,
+        html: readHTML + calcHTML
+      });
+
+      return pages.map((p, idx) => wrapPage(g.code, g.label, idx + 1, pages.length, p.desc, p.html)).join("");
+    }
+
+    function renderAll(filter = "all") {
+      const root = document.getElementById("pages-root");
+      const targets = filter === "all"
+        ? EXAM_DATA.groups
+        : EXAM_DATA.groups.filter(g => g.code === filter);
+      root.innerHTML = targets.map(renderGroup).join("");
+    }
+
+    /* =========================== 工具列互動 =========================== */
+    function toggleAnswers() {
+      const on = document.body.classList.toggle("show-ans");
+      const btn = document.getElementById("btn-ans");
+      btn.classList.toggle("ans-on", on);
+      btn.textContent = on ? "👁️ 隱藏解答（目前：教師解答卷）" : "📝 顯示解答（目前：學生卷）";
+    }
+
+    function toggleGuides() {
+      const on = document.body.classList.toggle("show-guides");
+      document.getElementById("btn-guides").classList.toggle("active", on);
+    }
+
+    function toggleFont() {
+      const on = document.body.classList.toggle("font-kai");
+      document.getElementById("btn-font").classList.toggle("active", on);
+    }
+
+    document.querySelectorAll("[data-group-filter]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("[data-group-filter]").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        renderAll(btn.dataset.groupFilter);
+      });
+    });
+
+    // 點擊 dialog 背景關閉
+    document.getElementById("rules-dialog").addEventListener("click", function (e) {
+      if (e.target === this) this.close();
+    });
+
+    // 初始渲染
+    renderAll("all");
+  </script>
+</body>
+</html>
