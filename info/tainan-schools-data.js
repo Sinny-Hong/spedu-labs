@@ -1,6 +1,6 @@
 // 臺南市全體高中職與五專清單（共 54 校：高中 23、高職及綜高 25、五專 6）
 // filterGroup 三類：高中、高職及綜高、五專
-// transport（交通車／住宿／公車）欄位目前為 null（前台顯示「從缺」），後續查核完畢可直接補上文字說明
+// transport（交通車／住宿／公車／備註）已依《116 學年度身心障礙學生適性輔導安置臺南區宣導手冊》特色簡介表完成最新查核填入
 window.TAINAN_ALL_SCHOOLS = [
   {
     "id": "jc-ntin",
@@ -58,10 +58,10 @@ window.TAINAN_ALL_SCHOOLS = [
       }
     ],
     "transport": {
-      "schoolBus": null,
-      "dorm": null,
-      "publicBus": null,
-      "note": ""
+      "schoolBus": "無",
+      "dorm": "無",
+      "publicBus": "有（公車站、Ubike）",
+      "note": "無交通車與住宿；鄰近市區公車站與公共自行車站。"
     },
     "website": "",
     "websiteLabel": "",
@@ -127,10 +127,10 @@ window.TAINAN_ALL_SCHOOLS = [
       }
     ],
     "transport": {
-      "schoolBus": null,
-      "dorm": null,
-      "publicBus": null,
-      "note": ""
+      "schoolBus": "有（每日／返鄉專車）",
+      "dorm": "無",
+      "publicBus": "有（公車站、Ubike）",
+      "note": "有每日校車與專車路線；無提供宿舍；近市區公車站。"
     },
     "website": "",
     "websiteLabel": "",
@@ -166,10 +166,10 @@ window.TAINAN_ALL_SCHOOLS = [
       }
     ],
     "transport": {
-      "schoolBus": null,
-      "dorm": null,
-      "publicBus": null,
-      "note": ""
+      "schoolBus": "有（每日／返鄉專車）",
+      "dorm": "無",
+      "publicBus": "有（公車站、Ubike）",
+      "note": "有每日交通車及假日返鄉專車；鄰近公車站與公共自行車站。"
     },
     "website": "",
     "websiteLabel": "",
@@ -337,10 +337,10 @@ window.TAINAN_ALL_SCHOOLS = [
       }
     ],
     "transport": {
-      "schoolBus": null,
-      "dorm": null,
-      "publicBus": null,
-      "note": ""
+      "schoolBus": "無",
+      "dorm": "提供（酌收費用）",
+      "publicBus": "有（公車站、臺南火車站、Ubike）",
+      "note": "無交通車；提供學生宿舍（酌收費用）；鄰近火車站與公車站。"
     },
     "website": "",
     "websiteLabel": "",
@@ -364,10 +364,10 @@ window.TAINAN_ALL_SCHOOLS = [
       }
     ],
     "transport": {
-      "schoolBus": null,
-      "dorm": null,
-      "publicBus": null,
-      "note": ""
+      "schoolBus": "有（每日／返鄉專車）",
+      "dorm": "無",
+      "publicBus": "有（公車站、臺南火車站、Ubike）",
+      "note": "備有每日交通車及假日返鄉專車；鄰近火車站與公車站，無提供宿舍。"
     },
     "website": "",
     "websiteLabel": "",
@@ -514,10 +514,10 @@ window.TAINAN_ALL_SCHOOLS = [
       }
     ],
     "transport": {
-      "schoolBus": null,
-      "dorm": null,
-      "publicBus": null,
-      "note": ""
+      "schoolBus": "有（每日交通車）",
+      "dorm": "無",
+      "publicBus": "有（19號公車站）",
+      "note": "有每日交通車（無假日返鄉專車）；無住宿；校門前有19號公車。"
     },
     "website": "",
     "websiteLabel": "",
@@ -541,10 +541,10 @@ window.TAINAN_ALL_SCHOOLS = [
       }
     ],
     "transport": {
-      "schoolBus": null,
-      "dorm": null,
-      "publicBus": null,
-      "note": ""
+      "schoolBus": "無",
+      "dorm": "無",
+      "publicBus": "有（公車站、Ubike）",
+      "note": "無交通車與住宿；鄰近市區公車站與公共自行車站。"
     },
     "website": "",
     "websiteLabel": "",
@@ -574,10 +574,10 @@ window.TAINAN_ALL_SCHOOLS = [
       }
     ],
     "transport": {
-      "schoolBus": null,
-      "dorm": null,
-      "publicBus": null,
-      "note": ""
+      "schoolBus": "有（每日／按里程計費）",
+      "dorm": "無",
+      "publicBus": "有（公車站、大橋火車站、Ubike）",
+      "note": "有每日交通車（依公里數計算乘車費用）；無提供住宿。"
     },
     "website": "",
     "websiteLabel": "",
@@ -680,10 +680,10 @@ window.TAINAN_ALL_SCHOOLS = [
       }
     ],
     "transport": {
-      "schoolBus": null,
-      "dorm": null,
-      "publicBus": null,
-      "note": ""
+      "schoolBus": "有（每日／收費限制）",
+      "dorm": "提供（收費，需申請）",
+      "publicBus": "有（公車站、大橋火車站）",
+      "note": "每日交通車收費且有路線人數限制；宿舍名額需依規申請；近大橋車站。"
     },
     "website": "https://www.ptivs.tn.edu.tw/ischool/publish_page/28/",
     "websiteLabel": "綜合職能科／高職部專頁",
@@ -761,10 +761,10 @@ window.TAINAN_ALL_SCHOOLS = [
       }
     ],
     "transport": {
-      "schoolBus": null,
-      "dorm": null,
-      "publicBus": null,
-      "note": ""
+      "schoolBus": "有（每日／返鄉專車）",
+      "dorm": "提供（免費）",
+      "publicBus": "有（興南客運玉井站）",
+      "note": "備有每日交通車與返鄉專車；學生宿舍免費提供；近客運站。"
     },
     "website": "",
     "websiteLabel": "",
@@ -849,10 +849,10 @@ window.TAINAN_ALL_SCHOOLS = [
       }
     ],
     "transport": {
-      "schoolBus": null,
-      "dorm": null,
-      "publicBus": null,
-      "note": ""
+      "schoolBus": "有（每日交通車）",
+      "dorm": "提供（酌收費用）",
+      "publicBus": "有（黃幹線白河站、後壁站轉乘）",
+      "note": "有每日交通車；提供住宿（酌收費用）；火車可至後壁站轉乘公車。"
     },
     "website": "https://www.phvs.tn.edu.tw/department/index.asp?type=16",
     "websiteLabel": "綜合職能科／高職部專頁",
@@ -876,10 +876,10 @@ window.TAINAN_ALL_SCHOOLS = [
       }
     ],
     "transport": {
-      "schoolBus": null,
-      "dorm": null,
-      "publicBus": null,
-      "note": ""
+      "schoolBus": "無",
+      "dorm": "無",
+      "publicBus": "無專設公車站（有Ubike）",
+      "note": "無每日交通車與宿舍；校門口設有公共自行車站。"
     },
     "website": "",
     "websiteLabel": "",
@@ -951,10 +951,10 @@ window.TAINAN_ALL_SCHOOLS = [
       }
     ],
     "transport": {
-      "schoolBus": null,
-      "dorm": null,
-      "publicBus": null,
-      "note": ""
+      "schoolBus": "有（每日／返鄉專車）",
+      "dorm": "提供（酌收費用）",
+      "publicBus": "有（公車站、Ubike）",
+      "note": "有每日交通車及假日專車；提供住宿（酌收費用）。"
     },
     "website": "",
     "websiteLabel": "",
@@ -978,10 +978,10 @@ window.TAINAN_ALL_SCHOOLS = [
       }
     ],
     "transport": {
-      "schoolBus": null,
-      "dorm": null,
-      "publicBus": null,
-      "note": ""
+      "schoolBus": "有（收費／依狀況調整）",
+      "dorm": "無",
+      "publicBus": "有（公車站、Ubike）",
+      "note": "交通車路線依當年度學生狀況調整（收費制）；無住宿。"
     },
     "website": "",
     "websiteLabel": "",
@@ -1005,10 +1005,10 @@ window.TAINAN_ALL_SCHOOLS = [
       }
     ],
     "transport": {
-      "schoolBus": null,
-      "dorm": null,
-      "publicBus": null,
-      "note": ""
+      "schoolBus": "有（每日／返鄉專車）",
+      "dorm": "提供（酌收費用）",
+      "publicBus": "有（公車站、Ubike）",
+      "note": "提供每日交通車與返鄉專車；提供學生宿舍（酌收費用）。"
     },
     "website": "",
     "websiteLabel": "",
@@ -1033,10 +1033,10 @@ window.TAINAN_ALL_SCHOOLS = [
       }
     ],
     "transport": {
-      "schoolBus": null,
-      "dorm": null,
-      "publicBus": null,
-      "note": ""
+      "schoolBus": "有（每日／返鄉專車）",
+      "dorm": "無",
+      "publicBus": "有（公車站）",
+      "note": "備有覆蓋全臺南市區各路線每日交通車與返鄉專車；無提供住宿。"
     },
     "website": "https://www.tnmr.tn.edu.tw/home/teaching-unit/vocational-high-school/",
     "websiteLabel": "綜合職能科／高職部專頁",
@@ -1087,10 +1087,10 @@ window.TAINAN_ALL_SCHOOLS = [
       }
     ],
     "transport": {
-      "schoolBus": null,
-      "dorm": null,
-      "publicBus": null,
-      "note": ""
+      "schoolBus": "有（每日交通車）",
+      "dorm": "提供（酌收費用）",
+      "publicBus": "有（客運／公車站）",
+      "note": "有每日交通車；提供學生宿舍（酌收費用）；近佳里客運站。"
     },
     "website": "",
     "websiteLabel": "",
@@ -1175,10 +1175,10 @@ window.TAINAN_ALL_SCHOOLS = [
       }
     ],
     "transport": {
-      "schoolBus": null,
-      "dorm": null,
-      "publicBus": null,
-      "note": ""
+      "schoolBus": "有（每日專車）",
+      "dorm": "無",
+      "publicBus": "有（公車站、客運）",
+      "note": "備有每日專車；無住宿；近佳里客運總站。"
     },
     "website": "https://www2.pmai.tn.edu.tw/comprehensive-vocational-dept",
     "websiteLabel": "綜合職能科／高職部專頁",
@@ -1235,10 +1235,10 @@ window.TAINAN_ALL_SCHOOLS = [
       }
     ],
     "transport": {
-      "schoolBus": null,
-      "dorm": null,
-      "publicBus": null,
-      "note": ""
+      "schoolBus": "有（每日交通車）",
+      "dorm": "無",
+      "publicBus": "有（公車站）",
+      "note": "有每日交通車；無提供宿舍；鄰近市區公車站。"
     },
     "website": "",
     "websiteLabel": "",
@@ -1262,10 +1262,10 @@ window.TAINAN_ALL_SCHOOLS = [
       }
     ],
     "transport": {
-      "schoolBus": null,
-      "dorm": null,
-      "publicBus": null,
-      "note": ""
+      "schoolBus": "有（部分路線）",
+      "dorm": "提供（酌收費用）",
+      "publicBus": "有（公車站、臺南火車站）",
+      "note": "每日交通車僅行駛部分路線；鄰近臺南火車站與市區公車站。"
     },
     "website": "",
     "websiteLabel": "",
@@ -1325,10 +1325,10 @@ window.TAINAN_ALL_SCHOOLS = [
       }
     ],
     "transport": {
-      "schoolBus": null,
-      "dorm": null,
-      "publicBus": null,
-      "note": ""
+      "schoolBus": "有（每日／收費制）",
+      "dorm": "無",
+      "publicBus": "有（公車站、臺南火車站、Ubike）",
+      "note": "提供上課日上下學收費交通車（路線依公告）；無提供宿舍。"
     },
     "website": "",
     "websiteLabel": "",
@@ -1364,10 +1364,10 @@ window.TAINAN_ALL_SCHOOLS = [
       }
     ],
     "transport": {
-      "schoolBus": null,
-      "dorm": null,
-      "publicBus": null,
-      "note": ""
+      "schoolBus": "無",
+      "dorm": "無",
+      "publicBus": "有（公車站、臺南火車站、Ubike）",
+      "note": "無交通車與住宿；鄰近臺南火車站、市區公車站及公共自行車。"
     },
     "website": "",
     "websiteLabel": "",
@@ -1415,10 +1415,10 @@ window.TAINAN_ALL_SCHOOLS = [
       }
     ],
     "transport": {
-      "schoolBus": null,
-      "dorm": null,
-      "publicBus": null,
-      "note": ""
+      "schoolBus": "有（每日交通車）",
+      "dorm": "無",
+      "publicBus": "有（公車站、Ubike）",
+      "note": "有每日交通車（無假日返鄉專車）；鄰近公車站。"
     },
     "website": "",
     "websiteLabel": "",
@@ -1466,10 +1466,10 @@ window.TAINAN_ALL_SCHOOLS = [
       }
     ],
     "transport": {
-      "schoolBus": null,
-      "dorm": null,
-      "publicBus": null,
-      "note": ""
+      "schoolBus": "有（每日交通車）",
+      "dorm": "無",
+      "publicBus": "有（公車站、Ubike）",
+      "note": "有每日交通車（無假日返鄉專車）；鄰近公車站與 Ubike。"
     },
     "website": "",
     "websiteLabel": "",
@@ -1493,10 +1493,10 @@ window.TAINAN_ALL_SCHOOLS = [
       }
     ],
     "transport": {
-      "schoolBus": null,
-      "dorm": null,
-      "publicBus": null,
-      "note": ""
+      "schoolBus": "無",
+      "dorm": "無",
+      "publicBus": "有（公車站、Ubike）",
+      "note": "無校車與住宿；仰賴市區公車或公共自行車通勤。"
     },
     "website": "",
     "websiteLabel": "",
@@ -1532,10 +1532,10 @@ window.TAINAN_ALL_SCHOOLS = [
       }
     ],
     "transport": {
-      "schoolBus": null,
-      "dorm": null,
-      "publicBus": null,
-      "note": ""
+      "schoolBus": "有（每日交通車）",
+      "dorm": "提供（酌收費用）",
+      "publicBus": "有（公車站）",
+      "note": "有每日交通車；提供學生住宿（酌收費用）。"
     },
     "website": "",
     "websiteLabel": "",
@@ -1565,10 +1565,10 @@ window.TAINAN_ALL_SCHOOLS = [
       }
     ],
     "transport": {
-      "schoolBus": null,
-      "dorm": null,
-      "publicBus": null,
-      "note": ""
+      "schoolBus": "有（每日／返鄉專車）",
+      "dorm": "無",
+      "publicBus": "有（公車站、火車站）",
+      "note": "有每日交通車及假日返鄉專車；鄰近公車站與火車站。"
     },
     "website": "",
     "websiteLabel": "",
@@ -1635,10 +1635,10 @@ window.TAINAN_ALL_SCHOOLS = [
       }
     ],
     "transport": {
-      "schoolBus": null,
-      "dorm": null,
-      "publicBus": null,
-      "note": ""
+      "schoolBus": "無",
+      "dorm": "無",
+      "publicBus": "有（公車站、Ubike）",
+      "note": "市區學校無交通車與住宿；鄰近市區公車站與 Ubike。"
     },
     "website": "https://www.tncvs.tn.edu.tw/latestevent/index.asp?Parser=22,6,562,47",
     "websiteLabel": "綜合職能科／高職部專頁",
@@ -1704,10 +1704,10 @@ window.TAINAN_ALL_SCHOOLS = [
       }
     ],
     "transport": {
-      "schoolBus": null,
-      "dorm": null,
-      "publicBus": null,
-      "note": ""
+      "schoolBus": "有（偏鄉三年免費）",
+      "dorm": "提供（住宿免費，冷氣收費）",
+      "publicBus": "有（公車站、後壁火車站、Ubike）",
+      "note": "偏鄉學校學生享三年免費搭校車；學生宿舍住宿免費（僅冷氣酌收費）。"
     },
     "website": "",
     "websiteLabel": "",
@@ -1782,10 +1782,10 @@ window.TAINAN_ALL_SCHOOLS = [
       }
     ],
     "transport": {
-      "schoolBus": null,
-      "dorm": null,
-      "publicBus": null,
-      "note": ""
+      "schoolBus": "有（每日／返鄉專車）",
+      "dorm": "無",
+      "publicBus": "有（客運／公車站）",
+      "note": "有每日交通車及假日返鄉專車；無提供宿舍。"
     },
     "website": "",
     "websiteLabel": "",
@@ -1851,10 +1851,10 @@ window.TAINAN_ALL_SCHOOLS = [
       }
     ],
     "transport": {
-      "schoolBus": null,
-      "dorm": null,
-      "publicBus": null,
-      "note": ""
+      "schoolBus": "有（上課日專車／收費）",
+      "dorm": "無",
+      "publicBus": "有（公車站、Ubike）",
+      "note": "上課日開行收費專車（無假日返鄉專車）；無提供住宿。"
     },
     "website": "",
     "websiteLabel": "",
@@ -1957,10 +1957,10 @@ window.TAINAN_ALL_SCHOOLS = [
       }
     ],
     "transport": {
-      "schoolBus": null,
-      "dorm": null,
-      "publicBus": null,
-      "note": ""
+      "schoolBus": "有（每日／返鄉專車）",
+      "dorm": "提供（酌收費用）",
+      "publicBus": "有（公車站、客運）",
+      "note": "有每日交通車及假日返鄉專車；提供學生宿舍（酌收費用）。"
     },
     "website": "https://www.twivs.tn.edu.tw/ischool/publish_page/23/",
     "websiteLabel": "綜合職能科／高職部專頁",
@@ -1984,10 +1984,10 @@ window.TAINAN_ALL_SCHOOLS = [
       }
     ],
     "transport": {
-      "schoolBus": null,
-      "dorm": null,
-      "publicBus": null,
-      "note": ""
+      "schoolBus": "有（每日交通車）",
+      "dorm": "提供（酌收費用）",
+      "publicBus": "有（公車站、善化火車站、Ubike）",
+      "note": "有每日交通車；提供住宿（酌收費用）；鄰近善化火車站。"
     },
     "website": "",
     "websiteLabel": "",
@@ -2011,10 +2011,10 @@ window.TAINAN_ALL_SCHOOLS = [
       }
     ],
     "transport": {
-      "schoolBus": null,
-      "dorm": null,
-      "publicBus": null,
-      "note": ""
+      "schoolBus": "有（每日／返鄉專車）",
+      "dorm": "提供（酌收費用）",
+      "publicBus": "有（公車站、Ubike）",
+      "note": "有每日交通車及假日返鄉專車；提供住宿（酌收費用）。"
     },
     "website": "",
     "websiteLabel": "",
@@ -2105,10 +2105,10 @@ window.TAINAN_ALL_SCHOOLS = [
       }
     ],
     "transport": {
-      "schoolBus": null,
-      "dorm": null,
-      "publicBus": null,
-      "note": ""
+      "schoolBus": "有（每日交通車）",
+      "dorm": "無",
+      "publicBus": "有（公車站、新市火車站接駁）",
+      "note": "有每日交通車；無住宿；有新市火車站接駁公車。"
     },
     "website": "https://www.hhvs.tn.edu.tw/ischool/publish_page/34/",
     "websiteLabel": "綜合職能科／高職部專頁",
@@ -2132,10 +2132,10 @@ window.TAINAN_ALL_SCHOOLS = [
       }
     ],
     "transport": {
-      "schoolBus": null,
-      "dorm": null,
-      "publicBus": null,
-      "note": ""
+      "schoolBus": "有（每日／返鄉專車）",
+      "dorm": "提供（免費）",
+      "publicBus": "有（公車站）",
+      "note": "有每日交通車與返鄉專車；提供學生宿舍（免費提供）。"
     },
     "website": "",
     "websiteLabel": "",
@@ -2159,10 +2159,10 @@ window.TAINAN_ALL_SCHOOLS = [
       }
     ],
     "transport": {
-      "schoolBus": null,
-      "dorm": null,
-      "publicBus": null,
-      "note": ""
+      "schoolBus": "無",
+      "dorm": "提供（酌收費用）",
+      "publicBus": "有（公車站、南科火車站、Ubike）",
+      "note": "無每日交通車；提供學生宿舍（酌收費用）；鄰近南科火車站。"
     },
     "website": "",
     "websiteLabel": "",
@@ -2186,10 +2186,10 @@ window.TAINAN_ALL_SCHOOLS = [
       }
     ],
     "transport": {
-      "schoolBus": null,
-      "dorm": null,
-      "publicBus": null,
-      "note": ""
+      "schoolBus": "有（每日交通車）",
+      "dorm": "提供（酌收費用）",
+      "publicBus": "有（公車站、新營火車站）",
+      "note": "有每日交通車；提供學生住宿（酌收費用）；近新營火車站。"
     },
     "website": "",
     "websiteLabel": "",
@@ -2213,10 +2213,10 @@ window.TAINAN_ALL_SCHOOLS = [
       }
     ],
     "transport": {
-      "schoolBus": null,
-      "dorm": null,
-      "publicBus": null,
-      "note": ""
+      "schoolBus": "有（每日／返鄉專車）",
+      "dorm": "提供（酌收費用）",
+      "publicBus": "有（公車站、新營火車站）",
+      "note": "備有每日校車與假日返鄉專車；提供學生宿舍（酌收費用）。"
     },
     "website": "",
     "websiteLabel": "",
@@ -2252,10 +2252,10 @@ window.TAINAN_ALL_SCHOOLS = [
       }
     ],
     "transport": {
-      "schoolBus": null,
-      "dorm": null,
-      "publicBus": null,
-      "note": ""
+      "schoolBus": "無",
+      "dorm": "提供（酌收費用）",
+      "publicBus": "有（公車站、新營火車站、Ubike）",
+      "note": "無交通車；提供宿舍（酌收費用）；鄰近新營火車站與公車站。"
     },
     "website": "",
     "websiteLabel": "",
@@ -2327,10 +2327,10 @@ window.TAINAN_ALL_SCHOOLS = [
       }
     ],
     "transport": {
-      "schoolBus": null,
-      "dorm": null,
-      "publicBus": null,
-      "note": ""
+      "schoolBus": "無",
+      "dorm": "提供（酌收費用）",
+      "publicBus": "有（公車站、新營火車站、Ubike）",
+      "note": "無交通車；提供宿舍（酌收費用）；鄰近新營火車站與公車站。"
     },
     "website": "",
     "websiteLabel": "",
@@ -2378,10 +2378,10 @@ window.TAINAN_ALL_SCHOOLS = [
       }
     ],
     "transport": {
-      "schoolBus": null,
-      "dorm": null,
-      "publicBus": null,
-      "note": ""
+      "schoolBus": "無",
+      "dorm": "提供（酌收費用）",
+      "publicBus": "有（公車站、新營火車站）",
+      "note": "無交通車；提供學生宿舍（酌收費用）；近新營火車站。"
     },
     "website": "",
     "websiteLabel": "",
@@ -2405,10 +2405,10 @@ window.TAINAN_ALL_SCHOOLS = [
       }
     ],
     "transport": {
-      "schoolBus": null,
-      "dorm": null,
-      "publicBus": null,
-      "note": ""
+      "schoolBus": "有（每日／返鄉專車）",
+      "dorm": "無",
+      "publicBus": "有（公車站、沙崙火車站/高鐵、Ubike）",
+      "note": "有每日交通車及假日專車；無住宿；鄰近沙崙高鐵/火車站。"
     },
     "website": "",
     "websiteLabel": "",
@@ -2432,10 +2432,10 @@ window.TAINAN_ALL_SCHOOLS = [
       }
     ],
     "transport": {
-      "schoolBus": null,
-      "dorm": null,
-      "publicBus": null,
-      "note": ""
+      "schoolBus": "有（每日／返鄉專車）",
+      "dorm": "提供（酌收費用）",
+      "publicBus": "有（公車站、Ubike）",
+      "note": "有每日校車及返鄉專車；提供住宿（酌收費用）。"
     },
     "website": "",
     "websiteLabel": "",
@@ -2459,10 +2459,10 @@ window.TAINAN_ALL_SCHOOLS = [
       }
     ],
     "transport": {
-      "schoolBus": null,
-      "dorm": null,
-      "publicBus": null,
-      "note": ""
+      "schoolBus": "有（每日交通車）",
+      "dorm": "無",
+      "publicBus": "有（公車站、Ubike）",
+      "note": "有每日交通車；無提供宿舍；鄰近公車站與 Ubike。"
     },
     "website": "",
     "websiteLabel": "",

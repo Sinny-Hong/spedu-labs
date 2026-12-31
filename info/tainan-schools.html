@@ -394,7 +394,7 @@
         </div>
         <div class="callout callout--info">
           <p style="margin:0 0 8px;">臺南的 <strong>5 所五專聯免學校</strong>（臺南護專、南臺科大、嘉南藥理、中華醫大、敏惠醫專）與 <strong>台南應用科大（七年一貫制）</strong> 已一併納入本頁地圖與總覽表；若想看<strong>全國 41 所五專學校</strong>及五專報名時間表，請前往 <a href="south-5year-colleges.html" style="font-weight:800;color:var(--blue-950);text-decoration:underline;">認識全國五專學校</a>。</p>
-          <p style="margin:0;">科系資料整理自 114 學年度臺南區適性輔導安置開缺與 115 學年度五專進路指南，實際招生名額與科組請以當學年度各校簡章為準；總覽表的「交通車／住宿／公車」欄位目前暫標「從缺」，後續查核完畢可直接填入 <code>info/tainan-schools-data.js</code>。</p>
+          <p style="margin:0;">科系資料整理自臺南區適性輔導安置開缺與五專進路指南，實際招生名額與科組請以當學年度各校簡章為準；總覽表與各校「交通車／住宿／公車」欄位已依據《116 學年度身心障礙學生適性輔導安置臺南區宣導手冊》特色簡介表完成最新查核填入。</p>
         </div>
       </section>
     </main>
@@ -563,12 +563,21 @@
             const linkHtml = s.website
               ? `<a class="school-link" href="${esc(s.website)}" target="_blank" rel="noopener noreferrer">${esc(s.websiteLabel || "學校網站")} ↗</a>`
               : "";
+            const t = s.transport || {};
+            const transportHtml = (t.schoolBus || t.dorm)
+              ? `<div class="school-transport" style="margin:6px 0 0;font-size:12.5px;color:var(--muted);display:flex;flex-wrap:wrap;gap:8px 12px;padding:6px 8px;background:var(--blue-50);border-radius:8px;">
+                  <span>🚌 校車：<strong>${esc(t.schoolBus || "—")}</strong></span>
+                  <span>🏠 住宿：<strong>${esc(t.dorm || "—")}</strong></span>
+                  ${t.note ? `<span style="width:100%;font-size:12px;color:var(--ink);opacity:0.9;">📌 ${esc(t.note)}</span>` : ""}
+                </div>`
+              : "";
             return `<li class="school-item">
               <div class="school-name-row">
                 <span class="school-name">${esc(s.name)}</span>
                 <span class="school-meta">${esc(s.ownership)}・${esc(s.category)}</span>
               </div>
               <p class="school-depts">${esc(formatDepts(s))}</p>
+              ${transportHtml}
               ${linkHtml}
             </li>`;
           }).join("");
@@ -587,15 +596,16 @@
         const tbody = document.getElementById("overviewBody");
         tbody.innerHTML = filtered.map(s => {
           const val = (v) => v ? esc(v) : `<span class="t-missing">從缺</span>`;
-          return `<tr data-dist="${esc(s.district)}">
+          const t = s.transport || {};
+          return `<tr data-dist="${esc(s.district)}" title="${t.note ? esc(t.note) : ''}">
             <td class="col-school" data-label="學校">${esc(s.name)}</td>
             <td data-label="行政區">${esc(s.district)}</td>
             <td data-label="類別">${esc(s.ownership)}・${esc(s.filterGroup)}</td>
             <td data-label="開設科系">${esc(formatDepts(s))}</td>
             <td data-label="其他班別／管道">${s.otherPipelines ? esc(s.otherPipelines) : "—"}</td>
-            <td data-label="交通車">${val(s.transport.schoolBus)}</td>
-            <td data-label="住宿">${val(s.transport.dorm)}</td>
-            <td data-label="公車">${val(s.transport.publicBus)}</td>
+            <td data-label="交通車">${val(t.schoolBus)}</td>
+            <td data-label="住宿">${val(t.dorm)}</td>
+            <td data-label="公車">${val(t.publicBus)}</td>
           </tr>`;
         }).join("");
 
