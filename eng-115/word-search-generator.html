@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>單字連線／找字字謎生成器｜Sinny Spedu Labs</title>
+  <link rel="stylesheet" href="../shared/css/fonts.css">
+  <style>
+    :root {
+      --navy: #123f77;
+      --navy-deep: #0b2f5f;
+      --orange: #f59e0b;
+      --ink: #17243c;
+      --muted: #66758a;
+      --line: #dbe4ef;
+      --bg: #f3f7fb;
+      --paper: #ffffff;
+      --ans-bg: #fee2e2;
+      --ans-bd: #ef4444;
+      --ans-text: #dc2626;
+      --en-font: var(--font-en, "Andika", "Microsoft JhengHei", sans-serif);
+      --zh-font: var(--font-zh, "Microsoft JhengHei", "Noto Sans TC", sans-serif);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--zh-font);
+    }
+
+    /* 控制列（列印時隱藏） */
+    .toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 2px solid var(--navy);
+      padding: 10px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      box-shadow: 0 4px 14px rgba(18, 63, 119, 0.10);
+    }
+
+    .toolbar-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 10px;
+    }
+
+    .brand-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin-right: 4px;
+    }
+
+    .back-link {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--navy);
+      text-decoration: none;
+      background: #f0f5fb;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      padding: 4px 9px;
+      white-space: nowrap;
+    }
+    .back-link:hover {
+      background: #e4eef9;
+      border-color: #b7c9e2;
+    }
+
+    .brand {
+      font-weight: 700;
+      font-size: 15px;
+      color: var(--navy-deep);
+      white-space: nowrap;
+    }
+
+    .ctrl-group {
+      display: inline-flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 5px;
+      font-size: 13px;
+      color: #334155;
+      background: #f8fafc;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      padding: 3px 8px;
+    }
+
+    .ctrl-group label {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .mini-btn {
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--navy);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 5px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .mini-btn:hover { background: #eef4fb; }
+
+    select, input[type="number"], input[type="text"] {
+      font-family: inherit;
+      font-size: 13px;
+      border: 1px solid #94a3b8;
+      border-radius: 5px;
+      padding: 2px 6px;
+      background: #fff;
+      color: #0f172a;
+    }
+
+    .btn {
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 5px 11px;
+      border-radius: 7px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+    .btn:hover { background: #f1f5f9; }
+    .btn.primary {
+      background: linear-gradient(135deg, #ffb52b, #f59e0b);
+      border-color: #d97706;
+      color: #fff;
+    }
+    .btn.primary:hover { filter: brightness(1.04); }
+    .btn.navy {
+      background: var(--navy);
+      border-color: var(--navy-deep);
+      color: #fff;
+    }
+    .btn.navy:hover { filter: brightness(1.08); }
+    .btn.active {
+      background: var(--ans-bg);
+      border-color: var(--ans-bd);
+      color: var(--ans-text);
+    }
+
+    .status-line {
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .status-line.warn { color: #b45309; font-weight: 700; }
+
+    /* A4 預覽區 */
+    .preview-wrap {
+      padding: 20px 12px 50px;
+      display: flex;
+      justify-content: center;
+      overflow-x: auto;
+    }
+
+    .paper-page {
+      width: 210mm;
+      min-height: 297mm;
+      padding: 12.7mm;
+      background: var(--paper);
+      box-shadow: 0 12px 30px rgba(18, 63, 119, 0.12);
+      display: flex;
+      flex-direction: column;
+      gap: 3.5mm;
+      break-inside: avoid;
+    }
+
+    .sheet-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+      padding-bottom: 2mm;
+      border-bottom: 1.5pt solid #0f172a;
+    }
+    .sheet-title {
+      margin: 0;
+      font-size: 16pt;
+      font-weight: 700;
+      color: #000;
+    }
+    .sheet-info {
+      font-size: 12.5pt;
+      font-weight: 700;
+      color: #000;
+      white-space: nowrap;
+    }
+    .blank {
+      display: inline-block;
+      border-bottom: 1pt solid #000;
+      height: 1em;
+      vertical-align: baseline;
+    }
+    .blank.cls { width: 14mm; }
+    .blank.name { width: 32mm; }
+
+    .sheet-tip {
+      margin: 0;
+      font-size: 11.5pt;
+      color: #334155;
+      line-height: 1.35;
+    }
+
+    /* 字謎網格 */
+    .grid-wrap {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 1.5mm 0;
+      break-inside: avoid;
+    }
+
+    table.ws-grid {
+      border-collapse: collapse;
+      table-layout: fixed;
+      font-family: var(--en-font);
+      border: 1.2pt solid #0f172a;
+    }
+
+    table.ws-grid td {
+      width: var(--cell-size, 9.5mm);
+      height: var(--cell-size, 9.5mm);
+      text-align: center;
+      vertical-align: middle;
+      border: 0.5pt solid #cbd5e1;
+      font-size: var(--cell-font, 14pt);
+      font-weight: 700;
+      color: #0f172a;
+      line-height: 1;
+      user-select: none;
+    }
+
+    table.ws-grid td.ans {
+      background: var(--ans-bg);
+      color: var(--ans-text);
+      font-weight: 700;
+    }
+
+    /* 單字提示清單 */
+    .word-bank {
+      margin-top: 1.5mm;
+      border-top: 1pt dashed #64748b;
+      padding-top: 2.5mm;
+      break-inside: avoid;
+    }
+    .word-bank-title {
+      font-size: 11.5pt;
+      font-weight: 700;
+      margin: 0 0 2mm;
+      color: #0f172a;
+    }
+    .word-list {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.6mm 4.5mm;
+      font-size: 10.5pt;
+      line-height: 1.28;
+    }
+    .word-list.compact {
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1.2mm 3.5mm;
+      font-size: 9.5pt;
+    }
+    .word-item {
+      display: flex;
+      align-items: baseline;
+      gap: 4px;
+      font-family: var(--en-font);
+      min-width: 0;
+    }
+    .word-item .chk {
+      display: inline-block;
+      width: 3mm;
+      height: 3mm;
+      border: 0.8pt solid #334155;
+      flex: 0 0 auto;
+      transform: translateY(0.4mm);
+    }
+    .word-item .en {
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .word-item .zh {
+      font-family: var(--zh-font);
+      color: #475569;
+      font-size: 0.88em;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .sheet-footer {
+      margin-top: auto;
+      display: flex;
+      justify-content: space-between;
+      font-size: 9.5pt;
+      color: #64748b;
+      padding-top: 2mm;
+    }
+
+    @page {
+      size: A4 portrait;
+      margin: 12.7mm;
+    }
+
+    @media print {
+      html, body {
+        background: #fff !important;
+      }
+      .toolbar { display: none !important; }
+      .preview-wrap { padding: 0 !important; }
+      .paper-page {
+        width: 100% !important;
+        min-height: 270mm !important;
+        padding: 0 !important;
+        box-shadow: none !important;
+      }
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 頂部控制列（列印自動隱藏） -->
+  <header class="toolbar">
+    <div class="toolbar-row">
+      <div class="brand-group">
+        <a class="back-link" href="index.html">← 回課本講義</a>
+        <span class="brand">單字連線／找字生成器</span>
+      </div>
+
+      <div class="ctrl-group">
+        冊別：
+        <select id="book-select"></select>
+      </div>
+
+      <div class="ctrl-group" id="lesson-group">
+        課次：
+      </div>
+
+      <div class="ctrl-group" id="group-group">
+        組別：
+        <label><input type="checkbox" value="A" checked>A</label>
+        <label><input type="checkbox" value="B" checked>B</label>
+        <label><input type="checkbox" value="C" checked>C</label>
+        <label><input type="checkbox" value="D" checked>D</label>
+      </div>
+
+      <label class="btn" title="若本機無法自動載入 vocab-data.js，可手動選取檔案">
+        📂 載入 vocab-data.js
+        <input type="file" id="file-input" accept=".js" hidden>
+      </label>
+    </div>
+
+    <div class="toolbar-row">
+      <div class="ctrl-group">
+        尺寸：
+        <input type="number" id="grid-cols" min="8" max="24" value="15" style="width:48px"> ×
+        <input type="number" id="grid-rows" min="8" max="24" value="15" style="width:48px">
+      </div>
+
+      <div class="ctrl-group">
+        字數上限：
+        <input type="number" id="max-words" min="5" max="60" value="25" style="width:52px">
+      </div>
+
+      <div class="ctrl-group">
+        方向：
+        <label><input type="checkbox" id="dir-h" checked>→</label>
+        <label><input type="checkbox" id="dir-v" checked>↓</label>
+        <label><input type="checkbox" id="dir-d">↘</label>
+        <label><input type="checkbox" id="dir-r">反向</label>
+      </div>
+
+      <div class="ctrl-group">
+        <label><input type="checkbox" id="skip-phrase" checked>略過片語/空格</label>
+        <label><input type="checkbox" id="upper-mode" checked>大寫</label>
+        <label><input type="checkbox" id="show-bank" checked>顯示單字提示</label>
+        <label><input type="checkbox" id="show-zh" checked>含中文</label>
+      </div>
+
+      <button class="btn primary" type="button" id="btn-gen">🔄 重新生成</button>
+      <button class="btn" type="button" id="btn-ans">👁️ 顯示解答</button>
+      <button class="btn navy" type="button" onclick="window.print()">🖨️ 列印 A4</button>
+    </div>
+
+    <div class="status-line" id="status-line">正在讀取 vocab-data.js…</div>
+  </header>
+
+  <!-- A4 列印預覽紙張 -->
+  <main class="preview-wrap">
+    <section class="paper-page" id="paper">
+      <div class="sheet-header">
+        <h1 class="sheet-title" id="sheet-title">加分題：單字連線／找字挑戰</h1>
+        <div class="sheet-info">
+          <span class="blank cls"></span> 班　姓名：<span class="blank name"></span>
+        </div>
+      </div>
+
+      <p class="sheet-tip" id="sheet-tip">
+        請在下方字母表裡找出英文單字並圈起來（或畫線連起來），找到幾個算幾個！
+      </p>
+
+      <div class="grid-wrap" id="grid-wrap"></div>
+
+      <div class="word-bank" id="word-bank">
+        <div class="word-bank-title" id="word-bank-title">單字提示區</div>
+        <div class="word-list" id="word-list"></div>
+      </div>
+
+      <div class="sheet-footer">
+        <span id="footer-meta">eng-115 單字連線生成器</span>
+        <span>找到一個圈一個・Sinny Spedu Labs</span>
+      </div>
+    </section>
+  </main>
+
+  <!-- 從同資料夾載入 vocab-data.js -->
+  <script src="vocab-data.js"></script>
+  <script>
+    const FALLBACK_MSG = "未偵測到 window.VOCAB_DATA，請把此 HTML 放在與 vocab-data.js 同資料夾，或點擊上方「📂 載入 vocab-data.js」。";
+
+    let state = {
+      data: null,
+      showAns: false,
+      lastPlaced: [],
+      lastUnplaced: [],
+      lastGrid: [],
+      lastAnsMask: []
+    };
+
+    const $ = id => document.getElementById(id);
+
+    const bookLabel = (key, book) => {
+      const raw = book?.label || key;
+      return key === "115-1-g8" ? raw.replace(/康軒/g, "翰林") : raw;
+    };
+
+    function setStatus(msg, isWarn = false) {
+      const el = $("status-line");
+      el.textContent = msg;
+      el.className = "status-line" + (isWarn ? " warn" : "");
+    }
+
+    function initWithData(data) {
+      if (!data || !data.books) {
+        setStatus(FALLBACK_MSG, true);
+        return;
+      }
+      state.data = data;
+      const bookSel = $("book-select");
+      bookSel.innerHTML = "";
+      Object.entries(data.books).forEach(([key, book]) => {
+        const opt = document.createElement("option");
+        opt.value = key;
+        opt.textContent = bookLabel(key, book);
+        bookSel.appendChild(opt);
+      });
+      renderLessonCheckboxes();
+      generatePuzzle();
+    }
+
+    function renderLessonCheckboxes() {
+      const bookKey = $("book-select").value;
+      const book = state.data?.books?.[bookKey];
+      const box = $("lesson-group");
+      box.innerHTML = "課次：";
+      if (!book || !book.lessons) return;
+
+      const keys = Object.keys(book.lessons);
+      keys.forEach((les, idx) => {
+        const lbl = document.createElement("label");
+        const chk = document.createElement("input");
+        chk.type = "checkbox";
+        chk.value = les;
+        chk.checked = idx < 2; // 預設勾選前兩課，方便段考
+        chk.addEventListener("change", generatePuzzle);
+        lbl.appendChild(chk);
+        lbl.appendChild(document.createTextNode(les));
+        box.appendChild(lbl);
+      });
+
+      const toggleBtn = document.createElement("button");
+      toggleBtn.type = "button";
+      toggleBtn.className = "mini-btn";
+      toggleBtn.textContent = "全選";
+      toggleBtn.addEventListener("click", () => {
+        const inputs = [...box.querySelectorAll('input[type="checkbox"]')];
+        const allChecked = inputs.every(el => el.checked);
+        inputs.forEach(el => { el.checked = !allChecked; });
+        toggleBtn.textContent = allChecked ? "全選" : "全不選";
+        generatePuzzle();
+      });
+      box.appendChild(toggleBtn);
+    }
+
+    function normalizeWord(raw, skipPhrase, upper) {
+      // 取斜線前第一個詞，例如 child/children -> child
+      let w = String(raw || "").split("/")[0].trim();
+      if (skipPhrase && /\s/.test(w)) return null;
+      // 移除所有非英文字母
+      w = w.replace(/[^a-zA-Z]/g, "");
+      if (w.length < 2) return null;
+      return upper ? w.toUpperCase() : w.toLowerCase();
+    }
+
+    function collectWords() {
+      const bookKey = $("book-select").value;
+      const book = state.data?.books?.[bookKey];
+      if (!book) return [];
+
+      const lessons = [...document.querySelectorAll("#lesson-group input:checked")].map(el => el.value);
+      const groups = [...document.querySelectorAll("#group-group input:checked")].map(el => el.value);
+      const skipPhrase = $("skip-phrase").checked;
+      const upper = $("upper-mode").checked;
+      const maxWords = Math.max(5, Math.min(60, parseInt($("max-words").value, 10) || 25));
+
+      const seen = new Set();
+      const pool = [];
+
+      lessons.forEach(les => {
+        const arr = book.lessons[les] || [];
+        arr.forEach(g => {
+          if (!groups.includes(g.id)) return;
+          (g.words || []).forEach(item => {
+            const clean = normalizeWord(item.english, skipPhrase, upper);
+            if (!clean) return;
+            const key = clean.toUpperCase();
+            if (seen.has(key)) return;
+            seen.add(key);
+            pool.push({
+              clean,
+              display: item.english,
+              chinese: item.chinese || "",
+              lesson: les,
+              group: g.id
+            });
+          });
+        });
+      });
+
+      // 洗牌後取上限
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+      }
+
+      return pool.slice(0, maxWords).sort((a, b) => b.clean.length - a.clean.length);
+    }
+
+    function getDirections() {
+      const dirs = [];
+      const h = $("dir-h").checked;
+      const v = $("dir-v").checked;
+      const d = $("dir-d").checked;
+      const r = $("dir-r").checked;
+      if (h) { dirs.push([0, 1]); if (r) dirs.push([0, -1]); }
+      if (v) { dirs.push([1, 0]); if (r) dirs.push([-1, 0]); }
+      if (d) { dirs.push([1, 1]); if (r) dirs.push([-1, -1]); }
+      if (!dirs.length) dirs.push([0, 1], [1, 0]);
+      return dirs;
+    }
+
+    function generatePuzzle() {
+      if (!state.data) {
+        setStatus(FALLBACK_MSG, true);
+        return;
+      }
+
+      const bookKey = $("book-select").value;
+      const book = state.data.books[bookKey];
+      const selectedLessons = [...document.querySelectorAll("#lesson-group input:checked")].map(el => el.value);
+      const selectedGroups = [...document.querySelectorAll("#group-group input:checked")].map(el => el.value);
+
+      if (!selectedLessons.length || !selectedGroups.length) {
+        state.lastGrid = [];
+        state.lastAnsMask = [];
+        state.lastPlaced = [];
+        state.lastUnplaced = [];
+        $("footer-meta").textContent = `${bookLabel(bookKey, book)} ｜ 未選擇範圍`;
+        setStatus("請至少勾選一個課次與組別。", true);
+        renderSheet();
+        return;
+      }
+
+      const cols = Math.max(8, Math.min(24, parseInt($("grid-cols").value, 10) || 15));
+      const rows = Math.max(8, Math.min(24, parseInt($("grid-rows").value, 10) || 15));
+      const upper = $("upper-mode").checked;
+      const dirs = getDirections();
+      const words = collectWords();
+
+      const grid = Array.from({ length: rows }, () => Array(cols).fill(""));
+      const ansMask = Array.from({ length: rows }, () => Array(cols).fill(false));
+      const placed = [];
+      const unplaced = [];
+
+      words.forEach(w => {
+        const text = w.clean;
+        let ok = false;
+        for (let attempt = 0; attempt < 150; attempt++) {
+          const [dr, dc] = dirs[Math.floor(Math.random() * dirs.length)];
+          const r0 = Math.floor(Math.random() * rows);
+          const c0 = Math.floor(Math.random() * cols);
+          const rEnd = r0 + dr * (text.length - 1);
+          const cEnd = c0 + dc * (text.length - 1);
+          if (rEnd < 0 || rEnd >= rows || cEnd < 0 || cEnd >= cols) continue;
+
+          let canPlace = true;
+          for (let i = 0; i < text.length; i++) {
+            const rr = r0 + dr * i;
+            const cc = c0 + dc * i;
+            if (grid[rr][cc] !== "" && grid[rr][cc] !== text[i]) {
+              canPlace = false;
+              break;
+            }
+          }
+          if (!canPlace) continue;
+
+          for (let i = 0; i < text.length; i++) {
+            const rr = r0 + dr * i;
+            const cc = c0 + dc * i;
+            grid[rr][cc] = text[i];
+            ansMask[rr][cc] = true;
+          }
+          placed.push(w);
+          ok = true;
+          break;
+        }
+        if (!ok) unplaced.push(w);
+      });
+
+      const alphabet = upper ? "ABCDEFGHIJKLMNOPQRSTUVWXYZ" : "abcdefghijklmnopqrstuvwxyz";
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          if (grid[r][c] === "") {
+            grid[r][c] = alphabet[Math.floor(Math.random() * alphabet.length)];
+          }
+        }
+      }
+
+      state.lastGrid = grid;
+      state.lastAnsMask = ansMask;
+      state.lastPlaced = placed.sort((a, b) => a.clean.localeCompare(b.clean));
+      state.lastUnplaced = unplaced;
+
+      const lessonsText = selectedLessons.join("、") || "無";
+      $("footer-meta").textContent = `${bookLabel(bookKey, book)} ｜ ${lessonsText}`;
+      setStatus(
+        `已放入 ${placed.length} 個單字` +
+        (unplaced.length ? `（${unplaced.length} 個放不下，可放大網格或減少上限）` : "！"),
+        unplaced.length > 0
+      );
+
+      renderSheet();
+    }
+
+    function renderSheet() {
+      const grid = state.lastGrid;
+      const rows = grid.length;
+      const cols = rows ? grid[0].length : 0;
+      const wrap = $("grid-wrap");
+      wrap.innerHTML = "";
+
+      if (rows && cols) {
+        const showBank = $("show-bank").checked;
+        const wordCount = state.lastPlaced.length;
+        const bankCols = wordCount > 27 ? 4 : 3;
+        const bankRows = Math.ceil(wordCount / bankCols);
+        const estBankMm = showBank ? (12 + bankRows * (wordCount > 27 ? 5.2 : 6.0)) : 0;
+
+        // 動態調整格子大小，確保塞進 A4 可印區（約 184mm × 271mm）
+        const maxWidthMm = 178;
+        const maxHeightMm = Math.max(120, 224 - estBankMm);
+        const cellSize = Math.max(6.4, Math.min(11.5, maxWidthMm / cols, maxHeightMm / rows));
+        const cellFont = Math.max(9.0, Math.min(16, cellSize * 1.42));
+
+        const tbl = document.createElement("table");
+        tbl.className = "ws-grid";
+        tbl.style.setProperty("--cell-size", `${cellSize.toFixed(2)}mm`);
+        tbl.style.setProperty("--cell-font", `${cellFont.toFixed(1)}pt`);
+
+        const tbody = document.createElement("tbody");
+        for (let r = 0; r < rows; r++) {
+          const tr = document.createElement("tr");
+          for (let c = 0; c < cols; c++) {
+            const td = document.createElement("td");
+            td.textContent = grid[r][c];
+            if (state.showAns && state.lastAnsMask[r][c]) {
+              td.classList.add("ans");
+            }
+            tr.appendChild(td);
+          }
+          tbody.appendChild(tr);
+        }
+        tbl.appendChild(tbody);
+        wrap.appendChild(tbl);
+      }
+
+      const showBank = $("show-bank").checked;
+      const showZh = $("show-zh").checked;
+      $("word-bank").style.display = showBank && state.lastPlaced.length ? "block" : "none";
+      if (showBank && state.lastPlaced.length) {
+        $("word-bank-title").textContent = `單字提示（共 ${state.lastPlaced.length} 個）`;
+        const list = $("word-list");
+        list.innerHTML = "";
+        list.classList.toggle("compact", state.lastPlaced.length > 27);
+        state.lastPlaced.forEach(w => {
+          const div = document.createElement("div");
+          div.className = "word-item";
+          const chk = document.createElement("span");
+          chk.className = "chk";
+          const en = document.createElement("span");
+          en.className = "en";
+          en.textContent = w.clean;
+          div.appendChild(chk);
+          div.appendChild(en);
+          if (showZh && w.chinese) {
+            const zh = document.createElement("span");
+            zh.className = "zh";
+            zh.textContent = w.chinese;
+            div.appendChild(zh);
+          }
+          list.appendChild(div);
+        });
+      }
+    }
+
+    // 綁定事件
+    $("book-select").addEventListener("change", () => { renderLessonCheckboxes(); generatePuzzle(); });
+    document.querySelectorAll("#group-group input, #dir-h, #dir-v, #dir-d, #dir-r, #skip-phrase, #upper-mode").forEach(el => {
+      el.addEventListener("change", generatePuzzle);
+    });
+    $("grid-cols").addEventListener("change", generatePuzzle);
+    $("grid-rows").addEventListener("change", generatePuzzle);
+    $("max-words").addEventListener("change", generatePuzzle);
+    $("show-bank").addEventListener("change", renderSheet);
+    $("show-zh").addEventListener("change", renderSheet);
+    $("btn-gen").addEventListener("click", generatePuzzle);
+    $("btn-ans").addEventListener("click", () => {
+      state.showAns = !state.showAns;
+      $("btn-ans").classList.toggle("active", state.showAns);
+      $("btn-ans").textContent = state.showAns ? "🙈 隱藏解答" : "👁️ 顯示解答";
+      renderSheet();
+    });
+
+    // 手動載入 vocab-data.js
+    $("file-input").addEventListener("change", e => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const fn = new Function("window", ev.target.result + "; return window.VOCAB_DATA;");
+          const loaded = fn({});
+          if (loaded && loaded.books) {
+            window.VOCAB_DATA = loaded;
+            initWithData(loaded);
+          } else {
+            setStatus("載入的檔案中找不到 window.VOCAB_DATA。", true);
+          }
+        } catch (err) {
+          setStatus("解析檔案失敗：" + err.message, true);
+        }
+      };
+      reader.readAsText(file, "utf-8");
+    });
+
+    // 初始化
+    window.addEventListener("DOMContentLoaded", () => {
+      if (window.VOCAB_DATA) {
+        initWithData(window.VOCAB_DATA);
+      } else {
+        setStatus(FALLBACK_MSG, true);
+      }
+    });
+  </script>
+</body>
+</html>
