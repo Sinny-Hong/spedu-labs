@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>單字連線／找字字謎生成器｜Sinny Spedu Labs</title>
+  <title>單字連線／找字生成器｜Sinny Spedu Labs</title>
   <link rel="stylesheet" href="../shared/css/fonts.css">
   <style>
     :root {
@@ -32,7 +32,7 @@
       font-family: var(--zh-font);
     }
 
-    /* 控制列（列印時隱藏） */
+    /* 簡化控制列（列印時隱藏） */
     .toolbar {
       position: sticky;
       top: 0;
@@ -43,7 +43,7 @@
       padding: 10px 16px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 7px;
       box-shadow: 0 4px 14px rgba(18, 63, 119, 0.10);
     }
 
@@ -93,7 +93,7 @@
       color: #334155;
       background: #f8fafc;
       border: 1px solid var(--line);
-      border-radius: 7px;
+      border-radius: 8px;
       padding: 3px 8px;
     }
 
@@ -103,6 +103,16 @@
       gap: 3px;
       cursor: pointer;
       white-space: nowrap;
+    }
+
+    select {
+      font-family: inherit;
+      font-size: 13px;
+      border: 1px solid #94a3b8;
+      border-radius: 5px;
+      padding: 2px 6px;
+      background: #fff;
+      color: #0f172a;
     }
 
     .mini-btn {
@@ -119,14 +129,34 @@
     }
     .mini-btn:hover { background: #eef4fb; }
 
-    select, input[type="number"], input[type="text"] {
+    /* 難度切換按鈕組 */
+    .level-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      background: #eef3f9;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 2px;
+    }
+
+    .level-btn {
+      border: 0;
+      background: transparent;
+      color: #475569;
       font-family: inherit;
       font-size: 13px;
-      border: 1px solid #94a3b8;
-      border-radius: 5px;
-      padding: 2px 6px;
-      background: #fff;
-      color: #0f172a;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s, color 0.15s;
+    }
+    .level-btn:hover { color: var(--navy); }
+    .level-btn.active {
+      background: var(--navy);
+      color: #fff;
     }
 
     .btn {
@@ -136,8 +166,8 @@
       font-family: inherit;
       font-size: 13px;
       font-weight: 700;
-      padding: 5px 11px;
-      border-radius: 7px;
+      padding: 5px 12px;
+      border-radius: 8px;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
@@ -163,29 +193,38 @@
       color: var(--ans-text);
     }
 
+    .status-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
     .status-line {
       font-size: 12px;
       color: var(--muted);
     }
     .status-line.warn { color: #b45309; font-weight: 700; }
 
-    /* A4 預覽區 */
+    .hidden { display: none !important; }
+
+    /* A4 橫式預覽區 */
     .preview-wrap {
-      padding: 20px 12px 50px;
+      padding: 20px 12px 48px;
       display: flex;
       justify-content: center;
       overflow-x: auto;
     }
 
     .paper-page {
-      width: 210mm;
-      min-height: 297mm;
-      padding: 12.7mm;
+      width: 297mm;
+      min-height: 210mm;
+      padding: 12mm 13mm;
       background: var(--paper);
       box-shadow: 0 12px 30px rgba(18, 63, 119, 0.12);
       display: flex;
       flex-direction: column;
-      gap: 3.5mm;
+      gap: 4mm;
       break-inside: avoid;
     }
 
@@ -193,15 +232,30 @@
       display: flex;
       justify-content: space-between;
       align-items: baseline;
-      gap: 10px;
+      gap: 12px;
       padding-bottom: 2mm;
       border-bottom: 1.5pt solid #0f172a;
     }
+    .sheet-title-wrap {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+    }
     .sheet-title {
       margin: 0;
-      font-size: 16pt;
+      font-size: 16.5pt;
       font-weight: 700;
       color: #000;
+    }
+    .level-badge {
+      font-size: 10.5pt;
+      font-weight: 700;
+      color: var(--navy);
+      background: #eef4fb;
+      border: 1pt solid #b8cbe3;
+      border-radius: 999px;
+      padding: 0.5mm 3mm;
+      white-space: nowrap;
     }
     .sheet-info {
       font-size: 12.5pt;
@@ -215,22 +269,30 @@
       height: 1em;
       vertical-align: baseline;
     }
-    .blank.cls { width: 14mm; }
-    .blank.name { width: 32mm; }
+    .blank.cls { width: 15mm; }
+    .blank.name { width: 34mm; }
 
     .sheet-tip {
       margin: 0;
-      font-size: 11.5pt;
+      font-size: 11pt;
       color: #334155;
       line-height: 1.35;
     }
 
-    /* 字謎網格 */
+    /* 主體雙欄：左字母表、右中英文題目 */
+    .puzzle-body {
+      flex: 1;
+      display: flex;
+      align-items: flex-start;
+      gap: 8mm;
+      min-height: 0;
+    }
+
     .grid-wrap {
+      flex: 0 0 auto;
       display: flex;
       justify-content: center;
-      align-items: center;
-      padding: 1.5mm 0;
+      align-items: flex-start;
       break-inside: avoid;
     }
 
@@ -238,16 +300,16 @@
       border-collapse: collapse;
       table-layout: fixed;
       font-family: var(--en-font);
-      border: 1.2pt solid #0f172a;
+      border: 1.4pt solid #0f172a;
     }
 
     table.ws-grid td {
-      width: var(--cell-size, 9.5mm);
-      height: var(--cell-size, 9.5mm);
+      width: var(--cell-size, 12mm);
+      height: var(--cell-size, 12mm);
       text-align: center;
       vertical-align: middle;
-      border: 0.5pt solid #cbd5e1;
-      font-size: var(--cell-font, 14pt);
+      border: 0.55pt solid #cbd5e1;
+      font-size: var(--cell-font, 16.5pt);
       font-weight: 700;
       color: #0f172a;
       line-height: 1;
@@ -260,54 +322,61 @@
       font-weight: 700;
     }
 
-    /* 單字提示清單 */
+    /* 右側題目清單 */
     .word-bank {
-      margin-top: 1.5mm;
-      border-top: 1pt dashed #64748b;
-      padding-top: 2.5mm;
+      flex: 1 1 auto;
+      min-width: 0;
+      border-left: 1.2pt dashed #94a3b8;
+      padding-left: 6mm;
       break-inside: avoid;
     }
+
     .word-bank-title {
-      font-size: 11.5pt;
+      font-size: 12pt;
       font-weight: 700;
-      margin: 0 0 2mm;
+      margin: 0 0 2.5mm;
       color: #0f172a;
+      padding-bottom: 1.5mm;
+      border-bottom: 0.8pt solid #cbd5e1;
     }
+
     .word-list {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 1.6mm 4.5mm;
-      font-size: 10.5pt;
-      line-height: 1.28;
+      display: flex;
+      flex-direction: column;
+      gap: var(--list-gap, 2.6mm);
     }
-    .word-list.compact {
-      grid-template-columns: repeat(4, 1fr);
-      gap: 1.2mm 3.5mm;
-      font-size: 9.5pt;
-    }
+
     .word-item {
       display: flex;
       align-items: baseline;
-      gap: 4px;
-      font-family: var(--en-font);
+      gap: 6px;
+      line-height: 1.25;
+      font-size: var(--list-font, 11.5pt);
       min-width: 0;
     }
+
     .word-item .chk {
       display: inline-block;
-      width: 3mm;
-      height: 3mm;
-      border: 0.8pt solid #334155;
+      width: 3.6mm;
+      height: 3.6mm;
+      border: 0.9pt solid #334155;
       flex: 0 0 auto;
-      transform: translateY(0.4mm);
+      transform: translateY(0.55mm);
+      border-radius: 0.6mm;
     }
+
     .word-item .en {
+      font-family: var(--en-font);
       font-weight: 700;
+      color: #0f172a;
       white-space: nowrap;
+      flex: 0 0 auto;
     }
+
     .word-item .zh {
       font-family: var(--zh-font);
       color: #475569;
-      font-size: 0.88em;
+      font-size: 0.92em;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
@@ -320,11 +389,12 @@
       font-size: 9.5pt;
       color: #64748b;
       padding-top: 2mm;
+      border-top: 0.6pt solid #e2e8f0;
     }
 
     @page {
-      size: A4 portrait;
-      margin: 12.7mm;
+      size: A4 landscape;
+      margin: 12mm 13mm;
     }
 
     @media print {
@@ -335,9 +405,14 @@
       .preview-wrap { padding: 0 !important; }
       .paper-page {
         width: 100% !important;
-        min-height: 270mm !important;
+        min-height: 185mm !important;
         padding: 0 !important;
         box-shadow: none !important;
+      }
+      .level-badge {
+        background: #f1f5f9 !important;
+        border-color: #94a3b8 !important;
+        color: #0f172a !important;
       }
       * {
         -webkit-print-color-adjust: exact !important;
@@ -348,7 +423,7 @@
 </head>
 <body>
 
-  <!-- 頂部控制列（列印自動隱藏） -->
+  <!-- 簡化頂部控制列（列印自動隱藏） -->
   <header class="toolbar">
     <div class="toolbar-row">
       <div class="brand-group">
@@ -365,45 +440,10 @@
         課次：
       </div>
 
-      <div class="ctrl-group" id="group-group">
-        組別：
-        <label><input type="checkbox" value="A" checked>A</label>
-        <label><input type="checkbox" value="B" checked>B</label>
-        <label><input type="checkbox" value="C" checked>C</label>
-        <label><input type="checkbox" value="D" checked>D</label>
-      </div>
-
-      <label class="btn" title="若本機無法自動載入 vocab-data.js，可手動選取檔案">
-        📂 載入 vocab-data.js
-        <input type="file" id="file-input" accept=".js" hidden>
-      </label>
-    </div>
-
-    <div class="toolbar-row">
-      <div class="ctrl-group">
-        尺寸：
-        <input type="number" id="grid-cols" min="8" max="24" value="15" style="width:48px"> ×
-        <input type="number" id="grid-rows" min="8" max="24" value="15" style="width:48px">
-      </div>
-
-      <div class="ctrl-group">
-        字數上限：
-        <input type="number" id="max-words" min="5" max="60" value="25" style="width:52px">
-      </div>
-
-      <div class="ctrl-group">
-        方向：
-        <label><input type="checkbox" id="dir-h" checked>→</label>
-        <label><input type="checkbox" id="dir-v" checked>↓</label>
-        <label><input type="checkbox" id="dir-d">↘</label>
-        <label><input type="checkbox" id="dir-r">反向</label>
-      </div>
-
-      <div class="ctrl-group">
-        <label><input type="checkbox" id="skip-phrase" checked>略過片語/空格</label>
-        <label><input type="checkbox" id="upper-mode" checked>大寫</label>
-        <label><input type="checkbox" id="show-bank" checked>顯示單字提示</label>
-        <label><input type="checkbox" id="show-zh" checked>含中文</label>
+      <div class="level-group" role="group" aria-label="難度">
+        <button class="level-btn" type="button" data-level="basic">初階</button>
+        <button class="level-btn active" type="button" data-level="advanced">進階</button>
+        <button class="level-btn" type="button" data-level="challenge">挑戰</button>
       </div>
 
       <button class="btn primary" type="button" id="btn-gen">🔄 重新生成</button>
@@ -411,28 +451,39 @@
       <button class="btn navy" type="button" onclick="window.print()">🖨️ 列印 A4</button>
     </div>
 
-    <div class="status-line" id="status-line">正在讀取 vocab-data.js…</div>
+    <div class="status-row">
+      <span class="status-line" id="status-line">正在讀取 vocab-data.js…</span>
+      <label class="mini-btn hidden" id="manual-load-btn" title="若本機無法自動載入 vocab-data.js，可手動選取檔案">
+        📂 載入 vocab-data.js
+        <input type="file" id="file-input" accept=".js" hidden>
+      </label>
+    </div>
   </header>
 
-  <!-- A4 列印預覽紙張 -->
+  <!-- A4 橫式列印預覽紙張 -->
   <main class="preview-wrap">
     <section class="paper-page" id="paper">
       <div class="sheet-header">
-        <h1 class="sheet-title" id="sheet-title">加分題：單字連線／找字挑戰</h1>
+        <div class="sheet-title-wrap">
+          <h1 class="sheet-title">單字連線／找字挑戰</h1>
+          <span class="level-badge" id="level-badge">進階｜11×11・12題</span>
+        </div>
         <div class="sheet-info">
           <span class="blank cls"></span> 班　姓名：<span class="blank name"></span>
         </div>
       </div>
 
-      <p class="sheet-tip" id="sheet-tip">
-        請在下方字母表裡找出英文單字並圈起來（或畫線連起來），找到幾個算幾個！
+      <p class="sheet-tip">
+        請在左側字母表中找出右側的英文單字並圈起來（方向：→、↓、↘），找到一個就打勾！
       </p>
 
-      <div class="grid-wrap" id="grid-wrap"></div>
+      <div class="puzzle-body">
+        <div class="grid-wrap" id="grid-wrap"></div>
 
-      <div class="word-bank" id="word-bank">
-        <div class="word-bank-title" id="word-bank-title">單字提示區</div>
-        <div class="word-list" id="word-list"></div>
+        <aside class="word-bank" id="word-bank">
+          <div class="word-bank-title" id="word-bank-title">題目清單</div>
+          <div class="word-list" id="word-list"></div>
+        </aside>
       </div>
 
       <div class="sheet-footer">
@@ -445,13 +496,26 @@
   <!-- 從同資料夾載入 vocab-data.js -->
   <script src="vocab-data.js"></script>
   <script>
-    const FALLBACK_MSG = "未偵測到 window.VOCAB_DATA，請把此 HTML 放在與 vocab-data.js 同資料夾，或點擊上方「📂 載入 vocab-data.js」。";
+    const FALLBACK_MSG = "未偵測到 window.VOCAB_DATA，請把此 HTML 放在與 vocab-data.js 同資料夾，或點擊右側「📂 載入 vocab-data.js」。";
+
+    // 統一規格：一律組別全放、略過片語空格、右/下/右下、最多 12×12 / 15 題
+    const LEVELS = {
+      basic:     { label: "初階", size: 10, count: 10 },
+      advanced:  { label: "進階", size: 11, count: 12 },
+      challenge: { label: "挑戰", size: 12, count: 15 }
+    };
+
+    const DIRS = [
+      [0, 1],  // 右 →
+      [1, 0],  // 下 ↓
+      [1, 1]   // 右下 ↘
+    ];
 
     let state = {
       data: null,
+      level: "advanced",
       showAns: false,
       lastPlaced: [],
-      lastUnplaced: [],
       lastGrid: [],
       lastAnsMask: []
     };
@@ -472,9 +536,11 @@
     function initWithData(data) {
       if (!data || !data.books) {
         setStatus(FALLBACK_MSG, true);
+        $("manual-load-btn").classList.remove("hidden");
         return;
       }
       state.data = data;
+      $("manual-load-btn").classList.add("hidden");
       const bookSel = $("book-select");
       bookSel.innerHTML = "";
       Object.entries(data.books).forEach(([key, book]) => {
@@ -487,6 +553,15 @@
       generatePuzzle();
     }
 
+    function updateToggleAllLabel() {
+      const box = $("lesson-group");
+      const btn = box.querySelector(".mini-btn");
+      if (!btn) return;
+      const inputs = [...box.querySelectorAll('input[type="checkbox"]')];
+      const allChecked = inputs.length > 0 && inputs.every(el => el.checked);
+      btn.textContent = allChecked ? "全不選" : "全選";
+    }
+
     function renderLessonCheckboxes() {
       const bookKey = $("book-select").value;
       const book = state.data?.books?.[bookKey];
@@ -494,14 +569,16 @@
       box.innerHTML = "課次：";
       if (!book || !book.lessons) return;
 
-      const keys = Object.keys(book.lessons);
-      keys.forEach((les, idx) => {
+      Object.keys(book.lessons).forEach((les, idx) => {
         const lbl = document.createElement("label");
         const chk = document.createElement("input");
         chk.type = "checkbox";
         chk.value = les;
-        chk.checked = idx < 2; // 預設勾選前兩課，方便段考
-        chk.addEventListener("change", generatePuzzle);
+        chk.checked = idx < 2; // 預設勾選前兩課
+        chk.addEventListener("change", () => {
+          updateToggleAllLabel();
+          generatePuzzle();
+        });
         lbl.appendChild(chk);
         lbl.appendChild(document.createTextNode(les));
         box.appendChild(lbl);
@@ -510,54 +587,54 @@
       const toggleBtn = document.createElement("button");
       toggleBtn.type = "button";
       toggleBtn.className = "mini-btn";
-      toggleBtn.textContent = "全選";
       toggleBtn.addEventListener("click", () => {
         const inputs = [...box.querySelectorAll('input[type="checkbox"]')];
         const allChecked = inputs.every(el => el.checked);
         inputs.forEach(el => { el.checked = !allChecked; });
-        toggleBtn.textContent = allChecked ? "全選" : "全不選";
+        updateToggleAllLabel();
         generatePuzzle();
       });
       box.appendChild(toggleBtn);
+      updateToggleAllLabel();
     }
 
-    function normalizeWord(raw, skipPhrase, upper) {
+    function normalizeWord(raw, maxLen) {
       // 取斜線前第一個詞，例如 child/children -> child
       let w = String(raw || "").split("/")[0].trim();
-      if (skipPhrase && /\s/.test(w)) return null;
-      // 移除所有非英文字母
+      // 一律略過片語／空格
+      if (/\s/.test(w)) return null;
+      // 移除非英文字母
       w = w.replace(/[^a-zA-Z]/g, "");
-      if (w.length < 2) return null;
-      return upper ? w.toUpperCase() : w.toLowerCase();
+      if (w.length < 2 || w.length > maxLen) return null;
+      return w.toUpperCase();
     }
 
-    function collectWords() {
+    function shuffle(arr) {
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function collectPool(maxLen) {
       const bookKey = $("book-select").value;
       const book = state.data?.books?.[bookKey];
       if (!book) return [];
 
       const lessons = [...document.querySelectorAll("#lesson-group input:checked")].map(el => el.value);
-      const groups = [...document.querySelectorAll("#group-group input:checked")].map(el => el.value);
-      const skipPhrase = $("skip-phrase").checked;
-      const upper = $("upper-mode").checked;
-      const maxWords = Math.max(5, Math.min(60, parseInt($("max-words").value, 10) || 25));
-
       const seen = new Set();
       const pool = [];
 
+      // 組別一律全放
       lessons.forEach(les => {
-        const arr = book.lessons[les] || [];
-        arr.forEach(g => {
-          if (!groups.includes(g.id)) return;
+        (book.lessons[les] || []).forEach(g => {
           (g.words || []).forEach(item => {
-            const clean = normalizeWord(item.english, skipPhrase, upper);
-            if (!clean) return;
-            const key = clean.toUpperCase();
-            if (seen.has(key)) return;
-            seen.add(key);
+            const clean = normalizeWord(item.english, maxLen);
+            if (!clean || seen.has(clean)) return;
+            seen.add(clean);
             pool.push({
               clean,
-              display: item.english,
               chinese: item.chinese || "",
               lesson: les,
               group: g.id
@@ -566,71 +643,25 @@
         });
       });
 
-      // 洗牌後取上限
-      for (let i = pool.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [pool[i], pool[j]] = [pool[j], pool[i]];
-      }
-
-      return pool.slice(0, maxWords).sort((a, b) => b.clean.length - a.clean.length);
+      return shuffle(pool);
     }
 
-    function getDirections() {
-      const dirs = [];
-      const h = $("dir-h").checked;
-      const v = $("dir-v").checked;
-      const d = $("dir-d").checked;
-      const r = $("dir-r").checked;
-      if (h) { dirs.push([0, 1]); if (r) dirs.push([0, -1]); }
-      if (v) { dirs.push([1, 0]); if (r) dirs.push([-1, 0]); }
-      if (d) { dirs.push([1, 1]); if (r) dirs.push([-1, -1]); }
-      if (!dirs.length) dirs.push([0, 1], [1, 0]);
-      return dirs;
-    }
-
-    function generatePuzzle() {
-      if (!state.data) {
-        setStatus(FALLBACK_MSG, true);
-        return;
-      }
-
-      const bookKey = $("book-select").value;
-      const book = state.data.books[bookKey];
-      const selectedLessons = [...document.querySelectorAll("#lesson-group input:checked")].map(el => el.value);
-      const selectedGroups = [...document.querySelectorAll("#group-group input:checked")].map(el => el.value);
-
-      if (!selectedLessons.length || !selectedGroups.length) {
-        state.lastGrid = [];
-        state.lastAnsMask = [];
-        state.lastPlaced = [];
-        state.lastUnplaced = [];
-        $("footer-meta").textContent = `${bookLabel(bookKey, book)} ｜ 未選擇範圍`;
-        setStatus("請至少勾選一個課次與組別。", true);
-        renderSheet();
-        return;
-      }
-
-      const cols = Math.max(8, Math.min(24, parseInt($("grid-cols").value, 10) || 15));
-      const rows = Math.max(8, Math.min(24, parseInt($("grid-rows").value, 10) || 15));
-      const upper = $("upper-mode").checked;
-      const dirs = getDirections();
-      const words = collectWords();
-
-      const grid = Array.from({ length: rows }, () => Array(cols).fill(""));
-      const ansMask = Array.from({ length: rows }, () => Array(cols).fill(false));
+    function tryPlaceAll(candidates, size, targetCount) {
+      const grid = Array.from({ length: size }, () => Array(size).fill(""));
+      const ansMask = Array.from({ length: size }, () => Array(size).fill(false));
       const placed = [];
-      const unplaced = [];
 
-      words.forEach(w => {
+      for (const w of candidates) {
+        if (placed.length >= targetCount) break;
         const text = w.clean;
         let ok = false;
-        for (let attempt = 0; attempt < 150; attempt++) {
-          const [dr, dc] = dirs[Math.floor(Math.random() * dirs.length)];
-          const r0 = Math.floor(Math.random() * rows);
-          const c0 = Math.floor(Math.random() * cols);
+        for (let attempt = 0; attempt < 200; attempt++) {
+          const [dr, dc] = DIRS[Math.floor(Math.random() * DIRS.length)];
+          const r0 = Math.floor(Math.random() * size);
+          const c0 = Math.floor(Math.random() * size);
           const rEnd = r0 + dr * (text.length - 1);
           const cEnd = c0 + dc * (text.length - 1);
-          if (rEnd < 0 || rEnd >= rows || cEnd < 0 || cEnd >= cols) continue;
+          if (rEnd < 0 || rEnd >= size || cEnd < 0 || cEnd >= size) continue;
 
           let canPlace = true;
           for (let i = 0; i < text.length; i++) {
@@ -653,29 +684,70 @@
           ok = true;
           break;
         }
-        if (!ok) unplaced.push(w);
-      });
+        if (!ok) continue;
+      }
 
-      const alphabet = upper ? "ABCDEFGHIJKLMNOPQRSTUVWXYZ" : "abcdefghijklmnopqrstuvwxyz";
-      for (let r = 0; r < rows; r++) {
-        for (let c = 0; c < cols; c++) {
-          if (grid[r][c] === "") {
-            grid[r][c] = alphabet[Math.floor(Math.random() * alphabet.length)];
+      return { grid, ansMask, placed };
+    }
+
+    function generatePuzzle() {
+      if (!state.data) {
+        setStatus(FALLBACK_MSG, true);
+        return;
+      }
+
+      const spec = LEVELS[state.level] || LEVELS.advanced;
+      const bookKey = $("book-select").value;
+      const book = state.data.books[bookKey];
+      const selectedLessons = [...document.querySelectorAll("#lesson-group input:checked")].map(el => el.value);
+
+      $("level-badge").textContent = `${spec.label}｜${spec.size}×${spec.size}・${spec.count}題`;
+
+      if (!selectedLessons.length) {
+        state.lastGrid = [];
+        state.lastAnsMask = [];
+        state.lastPlaced = [];
+        $("footer-meta").textContent = `${bookLabel(bookKey, book)} ｜ 未選擇課次`;
+        setStatus("請至少勾選一個課次。", true);
+        renderSheet();
+        return;
+      }
+
+      const pool = collectPool(spec.size);
+      const target = Math.min(spec.count, pool.length);
+
+      // 嘗試數次以優先放滿目標題數（長字先放成功率高）
+      let best = { grid: [], ansMask: [], placed: [] };
+      for (let retry = 0; retry < 8; retry++) {
+        const shuffled = shuffle([...pool]);
+        const picked = shuffled.slice(0, Math.min(pool.length, spec.count + 8))
+          .sort((a, b) => b.clean.length - a.clean.length);
+        const res = tryPlaceAll(picked, spec.size, target);
+        if (res.placed.length > best.placed.length) best = res;
+        if (best.placed.length >= target) break;
+      }
+
+      const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+      for (let r = 0; r < spec.size; r++) {
+        for (let c = 0; c < spec.size; c++) {
+          if (best.grid[r][c] === "") {
+            best.grid[r][c] = alphabet[Math.floor(Math.random() * alphabet.length)];
           }
         }
       }
 
-      state.lastGrid = grid;
-      state.lastAnsMask = ansMask;
-      state.lastPlaced = placed.sort((a, b) => a.clean.localeCompare(b.clean));
-      state.lastUnplaced = unplaced;
+      state.lastGrid = best.grid;
+      state.lastAnsMask = best.ansMask;
+      state.lastPlaced = best.placed.sort((a, b) => a.clean.localeCompare(b.clean));
 
-      const lessonsText = selectedLessons.join("、") || "無";
-      $("footer-meta").textContent = `${bookLabel(bookKey, book)} ｜ ${lessonsText}`;
+      const lessonsText = selectedLessons.join("、");
+      $("footer-meta").textContent = `${bookLabel(bookKey, book)} ｜ ${lessonsText} ｜ 全組別`;
+      const warn = state.lastPlaced.length < spec.count;
       setStatus(
-        `已放入 ${placed.length} 個單字` +
-        (unplaced.length ? `（${unplaced.length} 個放不下，可放大網格或減少上限）` : "！"),
-        unplaced.length > 0
+        warn
+          ? `${spec.label}（${spec.size}×${spec.size}）｜已放入 ${state.lastPlaced.length} / ${spec.count} 題（可多勾選課次以補足題數）`
+          : `${spec.label}（${spec.size}×${spec.size}）｜已放入 ${state.lastPlaced.length} 題（全部組別・已略過片語・方向 → ↓ ↘）`,
+        warn
       );
 
       renderSheet();
@@ -683,23 +755,14 @@
 
     function renderSheet() {
       const grid = state.lastGrid;
-      const rows = grid.length;
-      const cols = rows ? grid[0].length : 0;
+      const size = grid.length;
       const wrap = $("grid-wrap");
       wrap.innerHTML = "";
 
-      if (rows && cols) {
-        const showBank = $("show-bank").checked;
-        const wordCount = state.lastPlaced.length;
-        const bankCols = wordCount > 27 ? 4 : 3;
-        const bankRows = Math.ceil(wordCount / bankCols);
-        const estBankMm = showBank ? (12 + bankRows * (wordCount > 27 ? 5.2 : 6.0)) : 0;
-
-        // 動態調整格子大小，確保塞進 A4 可印區（約 184mm × 271mm）
-        const maxWidthMm = 178;
-        const maxHeightMm = Math.max(120, 224 - estBankMm);
-        const cellSize = Math.max(6.4, Math.min(11.5, maxWidthMm / cols, maxHeightMm / rows));
-        const cellFont = Math.max(9.0, Math.min(16, cellSize * 1.42));
+      if (size) {
+        // A4 橫式左側字母表可用空間約 144mm × 144mm
+        const cellSize = Math.min(14.2, 144 / size);
+        const cellFont = Math.max(14, cellSize * 1.38);
 
         const tbl = document.createElement("table");
         tbl.className = "ws-grid";
@@ -707,9 +770,9 @@
         tbl.style.setProperty("--cell-font", `${cellFont.toFixed(1)}pt`);
 
         const tbody = document.createElement("tbody");
-        for (let r = 0; r < rows; r++) {
+        for (let r = 0; r < size; r++) {
           const tr = document.createElement("tr");
-          for (let c = 0; c < cols; c++) {
+          for (let c = 0; c < size; c++) {
             const td = document.createElement("td");
             td.textContent = grid[r][c];
             if (state.showAns && state.lastAnsMask[r][c]) {
@@ -723,14 +786,19 @@
         wrap.appendChild(tbl);
       }
 
-      const showBank = $("show-bank").checked;
-      const showZh = $("show-zh").checked;
-      $("word-bank").style.display = showBank && state.lastPlaced.length ? "block" : "none";
-      if (showBank && state.lastPlaced.length) {
-        $("word-bank-title").textContent = `單字提示（共 ${state.lastPlaced.length} 個）`;
-        const list = $("word-list");
+      const list = $("word-list");
+      const bank = $("word-bank");
+      const count = state.lastPlaced.length;
+      bank.style.display = count ? "block" : "none";
+      if (count) {
+        $("word-bank-title").textContent = `題目清單（共 ${count} 題）`;
+        // 依題數微調間距與字級，讓 10 / 12 / 15 題都剛好平均鋪滿右側
+        const listFont = count <= 10 ? "13pt" : count <= 12 ? "12pt" : "11pt";
+        const listGap = count <= 10 ? "4.8mm" : count <= 12 ? "3.6mm" : "2.4mm";
+        bank.style.setProperty("--list-font", listFont);
+        bank.style.setProperty("--list-gap", listGap);
+
         list.innerHTML = "";
-        list.classList.toggle("compact", state.lastPlaced.length > 27);
         state.lastPlaced.forEach(w => {
           const div = document.createElement("div");
           div.className = "word-item";
@@ -741,7 +809,7 @@
           en.textContent = w.clean;
           div.appendChild(chk);
           div.appendChild(en);
-          if (showZh && w.chinese) {
+          if (w.chinese) {
             const zh = document.createElement("span");
             zh.className = "zh";
             zh.textContent = w.chinese;
@@ -753,16 +821,21 @@
     }
 
     // 綁定事件
-    $("book-select").addEventListener("change", () => { renderLessonCheckboxes(); generatePuzzle(); });
-    document.querySelectorAll("#group-group input, #dir-h, #dir-v, #dir-d, #dir-r, #skip-phrase, #upper-mode").forEach(el => {
-      el.addEventListener("change", generatePuzzle);
+    $("book-select").addEventListener("change", () => {
+      renderLessonCheckboxes();
+      generatePuzzle();
     });
-    $("grid-cols").addEventListener("change", generatePuzzle);
-    $("grid-rows").addEventListener("change", generatePuzzle);
-    $("max-words").addEventListener("change", generatePuzzle);
-    $("show-bank").addEventListener("change", renderSheet);
-    $("show-zh").addEventListener("change", renderSheet);
+
+    document.querySelectorAll(".level-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.level = btn.dataset.level;
+        document.querySelectorAll(".level-btn").forEach(b => b.classList.toggle("active", b === btn));
+        generatePuzzle();
+      });
+    });
+
     $("btn-gen").addEventListener("click", generatePuzzle);
+
     $("btn-ans").addEventListener("click", () => {
       state.showAns = !state.showAns;
       $("btn-ans").classList.toggle("active", state.showAns);
@@ -770,7 +843,7 @@
       renderSheet();
     });
 
-    // 手動載入 vocab-data.js
+    // 手動載入 vocab-data.js（僅自動載入失敗時顯示）
     $("file-input").addEventListener("change", e => {
       const file = e.target.files?.[0];
       if (!file) return;
@@ -798,6 +871,7 @@
         initWithData(window.VOCAB_DATA);
       } else {
         setStatus(FALLBACK_MSG, true);
+        $("manual-load-btn").classList.remove("hidden");
       }
     });
   </script>
