@@ -11,5 +11,5 @@ window.BOOK_DATA = [
   { id: "ebook_knsh", category: "電子書", tag: "康軒", title: "康軒國中英語電子書", desc: "開啟 115 學年度第一學期康軒國中英語電子書", filename: "https://digitalmaster.knsh.com.tw/v3/pages/j/index.html#year=1151&field=en&grade=all&item=ebook&bookcase=online", external: true, themeColor: "#0ea5e9" },
   { id: "match_hub", category: "單字", tag: "課堂配對板", title: "課堂互動配對板（四合一）", desc: "整合英文數字、家人稱謂、時間日期與人稱代名詞四款配對板，支援語音與課堂切換", filename: "../eng-grammar/library-match.html?from=eng-115", themeColor: "#2563eb", newTab: true },
   { id: "vocab_match_challenge", category: "單字", tag: "自主練習", title: "課本單字配對挑戰", desc: "選擇年級與課次，隨機挑戰中英文配對，逐組批改並累計整課成績。", filename: "vocab-match.html", themeColor: "#f59e0b" },
-  { id: "vocab_word_search", category: "單字", tag: "加分生成器", title: "單字連線／找字生成器", desc: "選擇冊別、課次與難度（初階／進階／挑戰），全組別自動略過片語，一鍵產生 A4 橫式左圖右題找字學習單。", filename: "word-search-generator.html", themeColor: "#f59e0b", newTab: true }
+  { id: "vocab_word_search", category: "單字", tag: "加分生成器", title: "單字連線／找字生成器", desc: "選擇冊別、課次、難度（初階／進階／挑戰）與大小寫，全組別自動略過片語，一次列印 A4 上下雙組左圖右題學習單。", filename: "word-search-generator.html", themeColor: "#f59e0b", newTab: true }
 ];
